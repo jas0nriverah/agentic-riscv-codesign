@@ -6,7 +6,7 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from isaforge.features import parse_formula  # noqa: E402
 
 # PROVISIONAL selection experiments. Two ways to pick up to 3 formulas for one core:

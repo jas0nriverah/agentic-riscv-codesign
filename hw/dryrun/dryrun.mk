@@ -38,7 +38,7 @@ $(DR)/programs/crc32-fused.elf: $(DR)/sw/crc_32_fused.s $(HW_SETUP) src/spike-se
 
 # --- microtests: bare assembly with main's linker script, so the harness runs them unchanged
 
-$(DR)/micro/micro-check.S: $(HW)/dryrun/microtest.py $(HW)/isaforge/rtl.py
+$(DR)/micro/micro-check.S: $(HW)/dryrun/microtest.py isaforge/rtl.py
 	python3 -I $< $(DR)/micro
 
 $(DR_MICRO:%=$(DR)/micro/%.S): $(DR)/micro/micro-check.S

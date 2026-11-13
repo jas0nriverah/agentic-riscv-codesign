@@ -14,7 +14,7 @@ A build takes about 50 s at `-j8` after `make hw-baseline`. The clean sweep (21 
 ## What one build does
 
 1. **Units** (`units.py`)
-   - Each formula becomes `cx_s<slot>` via the vendored `hw/isaforge/rtl.py::generate_rtl`.
+   - Each formula becomes `cx_s<slot>` via `isaforge/rtl.py::generate_rtl` from the main package.
    - `pcpi_engine.v` decodes `(insn & 0xfe00707f) == 0x0400000b | funct3 << 12` per slot, latches the selected result, and acknowledges the next cycle, like the dry run's unit.
    - `core_top` with `FUSED=2` instantiates it, and the ports are unchanged.
    - Every other encoding is left to PicoRV32's PCPI timeout, so it traps.

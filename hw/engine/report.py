@@ -7,7 +7,7 @@ import subprocess
 import sys
 from collections import defaultdict
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 from baseline import countLuts, differentWords, readFmax  # noqa: E402
 from isaforge.features import candidate_id  # noqa: E402

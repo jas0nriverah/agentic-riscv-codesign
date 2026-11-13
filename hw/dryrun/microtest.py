@@ -4,8 +4,8 @@ import os
 import random
 import sys
 
-# the ML branch's Python reference, vendored unmodified under hw/isaforge
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+# the Python reference from the main isaforge package
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from isaforge.rtl import BOUNDARIES, evaluate_formula  # noqa: E402
 
 FORMULA = "slli(andi(xor(in0,in1),255),2)"

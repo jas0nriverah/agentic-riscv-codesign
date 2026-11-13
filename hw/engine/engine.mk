@@ -5,7 +5,7 @@
 
 EN          := generated/hw/engine
 # each script is a prerequisite only of the step it runs, so a report change doesn't rebuild cores
-EN_GEN      := hw/engine/units.py hw/isaforge/rtl.py hw/isaforge/features.py
+EN_GEN      := hw/engine/units.py isaforge/rtl.py isaforge/features.py
 EN_REWRITE  := hw/engine/rewrite.py hw/engine/asmscan.py
 EN_UNITS     = python3 hw/engine/units.py --candidates $(CANDIDATES) $(if $(ALLOW_MUL),--allow-mul)
 
