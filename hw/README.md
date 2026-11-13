@@ -301,7 +301,7 @@ Each of these is a working choice made to get measurements flowing, not a team d
 | dtc (needed by Spike) | 1.8.1 | Homebrew |
 | Verilator, Yosys, nextpnr-ice40 | 5.053-devel, 0.70+157, 0.11.1-65 | OSS CAD Suite 2026-10-19, `~/tools/oss-cad-suite` |
 
-The Makefile uses `riscv64-unknown-elf-` when it is on `PATH`, and xPack's `riscv-none-elf-` otherwise. Set `RISCV_PREFIX=` to choose one. `src/candidates.py` hard-codes `riscv64-unknown-elf-objdump`; a symlink to xPack's objdump under `~/tools/bin` satisfies it. The OSS CAD Suite Verilator needs a C++14 or newer compiler and Apple clang defaults to C++98, so the build passes `-std=c++17`.
+The Makefile uses xPack's `riscv-none-elf-` when it is in `~/tools/xpack-riscv-none-elf-gcc-15.2.0-1` or on `PATH`, and `riscv64-unknown-elf-` otherwise. Set `RISCV_PREFIX=` to choose one. The candidates rule passes the matching objdump to `src/candidates.py`. Homebrew's GCC 16 gives different candidate lists in 6 of the 8 programs, so use xPack for anything compared with these results. The OSS CAD Suite Verilator needs a C++14 or newer compiler and Apple clang defaults to C++98, so the build passes `-std=c++17`.
 
 ## What differs from the ML branch's setup
 

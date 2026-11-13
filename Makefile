@@ -33,8 +33,9 @@ coverage-check:
 	$(PYTHON) scripts/check_coverage.py
 
 # Workload extraction and hardware integration from main.
-# uses riscv64-unknown-elf- when it is installed and xPack's riscv-none-elf- otherwise
-RISCV_PREFIX ?= $(if $(shell command -v riscv64-unknown-elf-gcc),riscv64-unknown-elf-,riscv-none-elf-)
+XPACK_BIN   := $(HOME)/tools/xpack-riscv-none-elf-gcc-15.2.0-1/bin
+# uses xPack's riscv-none-elf- from its install folder or PATH and riscv64-unknown-elf- otherwise
+RISCV_PREFIX ?= $(if $(wildcard $(XPACK_BIN)/riscv-none-elf-gcc),$(XPACK_BIN)/riscv-none-elf-,$(if $(shell command -v riscv-none-elf-gcc),riscv-none-elf-,riscv64-unknown-elf-))
 CC          := $(RISCV_PREFIX)gcc
 SPIKE       := spike
 
@@ -77,7 +78,7 @@ trace: $(PROGRAMS:%=generated/traces/%.jsonl)
 
 generated/candidates/%.json: generated/traces/%.jsonl generated/programs/%.elf src/candidates.py
 	mkdir -p generated/candidates
-	python3 src/candidates.py $< generated/programs/$*.elf $@
+	python3 src/candidates.py $< generated/programs/$*.elf $@ --objdump $(RISCV_PREFIX)objdump
 
 candidates: $(PROGRAMS:%=generated/candidates/%.json)
 
