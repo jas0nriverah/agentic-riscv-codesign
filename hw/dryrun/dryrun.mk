@@ -15,7 +15,7 @@ DR_MICRO    := micro-check micro-fused-1x micro-fused-2x micro-original-1x micro
 # regenerates the datapath and fails if the committed copy differs
 hw-dryrun-rtl:
 	mkdir -p $(DR)
-	python3 -I $(HW)/dryrun/gen_rtl.py --formula '$(DR_FORMULA)' --module $(DR_MODULE) --out $(DR)/$(DR_MODULE).v
+	$(PYTHON) -I $(HW)/dryrun/gen_rtl.py --formula '$(DR_FORMULA)' --module $(DR_MODULE) --out $(DR)/$(DR_MODULE).v
 	cmp $(DR)/$(DR_MODULE).v $(HW)/rtl/$(DR_MODULE).v
 
 # --- software: main's exact compile of crc_32.c, stopped at assembly and rewritten
@@ -25,7 +25,7 @@ $(DR)/sw/crc_32.s: $(EMBENCH)/src/crc32/crc_32.c | $(EMBENCH)/.git
 	$(CC) $(CFLAGS) -I $(EMBENCH)/support -S $< -o $@
 
 $(DR)/sw/crc_32_fused.s: $(DR)/sw/crc_32.s $(HW)/dryrun/rewrite.py
-	python3 -I $(HW)/dryrun/rewrite.py $< $@ --log $(DR)/sw/rewrite.json
+	$(PYTHON) -I $(HW)/dryrun/rewrite.py $< $@ --log $(DR)/sw/rewrite.json
 
 # the control links the unrewritten assembly and must equal the baseline's PicoRV32 image
 $(DR)/programs/crc32-control.elf: $(DR)/sw/crc_32.s $(HW_SETUP) src/spike-setup/memory-layout.ld
@@ -39,7 +39,7 @@ $(DR)/programs/crc32-fused.elf: $(DR)/sw/crc_32_fused.s $(HW_SETUP) src/spike-se
 # --- microtests: bare assembly with main's linker script, so the harness runs them unchanged
 
 $(DR)/micro/micro-check.S: $(HW)/dryrun/microtest.py isaforge/rtl.py
-	python3 -I $< $(DR)/micro
+	$(PYTHON) -I $< $(DR)/micro
 
 $(DR_MICRO:%=$(DR)/micro/%.S): $(DR)/micro/micro-check.S
 
@@ -97,11 +97,11 @@ DR_CRIT_SCRIPTS := $(HW)/scripts/critpath.py $(HW)/scripts/critcone.py $(HW)/scr
 
 $(HW)/dryrun/critical_paths.csv: $(DR_CRIT_SCRIPTS) $(HW_OUT)/synth/core_top.json $(DR)/synth/core_top.json \
                                  $(HW_SEEDS:%=$(HW_OUT)/route/seed%/report.json) $(HW_SEEDS:%=$(DR)/route/seed%/report.json)
-	python3 $(HW)/scripts/critcone.py --selftest --netlist $(DR)/synth/core_top.json
+	$(PYTHON) $(HW)/scripts/critcone.py --selftest --netlist $(DR)/synth/core_top.json
 	rm -f $@
-	python3 $(HW)/scripts/critpath.py --core stock --netlist $(HW_OUT)/synth/core_top.json \
+	$(PYTHON) $(HW)/scripts/critpath.py --core stock --netlist $(HW_OUT)/synth/core_top.json \
 	  --routes $(HW_OUT)/route --seeds $(HW_SEEDS) --out $@
-	python3 $(HW)/scripts/critpath.py --core fused --netlist $(DR)/synth/core_top.json \
+	$(PYTHON) $(HW)/scripts/critpath.py --core fused --netlist $(DR)/synth/core_top.json \
 	  --routes $(DR)/route --seeds $(HW_SEEDS) --out $@
 
 hw-critpath: $(HW)/dryrun/critical_paths.csv
@@ -112,6 +112,6 @@ $(HW)/dryrun/results.json: $(HW)/dryrun/report.py $(HW)/results/baseline.csv hw-
                            $(HW)/dryrun/critical_paths.csv \
                            $(DR)/runs/fused/crc32-fused.json $(PROGRAMS:%=$(DR)/runs/fused/stock-%.json) \
                            $(DR)/programs/crc32-control.bin generated/traces/crc32.jsonl generated/candidates/crc32.json
-	RISCV_PREFIX=$(RISCV_PREFIX) python3 -I $< --formula '$(DR_FORMULA)' --seeds $(HW_SEEDS) --programs $(PROGRAMS) --out $@
+	RISCV_PREFIX=$(RISCV_PREFIX) $(PYTHON) -I $< --formula '$(DR_FORMULA)' --seeds $(HW_SEEDS) --programs $(PROGRAMS) --out $@
 
 hw-dryrun: $(HW)/dryrun/results.json

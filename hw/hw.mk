@@ -2,9 +2,12 @@
 # and LUTs and routed Fmax on the same iCE40 target the ML branch used.
 # Included from the top-level Makefile; run with `make hw-baseline`.
 
-VERILATOR   := verilator
-YOSYS       := yosys
-NEXTPNR     := nextpnr-ice40
+# uses the pinned OSS CAD Suite in ~/tools when it exists and the tools on PATH otherwise
+OSS_BIN     := $(HOME)/tools/oss-cad-suite/bin
+OSS         = $(if $(wildcard $(OSS_BIN)/$(1)),$(OSS_BIN)/$(1),$(1))
+VERILATOR   := $(call OSS,verilator)
+YOSYS       := $(call OSS,yosys)
+NEXTPNR     := $(call OSS,nextpnr-ice40)
 OBJCOPY     := $(RISCV_PREFIX)objcopy
 NM          := $(RISCV_PREFIX)nm
 
@@ -23,6 +26,16 @@ HW_SETUP    := $(HW)/sw/startup.S benchmarks/embench-hooks.c \
 .SECONDARY: $(PROGRAMS:%=$(HW_OUT)/programs/%.elf) $(PROGRAMS:%=generated/programs/%.elf)
 
 hw-baseline: $(HW)/results/baseline.csv
+
+# prints the tools a build would use next to the pinned versions in hw/README.md
+.PHONY: hw-tools
+hw-tools:
+	@echo "gcc       $$($(CC) --version | head -1)    pinned: xPack 15.2.0-1"
+	@echo "spike     $$(command -v $(SPIKE))    pinned: ~/tools/spike (f8a060b7)"
+	@echo "verilator $$($(VERILATOR) --version)    pinned: 5.053-devel"
+	@echo "yosys     $$($(YOSYS) -V | cut -c1-40)    pinned: 0.70+157"
+	@echo "nextpnr   $$(command -v $(NEXTPNR))    pinned: 0.11.1-65"
+	@echo "python    $$($(PYTHON) --version) $(PYTHON)"
 
 # clones Embench on a clean checkout
 $(EMBENCH)/support/main.c $(EMBENCH)/support/beebsc.c: | $(EMBENCH)/.git
@@ -77,7 +90,7 @@ hw-pcf: $(HW_OUT)/synth/core_top.json
 	$(NEXTPNR) --hx8k --package ct256 --json $< --pcf-allow-unconstrained \
 	  --freq $(HW_FREQ_MHZ) --seed $(HW_PCF_SEED) --threads 1 --write $(HW_OUT)/pcf/placed.json \
 	  --log $(HW_OUT)/pcf/nextpnr.log --quiet
-	python3 $(HW)/scripts/pcf.py $(HW_OUT)/pcf/placed.json $(HW_CHIPDB) ct256 $(HW)/synth/core_top.pcf
+	$(PYTHON) $(HW)/scripts/pcf.py $(HW_OUT)/pcf/placed.json $(HW_CHIPDB) ct256 $(HW)/synth/core_top.pcf
 
 hw-route: $(HW_SEEDS:%=$(HW_OUT)/route/seed%/report.json)
 
@@ -85,13 +98,13 @@ hw-route: $(HW_SEEDS:%=$(HW_OUT)/route/seed%/report.json)
 # compared with the sequential baseline -> hw/results/fastmul-probe.csv (not a baseline change)
 .PHONY: hw-fastmul-probe
 hw-fastmul-probe: $(PROGRAMS:%=$(HW_OUT)/programs/%.bin) $(HW)/results/baseline.csv
-	RISCV_PREFIX=$(RISCV_PREFIX) python3 $(HW)/scripts/fastmul_probe.py --programs $(PROGRAMS) --seeds $(HW_SEEDS) \
+	RISCV_PREFIX=$(RISCV_PREFIX) $(PYTHON) $(HW)/scripts/fastmul_probe.py --programs $(PROGRAMS) --seeds $(HW_SEEDS) \
 	  --freq $(HW_FREQ_MHZ) --max-cycles $(HW_MAX_CYCLES) --out $(HW)/results/fastmul-probe
 
 $(HW)/results/baseline.csv: $(HW)/scripts/baseline.py hw-sim hw-route \
                             $(PROGRAMS:%=generated/traces/%.jsonl) \
                             $(PROGRAMS:%=generated/programs/%.bin) $(PROGRAMS:%=$(HW_OUT)/programs/%.bin)
-	python3 $< --programs $(PROGRAMS) --seeds $(HW_SEEDS) --out $@
+	$(PYTHON) $< --programs $(PROGRAMS) --seeds $(HW_SEEDS) --out $@
 
 include $(HW)/dryrun/dryrun.mk
 include $(HW)/engine/engine.mk

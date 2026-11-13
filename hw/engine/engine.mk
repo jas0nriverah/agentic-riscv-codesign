@@ -7,7 +7,7 @@ EN          := generated/hw/engine
 # each script is a prerequisite only of the step it runs, so a report change doesn't rebuild cores
 EN_GEN      := hw/engine/units.py isaforge/rtl.py isaforge/features.py
 EN_REWRITE  := hw/engine/rewrite.py hw/engine/asmscan.py
-EN_UNITS     = python3 hw/engine/units.py --candidates $(CANDIDATES) $(if $(ALLOW_MUL),--allow-mul)
+EN_UNITS     = $(PYTHON) hw/engine/units.py --candidates $(CANDIDATES) $(if $(ALLOW_MUL),--allow-mul)
 
 .PHONY: hw-measure
 
@@ -32,18 +32,18 @@ $(EN)/asm/%/done: $(HW_SETUP) | $(EMBENCH)/.git
 
 $(EN)/finder/%.json: generated/traces/%.jsonl generated/programs/%.elf generated/candidates/%.json hw/engine/finder.py
 	mkdir -p $(dir $@)
-	python3 hw/engine/finder.py $(word 1,$^) $(word 2,$^) $(word 3,$^) $@ --prefix $(RISCV_PREFIX)
+	$(PYTHON) hw/engine/finder.py $(word 1,$^) $(word 2,$^) $(word 3,$^) $@ --prefix $(RISCV_PREFIX)
 
 # placeability pre-check: the rewriter alone, no hardware, for every candidate of every program
 .PHONY: hw-placeability
 hw-placeability: $(PROGRAMS:%=$(EN)/asm/%/done) $(PROGRAMS:%=$(EN)/finder/%.json) hw/engine/placeability.py
-	python3 hw/engine/placeability.py --prefix $(RISCV_PREFIX) --cflags "$(CFLAGS) -I $(EMBENCH)/support" \
+	$(PYTHON) hw/engine/placeability.py --prefix $(RISCV_PREFIX) --cflags "$(CFLAGS) -I $(EMBENCH)/support" \
 	  --ldflags "$(LDFLAGS)" --programs $(PROGRAMS) --out hw/engine/results/placeability.csv
 
 # measured single-candidate builds as isaforge measurement rows and pools, one pair per program
 .PHONY: hw-measurements
 hw-measurements: $(PROGRAMS:%=generated/candidates/%.json) hw/engine/measurements.py
-	python3 hw/engine/measurements.py --programs $(PROGRAMS) --out generated/hw/measurements
+	$(PYTHON) hw/engine/measurements.py --programs $(PROGRAMS) --out generated/hw/measurements
 
 # isaforge's budgeted selection policies on one program's measured pool
 #   make hw-select PROGRAM=crc32 [BUDGET=3] [AREA_CAP=150]
@@ -61,16 +61,16 @@ hw-select: hw-measurements
 EN_R := hw/engine/results
 .PHONY: hw-experiments
 hw-experiments:
-	python3 hw/engine/selection.py frequency --placeable --out $(EN_R)/frequency-placeable-top3.request.json
-	for b in 100 250 500 750; do python3 hw/engine/selection.py oracle --budget $$b --keep 3 --out $(EN_R)/oracle-lut$$b || exit 1; done
-	for b in 100 250 500 750; do python3 hw/engine/selection.py frequency-budget --budget $$b --out $(EN_R)/frequency-budget-lut$$b.request.json || exit 1; done
+	$(PYTHON) hw/engine/selection.py frequency --placeable --out $(EN_R)/frequency-placeable-top3.request.json
+	for b in 100 250 500 750; do $(PYTHON) hw/engine/selection.py oracle --budget $$b --keep 3 --out $(EN_R)/oracle-lut$$b || exit 1; done
+	for b in 100 250 500 750; do $(PYTHON) hw/engine/selection.py frequency-budget --budget $$b --out $(EN_R)/frequency-budget-lut$$b.request.json || exit 1; done
 	for r in $(EN_R)/frequency-top3.request.json $(EN_R)/frequency-placeable-top3.request.json $(EN_R)/frequency-budget-lut*.request.json $(EN_R)/oracle-lut*-set*.request.json; do \
 	  $(MAKE) --no-print-directory hw-measure CANDIDATES=$$r ALLOW_MUL=1 || exit 1; done
-	python3 hw/engine/compare.py --single-candidate-builds 60
+	$(PYTHON) hw/engine/compare.py --single-candidate-builds 60
 
 ifdef EN_B
 # the microtest list comes from the manifest, which the first sub-make creates
-EN_MICRO := $(if $(wildcard $(EN_B)/manifest.json),$(shell python3 -c "import json; print(' '.join(json.load(open('$(EN_B)/manifest.json'))['microtests']))"))
+EN_MICRO := $(if $(wildcard $(EN_B)/manifest.json),$(shell $(PYTHON) -c "import json; print(' '.join(json.load(open('$(EN_B)/manifest.json'))['microtests']))"))
 
 # keeps every file of the build: make 3.81 would otherwise delete the chain's intermediates
 EN_KEEP := $(foreach p,$(PROGRAMS),$(EN)/asm/$(p)/done $(EN_B)/sw/$(p)/sites.json \
@@ -85,7 +85,7 @@ $(EN_B)/manifest.json: $(CANDIDATES) $(EN_GEN)
 # --- software: rewrite every program's assembly with the build's formulas, in priority order
 
 $(EN_B)/sw/%/sites.json: $(EN_B)/manifest.json $(EN)/asm/%/done $(EN_REWRITE)
-	python3 hw/engine/rewrite.py --manifest $< --out $(dir $@) --prefix $(RISCV_PREFIX) \
+	$(PYTHON) hw/engine/rewrite.py --manifest $< --out $(dir $@) --prefix $(RISCV_PREFIX) \
 	  --flags "$(CFLAGS) -I $(EMBENCH)/support" $(call EN_S,$*)
 
 # marked = the original code plus labels at every site (must equal the baseline image)
@@ -137,9 +137,9 @@ $(EN_B)/route/seed%/report.json: $(EN_B)/synth/core_top.json $(HW)/synth/core_to
 	  --freq $(HW_FREQ_MHZ) --seed $* --threads 1 --report $@ --log $(dir $@)nextpnr.log --quiet
 
 $(EN_B)/critical_paths.csv: $(DR_CRIT_SCRIPTS) $(HW_SEEDS:%=$(EN_B)/route/seed%/report.json)
-	python3 $(HW)/scripts/critcone.py --selftest --netlist $(EN_B)/synth/core_top.json
+	$(PYTHON) $(HW)/scripts/critcone.py --selftest --netlist $(EN_B)/synth/core_top.json
 	rm -f $@
-	python3 $(HW)/scripts/critpath.py --core engine --netlist $(EN_B)/synth/core_top.json \
+	$(PYTHON) $(HW)/scripts/critpath.py --core engine --netlist $(EN_B)/synth/core_top.json \
 	  --routes $(EN_B)/route --seeds $(HW_SEEDS) --out $@ > /dev/null
 
 # --- every check, the reconciliation and the measurement rows
@@ -148,7 +148,7 @@ $(EN_B)/results.json: hw/engine/report.py $(HW)/results/baseline.csv $(EN_B)/cri
                       $(EN_MICRO:%=$(EN_B)/runs/micro/%.json) \
                       $(PROGRAMS:%=$(EN_B)/runs/fused/%.json) $(PROGRAMS:%=$(EN_B)/runs/stock/%.json) \
                       $(PROGRAMS:%=$(EN_B)/programs/%-marked.bin) $(PROGRAMS:%=$(EN)/finder/%.json)
-	RISCV_PREFIX=$(RISCV_PREFIX) python3 hw/engine/report.py --build $(EN_B) --programs $(PROGRAMS) \
+	RISCV_PREFIX=$(RISCV_PREFIX) $(PYTHON) hw/engine/report.py --build $(EN_B) --programs $(PROGRAMS) \
 	  --seeds $(HW_SEEDS) --out $@
 endif
 
@@ -157,4 +157,4 @@ endif
 .PHONY: hw-sweep
 hw-sweep:
 	$(if $(CLEAN),rm -rf $(EN))
-	python3 hw/engine/sweep.py --top 3 $(if $(ALLOW_MUL),--allow-mul) --jobs 8
+	$(PYTHON) hw/engine/sweep.py --top 3 $(if $(ALLOW_MUL),--allow-mul) --jobs 8

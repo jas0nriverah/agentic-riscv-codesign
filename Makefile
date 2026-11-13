@@ -1,5 +1,6 @@
 .DEFAULT_GOAL := help
-PYTHON ?= python
+# uses the environment ./start.sh creates when it exists and python3 otherwise
+PYTHON ?= $(if $(wildcard $(CURDIR)/.venv/bin/python),$(CURDIR)/.venv/bin/python,python3)
 .PHONY: help test reproduce predict figures feature-check coverage-check
 help:
 	@echo 'make reproduce  Verify saved evidence and recompute three benchmark summaries'
@@ -10,6 +11,8 @@ help:
 	@echo 'make test       Run current implementation and replay tests'
 	@echo 'make hw-baseline  Build and measure the stock PicoRV32 (optional tools)'
 	@echo 'make candidates   Extract Embench instruction candidates (optional tools)'
+	@echo 'make hw-tools     Show which compiler, simulators and FPGA tools a build would use'
+	@echo 'make hw-select PROGRAM=crc32  Run the selection policies on measured hardware candidates'
 	@echo './start.sh        Set up and run the verified local demo'
 test:
 	$(PYTHON) -m pytest -q
@@ -37,7 +40,8 @@ XPACK_BIN   := $(HOME)/tools/xpack-riscv-none-elf-gcc-15.2.0-1/bin
 # uses xPack's riscv-none-elf- from its install folder or PATH and riscv64-unknown-elf- otherwise
 RISCV_PREFIX ?= $(if $(wildcard $(XPACK_BIN)/riscv-none-elf-gcc),$(XPACK_BIN)/riscv-none-elf-,$(if $(shell command -v riscv-none-elf-gcc),riscv-none-elf-,riscv64-unknown-elf-))
 CC          := $(RISCV_PREFIX)gcc
-SPIKE       := spike
+# uses the pinned Spike build in ~/tools when it exists and the one on PATH otherwise
+SPIKE       := $(if $(wildcard $(HOME)/tools/spike/bin/spike),$(HOME)/tools/spike/bin/spike,spike)
 
 CFLAGS      := -march=rv32im -mabi=ilp32 -O2 -std=gnu17 -DCPU_MHZ=1 -DWARMUP_HEAT=1
 LDFLAGS     := -nostartfiles -T src/spike-setup/memory-layout.ld
@@ -72,13 +76,13 @@ run: all
 
 generated/traces/%.jsonl: generated/programs/%.elf src/tracing.py
 	mkdir -p generated/traces
-	$(SPIKE) $(SPIKE_FLAGS) --log-commits --log=/dev/stdout $< | python3 src/tracing.py $@
+	$(SPIKE) $(SPIKE_FLAGS) --log-commits --log=/dev/stdout $< | $(PYTHON) src/tracing.py $@
 
 trace: $(PROGRAMS:%=generated/traces/%.jsonl)
 
 generated/candidates/%.json: generated/traces/%.jsonl generated/programs/%.elf src/candidates.py
 	mkdir -p generated/candidates
-	python3 src/candidates.py $< generated/programs/$*.elf $@ --objdump $(RISCV_PREFIX)objdump
+	$(PYTHON) src/candidates.py $< generated/programs/$*.elf $@ --objdump $(RISCV_PREFIX)objdump
 
 candidates: $(PROGRAMS:%=generated/candidates/%.json)
 
