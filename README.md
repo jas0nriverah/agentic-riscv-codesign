@@ -56,6 +56,20 @@ MAPE compares each prediction with **measured LUT4 count**; it excludes six zero
 
 **Research status:** base remains the default; newer budget classifiers are not promoted. CPU measurements are a separate, provisional hardware track. [Results and limitations](results/README.md).
 
+## Full pipeline
+
+From benchmark programs to a measured custom instruction:
+
+| Step | Command | Output |
+| --- | --- | --- |
+| Build and trace the 8 Embench programs on Spike | `make trace` | `generated/traces/` |
+| Find candidate instructions | `make candidates` | `generated/candidates/` |
+| Check which sites the rewriter can fuse | `make hw-placeability` | `hw/engine/results/placeability.csv` |
+| Measure up to 3 picks on PicoRV32 | `make hw-measure CANDIDATES=<json>` | `generated/hw/engine/<id>/results.json` |
+| Predict LUT4 area for a formula | `./start.sh` | `generated/start/` |
+
+Needs xPack RISC-V GCC 15.2.0-1 and Spike; the hardware steps also need Verilator, Yosys and nextpnr-ice40 ([setup](hw/README.md)). Selection under a budget (active learning and the LLM agent) is not on main yet; see [team decisions](docs/decisions.md).
+
 ## Documentation
 
 | I want to… | Guide |
