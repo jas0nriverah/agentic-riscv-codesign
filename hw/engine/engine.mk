@@ -40,6 +40,22 @@ hw-placeability: $(PROGRAMS:%=$(EN)/asm/%/done) $(PROGRAMS:%=$(EN)/finder/%.json
 	python3 hw/engine/placeability.py --prefix $(RISCV_PREFIX) --cflags "$(CFLAGS) -I $(EMBENCH)/support" \
 	  --ldflags "$(LDFLAGS)" --programs $(PROGRAMS) --out hw/engine/results/placeability.csv
 
+# measured single-candidate builds as isaforge measurement rows and pools, one pair per program
+.PHONY: hw-measurements
+hw-measurements: $(PROGRAMS:%=generated/candidates/%.json) hw/engine/measurements.py
+	python3 hw/engine/measurements.py --programs $(PROGRAMS) --out generated/hw/measurements
+
+# isaforge's budgeted selection policies on one program's measured pool
+#   make hw-select PROGRAM=crc32 [BUDGET=3] [AREA_CAP=150]
+BUDGET ?= 3
+.PHONY: hw-select
+hw-select: hw-measurements
+	@test -n "$(PROGRAM)" || { echo "usage: make hw-select PROGRAM=<program> [BUDGET=3] [AREA_CAP=<luts>]"; exit 2; }
+	$(PYTHON) -m isaforge.cli dataset --benchmark $(PROGRAM) --candidates generated/hw/measurements/$(PROGRAM).pool.json \
+	  --measurements generated/hw/measurements/$(PROGRAM).json --output generated/hw/selection/$(PROGRAM)-dataset.json
+	$(PYTHON) -m isaforge.cli select --dataset generated/hw/selection/$(PROGRAM)-dataset.json --benchmark $(PROGRAM) \
+	  --budget $(BUDGET) $(if $(AREA_CAP),--area-cap $(AREA_CAP)) --output generated/hw/selection/$(PROGRAM)-select.json
+
 # the selection experiments (needs hw-sweep10): placement-aware frequency pick, oracle sets under
 # LUT budgets, one core each, then the comparison -> hw/engine/results/experiments.csv
 EN_R := hw/engine/results

@@ -5,7 +5,11 @@
 ```
 make hw-measure CANDIDATES=<json> [ALLOW_MUL=1]   # one core, all 8 programs -> generated/hw/engine/<id>/results.json
 make hw-sweep [CLEAN=1] [ALLOW_MUL=1]            # top 3 per program, each alone -> hw/engine/results/sweep-top3.csv
+make hw-measurements                             # measured single-candidate builds -> generated/hw/measurements/<program>.json + .pool.json
+make hw-select PROGRAM=<p> [BUDGET=3] [AREA_CAP=<luts>]   # isaforge selection policies on that pool -> generated/hw/selection/
 ```
+
+`hw-measurements` turns every committed single-candidate build into the measurement rows `isaforge.dataset` reads: the same `candidate_id` and timing columns, `measurement_source: "hardware"`, and `area` = the core's LUT4 increase over the stock core. `hw-select` runs isaforge's frequency, merit, random and active-learning policies and the oracle on that pool, with the clock-aware speedup.
 
 `CANDIDATES` is a JSON list of 1 to 3 entries like `{"formula": "add(in0,slli(in1,2))"}`, with optional `size` and `benchmark`. List order is the funct3 slot order and the rewrite priority. A formula containing `mul`, `mulh`, `mulhu` or `mulhsu` is refused unless `ALLOW_MUL=1`: a combinational multiplier is expensive on iCE40 (about 650–700 LUT4 for a 32-bit multiply by a constant). The build id is a hash of the ordered formula list, so the same request always reuses the same build.
 
