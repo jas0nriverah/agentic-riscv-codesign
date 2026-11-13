@@ -54,7 +54,7 @@ Same **192 synthetic test circuits**, same **1,665 training circuits**, same mea
 
 MAPE compares each prediction with **measured LUT4 count**; it excludes six zero-area circuits, which remain in MAE. The MasterRTL row is our FPGA adaptation, not the paper's ASIC result. [Benchmark definitions](docs/benchmarks.md).
 
-**Research status:** base remains the default; newer budget classifiers are not promoted. CPU measurements are a separate, provisional hardware track. [Results and limitations](results/README.md).
+**Research status:** base remains the default; newer budget classifiers are not promoted. CPU measurements come from the provisional hardware track and feed the selection policies through `make hw-select`. [Results and limitations](results/README.md).
 
 ## Full pipeline
 
@@ -66,9 +66,10 @@ From benchmark programs to a measured custom instruction:
 | Find candidate instructions | `make candidates` | `generated/candidates/` |
 | Check which sites the rewriter can fuse | `make hw-placeability` | `hw/engine/results/placeability.csv` |
 | Measure up to 3 picks on PicoRV32 | `make hw-measure CANDIDATES=<json>` | `generated/hw/engine/<id>/results.json` |
+| Compare selection policies on the measured picks | `make hw-select PROGRAM=crc32` | `generated/hw/selection/` |
 | Predict LUT4 area for a formula | `./start.sh` | `generated/start/` |
 
-Needs xPack RISC-V GCC 15.2.0-1 and Spike; the hardware steps also need Verilator, Yosys and nextpnr-ice40 ([setup](hw/README.md)). Selection under a budget (active learning and the LLM agent) is not on main yet; see [team decisions](docs/decisions.md).
+Needs xPack RISC-V GCC 15.2.0-1 and Spike; the hardware steps also need Verilator, Yosys and nextpnr-ice40 ([setup](hw/README.md#tools)). `make hw-tools` shows which versions a build would use. Every step uses the `.venv` from `./start.sh`. The LLM agent is not on main yet; see [team decisions](docs/decisions.md).
 
 ## Documentation
 

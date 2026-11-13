@@ -1,5 +1,7 @@
 # Measured PicoRV32 custom instructions
 
+> **Earlier experiment.** This is the first RV32I PicoRV32 run: no multiplier, 64 KiB external memory, funct7=1, two hand-picked CRC32 formulas, and cycle ratios that assume equal clocks. The shared platform is now [hw/](../hw/README.md): RV32IM PicoRV32, main's Embench build, funct7=2, and speedup with the routed clock. Its measurements load into isaforge's selection with `make hw-select`.
+
 This page documents the core with an external memory model. The later [closed-memory SoC experiment](https://github.com/jas0nriverah/agentic-riscv-codesign/blob/b64716a2b94b332fdbced677869620bb949c073d/docs/soc-integration.md) and [matched SoC routing](https://github.com/jas0nriverah/agentic-riscv-codesign/blob/b64716a2b94b332fdbced677869620bb949c073d/docs/soc-routing.md) include on-chip RAM; [current results](https://github.com/jas0nriverah/agentic-riscv-codesign/blob/b64716a2b94b332fdbced677869620bb949c073d/docs/results.md) keeps their cycle and resource counts separate.
 
 ISAForge now executes two extracted formulas as real instructions on the
