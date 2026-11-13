@@ -115,8 +115,10 @@ def check(block, members, inputs, root):
     if reasons:
         return None, reasons
 
-    # at the root, like the finder assumes: no line (member or not) may change an input before it
-    if all(not any(reg in block[k].writes() for k in range((w + 1) if w is not None else 0, root))
+    # at the root, like the finder assumes: no other line may change an input before it
+    # members are deleted on fusion so their writes do not count
+    if all(not any(k not in members and reg in block[k].writes()
+                   for k in range((w + 1) if w is not None else 0, root))
            for reg, w in inputs.values()):
         return root, []
     # at the first member: every input is ready there and nothing else touches the result register
@@ -125,7 +127,7 @@ def check(block, members, inputs, root):
             not any(k not in members and (out in block[k].reads() or out in block[k].writes())
                     for k in range(first + 1, root)):
         return first, []
-    return None, ["no legal position: a member overwrites an input before the root, and the result "
+    return None, ["no legal position: another line overwrites an input before the root, and the result "
                   "register is used between the first member and the root"]
 
 

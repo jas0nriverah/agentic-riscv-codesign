@@ -114,7 +114,7 @@ A build takes about 50 s at `-j8` after `make hw-baseline`. The clean sweep (21 
 | wikisort | 3 | `or(srli(in0,29),slli(in1,3))` | 12,908 | 0 | 0 | — | +50 | 58.29 [55.79–63.16] | 0/10 | 0.9482 | 1.0 |
 
 **Where the instret saving is smaller than the finder's `saved`.** Every gap is explained in the CSV's `gap_reasons`:
-- **crc32 #1 and #2 (`mul`): no legal position for the one site.** `rand_beebs` loads 12345 into `a5` between the members, and the `mul` overwrites `in0` (`a0`). The finder counts the site because its rule ignores writes by members. Fusing it would need instructions reordered.
+- **crc32 #1 and #2 (`mul`): no legal position for the one site.** `rand_beebs` loads 12345 into `a5` between the members, and the `mul` overwrites `in0` (`a0`). The finder counts the site because its rule ignores writes by members. *Fixed 2026-11-13:* members are deleted on fusion, so the rewriter's root rule now ignores their writes too, and this site fuses at the root. The table above is from before the fix.
 - **wikisort #2 and #3:** every site is in libgcc soft-float (`__divdf3`, `__muldf3`, `__adddf3`), which isn't compiled from source here.
 - **matmult-int:** its only candidate is an address constant the linker fills in, and that value moves when fused code shrinks.
 
@@ -159,7 +159,7 @@ A build takes about 50 s at `-j8` after `make hw-baseline`. The clean sweep (21 
 
 **Reading it:**
 - **The rank-2 pick fuses nothing anywhere.**
-  - Its crc32 site (696,320) and its wikisort site (8,000) both have no legal position: `rand_beebs` loads 12345 between the members, and the `mul` overwrites `in0`.
+  - Its crc32 site (696,320) and its wikisort site (8,000) both have no legal position: `rand_beebs` loads 12345 between the members, and the `mul` overwrites `in0`. Both fuse since the 2026-11-13 root-rule fix.
   - Rank 5 also gives up 1,836 instructions in wikisort, because that site is in libm's `__ieee754_sqrt`.
   - So the core carries a ~650-LUT multiplier that never executes, and that multiplier is the critical path in half the seeds.
 - **The slower clock is charged to every program.** It costs 7.1% on all of them, so the 4 programs with no fused sites (or 475 instructions) come out at 0.929. Of the programs that do gain cycles, only aha-mont64 and nettle-aes stay above 1.
@@ -172,7 +172,7 @@ The placeability pre-check (`make hw-placeability`), the top-10 placeable sweep 
 
 ## Known limits
 
-- **One schedule only.** Sites that would need instructions reordered aren't fused. Example: crc32's `mul` candidates, where `rand_beebs` loads the constant 12345 between the members.
+- **One schedule only.** Sites that would need instructions reordered aren't fused. Since the root-rule fix (2026-11-13) no site in the 8 programs needs it; the remaining gaps are library code and linker-filled immediates.
 - **Library code isn't rewritten:** `libgcc` soft-float and `libm` are precompiled.
 - **Liveness is proven only inside a block,** like the finder.
 - **LUT counts carry about ±2 of synthesis noise:** the same unit logic gave 2,479 here and 2,481 in the dry run, with only names differing.

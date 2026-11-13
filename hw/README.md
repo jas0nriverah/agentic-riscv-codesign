@@ -124,7 +124,7 @@ The rank-1 candidate of each program:
 | nettle-sha256 | `xor(add(srli(in0,2),slli(in0,30)),in1)` | 182,400 | 1,216,000 | 6.7 | +79 | 59.44 | 1.0285 | 1.0638 |
 | wikisort | `addi(addi(in0,-16),16)` | 19,793 | 19,793 | 1.0 | +51 | 60.43 | 0.9857 | 1.0029 |
 
-- **Every shortfall against the finder's `saved` is explained.** crc32's two `mul` candidates have a site with no legal placement: `rand_beebs` loads a constant between the chain's members and the `mul` overwrites an input, so fusing needs reordering, which the rewriter doesn't do. matmult-int's only candidate is an address constant the linker fills in. wikisort's #2 and #3 sit only in libgcc soft-float code, which isn't compiled from source.
+- **Every shortfall against the finder's `saved` is explained.** crc32's two `mul` candidates have a site with no legal placement: `rand_beebs` loads a constant between the chain's members and the `mul` overwrites an input, and the rewriter refused it (fixed 2026-11-13: members are deleted on fusion, so their writes no longer block the root; see [engine/README.md](engine/README.md#known-limits)). matmult-int's only candidate is an address constant the linker fills in. wikisort's #2 and #3 sit only in libgcc soft-float code, which isn't compiled from source.
 - **Cycles saved per instruction saved runs from 1.0 to 12.0.** Shifts by 31 are slow on this core, so aha-mont64's candidates save 8.5 to 12 cycles per instruction removed. wikisort #1 replaces two 3-cycle `addi`s with one 5-cycle instruction and saves 1.
 - **The unit was never on the critical arc, yet 15 of the 21 cores route slower than the baseline** (medians 57.8 to 64.3 MHz). Under the period rule that costs up to 6.0%, and 8 of the 22 rows end below 1.0.
 - **Each fused instruction takes 5 cycles against 3 for a native ALU op:** 2 cycles of PCPI overhead.
@@ -150,6 +150,8 @@ The rank-2 pick fuses nothing anywhere (its sites have no legal placement) yet c
 ### Placeability pre-check and top-10 sweep (2026-10-20)
 
 **Pre-check** (`make hw-placeability` → [hw/engine/results/placeability.csv](engine/results/placeability.csv)): the rewriter alone, no hardware, on all 348 candidates of the 8 programs, each as if alone on a core. Placeable (the rewriter can fuse at least one counted site): aha-mont64 18 of 20, crc32 14 of 17, edn 17 of 24, huffbench 16 of 20, matmult-int 0 of 1, nettle-aes 47 of 52, nettle-sha256 57 of 67, wikisort 44 of 147. Every gap is explained; the common reasons are sites in libgcc soft-float (`__muldf3`, `__adddf3`, `__divdf3`, `__subdf3`), no legal position, and linker-filled address constants. The pre-check agrees with all 22 measured top-3 rows exactly.
+
+*Rerun 2026-11-13 after the root-rule fix:* aha-mont64 20 of 20, crc32 16 of 17, edn 21 of 24, huffbench 16 of 20, matmult-int 0 of 1, nettle-aes 47 of 52, nettle-sha256 59 of 67, wikisort 46 of 147. No site has "no legal position" anymore. The CSV is the rerun; the sweep and selection experiments below were picked from the 2026-10-20 list and have not been rerun.
 
 **Sweep** (`make hw-sweep10 ALLOW_MUL=1` → [hw/engine/results/sweep-top10-placeable.csv](engine/results/sweep-top10-placeable.csv)): each program's top 10 placeable candidates by finder `saved`, each measured alone: 70 rows from 60 cores, all clean. Rank agreement between finder `saved` and measured cycles saved ([rankcheck-top10.csv](engine/results/rankcheck-top10.csv)):
 
@@ -272,7 +274,7 @@ Each of these is a working choice made to get measurements flowing, not a team d
 
 ## Limitations
 
-- **One schedule only.** Sites that need instructions reordered aren't fused; crc32's `mul` candidates are the standing example.
+- **One schedule only.** Sites that need instructions reordered aren't fused. Since the 2026-11-13 root-rule fix no site in the 8 programs needs it.
 - **Library code isn't rewritten.** libgcc soft-float and libm are precompiled, so their sites count toward `saved` but can't be fused.
 - **Liveness is proven inside a basic block only**, like the finder.
 - **The fused programs can't run on Spike**, so their instret is checked against site arithmetic, not a trace.
