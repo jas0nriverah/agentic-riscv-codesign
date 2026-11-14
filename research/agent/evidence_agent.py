@@ -7,7 +7,7 @@ from proposal_context import packet
 from review_proposal import CUTOFF as LEGACY_CUTOFF
 from fused_retrieval import FusedIndex
 
-CANDIDATES={'carry','packed_expansion','width','size','topology','raw'}
+CANDIDATES={'arithmetic_coverage','carry','packed_expansion','width','size','topology','raw'}
 
 def answer(question,candidate,*,depth=40,limit=6):
     if candidate not in CANDIDATES: raise ValueError('Explicit known candidate identity required')

@@ -768,3 +768,10 @@ All 5,696 sampled RTL checks passed, and packed counts match their logs. Two fix
 ### Arithmetic composition transfer
 
 [Changed-composition validation](arithmetic-transfer/README.md): fresh MAE 8.719→5.388 and cap128 false acceptances 2→1, but shifted-add/add subgroup MAE 1.511→3.489. The reusable archive-backed audit rejects the candidate under the prespecified subgroup gate. No promotion; 5,696 sampled RTL checks passed.
+
+
+### Arithmetic evidence-agent review
+
+`evidence_agent.py --candidate arithmetic_coverage` now binds its decision to a pinned review of both arithmetic panels. It recomputes all errors and budget endpoints, verifies freeze/training identities, and rejects global replacement for changed-composition subgroup and overprediction regressions. The bounded analysis runner also exposes `review_arithmetic`; it performs no fitting or synthesis. Six review, context-boundary and runner checks pass.
+
+[Live agent check](arithmetic-agent-check.json) correctly rejects promotion and disables execution, but its six retrieved context passages miss the latest arithmetic experiment section. This is a retained retrieval failure, not evidence of successful topic retrieval. The next retrieval improvement should bind explicit candidate identity to its experiment sources while preserving broad contextual search and measuring relevance separately from decision correctness.

@@ -12,7 +12,7 @@ import time
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
-ACTIONS={'packed_correction':'packed_correction.py','review_packed':'review_packed.py','review_carry':'review_carry.py','budget_risk':'budget_risk.py'}
+ACTIONS={'review_arithmetic':'review_arithmetic.py','packed_correction':'packed_correction.py','review_packed':'review_packed.py','review_carry':'review_carry.py','budget_risk':'budget_risk.py'}
 
 def digest(data): return sha256(data).hexdigest()
 
