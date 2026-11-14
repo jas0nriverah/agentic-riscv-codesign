@@ -851,3 +851,8 @@ On the consumed eight-query caveat test, [the replay](report-expansion-results.j
 ### Historical shift labels reproduce exactly
 
 [Four-example label replay](shift-label-replay/README.md) reproduces 163/163/160/161 packed cells exactly. The missed modulo4 circuit genuinely has more mapped logic (176 versus 158–160 LUT4), supporting a coverage investigation rather than a global label correction. Four target measurements and 1,424 sampled RTL checks; no model fits or claimed accuracy gain.
+
+
+### Full offset map identifies a missing high-cost class
+
+[Measured shift-offset map and figure](shift-offset-map/README.md): all four residues congruent to4 modulo8 pack to179 cells; most others pack to160–163. Existing same-shape training examples miss that class. All32 selected feature vectors are distinct, so a feature collision does not explain the error. Thirty-two measurements, 11,392 sampled RTL checks and zero model fits; all classes are now development data.
