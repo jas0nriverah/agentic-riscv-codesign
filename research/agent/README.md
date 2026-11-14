@@ -702,3 +702,18 @@ A local archive search recovered retained synthesis artifacts for all 1,665 orig
 The 4,995 files—metrics, mapped netlists and source RTL for every fitting row—are now in a 38.5 MB compressed archive with row-order identity and per-member SHA256 hashes. Every archived member was reread and verified. The model's original feature matrix can therefore be paired with newly packed labels for the same 1,665 fitting rows, instead of relying only on the narrower 272/288-circuit packed training set. This removes an avoidable training-population mismatch from the next model comparison.
 
 No target synthesis, packing or model fit was launched in this recovery. Existing evaluation labels were not added to the original fitting population. [Recovery manifest](recovered-training/manifest.json), [retained evidence](recovered-training/evidence.zip), [recovery script](recover_training_netlists.py). The recovery script needs local historical generated artifacts; downstream experiments can use the committed archive directly and verify its hashes.
+
+### Full original training population for packed-cell prediction
+
+Pack all 1,665 recovered original fitting netlists with the unchanged HX8K/CT256 configuration and train one fixed 300-tree forest using the original 217 aligned features. Each packed count matches its utilization log. No new synthesis is required. Exact test-formula overlap with the original fitting population is checked and absent for the scored panels. All evaluations below reuse consumed panels and are retrospective.
+
+| Panel | 272-row packed MAE | Full 1,665-row packed MAE |
+| --- | ---: | ---: |
+| QOI, 51 circuits | 7.2639 | 1.6690 |
+| Initial packed validation, 16 | 14.9190 | 12.4327 |
+| Parameter follow-up, 16 | 14.0587 | 12.4663 |
+| Changed compositions, 16 | 7.0694 | 15.9444 |
+
+The broader fitting population strongly improves QOI average accuracy but is not a global improvement. QOI cap32 false accepts fall from three to zero, while cap64 false accepts rise from five to six and worst underprediction rises from 21.83 to 31.72 cells. On changed compositions, the full model introduces three cap64 false rejections and four cap128 false acceptances, although it repairs the original packed model's one cap64 false acceptance. Worst underprediction rises from 8.55 to 33.38 cells. On each of the two related parameter panels it removes four false rejections but worsens underprediction tails.
+
+The training sets are different populations, not nested additions: the 272-row comparator contains targeted historical training plus comparison coverage, while the full model uses the original LUT fitting population. This ablation establishes the value and limits of recovering that population, not a causal claim that adding rows alone caused each effect. No model is promoted. All packed labels and netlists remain available for a future controlled union or coverage experiment. [Predictions and training targets](full-packed/outcome.json), [subgroup errors](full-packed/subgroup-errors.json), [packing evidence](full-packed/evidence.zip), [replay script](full_packed.py). Compute used 1,665 single-worker pack-only jobs and one model fit, with no place-and-route or timing claim.
