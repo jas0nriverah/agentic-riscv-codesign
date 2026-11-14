@@ -30,7 +30,7 @@ def prepare():
     trial.save('plan.json',dict(train=prior['train'],test=forms,scope='Four templates, 16 exact-new formulas; 3 fixed fits, 16 target syntheses and pack jobs, one worker'))
     with (trial.OUT/'train.json').open('xb') as f: f.write((HERE/'carry-coverage/train.json').read_bytes())
 
-def freeze():
+def freeze(*, expanded=False):
     trial.freeze(comparison_route=True)
     f=json.loads((trial.OUT/'freeze.json').read_text()); xs={}
     for source in json.loads(blob('research/agent/carry-baseline.json'))['sources']:
@@ -43,7 +43,21 @@ def freeze():
     model=ExtraTreesRegressor(**trial.predict.runtime.FIXED_PARAMETERS).fit(np.array([xs[r['formula']] for r in labels])[:,idx],[r['packed_logic_cells'] for r in labels])
     qx,_=extractor.matrix([dict(formula=s) for s in f['formulas']],workers=1)
     direct=model.predict(qx[:,idx]); reference=np.maximum(f['lut_predictions'],f['predictions']['routed'])
-    trial.save('packed-freeze.json',dict(formulas=f['formulas'],predictions=dict(reference=reference.tolist(),direct=direct.tolist(),average=((reference+direct)/2).tolist()),carry_freeze_sha256=sha256((trial.OUT/'freeze.json').read_bytes()).hexdigest()))
+    predictions=dict(reference=reference.tolist(),direct=direct.tolist(),average=((reference+direct)/2).tolist())
+    expansion=None
+    if expanded:
+        prior=HERE/'packed-validation'
+        oldforms=json.loads((prior/'packed-freeze.json').read_text())['formulas']
+        oldlabels=json.loads((prior/'outcome.json').read_text())['packed_labels']
+        assert not set(oldforms)&set(f['formulas'])
+        assert not set(oldforms)&{r['formula'] for r in labels}
+        ex,_=extractor.matrix([dict(formula=s) for s in oldforms],workers=1)
+        matrix=np.vstack([np.array([xs[r['formula']] for r in labels])[:,idx],ex[:,idx]])
+        augmented=ExtraTreesRegressor(**trial.predict.runtime.FIXED_PARAMETERS).fit(matrix,[r['packed_logic_cells'] for r in labels]+oldlabels)
+        pred=augmented.predict(qx[:,idx])
+        predictions.update(expanded_direct=pred.tolist(),expanded_average=((reference+pred)/2).tolist())
+        expansion=dict(formulas=oldforms,labels=oldlabels,role='Consumed former validation labels now used for development training',source='research/agent/packed-validation/outcome.json',source_sha256=sha256((prior/'outcome.json').read_bytes()).hexdigest())
+    trial.save('packed-freeze.json',dict(formulas=f['formulas'],predictions=predictions,expansion=expansion,carry_freeze_sha256=sha256((trial.OUT/'freeze.json').read_bytes()).hexdigest()))
 
 def measure():
     raw=(trial.OUT/'packed-freeze.json').read_bytes(); f=json.loads(raw)
