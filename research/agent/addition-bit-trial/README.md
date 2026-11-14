@@ -1,6 +1,6 @@
 # Constant-bit residual ablation: rejected
 
-Adding RV32 immediate-bit and shift descriptors did not improve the model reliably. The boundary panel acquires a cap64 false acceptance (0→1), while xxHash and LZ4 accuracy worsen. The existing predictor remains unchanged.
+Adding RV32 immediate-bit and shift descriptors did not improve the model reliably. The boundary panel acquires two cap64 false acceptances (0→2), while xxHash and LZ4 accuracy worsen. The existing predictor remains unchanged.
 
 | Consumed panel | Existing MAE | Augmented MAE |
 |---|---:|---:|
