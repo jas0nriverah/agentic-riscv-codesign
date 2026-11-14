@@ -1,0 +1,33 @@
+{
+  "formulas": [
+    "sll(xor(in0,in1),addi(in1,1028))",
+    "sll(xor(in0,in1),addi(in1,1036))",
+    "sll(xor(in0,in1),addi(in1,1044))",
+    "sll(xor(in0,in1),addi(in1,1052))",
+    "sll(add(in0,in1),addi(in1,1028))",
+    "sll(add(in0,in1),addi(in1,1036))",
+    "sll(add(in0,in1),addi(in1,1044))",
+    "sll(add(in0,in1),addi(in1,1052))",
+    "srl(in0,addi(in1,1028))",
+    "srl(in0,addi(in1,1036))",
+    "srl(in0,addi(in1,1044))",
+    "srl(in0,addi(in1,1052))",
+    "sra(in0,addi(in1,1028))",
+    "sra(in0,addi(in1,1036))",
+    "sra(in0,addi(in1,1044))",
+    "sra(in0,addi(in1,1052))"
+  ],
+  "scope": "Four changed operand/direction groups; exclude known direct-shift addi-count modulo32 equivalents, not general semantic equivalence",
+  "fits": 2,
+  "workers": 1,
+  "target_measurements": 16,
+  "normalized_history_size": 12586,
+  "training_source": "research/agent/shift-offset-map",
+  "exclude_fitted_residues": [
+    2,
+    21,
+    24,
+    31
+  ],
+  "gate": "Require all fresh subgroup MAEs and cap error counts no worse than control; audit consumed panels separately"
+}
