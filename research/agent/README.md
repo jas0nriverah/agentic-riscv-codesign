@@ -565,3 +565,19 @@ The equal-average rule was frozen before measuring 16 exact-new formulas across 
 Equal averaging improves overall MAE by 28.19% and removes the reference's observed budget mistake, but fails subgroup preservation. Add-with-arithmetic-shift MAE rises from 1.9208 to 12.1817 cells, and immediate-mask MAE rises from 2.0333 to 6.0521. Comparison OR and shifted arithmetic improve. The direct forest exhibits larger overprediction on the low-resource groups. These failures are retained and prevent promotion under the current subgroup criterion.
 
 All 5,696 sampled RTL comparisons passed. Packed counts independently match the nextpnr utilization logs. Compute used three fixed single-thread fits, 16 target syntheses and 16 packing jobs, with one feature worker. The panel is intentionally constructed synthetic evidence, with some related arithmetic templates from prior work. It does not establish independent application performance or statistical risk certification. [Frozen paired predictions](packed-validation/packed-freeze.json), [measured results](packed-validation/outcome.json), [artifact hashes](packed-validation/manifest.json), [synthesis evidence](packed-validation/test-evidence.zip), [packing evidence](packed-validation/packing-evidence.zip). The deployed model remains unchanged.
+
+### Added packed training coverage fixes the studied template errors
+
+The previous 16-circuit packed validation batch is explicitly consumed as development training, increasing the packed-model fit from 272 to 288 circuits. Its historical evidence remains unchanged. Before new measurements, freeze the original and expanded direct forests and both equal-average variants on the next 16 exact-new formulas from the same four templates. The test strings are disjoint from the added training strings. This is within-template parameter transfer, not new application or structural-family validation.
+
+| Estimator | Packed-cell MAE | Worst underestimate | Worst overestimate |
+| --- | ---: | ---: | ---: |
+| LUT/carry reference | 10.2021 | 25.8367 | 2.0400 |
+| Original packed forest | 14.0587 | 4.2133 | 23.9833 |
+| Original equal average | 6.9721 | 7.9183 | 11.1167 |
+| Expanded packed forest | 0.0896 | 0.0633 | 0.3667 |
+| Expanded equal average | 5.0658 | 12.8867 | 1.0200 |
+
+The expanded direct model improves all four template means relative to the reference, to 0.0342, 0.0358, 0.2883 and 0 cells. It has zero false acceptances or rejections at caps32/64/128. All other arms also have zero errors except the original direct forest's four cap128 false rejections. Thus this panel demonstrates accuracy recovery without new budget errors, but offers little boundary-risk discrimination. Closely related constants can have identical packed costs, limiting what near-zero error establishes.
+
+All 5,696 sampled RTL comparisons passed and packed counts match utilization logs. Four fits, 16 syntheses and 16 packing jobs completed with one worker. The expansion-plan's four-fit bound supersedes the generic three-fit description inherited in plan.json. No model is promoted. A subsequent test must change circuit composition and include application-derived cases before generalizing the coverage gain. [Frozen predictions and consumed-training provenance](packed-expansion/packed-freeze.json), [results](packed-expansion/outcome.json), [hashes](packed-expansion/manifest.json), [synthesis evidence](packed-expansion/test-evidence.zip), [packing evidence](packed-expansion/packing-evidence.zip).
