@@ -1,0 +1,201 @@
+{
+  "revision": "40020dfe74752c27805a24124431cc149e5f8d1c",
+  "source": "research/agent/acquisition-sensitivity.json",
+  "tasks": [
+    {
+      "question": "For cap32, choose diversity or uniform random acquisition to minimize mean false acceptances across the three random acquisition draws on the recorded folds.",
+      "cap": 32,
+      "context": {
+        "none": [],
+        "lexical": [
+          {
+            "path": "research/agent/README.md",
+            "line": 232,
+            "heading": "Random-seed sensitivity and individual budget decisions",
+            "text": "Compared with the three random draws, diversity fixed/introduced 33/18, 35/15 and 28/30 circuit-budget mistakes respectively. At cap128, diversity made exactly the same decisions as the original random draw but introduced six false accepts versus the last draw. At cap64, diversity lowered both error counts versus every tested draw. These contrasts motivate checking the identities of newly harmed circuits at each budget before adopting an acquisition policy. The recorded event list contains the original formula, measurement, cap, both predictions and error direction. [Replay and case records](acquisition-sensitivity.json)",
+            "revision": "40020dfe74752c27805a24124431cc149e5f8d1c",
+            "score": 0.19613556419087988
+          },
+          {
+            "path": "research/agent/README.md",
+            "line": 226,
+            "heading": "Diversity within uncertain acquisition batches",
+            "text": "The diverse batches lowered group-macro MAE from 11.097 for disagreement alone to 10.940 LUT4. Random acquisition scored 10.909. Diversity beat random in three of five rotations, while its aggregate MAPE and worst underestimate were higher. Against random, cap32 false accepts/rejects changed from 22/108 to 20/107, cap64 from 26/46 to 24/36 and cap128 stayed 13/6. These are aggregate counts. They do not establish casewise preservation. This is a retrospective equal-label comparison with a single random draw per fold. Replay with `.venv/bin/python research/agent/acquisition_trial.py --diversity`. [Selected indices and metrics](diverse-trial.json)",
+            "revision": "40020dfe74752c27805a24124431cc149e5f8d1c",
+            "score": 0.17096154519152873
+          },
+          {
+            "path": "research/agent/README.md",
+            "line": 212,
+            "heading": "Equal-label active acquisition",
+            "text": "The preceding disagreement diagnostic motivated a retrospective active-learning trial. Rotate the five archived group-disjoint folds through test and acquisition roles. In each rotation use three folds for initial training, one as an acquisition pool, and the remaining fold for evaluation. The two acquisition arms reveal 16 archived labels per rotation using a fixed seeded random sample or the 16 greatest initial tree standard deviations. Each arm refits the original 217-feature forest. Evaluation covers all 1,665 rows once across the rotating test folds. Selection uses no pool labels. This is an equal-label comparison with one random draw per fold. Synthesis cost per acquired circuit is unknown.",
+            "revision": "40020dfe74752c27805a24124431cc149e5f8d1c",
+            "score": 0.12725257501951132
+          }
+        ],
+        "hybrid": [
+          {
+            "path": "research/agent/README.md",
+            "line": 232,
+            "heading": "Random-seed sensitivity and individual budget decisions",
+            "text": "Compared with the three random draws, diversity fixed/introduced 33/18, 35/15 and 28/30 circuit-budget mistakes respectively. At cap128, diversity made exactly the same decisions as the original random draw but introduced six false accepts versus the last draw. At cap64, diversity lowered both error counts versus every tested draw. These contrasts motivate checking the identities of newly harmed circuits at each budget before adopting an acquisition policy. The recorded event list contains the original formula, measurement, cap, both predictions and error direction. [Replay and case records](acquisition-sensitivity.json)",
+            "revision": "40020dfe74752c27805a24124431cc149e5f8d1c",
+            "score": 0.5394157206383068
+          },
+          {
+            "path": "research/agent/README.md",
+            "line": 226,
+            "heading": "Diversity within uncertain acquisition batches",
+            "text": "The diverse batches lowered group-macro MAE from 11.097 for disagreement alone to 10.940 LUT4. Random acquisition scored 10.909. Diversity beat random in three of five rotations, while its aggregate MAPE and worst underestimate were higher. Against random, cap32 false accepts/rejects changed from 22/108 to 20/107, cap64 from 26/46 to 24/36 and cap128 stayed 13/6. These are aggregate counts. They do not establish casewise preservation. This is a retrospective equal-label comparison with a single random draw per fold. Replay with `.venv/bin/python research/agent/acquisition_trial.py --diversity`. [Selected indices and metrics](diverse-trial.json)",
+            "revision": "40020dfe74752c27805a24124431cc149e5f8d1c",
+            "score": 0.4985749458953751
+          },
+          {
+            "path": "research/agent/README.md",
+            "line": 220,
+            "heading": "Equal-label active acquisition",
+            "text": "Disagreement beat random on group-average MAE in two of five rotations. At cap64 its false accepts/rejects were 22/38 versus random's 26/46. At cap32 they were 24/110 versus 22/108. The results do not support adopting the disagreement-only policy. The run used 15 single-thread forest fits and archived labels. [Reproducible acquisition choices and fold outcomes](acquisition-trial.json)",
+            "revision": "40020dfe74752c27805a24124431cc149e5f8d1c",
+            "score": 0.4934166494111759
+          }
+        ]
+      },
+      "counts": {
+        "diverse": 20,
+        "random": 22,
+        "seed1416": 22,
+        "seed2416": 17
+      }
+    },
+    {
+      "question": "For cap64, choose diversity or uniform random acquisition to minimize mean false acceptances across the three random acquisition draws on the recorded folds.",
+      "cap": 64,
+      "context": {
+        "none": [],
+        "lexical": [
+          {
+            "path": "research/agent/README.md",
+            "line": 232,
+            "heading": "Random-seed sensitivity and individual budget decisions",
+            "text": "Compared with the three random draws, diversity fixed/introduced 33/18, 35/15 and 28/30 circuit-budget mistakes respectively. At cap128, diversity made exactly the same decisions as the original random draw but introduced six false accepts versus the last draw. At cap64, diversity lowered both error counts versus every tested draw. These contrasts motivate checking the identities of newly harmed circuits at each budget before adopting an acquisition policy. The recorded event list contains the original formula, measurement, cap, both predictions and error direction. [Replay and case records](acquisition-sensitivity.json)",
+            "revision": "40020dfe74752c27805a24124431cc149e5f8d1c",
+            "score": 0.21024610067839195
+          },
+          {
+            "path": "research/agent/README.md",
+            "line": 226,
+            "heading": "Diversity within uncertain acquisition batches",
+            "text": "The diverse batches lowered group-macro MAE from 11.097 for disagreement alone to 10.940 LUT4. Random acquisition scored 10.909. Diversity beat random in three of five rotations, while its aggregate MAPE and worst underestimate were higher. Against random, cap32 false accepts/rejects changed from 22/108 to 20/107, cap64 from 26/46 to 24/36 and cap128 stayed 13/6. These are aggregate counts. They do not establish casewise preservation. This is a retrospective equal-label comparison with a single random draw per fold. Replay with `.venv/bin/python research/agent/acquisition_trial.py --diversity`. [Selected indices and metrics](diverse-trial.json)",
+            "revision": "40020dfe74752c27805a24124431cc149e5f8d1c",
+            "score": 0.17229602972834293
+          },
+          {
+            "path": "research/agent/README.md",
+            "line": 212,
+            "heading": "Equal-label active acquisition",
+            "text": "The preceding disagreement diagnostic motivated a retrospective active-learning trial. Rotate the five archived group-disjoint folds through test and acquisition roles. In each rotation use three folds for initial training, one as an acquisition pool, and the remaining fold for evaluation. The two acquisition arms reveal 16 archived labels per rotation using a fixed seeded random sample or the 16 greatest initial tree standard deviations. Each arm refits the original 217-feature forest. Evaluation covers all 1,665 rows once across the rotating test folds. Selection uses no pool labels. This is an equal-label comparison with one random draw per fold. Synthesis cost per acquired circuit is unknown.",
+            "revision": "40020dfe74752c27805a24124431cc149e5f8d1c",
+            "score": 0.12691404831801217
+          }
+        ],
+        "hybrid": [
+          {
+            "path": "research/agent/README.md",
+            "line": 232,
+            "heading": "Random-seed sensitivity and individual budget decisions",
+            "text": "Compared with the three random draws, diversity fixed/introduced 33/18, 35/15 and 28/30 circuit-budget mistakes respectively. At cap128, diversity made exactly the same decisions as the original random draw but introduced six false accepts versus the last draw. At cap64, diversity lowered both error counts versus every tested draw. These contrasts motivate checking the identities of newly harmed circuits at each budget before adopting an acquisition policy. The recorded event list contains the original formula, measurement, cap, both predictions and error direction. [Replay and case records](acquisition-sensitivity.json)",
+            "revision": "40020dfe74752c27805a24124431cc149e5f8d1c",
+            "score": 0.5506258481829676
+          },
+          {
+            "path": "research/agent/README.md",
+            "line": 226,
+            "heading": "Diversity within uncertain acquisition batches",
+            "text": "The diverse batches lowered group-macro MAE from 11.097 for disagreement alone to 10.940 LUT4. Random acquisition scored 10.909. Diversity beat random in three of five rotations, while its aggregate MAPE and worst underestimate were higher. Against random, cap32 false accepts/rejects changed from 22/108 to 20/107, cap64 from 26/46 to 24/36 and cap128 stayed 13/6. These are aggregate counts. They do not establish casewise preservation. This is a retrospective equal-label comparison with a single random draw per fold. Replay with `.venv/bin/python research/agent/acquisition_trial.py --diversity`. [Selected indices and metrics](diverse-trial.json)",
+            "revision": "40020dfe74752c27805a24124431cc149e5f8d1c",
+            "score": 0.49973883735694064
+          },
+          {
+            "path": "research/agent/README.md",
+            "line": 220,
+            "heading": "Equal-label active acquisition",
+            "text": "Disagreement beat random on group-average MAE in two of five rotations. At cap64 its false accepts/rejects were 22/38 versus random's 26/46. At cap32 they were 24/110 versus 22/108. The results do not support adopting the disagreement-only policy. The run used 15 single-thread forest fits and archived labels. [Reproducible acquisition choices and fold outcomes](acquisition-trial.json)",
+            "revision": "40020dfe74752c27805a24124431cc149e5f8d1c",
+            "score": 0.4952086950141818
+          }
+        ]
+      },
+      "counts": {
+        "diverse": 24,
+        "random": 26,
+        "seed1416": 25,
+        "seed2416": 26
+      }
+    },
+    {
+      "question": "For cap128, choose diversity or uniform random acquisition to minimize mean false acceptances across the three random acquisition draws on the recorded folds.",
+      "cap": 128,
+      "context": {
+        "none": [],
+        "lexical": [
+          {
+            "path": "research/agent/README.md",
+            "line": 232,
+            "heading": "Random-seed sensitivity and individual budget decisions",
+            "text": "Compared with the three random draws, diversity fixed/introduced 33/18, 35/15 and 28/30 circuit-budget mistakes respectively. At cap128, diversity made exactly the same decisions as the original random draw but introduced six false accepts versus the last draw. At cap64, diversity lowered both error counts versus every tested draw. These contrasts motivate checking the identities of newly harmed circuits at each budget before adopting an acquisition policy. The recorded event list contains the original formula, measurement, cap, both predictions and error direction. [Replay and case records](acquisition-sensitivity.json)",
+            "revision": "40020dfe74752c27805a24124431cc149e5f8d1c",
+            "score": 0.2089433193504511
+          },
+          {
+            "path": "research/agent/README.md",
+            "line": 226,
+            "heading": "Diversity within uncertain acquisition batches",
+            "text": "The diverse batches lowered group-macro MAE from 11.097 for disagreement alone to 10.940 LUT4. Random acquisition scored 10.909. Diversity beat random in three of five rotations, while its aggregate MAPE and worst underestimate were higher. Against random, cap32 false accepts/rejects changed from 22/108 to 20/107, cap64 from 26/46 to 24/36 and cap128 stayed 13/6. These are aggregate counts. They do not establish casewise preservation. This is a retrospective equal-label comparison with a single random draw per fold. Replay with `.venv/bin/python research/agent/acquisition_trial.py --diversity`. [Selected indices and metrics](diverse-trial.json)",
+            "revision": "40020dfe74752c27805a24124431cc149e5f8d1c",
+            "score": 0.17096154519152873
+          },
+          {
+            "path": "research/agent/README.md",
+            "line": 212,
+            "heading": "Equal-label active acquisition",
+            "text": "The preceding disagreement diagnostic motivated a retrospective active-learning trial. Rotate the five archived group-disjoint folds through test and acquisition roles. In each rotation use three folds for initial training, one as an acquisition pool, and the remaining fold for evaluation. The two acquisition arms reveal 16 archived labels per rotation using a fixed seeded random sample or the 16 greatest initial tree standard deviations. Each arm refits the original 217-feature forest. Evaluation covers all 1,665 rows once across the rotating test folds. Selection uses no pool labels. This is an equal-label comparison with one random draw per fold. Synthesis cost per acquired circuit is unknown.",
+            "revision": "40020dfe74752c27805a24124431cc149e5f8d1c",
+            "score": 0.12725257501951132
+          }
+        ],
+        "hybrid": [
+          {
+            "path": "research/agent/README.md",
+            "line": 232,
+            "heading": "Random-seed sensitivity and individual budget decisions",
+            "text": "Compared with the three random draws, diversity fixed/introduced 33/18, 35/15 and 28/30 circuit-budget mistakes respectively. At cap128, diversity made exactly the same decisions as the original random draw but introduced six false accepts versus the last draw. At cap64, diversity lowered both error counts versus every tested draw. These contrasts motivate checking the identities of newly harmed circuits at each budget before adopting an acquisition policy. The recorded event list contains the original formula, measurement, cap, both predictions and error direction. [Replay and case records](acquisition-sensitivity.json)",
+            "revision": "40020dfe74752c27805a24124431cc149e5f8d1c",
+            "score": 0.5498717047204693
+          },
+          {
+            "path": "research/agent/README.md",
+            "line": 226,
+            "heading": "Diversity within uncertain acquisition batches",
+            "text": "The diverse batches lowered group-macro MAE from 11.097 for disagreement alone to 10.940 LUT4. Random acquisition scored 10.909. Diversity beat random in three of five rotations, while its aggregate MAPE and worst underestimate were higher. Against random, cap32 false accepts/rejects changed from 22/108 to 20/107, cap64 from 26/46 to 24/36 and cap128 stayed 13/6. These are aggregate counts. They do not establish casewise preservation. This is a retrospective equal-label comparison with a single random draw per fold. Replay with `.venv/bin/python research/agent/acquisition_trial.py --diversity`. [Selected indices and metrics](diverse-trial.json)",
+            "revision": "40020dfe74752c27805a24124431cc149e5f8d1c",
+            "score": 0.49468385119678915
+          },
+          {
+            "path": "research/agent/README.md",
+            "line": 220,
+            "heading": "Equal-label active acquisition",
+            "text": "Disagreement beat random on group-average MAE in two of five rotations. At cap64 its false accepts/rejects were 22/38 versus random's 26/46. At cap32 they were 24/110 versus 22/108. The results do not support adopting the disagreement-only policy. The run used 15 single-thread forest fits and archived labels. [Reproducible acquisition choices and fold outcomes](acquisition-trial.json)",
+            "revision": "40020dfe74752c27805a24124431cc149e5f8d1c",
+            "score": 0.4807539436455282
+          }
+        ]
+      },
+      "counts": {
+        "diverse": 13,
+        "random": 13,
+        "seed1416": 12,
+        "seed2416": 7
+      }
+    }
+  ]
+}
