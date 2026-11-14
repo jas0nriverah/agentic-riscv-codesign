@@ -763,3 +763,8 @@ All 5,696 sampled RTL checks passed, and packed counts match their logs. Two fix
 ### Measured arithmetic coverage
 
 [Targeted packed-arithmetic experiment](arithmetic-packed/README.md): 16 added training circuits lower fresh 16-circuit MAE 13.574→2.132 packed cells; cap128 false acceptances 3→0, with all fresh subgroups improving. Consumed-panel aggregate error improves throughout, but three subgroup regressions and remaining application budget mistakes prevent promotion. Predictions were committed before fresh labels; 11,392 sampled RTL checks passed.
+
+
+### Arithmetic composition transfer
+
+[Changed-composition validation](arithmetic-transfer/README.md): fresh MAE 8.719→5.388 and cap128 false acceptances 2→1, but shifted-add/add subgroup MAE 1.511→3.489. The reusable archive-backed audit rejects the candidate under the prespecified subgroup gate. No promotion; 5,696 sampled RTL checks passed.
