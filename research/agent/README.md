@@ -240,3 +240,15 @@ Lexical and hybrid retrieval each selected the lower-error policy on 7/12 presen
 ### Withheld-fold acquisition-policy choice
 
 A deterministic policy selector uses false-accept differences from four folds to choose diversity or uniform random acquisition for the fifth, separately at each cap. Ties keep random. Differences average the three random seeds. Row-level transitions are reconciled against circuit identities, measured area, both predictions and aggregate cap counts. Across the five withheld folds, this selector incurred 0.67 additional false accepts at 32 LUT4 relative to always using random, and tied random at 64 and 128. At 64 LUT4, always choosing diversity would have saved 1.67 false accepts on the same retrospective sample. Four-fold evidence did not capture this aggregate benefit. These fractions are averages across seeds. Overlapping forest training sets and reuse of historical development folds limit independent generalization claims. [Per-fold evidence, choices and realized costs](fold-policy.json)
+
+### Prioritizing synthesis checks
+
+A frozen queue ranks circuits by the sum, over the three hardware caps, of the fractions of trees disagreeing with the forest's budget decision. A comparison queue ranks by distance to the nearest cap. Each selects the same floor of 10% of each historical panel before looking up measured labels. Uniform sampling has an exact expected yield equal to the measured mistake count times the sampled fraction. Each selected circuit resolves all three decisions. Each circuit/cap error counts once.
+
+| Panel | Checks | Total mistakes | Tree-vote yield | Cap-distance yield | Uniform expected yield |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Synthetic | 19 | 34 | 10 | 9 | 3.36 |
+| Applications | 32 | 9 | 9 | 5 | 0.88 |
+| Arithmetic | 3 | 4 | 3 | 3 | 0.38 |
+
+All ten synthetic mistakes caught by tree votes were false rejections. Cap distance caught four false acceptances there. Optimizing total error yield alone therefore misses the user's more consequential over-budget acceptances. The three panels differ in prevalence and historical overlap. Costs are measured in reviewed circuits, with archived outcomes serving as verification, and no new synthesis timing. Replay using `.venv/bin/python research/agent/verification_queue.py`. [Queue membership and cap-level outcomes](verification-queue.json)
