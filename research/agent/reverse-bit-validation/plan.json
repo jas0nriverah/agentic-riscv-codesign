@@ -1,0 +1,63 @@
+{
+  "train": [
+    "sub(addi(0,33),in0)",
+    "sub(addi(0,-1),in0)",
+    "sub(addi(0,65),in0)",
+    "sub(addi(0,31),in0)",
+    "sub(addi(0,-17),slli(in0,1))",
+    "sub(addi(0,33),slli(in0,1))",
+    "sub(addi(0,-65),slli(in0,1))",
+    "sub(addi(0,-15),slli(in0,1))",
+    "xor(sub(addi(0,-31),in0),in1)",
+    "xor(sub(addi(0,-33),in0),in1)",
+    "xor(sub(addi(0,15),in0),in1)",
+    "xor(sub(addi(0,-2),in0),in1)",
+    "sub(addi(0,-65),srli(in0,3))",
+    "sub(addi(0,-32),srli(in0,3))",
+    "sub(addi(0,65),srli(in0,3))",
+    "sub(addi(0,-8),srli(in0,3))"
+  ],
+  "test": [
+    "sub(addi(0,-128),in0)",
+    "sub(addi(0,256),in0)",
+    "sub(addi(0,536870912),in0)",
+    "sub(addi(0,1073741823),in0)",
+    "sub(addi(0,-128),slli(in0,1))",
+    "sub(addi(0,256),slli(in0,1))",
+    "sub(addi(0,536870912),slli(in0,1))",
+    "sub(addi(0,1073741823),slli(in0,1))",
+    "xor(sub(addi(0,-128),in0),in1)",
+    "xor(sub(addi(0,256),in0),in1)",
+    "xor(sub(addi(0,536870912),in0),in1)",
+    "xor(sub(addi(0,1073741823),in0),in1)",
+    "sub(addi(0,-128),srli(in0,3))",
+    "sub(addi(0,256),srli(in0,3))",
+    "sub(addi(0,536870912),srli(in0,3))",
+    "sub(addi(0,1073741823),srli(in0,3))"
+  ],
+  "patterns": [
+    "sub(addi(0,{}),in0)",
+    "sub(addi(0,{}),slli(in0,1))",
+    "xor(sub(addi(0,{}),in0),in1)",
+    "sub(addi(0,{}),srli(in0,3))"
+  ],
+  "constants": [
+    -128,
+    256,
+    536870912,
+    1073741823
+  ],
+  "history_revision": "836ea2ce502a8ff690bbad760b21a092afb3eaa1",
+  "history_sha256": "a112f5f46b01e9d90c60396fc673441acfb83f74410fe18451157c7ad2ed9006",
+  "model_sha256": "ca0abaf4a5912129a7886063aff4f5083db5b31d32a885fa8b4bc3b97e20a443",
+  "expert_sha256": "184df12dbeb15103b9910715b92fd7f205d30c929129bac6f33b67486d887e14",
+  "selection": "Fixed negative even, positive even, high-bit and long trailing-one constants across all4 supported forms, before predictions/labels",
+  "budget": {
+    "forest_fits": 2,
+    "linear_fits": 0,
+    "workers": 1,
+    "new_labels": 16
+  },
+  "scope": "Fresh broad-constant synthetic test of existing declared scope; not new application evidence",
+  "gate": "All pooled/subgroup errors, tails and cap32/64/128 errors no worse than coverage forest; preserve original baseline comparison."
+}
