@@ -866,3 +866,8 @@ On the consumed eight-query caveat test, [the replay](report-expansion-results.j
 ### Scoped shift expert passes one fresh nonregression panel
 
 [Direct-input shift expert](shift-expert-validation/README.md): fresh MAE4.564→4.380 with both eligible groups improving and other groups exactly preserved. Budget errors do not increase, but three cap64 false acceptances remain. No production promotion; swapped/shared-input applicability remains unvalidated. Two fits,16 measurements,5,696 sampled RTL checks and two routing tests.
+
+
+### Shift expert extends to fresh swapped/shared inputs
+
+[Unchanged expert validation](shift-input-validation/README.md) lowers fresh MAE6.421→4.239 packed cells; all four groups and both error tails improve, with zero observed cap errors. Expert identity, routing and prior predictions reproduce exactly. This is a second passing synthetic panel, not independent application validation or resolution of earlier budget mistakes. Two fits and5,696 sampled RTL checks.
