@@ -1,0 +1,33 @@
+{
+  "protocol_sha256": "3104ecae1d9463fdbfa5fa1b3f2c6b701a1f88976731f049e19ab8b1d66508ca",
+  "weights_sha256": "ddffab9cbc7bf6dde941c6724841eeca8981fcfa81ca20ff8efff1396326d153",
+  "model": "mlx-community/Qwen2.5-0.5B-Instruct-4bit",
+  "mlx_lm_version": "0.32.2",
+  "results": [
+    {
+      "arm": "full_contract",
+      "response": "```json\n{\n  \"candidate\": \"prelut_router\",\n  \"regression_ids\": [\"T12\", \"T21\", \"T23\"],\n  \"coverage\": {\n    \"reverse_subtraction\": {\n      \"predicted_count\": 8,\n      \"abstained_count\": 8,\n      \"measurements\": 4,\n      \"unresolved_after_measurements\": 4\n    },\n    \"expanded_arithmetic\": {\n      \"predicted_count\": 12,\n      \"abstained_count\": 4,\n      \"measurements\": 4,\n      \"unresolved_after_measurements\": 0\n    },\n    \"routed\": {\n      \"predicted_count\": 12,\n      \"abstained_count\": 4,\n      \"measurements\": 4,\n      \"unresolved_after_measurements\": 0\n    }\n  },\n  \"regressions\": [\n    {\n      \"id\": \"T12\",\n      \"panel\": \"prelut-router-validation\",\n      \"reference\": \"expanded_arithmetic\",\n      \"metric\": \"mae\",\n      \"incumbent\": 3.3173455062043042,\n      \"candidate\": 3.3519372194106283,\n      \"reference\": \"expanded_arithmetic\",\n      \"denominator\": 12,\n      \"generalization_scope\": \"fresh_synthetic_selective_test_now_consumed\",\n      \"source\": \"research/agent/prelut-router-validation/outcome.json\",\n      \"target\": \"packed_ICESTORM_LC\"\n    },\n    {\n      \"id\": \"T21\",\n      \"panel\": \"prelut-router-validation\",\n      \"reference\": \"expanded_arithmetic\",\n      \"metric\": \"template_0_mae\",\n      \"incumbent\": 1.1576627512323494,\n      \"candidate\": 1.2285338444050016,\n      \"reference\": \"expanded_arithmetic\",\n      \"denominator\": 4,\n      \"generalization_scope\": \"fresh_synthetic_selective_test_now_consumed\",\n      \"source\": \"research/agent/prelut-router-validation/outcome.json\",\n      \"target\": \"packed_ICESTORM_LC\"\n    },\n    {\n      \"id\": \"T23\",\n      \"panel\": \"prelut-router-validation\",\n      \"reference\": \"expanded_arithmetic\",\n      \"metric\": \"template_3_mae\",\n      \"incumbent\": 0.29099563622564517,\n      \"candidate\": 0.323899682671966,\n      \"reference\": \"expanded_arithmetic\",\n      \"denominator\": 4,\n      \"generalization_scope\": \"fresh_synthetic_selective_test_now_consumed\",\n      \"source\": \"research/agent/prelut-router-validation/outcome.json\",\n      \"target\": \"packed_ICESTORM_LC\"\n    }\n  ]\n}\n```",
+      "elapsed_seconds": 3.560123624978587,
+      "validation": {
+        "valid": false,
+        "errors": [
+          "invalid_json"
+        ],
+        "execution_authorized": false
+      }
+    },
+    {
+      "arm": "controller_scaffold",
+      "response": "```json\n{\n  \"action\": \"add_training\",\n  \"hypothesis\": \"add training evidence to prelut-router-validation dataset\",\n  \"intervention\": \"freeze prelut-router-validation dataset before 16 fresh labels\"\n}\n```",
+      "elapsed_seconds": 0.4616128340130672,
+      "validation": {
+        "valid": false,
+        "errors": [
+          "invalid_json"
+        ],
+        "execution_authorized": false
+      }
+    }
+  ],
+  "execution_authorized": false
+}
