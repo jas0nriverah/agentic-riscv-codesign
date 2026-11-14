@@ -194,3 +194,15 @@ Measured LUT4 counts are integers. A preregistered postprocessor rounded each ba
 The training-only cache indexes the SHA256 of generated original RTL and returns a measured cost when its matching training labels agree. It uses only other folds for grouped development queries. Across the three transfer panels it uses the same 1,665 training circuits as the base predictor. Exact RTL identity is a narrow equivalence check. Distinct RTL can implement equivalent logic.
 
 The cache matched 105/327 application circuits (32.1%). All 105 had the same formula as their training match. All their measured costs agreed and the base model already predicted each exactly. The remaining 222 circuits have pooled MAE 1.227 LUT4 versus 0.833 across all 327. The remaining rows may still share circuit structure with training. This diagnostic supplements the original family-weighted endpoint. The cache had zero hits on the 1,665 grouped development queries, 192 synthetic benchmark circuits and 32 arithmetic stress cases. No estimate changed. Replay with `.venv/bin/python research/agent/rtl_cache.py`. [Per-panel results and exact-hit identities](rtl-cache-results.json).
+
+### Tree disagreement as a measurement priority
+
+A frozen diagnostic ranks circuits in each historical panel by standard deviation across the 300 trained trees. In the highest quarter (including ties, excluding zero spread), apply the median tree output and preserve the incumbent decision at each hardware cap. Baseline inference reproduced every published point before evaluation. There were zero fits. [Replay script](tree_disagreement.py)
+
+| Panel | Changed | Base MAE in selected / remaining circuits | Primary MAE, base → candidate |
+| --- | ---: | ---: | ---: |
+| Synthetic | 48/192 | 100.17 / 9.49 | 32.16 → 35.34 |
+| Applications | 82/327 | 3.24 / 0.03 | 0.507 → 0.598 |
+| Arithmetic | 8/32 | 28.57 / 11.17 | 15.52 → 12.35 |
+
+Disagreement ranked absolute errors positively within all three panels. The median correction worsened primary error on two panels. The agent can instead test whether synthesizing high-disagreement cases improves error reduction per worker-second at a fixed budget. This experiment used a batch-relative threshold and previously observed panels. Correlation gives neither a calibrated error bound nor causal evidence for active learning. [Results](tree-disagreement.json)
