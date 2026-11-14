@@ -1,5 +1,6 @@
 """Offline acquisition trial using archived group-disjoint partitions and labels."""
 from io import BytesIO
+import argparse
 import json
 import subprocess
 from time import monotonic
@@ -19,7 +20,23 @@ def metrics(y, p, groups):
                 caps={c: [int(np.sum((p<=c)&(y>c))), int(np.sum((p>c)&(y<=c)))] for c in (32,64,128)})
 
 
-def run():
+def diverse_batch(x, seed, pool, spread):
+    # Choose 16 spread-out feature vectors from the top 64 uncertain cases.
+    candidates = np.argsort(-spread, kind='stable')[:64]
+    features = np.log1p(x[pool[candidates]])
+    scale = np.std(np.log1p(x[seed]), axis=0)
+    features /= np.where(scale > 0, scale, 1)
+    chosen = [0]
+    nearest = np.full(len(candidates), np.inf)
+    while len(chosen) < 16:
+        delta = features - features[chosen[-1]]
+        nearest = np.minimum(nearest, np.einsum('ij,ij->i', delta, delta))
+        nearest[chosen] = -np.inf
+        chosen.append(int(np.argmax(nearest)))
+    return pool[candidates[chosen]]
+
+
+def run(diversity=False):
     start = monotonic()
     folder = 'results/feature-comparison'
     columns = read(f'{folder}/columns.json')
@@ -32,7 +49,8 @@ def run():
     groups = np.array([r['group'] for r in records])
     zero = np.array([r['original_zero_override'] for r in records])
     assert np.array_equal(y,[r['actual_lut4'] for r in records])
-    predictions = {arm:np.full(len(y),np.nan) for arm in ('seed','random','disagreement')}
+    names = ('diverse',) if diversity else ('seed','random','disagreement')
+    predictions = {arm:np.full(len(y),np.nan) for arm in names}
     splits = []
     for test_fold in range(5):
         pool_fold = (test_fold+1)%5
@@ -46,6 +64,8 @@ def run():
         spread[zero[pool]] = 0
         choices = dict(random=np.random.default_rng(416+test_fold).choice(pool,16,replace=False),
                        disagreement=pool[np.argsort(-spread,kind='stable')[:16]])
+        if diversity:
+            choices = dict(diverse=diverse_batch(x, seed, pool, spread))
         arms = {}
         for arm in predictions:
             if arm != 'seed':
@@ -59,8 +79,10 @@ def run():
     assert all(np.isfinite(p).all() for p in predictions.values())
     return dict(revision=REVISION,scope='retrospective grouped development replay',folds=splits,
                 metrics={k:metrics(y,p,groups) for k,p in predictions.items()},
-                fits=15,labels_per_acquisition=16,elapsed_seconds=monotonic()-start)
+                fits=10 if diversity else 15,labels_per_acquisition=16,elapsed_seconds=monotonic()-start)
 
 
 if __name__=='__main__':
-    print(json.dumps(run(),indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--diversity', action='store_true')
+    print(json.dumps(run(parser.parse_args().diversity),indent=2))
