@@ -717,3 +717,18 @@ Pack all 1,665 recovered original fitting netlists with the unchanged HX8K/CT256
 The broader fitting population strongly improves QOI average accuracy but is not a global improvement. QOI cap32 false accepts fall from three to zero, while cap64 false accepts rise from five to six and worst underprediction rises from 21.83 to 31.72 cells. On changed compositions, the full model introduces three cap64 false rejections and four cap128 false acceptances, although it repairs the original packed model's one cap64 false acceptance. Worst underprediction rises from 8.55 to 33.38 cells. On each of the two related parameter panels it removes four false rejections but worsens underprediction tails.
 
 The training sets are different populations, not nested additions: the 272-row comparator contains targeted historical training plus comparison coverage, while the full model uses the original LUT fitting population. This ablation establishes the value and limits of recovering that population, not a causal claim that adding rows alone caused each effect. No model is promoted. All packed labels and netlists remain available for a future controlled union or coverage experiment. [Predictions and training targets](full-packed/outcome.json), [subgroup errors](full-packed/subgroup-errors.json), [packing evidence](full-packed/evidence.zip), [replay script](full_packed.py). Compute used 1,665 single-worker pack-only jobs and one model fit, with no place-and-route or timing claim.
+
+### Controlled union of full and targeted packed training
+
+Add all 272 targeted packed-training rows to the original 1,665 rows, yielding 1,937 distinct formulas. Both arms retain the fixed 217 features and 300-tree parameters. A no-addition refit reproduces every previous full-population prediction exactly. All evaluated formulas remain absent from fitting, but the panels have already informed development, so the evaluation is retrospective.
+
+| Panel | Full-population MAE | Union MAE |
+| --- | ---: | ---: |
+| QOI | 1.6690 | 1.7485 |
+| Initial packed validation | 12.4327 | 2.3535 |
+| Parameter follow-up | 12.4663 | 2.3702 |
+| Changed compositions | 15.9444 | 8.7688 |
+
+Targeted data substantially improves all three synthetic panels. On QOI, however, mean error increases and two new cap32 false acceptances appear. The cap64 false-accept count falls from six to five. On changed compositions, three cap64 false rejections and four cap128 false acceptances remain unchanged. Underprediction tails improve across all panels, which does not eliminate the pointwise budget regressions. The union therefore fails the no-worse-budget criterion and is not promoted.
+
+The report records both new QOI mistakes by formula and retains every paired prediction, source hash and subgroup score. This is a controlled data-addition comparison rather than the previous comparison of separate training populations. It uses two fixed fits and cached/pre-target feature extraction, with no new target synthesis or packing. [All results and new failures](packed-union.json), [replay script](packed_union.py).
