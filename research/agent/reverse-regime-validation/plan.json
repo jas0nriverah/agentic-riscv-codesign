@@ -1,0 +1,63 @@
+{
+  "train": [
+    "sub(addi(0,33),in0)",
+    "sub(addi(0,-1),in0)",
+    "sub(addi(0,65),in0)",
+    "sub(addi(0,31),in0)",
+    "sub(addi(0,-17),slli(in0,1))",
+    "sub(addi(0,33),slli(in0,1))",
+    "sub(addi(0,-65),slli(in0,1))",
+    "sub(addi(0,-15),slli(in0,1))",
+    "xor(sub(addi(0,-31),in0),in1)",
+    "xor(sub(addi(0,-33),in0),in1)",
+    "xor(sub(addi(0,15),in0),in1)",
+    "xor(sub(addi(0,-2),in0),in1)",
+    "sub(addi(0,-65),srli(in0,3))",
+    "sub(addi(0,-32),srli(in0,3))",
+    "sub(addi(0,65),srli(in0,3))",
+    "sub(addi(0,-8),srli(in0,3))"
+  ],
+  "test": [
+    "sub(addi(0,134217727),in0)",
+    "sub(addi(0,268435455),in0)",
+    "sub(addi(0,536870911),in0)",
+    "sub(addi(0,2147483647),in0)",
+    "sub(addi(0,134217727),slli(in0,1))",
+    "sub(addi(0,268435455),slli(in0,1))",
+    "sub(addi(0,536870911),slli(in0,1))",
+    "sub(addi(0,2147483647),slli(in0,1))",
+    "xor(sub(addi(0,134217727),in0),in1)",
+    "xor(sub(addi(0,268435455),in0),in1)",
+    "xor(sub(addi(0,536870911),in0),in1)",
+    "xor(sub(addi(0,2147483647),in0),in1)",
+    "sub(addi(0,134217727),srli(in0,3))",
+    "sub(addi(0,268435455),srli(in0,3))",
+    "sub(addi(0,536870911),srli(in0,3))",
+    "sub(addi(0,2147483647),srli(in0,3))"
+  ],
+  "patterns": [
+    "sub(addi(0,{}),in0)",
+    "sub(addi(0,{}),slli(in0,1))",
+    "xor(sub(addi(0,{}),in0),in1)",
+    "sub(addi(0,{}),srli(in0,3))"
+  ],
+  "constants": [
+    134217727,
+    268435455,
+    536870911,
+    2147483647
+  ],
+  "history_revision": "847bbacbcf029a6148a8d231eacba1db82afc343",
+  "history_sha256": "b6639d93a6905ac5aafdeb4cc935a56211ab5c5378f7592481be4fd57f9ac819",
+  "model_sha256": "7a3542a06503414c842a2d8ac114a180f0413dfc4bc6bd740bde9c12d6270f51",
+  "expert_sha256": "7a07d2cc6d49d70321275562972c57dcaa70d8ead06e40738159d5d814e34f15",
+  "selection": "Fixed trailing-one lengths27,28,29,31 across all4 structures; boundary stress, selected before predictions/labels",
+  "budget": {
+    "forest_fits": 2,
+    "linear_fits": 0,
+    "workers": 1,
+    "new_labels": 16
+  },
+  "scope": "Fresh boundary synthetic test; no application transfer or threshold tuning on this panel",
+  "gate": "All pooled/subgroup errors, tails and cap32/64/128 errors no worse than coverage forest and prior expert; preserve original baseline comparison."
+}
