@@ -5,6 +5,11 @@ from review_proposal import CANDIDATES, CUTOFF, review
 
 
 def packet(candidate, revision):
+    if candidate == "packed_expansion":
+        from review_packed import review as packed_review, CUTOFF as packed_cutoff
+        result = packed_review(packed_cutoff if revision == CUTOFF else revision)
+        result["task"] = "Propose a bounded intervention addressing the cited structural-transfer regressions and new false acceptances. Keep consumed labels out of independent evaluation. Preserve subgroup, average, tail and packed-budget endpoints; require fresh composition and application validation."
+        return result
     if candidate == "carry":
         from review_carry import review as carry_review, CUTOFF as carry_cutoff
         result = carry_review(carry_cutoff if revision == CUTOFF else revision)
@@ -24,7 +29,7 @@ def packet(candidate, revision):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('candidate', choices=[*CANDIDATES, 'carry'])
+    parser.add_argument('candidate', choices=[*CANDIDATES, 'carry', 'packed_expansion'])
     parser.add_argument('--revision', default=CUTOFF)
     args = parser.parse_args()
     print(json.dumps(packet(args.candidate, args.revision), indent=2))
