@@ -856,3 +856,8 @@ On the consumed eight-query caveat test, [the replay](report-expansion-results.j
 ### Full offset map identifies a missing high-cost class
 
 [Measured shift-offset map and figure](shift-offset-map/README.md): all four residues congruent to4 modulo8 pack to179 cells; most others pack to160–163. Existing same-shape training examples miss that class. All32 selected feature vectors are distinct, so a feature collision does not explain the error. Thirty-two measurements, 11,392 sampled RTL checks and zero model fits; all classes are now development data.
+
+
+### Shift coverage transfers strongly to right shifts but still regresses
+
+[Fresh shift-composition validation](shift-coverage/README.md): overall MAE14.408→7.467; logical-right-shift subgroup18.323→0.187 and arithmetic-right-shift9.076→1.172. Added-input left shifts worsen7.388→7.515, and a consumed cap64 false acceptance count rises1→2, so no promotion. Fresh targets all exceed128 cells, limiting budget evidence. Jsmn replay improves but includes a semantic training equivalent and is not independent transfer. Two fits and5,696 sampled RTL checks.
