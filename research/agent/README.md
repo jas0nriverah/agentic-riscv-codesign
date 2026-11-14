@@ -620,3 +620,17 @@ Eight authored questions ask about packing overhead, changed-composition regress
 After seeing paragraph retrieval miss both the structural-regression and near-zero-template questions, we tested grouping each section's paragraphs and table rows into one document. Section retrieval finds both designated sections but loses the consumed-label review question. Its 7/8 result is therefore a post-hoc improvement on this authored set, with a new miss and no independent benchmark claim. Latent SVD is a local statistical representation, not a pretrained neural semantic encoder. Longer section hits also consume more planner context; the small local planner already struggles with long evidence packets.
 
 `section_retrieval.py` provides the experimental callable index and CLI without changing the original retriever's defaults. The deterministic candidate reviewers remain authoritative for model identity, metrics and label lifecycle. [Queries](resource-retrieval-queries.json), [all rankings and retrieved text](resource-retrieval-results.json), [comparison script](evaluate_resource_retrieval.py). No fitting of hardware models or synthesis was performed.
+
+### Rank fusion does not resolve paraphrase retrieval failures
+
+Implement [Reciprocal Rank Fusion](https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf) over paragraph-hybrid and section-hybrid top-ten rankings, with fixed reciprocal-rank constant 60 and identity keyed by source path and heading. The rule and six new authored questions were committed before their first evaluation. The new questions were written with knowledge of prior failure modes, so they are not an external or independently authored benchmark.
+
+| Retrieval method | Original eight Hit@3 | New six Hit@3 | New six MRR@3 |
+| --- | ---: | ---: | ---: |
+| Paragraph hybrid | 6/8 | 1/6 | 0.0833 |
+| Section hybrid | 7/8 | 2/6 | 0.2222 |
+| Rank fusion | 7/8 | 2/6 | 0.2222 |
+
+Fusion does not improve designated-section recall over section retrieval. The new paraphrases expose substantially weaker behavior than the original authored set. Single-section annotations can omit alternative useful passages, but these results still prevent claiming robust semantic search. A pretrained semantic encoder or query-rewriting approach requires a separate fixed-corpus evaluation, with provenance and negative-result questions retained. No existing retrieval default is changed.
+
+The CLI retains component ranks and immutable revision citations for inspection. [Fixed fusion implementation](fused_retrieval.py), [new questions](fusion-queries.json), [all retrieved passages and ranks](fusion-results.json), [evaluation](evaluate_fusion.py). This was a bounded local retrieval experiment without hardware fitting, synthesis or paid services.
