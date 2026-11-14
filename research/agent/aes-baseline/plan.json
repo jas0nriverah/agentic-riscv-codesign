@@ -1,0 +1,148 @@
+{
+  "train": [],
+  "test": [
+    "sub(addi(0,-16),in0)",
+    "xor(andi(sub(0,in0),27),slli(in1,1))",
+    "xor(andi(sub(0,srli(in0,7)),27),in1)",
+    "xor(andi(in0,27),in1)",
+    "andi(sub(0,srli(in0,7)),27)",
+    "xor(andi(sub(0,in0),27),in1)",
+    "andi(sub(0,in0),27)",
+    "addi(lui(69632),-1212)",
+    "xor(in0,slli(in1,1))",
+    "sub(0,srli(in0,7))",
+    "xor(andi(in0,27),slli(in1,1))"
+  ],
+  "pool": [
+    {
+      "formula": "add(in0,srli(in1,2))",
+      "functions": [
+        "KeyExpansion"
+      ]
+    },
+    {
+      "formula": "addi(lui(69632),-1212)",
+      "functions": [
+        "Cipher",
+        "InvCipher",
+        "KeyExpansion"
+      ]
+    },
+    {
+      "formula": "andi(sub(0,in0),27)",
+      "functions": [
+        "Cipher",
+        "InvCipher"
+      ]
+    },
+    {
+      "formula": "andi(sub(0,srli(in0,7)),27)",
+      "functions": [
+        "Cipher",
+        "InvCipher"
+      ]
+    },
+    {
+      "formula": "andi(xor(in0,in1),255)",
+      "functions": [
+        "KeyExpansion"
+      ]
+    },
+    {
+      "formula": "sub(0,srli(in0,7))",
+      "functions": [
+        "Cipher",
+        "InvCipher"
+      ]
+    },
+    {
+      "formula": "sub(addi(0,-16),in0)",
+      "functions": [
+        "AES_CBC_decrypt_buffer",
+        "AES_CBC_encrypt_buffer"
+      ]
+    },
+    {
+      "formula": "xor(andi(in0,27),in1)",
+      "functions": [
+        "Cipher",
+        "InvCipher"
+      ]
+    },
+    {
+      "formula": "xor(andi(in0,27),slli(in1,1))",
+      "functions": [
+        "Cipher",
+        "InvCipher"
+      ]
+    },
+    {
+      "formula": "xor(andi(sub(0,in0),27),in1)",
+      "functions": [
+        "Cipher",
+        "InvCipher"
+      ]
+    },
+    {
+      "formula": "xor(andi(sub(0,in0),27),slli(in1,1))",
+      "functions": [
+        "Cipher",
+        "InvCipher"
+      ]
+    },
+    {
+      "formula": "xor(andi(sub(0,srli(in0,7)),27),in1)",
+      "functions": [
+        "InvCipher"
+      ]
+    },
+    {
+      "formula": "xor(in0,slli(in1,1))",
+      "functions": [
+        "Cipher",
+        "InvCipher"
+      ]
+    }
+  ],
+  "pool_count": 13,
+  "novel_count": 11,
+  "source_revision": "23856752fbd139da0b8ca6e471a13d5bcc99a08d",
+  "source_sha256": {
+    "aes.c": "f7f78b44654efd3542b6886923dd05194286807ebcfeb078ea05d21fe901ee9e",
+    "aes.h": "9f74a4de3bd11621ff6e8fb9b352b060f699e6c1c67f81a22d104aacad61a23b",
+    "unlicense.txt": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c"
+  },
+  "compiler": "15.2.0",
+  "flags": [
+    "-march=rv32im",
+    "-mabi=ilp32",
+    "-O2",
+    "-ffreestanding",
+    "-fno-builtin",
+    "-DAES128=1",
+    "-DCBC=1",
+    "-DECB=1",
+    "-DCTR=1",
+    "/Users/jasonrivera/Documents/Codex/2026-10-11/can-this-run-offline/work/agentic-riscv-codesign/research/agent/aes-baseline/aes.c",
+    "-nostdlib",
+    "-Wl,-e,AES_ECB_encrypt",
+    "-Wl,--defsym,memcpy=0x200000",
+    "-o",
+    "/Users/jasonrivera/Documents/Codex/2026-10-11/can-this-run-offline/work/agentic-riscv-codesign/generated/aes-baseline/aes.elf"
+  ],
+  "elf_sha256": "560c34d40787c3cfa6741ba4edbdbd76730ef0f41109cfadf9fad05642c743ec",
+  "history_sha256": "a8c3db60ef5d4eb2c0cb35fd4ac62ffcf9c4d901675c58b7a48a54e640a4e33b",
+  "selection": "First up to16 normalized-new formulas by SHA256, before predictions and labels",
+  "budget": {
+    "fits": 1,
+    "workers": 1,
+    "labels": 11,
+    "policy_measurements": 4
+  },
+  "random_seed": 20261114,
+  "policy_hashes": {
+    "budget_priority.py": "15da9c01ffcef36ef26cd82fe897738676d22687978271ba5d44efba4cb461d7",
+    "diverse_budget_priority.py": "6cf267791f883a8078eabef006f3bafcbc11f4753f34d9aafd5efc8e4ee09a4e"
+  },
+  "scope": "Static AES128 RV32IM/O2 computation sample; ELF only disassembled, never executed; memcpy has dummy address. No cryptographic correctness, runtime frequency, CPU timing or speedup claim."
+}
