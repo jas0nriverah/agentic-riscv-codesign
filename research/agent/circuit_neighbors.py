@@ -11,7 +11,22 @@ from retrieve import git, REVISION, ROOT
 import subprocess
 
 
-def compare(size_adjusted=False, match_topology=False):
+def operand_key(formula):
+    from isaforge.features import parse_formula
+    from isaforge.semantic_features_v7 import _operand_rows
+
+    operands = _operand_rows(parse_formula(formula))
+    if len(operands) != 2:
+        return ''
+    first, second = operands
+    operation = first['operation']
+    widths = [first['interpreted_width'], second['interpreted_width']]
+    if operation != 'mulhsu':
+        widths.sort()
+    return f'{operation}/{widths[0]}/{widths[1]}'
+
+
+def compare(size_adjusted=False, match_topology=False, match_width=False):
     folder = 'results/feature-comparison'
     points = json.loads(git('show', f'{REVISION}:{folder}/predictions.json'))
     data = subprocess.check_output(['git', 'show', f'{REVISION}:{folder}/inputs.npz'], cwd=ROOT)
@@ -27,6 +42,8 @@ def compare(size_adjusted=False, match_topology=False):
     cover = raw[:, columns.index('original_greedy_lut4_cover')]
     # Keep operand order, operators and input identity. Ignore immediate magnitudes.
     topology = np.array([re.sub(r'(?<![a-zA-Z0-9_])-?\d+', '#', r['formula']) for r in points])
+    if match_width:
+        width_keys = np.array([operand_key(row['formula']) for row in points])
     active = np.zeros(len(points), dtype=bool)
     pred = base.copy()
     details = []
@@ -38,6 +55,9 @@ def compare(size_adjusted=False, match_topology=False):
         distance = cdist(x[test]/scale, x[train]/scale)
         if match_topology:
             distance = np.where(topology[test, None] == topology[train][None, :], distance, np.inf)
+        if match_width:
+            keys = width_keys[test, None]
+            distance = np.where((keys != '') & (keys == width_keys[train][None, :]), distance, np.inf)
         eligible = np.isfinite(distance).sum(axis=1) >= 5
         active[test] = eligible
         nearest = np.argsort(distance, kind='stable')[:, :5]
@@ -56,6 +76,8 @@ def compare(size_adjusted=False, match_topology=False):
         pred[test] = proposed
         if size_adjusted:
             for pos, i in enumerate(np.flatnonzero(test)):
+                if match_width and not eligible[pos]:
+                    continue
                 details.append(dict(formula=points[i]['formula'], group=int(groups[i]),
                                     actual=float(truth[i]), base=float(base[i]), adjusted=float(proposed[pos]),
                                     cover=float(cover[i]), neighbors=[
@@ -77,7 +99,10 @@ def compare(size_adjusted=False, match_topology=False):
         result.update(size_column='original_greedy_lut4_cover', worst_cases=details[:5],
                       improved_cases=int(np.sum(abs(pred-truth)<abs(base-truth))),
                       worsened_cases=int(np.sum(abs(pred-truth)>abs(base-truth))))
-    if match_topology:
+    if match_width:
+        result.update(changed_rows=int(np.count_nonzero(pred != base)),
+                      single_multiply_rows=int(np.sum(width_keys != '')))
+    if match_topology or match_width:
         result['eligible_rows'] = int(active.sum())
         result['eligible_groups'] = len(np.unique(groups[active]))
     return result
@@ -87,5 +112,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--size-adjusted', action='store_true')
     parser.add_argument('--matched-topology', action='store_true', help='Use size adjustment and require five matching operator trees')
+    parser.add_argument('--matched-width', action='store_true', help='Match one multiply by opcode and interpreted operand widths')
     args = parser.parse_args()
-    print(json.dumps(compare(args.size_adjusted or args.matched_topology, args.matched_topology), indent=2))
+    print(json.dumps(compare(args.size_adjusted or args.matched_topology or args.matched_width, args.matched_topology, args.matched_width), indent=2))

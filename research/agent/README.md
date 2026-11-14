@@ -102,3 +102,19 @@ On the same development folds, scale each neighbor's measured area by the ratio 
 The most harmed circuit computes the signed high half of a multiply followed by an arithmetic shift. Its measured cost is 3,012 LUT4. Its five neighbors include masked multiplies ranging from 581 to 3,008 LUT4. Cover scaling still pushes the incumbent estimate down by 46.79 LUT4. This observation motivated a follow-up requiring the same operator tree and operand order while ignoring immediate values. Across the held-out groups, zero rows have five qualifying training neighbors. The policy falls back on every circuit. Any future retrieval policy needs to report how often it actually changes a prediction. [Coverage replay](topology-neighbors.json)
 
 Replay the comparisons with `.venv/bin/python research/agent/circuit_neighbors.py --size-adjusted` and `--matched-topology`. Both are retrospective development comparisons. The topology rule was chosen after inspecting size-adjusted errors.
+
+### Matching multiply operands by width
+
+A single multiply provides a compact retrieval key from its opcode and the two interpreted operand widths. The widths come from the existing known-bit analyzer. The key treats operand order as significant for mixed signed/unsigned multiplication. Other operations surrounding the multiply may differ. Five training neighbors, cover normalization, blend weight and cap clipping carry over from the previous comparison.
+
+Of 186 single-multiply development rows, 76 had sufficient training support and changed prediction across 60 groups. Accuracy improved on 49 rows and regressed on 27. Group-macro MAE fell from 10.568 to 10.172 LUT4, while worst underprediction rose from 190.40 to 213.48 LUT4. Budget decisions matched at all three caps by construction. [Development comparison](width-neighbors.json)
+
+| Published panel | Changed predictions | Pooled MAE, base → width |
+| --- | ---: | ---: |
+| Research baselines | 16/192 | 32.161 → 32.702 |
+| Application transfer | 2/327 | 0.8330 → 0.8279 |
+| Arithmetic stress | 0/32 | 15.521 → 15.521 |
+
+The transfer replay aligns the 336 cached columns by name because the panel and development exports order them differently. The application statistic above weights unique circuits equally. The published family-weighted endpoint has a different interpretation. These historical panels provide retrospective checks. The development tail regression and the research-panel MAE regression preclude promotion. [Transfer replay](width-transfer.json)
+
+Run `.venv/bin/python research/agent/circuit_neighbors.py --matched-width` and `.venv/bin/python research/agent/check_width_transfer.py` to reproduce both evaluations.

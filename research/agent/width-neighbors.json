@@ -1,0 +1,236 @@
+{
+  "revision": "b6cd37c727781e58a264d3c24a3d8d8e2a9f91b0",
+  "scope": "Consumed grouped development folds",
+  "cases": 1665,
+  "groups": 522,
+  "columns": 336,
+  "baseline": {
+    "group_macro_mae": 10.567757807896554,
+    "mae": 5.051953953953954,
+    "positive_mape": 24.321375840562247,
+    "worst_underestimate": 190.4000000000001,
+    "caps": {
+      "32": {
+        "false_accept": 20,
+        "false_reject": 90
+      },
+      "64": {
+        "false_accept": 18,
+        "false_reject": 39
+      },
+      "128": {
+        "false_accept": 10,
+        "false_reject": 7
+      }
+    }
+  },
+  "retrieval": {
+    "group_macro_mae": 10.17158791558105,
+    "mae": 4.883416658254275,
+    "positive_mape": 24.318898175572667,
+    "worst_underestimate": 213.4818778029212,
+    "caps": {
+      "32": {
+        "false_accept": 20,
+        "false_reject": 90
+      },
+      "64": {
+        "false_accept": 18,
+        "false_reject": 39
+      },
+      "128": {
+        "false_accept": 10,
+        "false_reject": 7
+      }
+    }
+  },
+  "size_column": "original_greedy_lut4_cover",
+  "worst_cases": [
+    {
+      "formula": "addi(mulhsu(addi(in0,17),xori(in1,-1)),1)",
+      "group": 375,
+      "actual": 2856.0,
+      "base": 2816.4766666666665,
+      "adjusted": 2765.819168670984,
+      "cover": 4560.0,
+      "neighbors": [
+        {
+          "formula": "srai(mulhsu(addi(in1,2047),xori(in0,1431655765)),24)",
+          "actual": 2797.0,
+          "cover": 4512.0
+        },
+        {
+          "formula": "srai(mulhsu(xori(in1,17),srai(in0,8)),0)",
+          "actual": 2430.0,
+          "cover": 4323.0
+        },
+        {
+          "formula": "xor(srli(mulhsu(xori(in1,-1023),xori(in0,255)),30),andi(in0,2443452985))",
+          "actual": 2766.0,
+          "cover": 4644.0
+        },
+        {
+          "formula": "srai(mulhsu(xori(in1,-1),-1023),7)",
+          "actual": 692.0,
+          "cover": 1508.0
+        },
+        {
+          "formula": "srli(mulhsu(addi(in0,-1),-1),0)",
+          "actual": 716.0,
+          "cover": 1701.0
+        }
+      ],
+      "added_absolute_error": 50.65749799568266
+    },
+    {
+      "formula": "srli(mulhu(addi(in0,-1023),xori(in1,3)),16)",
+      "group": 1210,
+      "actual": 2926.0,
+      "base": 2738.84,
+      "adjusted": 2712.518122197079,
+      "cover": 4638.0,
+      "neighbors": [
+        {
+          "formula": "addi(mulhu(andi(in0,-33),xori(in1,-1)),31)",
+          "actual": 2732.0,
+          "cover": 4860.0
+        },
+        {
+          "formula": "xori(mulhu(xori(in0,-257),xori(in1,2863311530)),3)",
+          "actual": 2752.0,
+          "cover": 4823.0
+        },
+        {
+          "formula": "srai(mulhu(xori(in0,-1),srai(in1,8)),31)",
+          "actual": 2424.0,
+          "cover": 4352.0
+        },
+        {
+          "formula": "andi(mulhu(xori(in0,2047),srai(in1,1)),7)",
+          "actual": 1508.0,
+          "cover": 2627.0
+        },
+        {
+          "formula": "addi(mulhu(xori(in1,-257),srai(in0,16)),0)",
+          "actual": 2085.0,
+          "cover": 3842.0
+        }
+      ],
+      "added_absolute_error": 26.321877802921335
+    },
+    {
+      "formula": "add(srli(mul(in0,in1),8),addi(in0,-227))",
+      "group": 221,
+      "actual": 1380.0,
+      "base": 1379.9333333333334,
+      "adjusted": 1403.120063341251,
+      "cover": 2559.0,
+      "neighbors": [
+        {
+          "formula": "addi(srai(mul(in0,in1),1),7)",
+          "actual": 1334.0,
+          "cover": 2435.0
+        },
+        {
+          "formula": "srli(addi(srai(mul(in0,in1),1),7),3)",
+          "actual": 1331.0,
+          "cover": 2432.0
+        },
+        {
+          "formula": "add(in0,srli(mul(addi(in1,1),in1),1))",
+          "actual": 1476.0,
+          "cover": 2525.0
+        },
+        {
+          "formula": "add(srli(mul(addi(in0,1),in0),1),in1)",
+          "actual": 1476.0,
+          "cover": 2525.0
+        },
+        {
+          "formula": "addi(srai(mul(addi(in0,1),in0),1),7)",
+          "actual": 1477.0,
+          "cover": 2423.0
+        }
+      ],
+      "added_absolute_error": 23.05339667458429
+    },
+    {
+      "formula": "srli(add(mul(in0,in0),in0),1)",
+      "group": 1148,
+      "actual": 1118.0,
+      "base": 1158.0483333333334,
+      "adjusted": 1178.0706382474839,
+      "cover": 2183.0,
+      "neighbors": [
+        {
+          "formula": "add(in0,srli(add(mul(in1,in1),in1),1))",
+          "actual": 1161.0,
+          "cover": 2368.0
+        },
+        {
+          "formula": "addi(mul(srai(in0,16),in1),128)",
+          "actual": 973.0,
+          "cover": 1688.0
+        },
+        {
+          "formula": "srai(addi(mul(srai(in0,16),in1),128),8)",
+          "actual": 968.0,
+          "cover": 1672.0
+        },
+        {
+          "formula": "addi(mul(srai(slli(in0,16),16),in1),128)",
+          "actual": 973.0,
+          "cover": 1688.0
+        },
+        {
+          "formula": "addi(mul(in0,in1),4)",
+          "actual": 1306.0,
+          "cover": 2357.0
+        }
+      ],
+      "added_absolute_error": 20.02230491415048
+    },
+    {
+      "formula": "srai(mulh(addi(in0,-257),andi(in1,2147483649)),31)",
+      "group": 1043,
+      "actual": 123.0,
+      "base": 130.94,
+      "adjusted": 149.70932546706,
+      "cover": 379.0,
+      "neighbors": [
+        {
+          "formula": "srai(mulh(in0,in1),9)",
+          "actual": 3012.0,
+          "cover": 5084.0
+        },
+        {
+          "formula": "xor(srli(mulh(xori(in0,65535),xori(in1,1431655765)),16),andi(in0,4061412076))",
+          "actual": 3008.0,
+          "cover": 5084.0
+        },
+        {
+          "formula": "xori(mulh(xori(in1,1023),andi(in0,4042322160)),13)",
+          "actual": 1723.0,
+          "cover": 3185.0
+        },
+        {
+          "formula": "xor(srai(mulh(xori(in0,63),srai(in1,24)),3),andi(in0,3228571542))",
+          "actual": 609.0,
+          "cover": 1020.0
+        },
+        {
+          "formula": "xori(mulh(addi(in0,63),srai(in1,24)),7)",
+          "actual": 645.0,
+          "cover": 1132.0
+        }
+      ],
+      "added_absolute_error": 18.769325467060014
+    }
+  ],
+  "improved_cases": 49,
+  "worsened_cases": 27,
+  "changed_rows": 76,
+  "single_multiply_rows": 186,
+  "eligible_rows": 76,
+  "eligible_groups": 60
+}
