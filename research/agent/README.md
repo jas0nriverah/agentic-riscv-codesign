@@ -831,3 +831,8 @@ On the consumed eight-query caveat test, [the replay](report-expansion-results.j
 ### Equal-budget acquisition: random beats disagreement in the pilot
 
 [Measured active/random comparison](acquisition-comparison/README.md): on 16 reserved circuits, coverage MAE 11.020→4.287 with disagreement selection versus 3.829 with stratified random selection. Both improve every fresh subgroup; random has zero fresh budget errors. However, consumed-panel cap64 false acceptances rise 1→2 (active) and 1→4 (random), so neither is promoted. Four fits, 43 measurements and 15,308 sampled RTL checks; no active-learning superiority claim.
+
+
+### Budget disagreement triggers measurement, not acceptance
+
+[A selective-measurement diagnostic](budget-disagreement.md) traces new failures to measured 65-cell circuits crossing cap64. Deferring any incumbent/candidate budget disagreement would request measurements for 3/131 active or 7/131 random records and remove the newly introduced automatic mistakes. Shared cap32/cap64 errors remain. Counts, acceptance denominators and source hashes are retained; four policy tests pass. This is retrospective abstention, not improved model accuracy or a safety certification.

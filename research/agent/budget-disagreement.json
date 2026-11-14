@@ -1,0 +1,3866 @@
+{
+  "source_sha256": {
+    "consumed-replay.json": "9edf3b657b9cd1f1a952c8687e99a23c0c011bc40482a519ad985bf5dafdf03c",
+    "packed-freeze.json": "8b5f84ceee31dfd9b3d8c1f5943942ec833ae633533230ded5afcf74a419f9dc",
+    "outcome.json": "eea08e802a7ed4f75591d6ac2ff96e18d56b25c0c8eb8f0dad6a489068495223"
+  },
+  "scope": "Retrospective decision-policy replay; deferred cases require real synthesis in deployment and are not model predictions",
+  "policy": "Any cap classification disagreement defers the entire circuit; no fitted margin",
+  "limitation": "Agreement can still be wrong. Nonincrease in automatic error counts follows mechanically by abstaining; it is not better predictive accuracy or a risk-rate guarantee.",
+  "panels": {
+    "qoi": {
+      "active": {
+        "total": 51,
+        "deferred": 0,
+        "counts": {
+          "32": {
+            "coverage_false_accept": 2,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 2,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 2,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 28,
+            "automatic_rejects": 23
+          },
+          "64": {
+            "coverage_false_accept": 5,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 5,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 5,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 40,
+            "automatic_rejects": 11
+          },
+          "128": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 51,
+            "automatic_rejects": 0
+          }
+        },
+        "rows": [
+          {
+            "formula": "or(in0,ori(in1,64))",
+            "measured": 33,
+            "incumbent": 33.0,
+            "candidate": 33.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,addi(in1,-2))",
+            "measured": 95,
+            "incumbent": 95.0,
+            "candidate": 95.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "addi(lui(-16711680),-1)",
+            "measured": 2,
+            "incumbent": 1.96875,
+            "candidate": 1.96875,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(add(in0,addi(in1,-2)),255)",
+            "measured": 23,
+            "incumbent": 21.413333333333334,
+            "candidate": 22.01,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,srai(in1,4))",
+            "measured": 34,
+            "incumbent": 34.33,
+            "candidate": 34.11,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(in0,2),in1)",
+            "measured": 65,
+            "incumbent": 62.873333333333335,
+            "candidate": 62.873333333333335,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "addi(lui(399998976),1024)",
+            "measured": 2,
+            "incumbent": 1.96875,
+            "candidate": 1.96875,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(addi(in0,16),in1)",
+            "measured": 95,
+            "incumbent": 95.0,
+            "candidate": 95.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(srai(in0,4),3)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(in0,sltiu(sltiu(in1,2),1))",
+            "measured": 33,
+            "incumbent": 31.763333333333332,
+            "candidate": 31.696666666666665,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(andi(in0,-256),in1)",
+            "measured": 26,
+            "incumbent": 26.0,
+            "candidate": 26.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sltiu(addi(in0,-3),2)",
+            "measured": 65,
+            "incumbent": 68.26666666666667,
+            "candidate": 68.40333333333334,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "and(in0,addi(lui(-65536),255))",
+            "measured": 2,
+            "incumbent": 1.61,
+            "candidate": 1.5966666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "ori(or(slli(in0,4),in1),64)",
+            "measured": 29,
+            "incumbent": 29.03,
+            "candidate": 29.05,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "addi(add(in0,in1),8)",
+            "measured": 95,
+            "incumbent": 95.0,
+            "candidate": 95.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "addi(lui(73728),-1716)",
+            "measured": 2,
+            "incumbent": 1.96875,
+            "candidate": 1.96875,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "and(in0,addi(in1,255))",
+            "measured": 35,
+            "incumbent": 38.07,
+            "candidate": 37.913333333333334,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "slli(andi(add(in0,in1),63),2)",
+            "measured": 8,
+            "incumbent": 8.92,
+            "candidate": 8.87,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "ori(or(in0,in1),64)",
+            "measured": 33,
+            "incumbent": 33.0,
+            "candidate": 33.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(addi(in0,-3),255)",
+            "measured": 11,
+            "incumbent": 11.036666666666667,
+            "candidate": 11.04,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(sltiu(sltiu(in0,2),1),sltiu(in1,1))",
+            "measured": 66,
+            "incumbent": 55.17333333333333,
+            "candidate": 56.71333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(addi(in0,8),255)",
+            "measured": 8,
+            "incumbent": 7.66,
+            "candidate": 7.64,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(andi(in0,3),addi(in1,-2))",
+            "measured": 66,
+            "incumbent": 62.47,
+            "candidate": 62.36666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "slli(andi(in0,63),2)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),2),in1)",
+            "measured": 95,
+            "incumbent": 90.99333333333334,
+            "candidate": 90.27666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(addi(add(in0,in1),8),255)",
+            "measured": 23,
+            "incumbent": 19.733333333333334,
+            "candidate": 19.983333333333334,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(in0,3),in0)",
+            "measured": 65,
+            "incumbent": 61.67666666666667,
+            "candidate": 62.13666666666666,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(add(in0,andi(in1,15)),255)",
+            "measured": 10,
+            "incumbent": 12.123333333333333,
+            "candidate": 11.94,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "addi(andi(in0,63),-32)",
+            "measured": 3,
+            "incumbent": 3.0,
+            "candidate": 3.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(addi(slli(in0,2),16),in1)",
+            "measured": 89,
+            "incumbent": 85.7,
+            "candidate": 84.31333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "ori(addi(in0,-1),-64)",
+            "measured": 9,
+            "incumbent": 9.38,
+            "candidate": 9.436666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,add(slli(in1,2),in1))",
+            "measured": 96,
+            "incumbent": 95.22666666666667,
+            "candidate": 95.59666666666666,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(sltiu(in0,1),sltiu(sltiu(in1,2),1))",
+            "measured": 66,
+            "incumbent": 55.10666666666667,
+            "candidate": 56.61666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "addi(slli(in0,2),16)",
+            "measured": 31,
+            "incumbent": 31.0,
+            "candidate": 31.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(in0,srli(in1,16))",
+            "measured": 50,
+            "incumbent": 52.85333333333333,
+            "candidate": 52.76,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "addi(lui(-1903128576),1690)",
+            "measured": 2,
+            "incumbent": 1.96875,
+            "candidate": 1.96875,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "and(or(in0,in1),addi(lui(-65536),255))",
+            "measured": 26,
+            "incumbent": 26.0,
+            "candidate": 26.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sltiu(sltiu(addi(in0,-3),2),1)",
+            "measured": 65,
+            "incumbent": 68.18666666666667,
+            "candidate": 68.75333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "addi(addi(in0,1),0)",
+            "measured": 35,
+            "incumbent": 34.28,
+            "candidate": 34.343333333333334,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(slli(in0,24),slli(in1,16))",
+            "measured": 10,
+            "incumbent": 10.0,
+            "candidate": 10.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(add(in0,srai(in1,4)),255)",
+            "measured": 10,
+            "incumbent": 10.0,
+            "candidate": 10.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,sub(slli(in1,3),in1))",
+            "measured": 96,
+            "incumbent": 94.92666666666666,
+            "candidate": 94.49333333333334,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(srai(in0,2),3)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "addi(lui(-65536),255)",
+            "measured": 2,
+            "incumbent": 1.96875,
+            "candidate": 1.96875,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(sltiu(sltiu(addi(in0,-3),2),1),in1)",
+            "measured": 65,
+            "incumbent": 66.53666666666666,
+            "candidate": 67.03666666666666,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sltiu(sltiu(in0,2),1)",
+            "measured": 33,
+            "incumbent": 33.23,
+            "candidate": 33.27333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(and(in0,addi(lui(-65536),255)),in1)",
+            "measured": 26,
+            "incumbent": 26.0,
+            "candidate": 26.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(sltiu(sltiu(in0,2),1),in1)",
+            "measured": 33,
+            "incumbent": 31.763333333333332,
+            "candidate": 31.696666666666665,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(addi(in0,32),255)",
+            "measured": 6,
+            "incumbent": 5.8533333333333335,
+            "candidate": 5.876666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "addi(lui(16777216),-1)",
+            "measured": 2,
+            "incumbent": 1.96875,
+            "candidate": 1.96875,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(slli(in0,1),in0),2),in0)",
+            "measured": 92,
+            "incumbent": 96.57666666666667,
+            "candidate": 94.08333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          }
+        ]
+      },
+      "random": {
+        "total": 51,
+        "deferred": 0,
+        "counts": {
+          "32": {
+            "coverage_false_accept": 2,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 2,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 2,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 28,
+            "automatic_rejects": 23
+          },
+          "64": {
+            "coverage_false_accept": 5,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 5,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 5,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 40,
+            "automatic_rejects": 11
+          },
+          "128": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 51,
+            "automatic_rejects": 0
+          }
+        },
+        "rows": [
+          {
+            "formula": "or(in0,ori(in1,64))",
+            "measured": 33,
+            "incumbent": 33.0,
+            "candidate": 33.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,addi(in1,-2))",
+            "measured": 95,
+            "incumbent": 95.0,
+            "candidate": 95.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "addi(lui(-16711680),-1)",
+            "measured": 2,
+            "incumbent": 1.96875,
+            "candidate": 1.96875,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(add(in0,addi(in1,-2)),255)",
+            "measured": 23,
+            "incumbent": 21.413333333333334,
+            "candidate": 21.28,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,srai(in1,4))",
+            "measured": 34,
+            "incumbent": 34.33,
+            "candidate": 34.083333333333336,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(in0,2),in1)",
+            "measured": 65,
+            "incumbent": 62.873333333333335,
+            "candidate": 63.04666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "addi(lui(399998976),1024)",
+            "measured": 2,
+            "incumbent": 1.96875,
+            "candidate": 1.96875,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(addi(in0,16),in1)",
+            "measured": 95,
+            "incumbent": 95.0,
+            "candidate": 95.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(srai(in0,4),3)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(in0,sltiu(sltiu(in1,2),1))",
+            "measured": 33,
+            "incumbent": 31.763333333333332,
+            "candidate": 31.346666666666668,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(andi(in0,-256),in1)",
+            "measured": 26,
+            "incumbent": 26.0,
+            "candidate": 26.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sltiu(addi(in0,-3),2)",
+            "measured": 65,
+            "incumbent": 68.26666666666667,
+            "candidate": 67.48,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "and(in0,addi(lui(-65536),255))",
+            "measured": 2,
+            "incumbent": 1.61,
+            "candidate": 1.5933333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "ori(or(slli(in0,4),in1),64)",
+            "measured": 29,
+            "incumbent": 29.03,
+            "candidate": 29.053333333333335,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "addi(add(in0,in1),8)",
+            "measured": 95,
+            "incumbent": 95.0,
+            "candidate": 95.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "addi(lui(73728),-1716)",
+            "measured": 2,
+            "incumbent": 1.96875,
+            "candidate": 1.96875,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "and(in0,addi(in1,255))",
+            "measured": 35,
+            "incumbent": 38.07,
+            "candidate": 37.87,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "slli(andi(add(in0,in1),63),2)",
+            "measured": 8,
+            "incumbent": 8.92,
+            "candidate": 8.86,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "ori(or(in0,in1),64)",
+            "measured": 33,
+            "incumbent": 33.0,
+            "candidate": 33.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(addi(in0,-3),255)",
+            "measured": 11,
+            "incumbent": 11.036666666666667,
+            "candidate": 11.04,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(sltiu(sltiu(in0,2),1),sltiu(in1,1))",
+            "measured": 66,
+            "incumbent": 55.17333333333333,
+            "candidate": 56.2,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(addi(in0,8),255)",
+            "measured": 8,
+            "incumbent": 7.66,
+            "candidate": 7.64,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(andi(in0,3),addi(in1,-2))",
+            "measured": 66,
+            "incumbent": 62.47,
+            "candidate": 63.10666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "slli(andi(in0,63),2)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),2),in1)",
+            "measured": 95,
+            "incumbent": 90.99333333333334,
+            "candidate": 88.97666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(addi(add(in0,in1),8),255)",
+            "measured": 23,
+            "incumbent": 19.733333333333334,
+            "candidate": 19.96,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(in0,3),in0)",
+            "measured": 65,
+            "incumbent": 61.67666666666667,
+            "candidate": 62.28,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(add(in0,andi(in1,15)),255)",
+            "measured": 10,
+            "incumbent": 12.123333333333333,
+            "candidate": 11.986666666666666,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "addi(andi(in0,63),-32)",
+            "measured": 3,
+            "incumbent": 3.0,
+            "candidate": 3.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(addi(slli(in0,2),16),in1)",
+            "measured": 89,
+            "incumbent": 85.7,
+            "candidate": 85.14,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "ori(addi(in0,-1),-64)",
+            "measured": 9,
+            "incumbent": 9.38,
+            "candidate": 9.42,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,add(slli(in1,2),in1))",
+            "measured": 96,
+            "incumbent": 95.22666666666667,
+            "candidate": 94.79666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(sltiu(in0,1),sltiu(sltiu(in1,2),1))",
+            "measured": 66,
+            "incumbent": 55.10666666666667,
+            "candidate": 56.10333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "addi(slli(in0,2),16)",
+            "measured": 31,
+            "incumbent": 31.0,
+            "candidate": 31.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(in0,srli(in1,16))",
+            "measured": 50,
+            "incumbent": 52.85333333333333,
+            "candidate": 52.733333333333334,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "addi(lui(-1903128576),1690)",
+            "measured": 2,
+            "incumbent": 1.96875,
+            "candidate": 1.96875,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "and(or(in0,in1),addi(lui(-65536),255))",
+            "measured": 26,
+            "incumbent": 26.0,
+            "candidate": 26.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sltiu(sltiu(addi(in0,-3),2),1)",
+            "measured": 65,
+            "incumbent": 68.18666666666667,
+            "candidate": 67.82666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "addi(addi(in0,1),0)",
+            "measured": 35,
+            "incumbent": 34.28,
+            "candidate": 34.29,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(slli(in0,24),slli(in1,16))",
+            "measured": 10,
+            "incumbent": 10.0,
+            "candidate": 10.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(add(in0,srai(in1,4)),255)",
+            "measured": 10,
+            "incumbent": 10.0,
+            "candidate": 10.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,sub(slli(in1,3),in1))",
+            "measured": 96,
+            "incumbent": 94.92666666666666,
+            "candidate": 95.05666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(srai(in0,2),3)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "addi(lui(-65536),255)",
+            "measured": 2,
+            "incumbent": 1.96875,
+            "candidate": 1.96875,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(sltiu(sltiu(addi(in0,-3),2),1),in1)",
+            "measured": 65,
+            "incumbent": 66.53666666666666,
+            "candidate": 64.43666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sltiu(sltiu(in0,2),1)",
+            "measured": 33,
+            "incumbent": 33.23,
+            "candidate": 33.39666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(and(in0,addi(lui(-65536),255)),in1)",
+            "measured": 26,
+            "incumbent": 26.0,
+            "candidate": 26.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(sltiu(sltiu(in0,2),1),in1)",
+            "measured": 33,
+            "incumbent": 31.763333333333332,
+            "candidate": 31.346666666666668,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(addi(in0,32),255)",
+            "measured": 6,
+            "incumbent": 5.8533333333333335,
+            "candidate": 5.873333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "addi(lui(16777216),-1)",
+            "measured": 2,
+            "incumbent": 1.96875,
+            "candidate": 1.96875,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(slli(in0,1),in0),2),in0)",
+            "measured": 92,
+            "incumbent": 96.57666666666667,
+            "candidate": 99.67,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          }
+        ]
+      }
+    },
+    "packed-validation": {
+      "active": {
+        "total": 16,
+        "deferred": 0,
+        "counts": {
+          "32": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 4,
+            "automatic_rejects": 12
+          },
+          "64": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 8,
+            "automatic_rejects": 8
+          },
+          "128": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 16,
+            "automatic_rejects": 0
+          }
+        },
+        "rows": [
+          {
+            "formula": "or(sltiu(addi(in0,371),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 93.43,
+            "candidate": 92.77333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(sltiu(addi(in0,379),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 92.27666666666667,
+            "candidate": 92.15333333333334,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(sltiu(addi(in0,387),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 94.34666666666666,
+            "candidate": 93.02333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(sltiu(addi(in0,395),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 94.13,
+            "candidate": 92.72666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),3),addi(in1,371))",
+            "measured": 119,
+            "incumbent": 118.93333333333334,
+            "candidate": 119.27333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),3),addi(in1,379))",
+            "measured": 119,
+            "incumbent": 118.98666666666666,
+            "candidate": 119.27666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),3),addi(in1,387))",
+            "measured": 119,
+            "incumbent": 118.44,
+            "candidate": 118.30333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),3),addi(in1,395))",
+            "measured": 119,
+            "incumbent": 119.03,
+            "candidate": 118.95333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,srai(in1,2))",
+            "measured": 34,
+            "incumbent": 34.0,
+            "candidate": 33.99,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,srai(in1,5))",
+            "measured": 34,
+            "incumbent": 34.35333333333333,
+            "candidate": 34.13666666666666,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,srai(in1,6))",
+            "measured": 34,
+            "incumbent": 34.13666666666666,
+            "candidate": 34.14,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,srai(in1,7))",
+            "measured": 34,
+            "incumbent": 34.026666666666664,
+            "candidate": 34.2,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(in0,371)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(in0,379)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(in0,387)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(in0,395)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          }
+        ]
+      },
+      "random": {
+        "total": 16,
+        "deferred": 0,
+        "counts": {
+          "32": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 4,
+            "automatic_rejects": 12
+          },
+          "64": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 8,
+            "automatic_rejects": 8
+          },
+          "128": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 16,
+            "automatic_rejects": 0
+          }
+        },
+        "rows": [
+          {
+            "formula": "or(sltiu(addi(in0,371),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 93.43,
+            "candidate": 93.96666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(sltiu(addi(in0,379),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 92.27666666666667,
+            "candidate": 93.61333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(sltiu(addi(in0,387),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 94.34666666666666,
+            "candidate": 95.07666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(sltiu(addi(in0,395),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 94.13,
+            "candidate": 95.08666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),3),addi(in1,371))",
+            "measured": 119,
+            "incumbent": 118.93333333333334,
+            "candidate": 119.23,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),3),addi(in1,379))",
+            "measured": 119,
+            "incumbent": 118.98666666666666,
+            "candidate": 119.30666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),3),addi(in1,387))",
+            "measured": 119,
+            "incumbent": 118.44,
+            "candidate": 118.82666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),3),addi(in1,395))",
+            "measured": 119,
+            "incumbent": 119.03,
+            "candidate": 119.14,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,srai(in1,2))",
+            "measured": 34,
+            "incumbent": 34.0,
+            "candidate": 34.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,srai(in1,5))",
+            "measured": 34,
+            "incumbent": 34.35333333333333,
+            "candidate": 34.11333333333334,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,srai(in1,6))",
+            "measured": 34,
+            "incumbent": 34.13666666666666,
+            "candidate": 34.03,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,srai(in1,7))",
+            "measured": 34,
+            "incumbent": 34.026666666666664,
+            "candidate": 34.166666666666664,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(in0,371)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(in0,379)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(in0,387)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(in0,395)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          }
+        ]
+      }
+    },
+    "packed-expansion": {
+      "active": {
+        "total": 16,
+        "deferred": 0,
+        "counts": {
+          "32": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 4,
+            "automatic_rejects": 12
+          },
+          "64": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 8,
+            "automatic_rejects": 8
+          },
+          "128": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 16,
+            "automatic_rejects": 0
+          }
+        },
+        "rows": [
+          {
+            "formula": "or(sltiu(addi(in0,403),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 93.76666666666667,
+            "candidate": 93.22333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(sltiu(addi(in0,411),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 93.42,
+            "candidate": 92.55333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(sltiu(addi(in0,419),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 94.39,
+            "candidate": 93.63,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(sltiu(addi(in0,427),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 93.56666666666666,
+            "candidate": 92.9,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),3),addi(in1,403))",
+            "measured": 119,
+            "incumbent": 118.99666666666667,
+            "candidate": 118.97333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),3),addi(in1,411))",
+            "measured": 119,
+            "incumbent": 118.92666666666666,
+            "candidate": 119.41333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),3),addi(in1,419))",
+            "measured": 119,
+            "incumbent": 119.03333333333333,
+            "candidate": 118.92,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),3),addi(in1,427))",
+            "measured": 119,
+            "incumbent": 119.02666666666667,
+            "candidate": 119.54,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,srai(in1,9))",
+            "measured": 34,
+            "incumbent": 34.10333333333333,
+            "candidate": 34.10333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,srai(in1,10))",
+            "measured": 34,
+            "incumbent": 34.07333333333333,
+            "candidate": 34.20333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,srai(in1,11))",
+            "measured": 34,
+            "incumbent": 34.07333333333333,
+            "candidate": 34.406666666666666,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,srai(in1,12))",
+            "measured": 34,
+            "incumbent": 34.07333333333333,
+            "candidate": 34.303333333333335,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(in0,403)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(in0,411)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(in0,419)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(in0,427)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          }
+        ]
+      },
+      "random": {
+        "total": 16,
+        "deferred": 0,
+        "counts": {
+          "32": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 4,
+            "automatic_rejects": 12
+          },
+          "64": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 8,
+            "automatic_rejects": 8
+          },
+          "128": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 16,
+            "automatic_rejects": 0
+          }
+        },
+        "rows": [
+          {
+            "formula": "or(sltiu(addi(in0,403),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 93.76666666666667,
+            "candidate": 93.99,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(sltiu(addi(in0,411),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 93.42,
+            "candidate": 93.89,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(sltiu(addi(in0,419),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 94.39,
+            "candidate": 94.59333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(sltiu(addi(in0,427),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 93.56666666666666,
+            "candidate": 94.32333333333334,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),3),addi(in1,403))",
+            "measured": 119,
+            "incumbent": 118.99666666666667,
+            "candidate": 119.03333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),3),addi(in1,411))",
+            "measured": 119,
+            "incumbent": 118.92666666666666,
+            "candidate": 119.28333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),3),addi(in1,419))",
+            "measured": 119,
+            "incumbent": 119.03333333333333,
+            "candidate": 119.12,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),3),addi(in1,427))",
+            "measured": 119,
+            "incumbent": 119.02666666666667,
+            "candidate": 119.34,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,srai(in1,9))",
+            "measured": 34,
+            "incumbent": 34.10333333333333,
+            "candidate": 34.18,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,srai(in1,10))",
+            "measured": 34,
+            "incumbent": 34.07333333333333,
+            "candidate": 34.24333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,srai(in1,11))",
+            "measured": 34,
+            "incumbent": 34.07333333333333,
+            "candidate": 34.343333333333334,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(in0,srai(in1,12))",
+            "measured": 34,
+            "incumbent": 34.07333333333333,
+            "candidate": 34.10666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(in0,403)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(in0,411)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(in0,419)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "andi(in0,427)",
+            "measured": 2,
+            "incumbent": 2.0,
+            "candidate": 2.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          }
+        ]
+      }
+    },
+    "packed-structural": {
+      "active": {
+        "total": 16,
+        "deferred": 0,
+        "counts": {
+          "32": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 4,
+            "automatic_rejects": 12
+          },
+          "64": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 2,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 2,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 2,
+            "automatic_accepts": 5,
+            "automatic_rejects": 11
+          },
+          "128": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 12,
+            "automatic_rejects": 4
+          }
+        },
+        "rows": [
+          {
+            "formula": "xor(sltiu(addi(in0,371),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 91.29,
+            "candidate": 90.02,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(sltiu(addi(in0,379),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 90.03,
+            "candidate": 89.17666666666666,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(sltiu(addi(in0,387),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 92.1,
+            "candidate": 90.53,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(sltiu(addi(in0,395),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 91.67333333333333,
+            "candidate": 90.02,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(slli(sub(in0,in1),3),addi(in1,371))",
+            "measured": 146,
+            "incumbent": 145.69333333333333,
+            "candidate": 145.69666666666666,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": false
+            }
+          },
+          {
+            "formula": "add(slli(sub(in0,in1),3),addi(in1,379))",
+            "measured": 146,
+            "incumbent": 145.60666666666665,
+            "candidate": 145.43666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": false
+            }
+          },
+          {
+            "formula": "add(slli(sub(in0,in1),3),addi(in1,387))",
+            "measured": 145,
+            "incumbent": 145.87666666666667,
+            "candidate": 145.68333333333334,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": false
+            }
+          },
+          {
+            "formula": "add(slli(sub(in0,in1),3),addi(in1,395))",
+            "measured": 146,
+            "incumbent": 146.02,
+            "candidate": 145.81,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": false
+            }
+          },
+          {
+            "formula": "sub(in0,srai(in1,1))",
+            "measured": 65,
+            "incumbent": 64.87666666666667,
+            "candidate": 64.91666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(in0,srai(in1,2))",
+            "measured": 64,
+            "incumbent": 64.42666666666666,
+            "candidate": 64.36666666666666,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(in0,srai(in1,3))",
+            "measured": 63,
+            "incumbent": 64.22,
+            "candidate": 64.02666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(in0,srai(in1,4))",
+            "measured": 62,
+            "incumbent": 63.733333333333334,
+            "candidate": 63.516666666666666,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(in0,andi(in1,371))",
+            "measured": 8,
+            "incumbent": 7.86,
+            "candidate": 7.846666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(in0,andi(in1,379))",
+            "measured": 9,
+            "incumbent": 8.596666666666666,
+            "candidate": 8.56,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(in0,andi(in1,387))",
+            "measured": 6,
+            "incumbent": 6.0,
+            "candidate": 6.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(in0,andi(in1,395))",
+            "measured": 7,
+            "incumbent": 7.003333333333333,
+            "candidate": 7.003333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          }
+        ]
+      },
+      "random": {
+        "total": 16,
+        "deferred": 0,
+        "counts": {
+          "32": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 4,
+            "automatic_rejects": 12
+          },
+          "64": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 2,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 2,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 2,
+            "automatic_accepts": 5,
+            "automatic_rejects": 11
+          },
+          "128": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 12,
+            "automatic_rejects": 4
+          }
+        },
+        "rows": [
+          {
+            "formula": "xor(sltiu(addi(in0,371),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 91.29,
+            "candidate": 92.18333333333334,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(sltiu(addi(in0,379),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 90.03,
+            "candidate": 91.72666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(sltiu(addi(in0,387),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 92.1,
+            "candidate": 93.24666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(sltiu(addi(in0,395),5),sltiu(in1,3))",
+            "measured": 101,
+            "incumbent": 91.67333333333333,
+            "candidate": 93.13333333333334,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(slli(sub(in0,in1),3),addi(in1,371))",
+            "measured": 146,
+            "incumbent": 145.69333333333333,
+            "candidate": 146.04666666666665,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": false
+            }
+          },
+          {
+            "formula": "add(slli(sub(in0,in1),3),addi(in1,379))",
+            "measured": 146,
+            "incumbent": 145.60666666666665,
+            "candidate": 145.96,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": false
+            }
+          },
+          {
+            "formula": "add(slli(sub(in0,in1),3),addi(in1,387))",
+            "measured": 145,
+            "incumbent": 145.87666666666667,
+            "candidate": 145.54,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": false
+            }
+          },
+          {
+            "formula": "add(slli(sub(in0,in1),3),addi(in1,395))",
+            "measured": 146,
+            "incumbent": 146.02,
+            "candidate": 145.93666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": false
+            }
+          },
+          {
+            "formula": "sub(in0,srai(in1,1))",
+            "measured": 65,
+            "incumbent": 64.87666666666667,
+            "candidate": 64.82,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(in0,srai(in1,2))",
+            "measured": 64,
+            "incumbent": 64.42666666666666,
+            "candidate": 64.41333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(in0,srai(in1,3))",
+            "measured": 63,
+            "incumbent": 64.22,
+            "candidate": 64.12,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(in0,srai(in1,4))",
+            "measured": 62,
+            "incumbent": 63.733333333333334,
+            "candidate": 63.5,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(in0,andi(in1,371))",
+            "measured": 8,
+            "incumbent": 7.86,
+            "candidate": 7.843333333333334,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(in0,andi(in1,379))",
+            "measured": 9,
+            "incumbent": 8.596666666666666,
+            "candidate": 8.533333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(in0,andi(in1,387))",
+            "measured": 6,
+            "incumbent": 6.0,
+            "candidate": 6.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(in0,andi(in1,395))",
+            "measured": 7,
+            "incumbent": 7.003333333333333,
+            "candidate": 7.003333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          }
+        ]
+      }
+    },
+    "maximum-validation": {
+      "active": {
+        "total": 16,
+        "deferred": 1,
+        "counts": {
+          "32": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 4,
+            "automatic_rejects": 11
+          },
+          "64": {
+            "coverage_false_accept": 1,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 2,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 1,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 9,
+            "automatic_rejects": 6
+          },
+          "128": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 11,
+            "automatic_rejects": 4
+          }
+        },
+        "rows": [
+          {
+            "formula": "or(in0,sltiu(sltiu(addi(in1,507),2),1))",
+            "measured": 65,
+            "incumbent": 64.47833333333334,
+            "candidate": 64.85666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(in0,sltiu(sltiu(addi(in1,515),2),1))",
+            "measured": 65,
+            "incumbent": 63.995,
+            "candidate": 63.803333333333335,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(in0,sltiu(sltiu(addi(in1,523),2),1))",
+            "measured": 65,
+            "incumbent": 64.075,
+            "candidate": 63.79,
+            "status": "needs_measurement",
+            "conflicting_caps": [
+              64
+            ],
+            "accepted_caps": null
+          },
+          {
+            "formula": "or(in0,sltiu(sltiu(addi(in1,531),2),1))",
+            "measured": 65,
+            "incumbent": 64.94833333333334,
+            "candidate": 64.51,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(slli(sub(in0,in1),2),addi(in1,507))",
+            "measured": 150,
+            "incumbent": 148.84333333333333,
+            "candidate": 149.07333333333332,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": false
+            }
+          },
+          {
+            "formula": "add(slli(sub(in0,in1),2),addi(in1,515))",
+            "measured": 150,
+            "incumbent": 145.81,
+            "candidate": 147.42,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": false
+            }
+          },
+          {
+            "formula": "add(slli(sub(in0,in1),2),addi(in1,523))",
+            "measured": 150,
+            "incumbent": 145.92333333333335,
+            "candidate": 147.43,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": false
+            }
+          },
+          {
+            "formula": "add(slli(sub(in0,in1),2),addi(in1,531))",
+            "measured": 150,
+            "incumbent": 146.14333333333335,
+            "candidate": 147.72,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": false
+            }
+          },
+          {
+            "formula": "sub(in0,srai(in1,5))",
+            "measured": 61,
+            "incumbent": 62.94,
+            "candidate": 62.68,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(in0,srai(in1,6))",
+            "measured": 60,
+            "incumbent": 62.03,
+            "candidate": 61.776666666666664,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(in0,srai(in1,7))",
+            "measured": 59,
+            "incumbent": 60.70666666666666,
+            "candidate": 60.46333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(in0,srai(in1,9))",
+            "measured": 57,
+            "incumbent": 57.95,
+            "candidate": 58.11333333333334,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(in0,andi(in1,507))",
+            "measured": 10,
+            "incumbent": 10.0,
+            "candidate": 10.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(in0,andi(in1,515))",
+            "measured": 5,
+            "incumbent": 5.096666666666667,
+            "candidate": 5.1033333333333335,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(in0,andi(in1,523))",
+            "measured": 6,
+            "incumbent": 6.0,
+            "candidate": 6.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(in0,andi(in1,531))",
+            "measured": 6,
+            "incumbent": 6.0,
+            "candidate": 6.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          }
+        ]
+      },
+      "random": {
+        "total": 16,
+        "deferred": 3,
+        "counts": {
+          "32": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 4,
+            "automatic_rejects": 9
+          },
+          "64": {
+            "coverage_false_accept": 1,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 4,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 1,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 9,
+            "automatic_rejects": 4
+          },
+          "128": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 9,
+            "automatic_rejects": 4
+          }
+        },
+        "rows": [
+          {
+            "formula": "or(in0,sltiu(sltiu(addi(in1,507),2),1))",
+            "measured": 65,
+            "incumbent": 64.47833333333334,
+            "candidate": 63.52,
+            "status": "needs_measurement",
+            "conflicting_caps": [
+              64
+            ],
+            "accepted_caps": null
+          },
+          {
+            "formula": "or(in0,sltiu(sltiu(addi(in1,515),2),1))",
+            "measured": 65,
+            "incumbent": 63.995,
+            "candidate": 62.85333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "or(in0,sltiu(sltiu(addi(in1,523),2),1))",
+            "measured": 65,
+            "incumbent": 64.075,
+            "candidate": 63.03333333333333,
+            "status": "needs_measurement",
+            "conflicting_caps": [
+              64
+            ],
+            "accepted_caps": null
+          },
+          {
+            "formula": "or(in0,sltiu(sltiu(addi(in1,531),2),1))",
+            "measured": 65,
+            "incumbent": 64.94833333333334,
+            "candidate": 63.82,
+            "status": "needs_measurement",
+            "conflicting_caps": [
+              64
+            ],
+            "accepted_caps": null
+          },
+          {
+            "formula": "add(slli(sub(in0,in1),2),addi(in1,507))",
+            "measured": 150,
+            "incumbent": 148.84333333333333,
+            "candidate": 149.25666666666666,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": false
+            }
+          },
+          {
+            "formula": "add(slli(sub(in0,in1),2),addi(in1,515))",
+            "measured": 150,
+            "incumbent": 145.81,
+            "candidate": 146.3,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": false
+            }
+          },
+          {
+            "formula": "add(slli(sub(in0,in1),2),addi(in1,523))",
+            "measured": 150,
+            "incumbent": 145.92333333333335,
+            "candidate": 146.8,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": false
+            }
+          },
+          {
+            "formula": "add(slli(sub(in0,in1),2),addi(in1,531))",
+            "measured": 150,
+            "incumbent": 146.14333333333335,
+            "candidate": 146.82666666666665,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": false
+            }
+          },
+          {
+            "formula": "sub(in0,srai(in1,5))",
+            "measured": 61,
+            "incumbent": 62.94,
+            "candidate": 62.78666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(in0,srai(in1,6))",
+            "measured": 60,
+            "incumbent": 62.03,
+            "candidate": 61.97666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(in0,srai(in1,7))",
+            "measured": 59,
+            "incumbent": 60.70666666666666,
+            "candidate": 60.306666666666665,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(in0,srai(in1,9))",
+            "measured": 57,
+            "incumbent": 57.95,
+            "candidate": 57.846666666666664,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(in0,andi(in1,507))",
+            "measured": 10,
+            "incumbent": 10.0,
+            "candidate": 10.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(in0,andi(in1,515))",
+            "measured": 5,
+            "incumbent": 5.096666666666667,
+            "candidate": 5.096666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(in0,andi(in1,523))",
+            "measured": 6,
+            "incumbent": 6.0,
+            "candidate": 6.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "xor(in0,andi(in1,531))",
+            "measured": 6,
+            "incumbent": 6.0,
+            "candidate": 6.0,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": true,
+              "64": true,
+              "128": true
+            }
+          }
+        ]
+      }
+    },
+    "reserved_validation": {
+      "active": {
+        "total": 16,
+        "deferred": 2,
+        "counts": {
+          "32": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 0,
+            "automatic_rejects": 14
+          },
+          "64": {
+            "coverage_false_accept": 1,
+            "coverage_false_reject": 1,
+            "candidate_false_accept": 1,
+            "candidate_false_reject": 1,
+            "agreement_false_accept": 1,
+            "agreement_false_reject": 1,
+            "automatic_accepts": 3,
+            "automatic_rejects": 11
+          },
+          "128": {
+            "coverage_false_accept": 1,
+            "coverage_false_reject": 1,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 14,
+            "automatic_rejects": 0
+          }
+        },
+        "rows": [
+          {
+            "formula": "add(slli(add(in0,in1),4),addi(in1,1909))",
+            "measured": 116,
+            "incumbent": 122.69333333333333,
+            "candidate": 120.34666666666666,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(slli(add(in0,in1),12),addi(in1,1925))",
+            "measured": 55,
+            "incumbent": 80.63,
+            "candidate": 82.05333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(slli(add(in0,in1),20),addi(in1,1941))",
+            "measured": 47,
+            "incumbent": 55.95666666666666,
+            "candidate": 54.07333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(slli(add(in0,in1),28),addi(in1,1957))",
+            "measured": 39,
+            "incumbent": 40.096666666666664,
+            "candidate": 40.28333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(sub(in0,in1),4),addi(in1,1909))",
+            "measured": 140,
+            "incumbent": 126.71333333333334,
+            "candidate": 136.67666666666668,
+            "status": "needs_measurement",
+            "conflicting_caps": [
+              128
+            ],
+            "accepted_caps": null
+          },
+          {
+            "formula": "sub(slli(sub(in0,in1),12),addi(in1,1925))",
+            "measured": 108,
+            "incumbent": 100.30333333333333,
+            "candidate": 106.56666666666666,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(sub(in0,in1),20),addi(in1,1941))",
+            "measured": 85,
+            "incumbent": 83.44,
+            "candidate": 83.98333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(sub(in0,in1),28),addi(in1,1957))",
+            "measured": 69,
+            "incumbent": 61.82666666666667,
+            "candidate": 62.803333333333335,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),4),xor(in0,addi(in1,1909)))",
+            "measured": 96,
+            "incumbent": 129.31,
+            "candidate": 104.39,
+            "status": "needs_measurement",
+            "conflicting_caps": [
+              128
+            ],
+            "accepted_caps": null
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),12),xor(in0,addi(in1,1925)))",
+            "measured": 88,
+            "incumbent": 109.77666666666667,
+            "candidate": 90.01,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),20),xor(in0,addi(in1,1941)))",
+            "measured": 80,
+            "incumbent": 97.48333333333333,
+            "candidate": 83.28666666666666,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),28),xor(in0,addi(in1,1957)))",
+            "measured": 72,
+            "incumbent": 78.36,
+            "candidate": 72.70666666666666,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(addi(in0,1909),srai(in1,4))",
+            "measured": 94,
+            "incumbent": 93.18,
+            "candidate": 93.54,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(addi(in0,1925),srai(in1,12))",
+            "measured": 94,
+            "incumbent": 87.61,
+            "candidate": 93.86333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(addi(in0,1941),srai(in1,20))",
+            "measured": 94,
+            "incumbent": 85.37666666666667,
+            "candidate": 93.19333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(addi(in0,1957),srai(in1,28))",
+            "measured": 94,
+            "incumbent": 84.53,
+            "candidate": 92.93666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          }
+        ]
+      },
+      "random": {
+        "total": 16,
+        "deferred": 4,
+        "counts": {
+          "32": {
+            "coverage_false_accept": 0,
+            "coverage_false_reject": 0,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 0,
+            "automatic_rejects": 12
+          },
+          "64": {
+            "coverage_false_accept": 1,
+            "coverage_false_reject": 1,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 2,
+            "automatic_rejects": 10
+          },
+          "128": {
+            "coverage_false_accept": 1,
+            "coverage_false_reject": 1,
+            "candidate_false_accept": 0,
+            "candidate_false_reject": 0,
+            "agreement_false_accept": 0,
+            "agreement_false_reject": 0,
+            "automatic_accepts": 12,
+            "automatic_rejects": 0
+          }
+        },
+        "rows": [
+          {
+            "formula": "add(slli(add(in0,in1),4),addi(in1,1909))",
+            "measured": 116,
+            "incumbent": 122.69333333333333,
+            "candidate": 121.99,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(slli(add(in0,in1),12),addi(in1,1925))",
+            "measured": 55,
+            "incumbent": 80.63,
+            "candidate": 58.64333333333333,
+            "status": "needs_measurement",
+            "conflicting_caps": [
+              64
+            ],
+            "accepted_caps": null
+          },
+          {
+            "formula": "add(slli(add(in0,in1),20),addi(in1,1941))",
+            "measured": 47,
+            "incumbent": 55.95666666666666,
+            "candidate": 54.62,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "add(slli(add(in0,in1),28),addi(in1,1957))",
+            "measured": 39,
+            "incumbent": 40.096666666666664,
+            "candidate": 40.14,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": true,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(sub(in0,in1),4),addi(in1,1909))",
+            "measured": 140,
+            "incumbent": 126.71333333333334,
+            "candidate": 133.54666666666665,
+            "status": "needs_measurement",
+            "conflicting_caps": [
+              128
+            ],
+            "accepted_caps": null
+          },
+          {
+            "formula": "sub(slli(sub(in0,in1),12),addi(in1,1925))",
+            "measured": 108,
+            "incumbent": 100.30333333333333,
+            "candidate": 106.16666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(sub(in0,in1),20),addi(in1,1941))",
+            "measured": 85,
+            "incumbent": 83.44,
+            "candidate": 82.58666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(sub(in0,in1),28),addi(in1,1957))",
+            "measured": 69,
+            "incumbent": 61.82666666666667,
+            "candidate": 64.63666666666667,
+            "status": "needs_measurement",
+            "conflicting_caps": [
+              64
+            ],
+            "accepted_caps": null
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),4),xor(in0,addi(in1,1909)))",
+            "measured": 96,
+            "incumbent": 129.31,
+            "candidate": 111.92,
+            "status": "needs_measurement",
+            "conflicting_caps": [
+              128
+            ],
+            "accepted_caps": null
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),12),xor(in0,addi(in1,1925)))",
+            "measured": 88,
+            "incumbent": 109.77666666666667,
+            "candidate": 90.14,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),20),xor(in0,addi(in1,1941)))",
+            "measured": 80,
+            "incumbent": 97.48333333333333,
+            "candidate": 84.77333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(slli(add(in0,in1),28),xor(in0,addi(in1,1957)))",
+            "measured": 72,
+            "incumbent": 78.36,
+            "candidate": 74.42666666666666,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(addi(in0,1909),srai(in1,4))",
+            "measured": 94,
+            "incumbent": 93.18,
+            "candidate": 93.95666666666666,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(addi(in0,1925),srai(in1,12))",
+            "measured": 94,
+            "incumbent": 87.61,
+            "candidate": 93.41333333333333,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(addi(in0,1941),srai(in1,20))",
+            "measured": 94,
+            "incumbent": 85.37666666666667,
+            "candidate": 93.05666666666667,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          },
+          {
+            "formula": "sub(addi(in0,1957),srai(in1,28))",
+            "measured": 94,
+            "incumbent": 84.53,
+            "candidate": 93.03,
+            "status": "model_agreement",
+            "conflicting_caps": [],
+            "accepted_caps": {
+              "32": false,
+              "64": false,
+              "128": true
+            }
+          }
+        ]
+      }
+    }
+  }
+}
