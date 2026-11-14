@@ -1,0 +1,25 @@
+"""Emit a citation-addressable model prompt from a time-scoped candidate review."""
+import argparse
+import json
+from review_proposal import CANDIDATES, CUTOFF, review
+
+
+def packet(candidate, revision):
+    result = review('Which measured regressions should the next experiment address?',
+                    revision, candidate_id=candidate)
+    evidence = []
+    for item in result['reviews']:
+        for metric, values in item['comparisons'].items():
+            evidence.append(dict(id=f'E{len(evidence)+1}', scope=item['scope'], metric=metric,
+                                 incumbent=values[0], candidate=values[1], path=item['source'],
+                                 report_line=item['passage_line']))
+    return dict(candidate=candidate, revision=result['revision'], evidence=evidence,
+                task='Propose one label-free inference change. Cite evidence IDs for empirical claims. Give a falsifiable prediction, comparison, failure conditions and compute limit. Return insufficient_evidence when the records are insufficient.')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('candidate', choices=CANDIDATES)
+    parser.add_argument('--revision', default=CUTOFF)
+    args = parser.parse_args()
+    print(json.dumps(packet(args.candidate, args.revision), indent=2))
