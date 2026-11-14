@@ -8,9 +8,12 @@ from evidence_coverage_eval import coverage
 HERE=Path(__file__).resolve().parent;OUT=HERE/'addition-retrieval'
 
 def run():
-    raw=(OUT/'plan.json').read_bytes();plan=json.loads(raw);results={}
+    raw=(OUT/'plan-v2.json').read_bytes();plan=json.loads(raw);results={}
+    check_index=FusedIndex(plan['revision'],depth=40,include_nested=True)
+    for q in plan['queries']:
+        if not coverage(check_index.paragraph.passages,q)['complete']:raise ValueError('Unsatisfiable rubric: '+q['query'])
     for arm,nested in [('current',False),('nested',True)]:
-        start=monotonic();index=FusedIndex(plan['revision'],depth=40,include_nested=nested);rows=[]
+        start=monotonic();index=check_index if nested else FusedIndex(plan['revision'],depth=40,include_nested=False);rows=[]
         for q in plan['queries']:
             if nested and not coverage(index.paragraph.passages,q)['complete']:raise ValueError('Unsatisfiable rubric: '+q['query'])
             hits=index.search(q['query'],k=6)
