@@ -420,3 +420,16 @@ Run `.venv/bin/python research/agent/carry_baseline.py` for the fixed one-fit ex
 The lookup returns separate `lut4` and `carry` measurements with source pointers and training roles. Asking for `logic_cells` returns only the mapped-resource lower bound. A lower bound below a requested cap produces `requires_packing_validation`, never a physical-fit confirmation. Training evidence is explicitly ineligible as independent evaluation. This is a callable structured retrieval tool; it is not yet wired into the language-model planner. Exact formula misses abstain.
 
 Example: `.venv/bin/python research/agent/resource_evidence.py 'sll(addi(in0,2),andi(in1,31))' --resource carry --cap 32`. Run without a formula to reproduce the [label audit](resource-label-audit.json). Two contract tests cover the dangerous one-LUT/61-carry case, unknown formulas, unsupported resource types and invalid budgets. The evidence revision is fixed so later dataset edits cannot silently change answers.
+
+### Prospective comparison coverage for carry prediction
+
+Sixteen new comparison-template circuits augment the 256 audited training records. The four templates cover unsigned comparison after an offset, OR of unsigned comparisons, signed comparison after an offset, and a comparison feeding addition. An exact-string historical screen selects eight parameters per template, reserving four for training and four for testing. The plan was committed before measurements; both fixed 300-tree models' held-out predictions were committed before test synthesis. No hyperparameter selection was performed.
+
+| Carry model | Test MAE | Worst underestimate | Cap64 lower-bound false accepts |
+| --- | ---: | ---: | ---: |
+| Original 256 training circuits | 32.9702 | 40.5533 | 8 |
+| Add 16 comparison circuits | 0.6931 | 2.8333 | 0 |
+
+All four template means improved. For the budget diagnostic, both arms use the same frozen base LUT estimate and combine it with predicted carry using `max`. The target is the measured mapped-resource lower bound, not packed physical area. False rejections were zero for both arms at caps32/64/128, and false accepts at caps32/128 were also zero. Thus the lower-bound classification improved on this batch, without proving that accepted circuits physically fit.
+
+Training and testing each passed 5,696 sampled RTL comparisons, for 11,392 total. Both mapped resources were recounted from each netlist. Compute used 32 target syntheses, two single-thread forest fits and one feature-extraction worker. This is prospective parameter transfer within four deliberately covered templates. It does not establish unseen-template or application transfer, and the deployed model remains unchanged. [Plan](carry-coverage/plan.json), [frozen predictions](carry-coverage/freeze.json), [test results](carry-coverage/outcome.json), [artifact hashes](carry-coverage/manifest.json). `carry_coverage.py` separates prepare, train, freeze and test stages and refuses output overwrites. Raw evidence is retained in the train/test ZIP archives.
