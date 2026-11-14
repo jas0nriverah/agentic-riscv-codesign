@@ -1,0 +1,269 @@
+{
+  "scope": "Retrospective literal evidence-presence check; extra context costs reported, not a ranking gain or semantic entailment proof",
+  "rows": [
+    {
+      "query": "Would the 336-input model make budget screening more dependable than the selected-input model?",
+      "before": {
+        "source_hit": true,
+        "facts": {
+          "budget_regression": true,
+          "promotion_status": true
+        },
+        "complete": true
+      },
+      "after": {
+        "source_hit": true,
+        "facts": {
+          "budget_regression": true,
+          "promotion_status": true
+        },
+        "complete": true
+      },
+      "expansion": {
+        "reports": [
+          {
+            "path": "results/selection-validation/README.md",
+            "heading": "Linked experiment report",
+            "line": 1,
+            "text": "# Fresh validation of selected features\n\n**The development improvement did not transfer. Keep the existing 217-feature model.** The selected candidate loses accuracy and adds hardware-budget mistakes on this new synthetic cohort. No model is promoted, and these 40 labels were not used to retrain it.\n\n## Results\n\n| Predictor | MAE \u2193, LUT4 | MAPE \u2193 | Worst underprediction \u2193, LUT4 |\n| --- | ---: | ---: | ---: |\n| Fixed 217 | **15.4586** | **14.09%** | **52.15** |\n| All 336 | 17.5690 | 16.36% | 59.48 |\n| Selected 128 | 16.9423 | 15.56% | 56.05 |\n\nSelected128 increases MAE **9.60%** and MAPE **1.48 percentage points** relative to217. It improves only one of five template MAEs. All 40 circuits have positive area, so MAPE includes every case. Five equally sized templates make pooled MAE equal-template MAE.\n\n| LUT4 cap | 217 false accepts | 128 false accepts | 217 false rejects | 128 false rejects |\n| --- | ---: | ---: | ---: | ---: |\n| 32 | 0 | 0 | **7** | 8 |\n| 64 | **6** | 7 | 0 | 0 |\n| 128 | **0** | 1 | 0 | 0 |\n\nA false accept predicts a circuit fits when its measured area exceeds the cap. A false reject excludes a measured-feasible circuit. Neither error count may increase under the frozen success rule; both accuracy and budget criteria fail. These are empirical point decisions, not calibrated guarantees. The refitted 217 forest exactly matches the deployed base tree state and all 40 frozen predictions; see the [equality receipt](base-equality-receipt.json). [All metrics and template results](metrics.json).\n\n## Prospective procedure\n\n1. Declare 40 formulas across five templates: Boolean/add/shift, Boolean/subtract/shift, signed comparison mixtures, masked variable shifts, and constant-product mixtures.\n2. Screen against 8,706 recovered historical formulas and their recorded normalization identities. No match was found under the implemented identity rules; this is not exhaustive semantic equivalence checking.\n3. Freeze the input set and protocol. The auditor detected a feature-column ordering mismatch before native work. A [pre-native amendment](pre-native-amendment.json) records the correction while preserving the original plan and cohort.\n4. Finish [selection stability](../selection-stability/README.md) and freeze the full-data models. Extract label-free features, reorder by exact feature names, and freeze all predictions **before** fresh target measurement.\n5. Verify original RTL on **85,920 sampled/boundary comparisons**, then synthesize all 40 circuits with the recorded Yosys iCE40 flow. All cases pass; no failures, retries or replacements were removed.\n\nThis is fresh synthetic transfer, not independent application-family or full-CPU validation. The templates were manually specified after prior development work, and their eight members are related. Novelty screening covers recoverable inventories and known sufficient identities only. LUT4 counts do not measure carry use, timing, power or integrated processor cost.\n\n## Decision and next experiment\n\nThe repeated-seed development gain is real within that development procedure, but it is insufficient evidence for deployment. On this panel, masked variable shifts have the largest template MAE (28.46 LUT4 for217;31.76 for selected128), followed by constant-product mixtures. Those weaknesses motivate training-coverage and representation diagnosis rather than another search over subset sizes.\n\nKeep both candidates frozen. The next model revision should use an explicitly separated development set and a new untouched evaluation cohort; these 40 circuits are now consumed evidence. Fix the accuracy and per-cap decision criteria before training. Do not tune a threshold on these labels and call it independent validation. Promotion requires passing both the stability and fresh-validation criteria; neither condition is relaxed after seeing results.\n\n## Compute and replay\n\nNative extraction, verification and synthesis completed in **47.94 seconds**, with at most two workers, zero fits and a 600-second cap. Full raw evidence is retained as a compact [archive](raw-evidence.zip) with a [member hash manifest](raw-evidence-manifest.json). Rebuildable compiler intermediates are listed separately; source, vectors, logs and mapped netlists are retained.\n\n```sh\npython scripts/replay_selection_validation.py replay\n```\n\nThis replays retained evidence without native jobs or training. Use the pinned Python dependencies; it is not a standard-library-only command. [Protocol](plan.json) \u00b7 [Prediction freeze](point-freeze.json) \u00b7 [Predictions](predictions.json) \u00b7 [Measured labels](labels.json) \u00b7 [Independent audit](audit.json).\n\nRepository validation: 415 tests and 40 subtests passed; all three feature-study evidence replays pass without new fits.\n\nThe independent audit replays all 120 forest predictions, checks 1,144 archived members, recounts mapped LUT/carry resources and verifies all 85,920 saved RV32 oracle values. Run `.venv/bin/python scripts/audit_selection_validation.py` for that audit without new fits or native synthesis.\n",
+            "revision": "b2a7db8b86ab478d05988ea874d83919e606f654",
+            "linked_from": "results/selection-stability/README.md",
+            "truncated": false,
+            "document_sha256": "7aeed2f735c2022cd79ba693039e777f02d6451359068da532b5a00c583d44c2",
+            "sha256": "7aeed2f735c2022cd79ba693039e777f02d6451359068da532b5a00c583d44c2",
+            "authority": "linked_report_context_only"
+          }
+        ],
+        "added_characters": 5044,
+        "max_reports": 2,
+        "max_characters": 16000,
+        "selection": "One-hop links in top six passages; no question labels or semantic ranking changes"
+      }
+    },
+    {
+      "query": "Can we recommend the union-trained model based on its improved synthetic-circuit errors?",
+      "before": {
+        "source_hit": true,
+        "facts": {
+          "application_failure": true,
+          "decision": true,
+          "scope": true
+        },
+        "complete": true
+      },
+      "after": {
+        "source_hit": true,
+        "facts": {
+          "application_failure": true,
+          "decision": true,
+          "scope": true
+        },
+        "complete": true
+      },
+      "expansion": {
+        "reports": [],
+        "added_characters": 0,
+        "max_reports": 2,
+        "max_characters": 16000,
+        "selection": "One-hop links in top six passages; no question labels or semantic ranking changes"
+      }
+    },
+    {
+      "query": "What does a wider cross-encoder candidate pool gain and sacrifice?",
+      "before": {
+        "source_hit": true,
+        "facts": {
+          "recall": true,
+          "negative_result": true,
+          "evaluation_scope": true
+        },
+        "complete": true
+      },
+      "after": {
+        "source_hit": true,
+        "facts": {
+          "recall": true,
+          "negative_result": true,
+          "evaluation_scope": true
+        },
+        "complete": true
+      },
+      "expansion": {
+        "reports": [],
+        "added_characters": 0,
+        "max_reports": 2,
+        "max_characters": 16000,
+        "selection": "One-hop links in top six passages; no question labels or semantic ranking changes"
+      }
+    },
+    {
+      "query": "Does the pretrained embedding replacement offer enough evidence to ship it as our search default?",
+      "before": {
+        "source_hit": true,
+        "facts": {
+          "no_count_gain": true,
+          "prior_regression": true,
+          "decision": true
+        },
+        "complete": true
+      },
+      "after": {
+        "source_hit": true,
+        "facts": {
+          "no_count_gain": true,
+          "prior_regression": true,
+          "decision": true
+        },
+        "complete": true
+      },
+      "expansion": {
+        "reports": [],
+        "added_characters": 0,
+        "max_reports": 2,
+        "max_characters": 16000,
+        "selection": "One-hop links in top six passages; no question labels or semantic ranking changes"
+      }
+    },
+    {
+      "query": "What assumptions prevent a zero-failure capacity test from certifying hardware safety?",
+      "before": {
+        "source_hit": true,
+        "facts": {
+          "sampling_limit": true,
+          "certification_limit": true,
+          "denominator": true
+        },
+        "complete": true
+      },
+      "after": {
+        "source_hit": true,
+        "facts": {
+          "sampling_limit": true,
+          "certification_limit": true,
+          "denominator": true
+        },
+        "complete": true
+      },
+      "expansion": {
+        "reports": [],
+        "added_characters": 0,
+        "max_reports": 2,
+        "max_characters": 16000,
+        "selection": "One-hop links in top six passages; no question labels or semantic ranking changes"
+      }
+    },
+    {
+      "query": "Why isn't the original-population packed forest a clear replacement despite better application error?",
+      "before": {
+        "source_hit": true,
+        "facts": {
+          "unsafe_accepts": true,
+          "training_comparability": true,
+          "scope": true
+        },
+        "complete": true
+      },
+      "after": {
+        "source_hit": true,
+        "facts": {
+          "unsafe_accepts": true,
+          "training_comparability": true,
+          "scope": true
+        },
+        "complete": true
+      },
+      "expansion": {
+        "reports": [],
+        "added_characters": 0,
+        "max_reports": 2,
+        "max_characters": 16000,
+        "selection": "One-hop links in top six passages; no question labels or semantic ranking changes"
+      }
+    },
+    {
+      "query": "Is the large fresh arithmetic gain evidence that the added training model is production-ready?",
+      "before": {
+        "source_hit": true,
+        "facts": {
+          "gain": true,
+          "remaining_regression": true,
+          "scope": false
+        },
+        "complete": false
+      },
+      "after": {
+        "source_hit": true,
+        "facts": {
+          "gain": true,
+          "remaining_regression": true,
+          "scope": true
+        },
+        "complete": true
+      },
+      "expansion": {
+        "reports": [
+          {
+            "path": "research/agent/arithmetic-packed/README.md",
+            "heading": "Linked experiment report",
+            "line": 1,
+            "text": "# Targeted packed-arithmetic coverage\n\nAdding 16 measured arithmetic circuits to the same 1,937-row training population reduces fresh-panel MAE **13.574 \u2192 2.132 packed cells (84.29%)**. Both arms use the same selected 217 features and fixed 300-tree ExtraTrees settings. No hyperparameter search or routing is used.\n\n| Fresh evaluation (16 circuits) | Control | Added coverage |\n|---|---:|---:|\n| Mean absolute error | 13.574 | 2.132 |\n| Worst underprediction | 27.707 | 6.007 |\n| Worst overprediction | 11.593 | 1.473 |\n| False acceptances, cap128 | 3 | 0 |\n| False acceptances, cap32 / cap64 | 0 / 0 | 0 / 0 |\n| False rejections, all three caps | 0 | 0 |\n\nAll four fresh subgroup MAEs improve: 8.019\u21922.439, 24.358\u21924.718, 11.844\u21921.083, and 10.074\u21920.288. The fresh-panel gate passes. Training and evaluation formulas were selected before measurement against 12,412 recorded formulas; alternating previously unused shift values define the two groups. Exact-new formulas are related templates, not an independent application distribution.\n\n| Consumed panel | Control MAE | Coverage MAE |\n|---|---:|---:|\n| QOI | 1.7485 | 1.4020 |\n| Earlier validation | 2.3535 | 1.9377 |\n| Parameter expansion | 2.3702 | 1.8323 |\n| Structural transfer | 8.7688 | 2.7846 |\n| Previous fresh panel | 7.9825 | 1.4067 |\n\nAll consumed-panel budget-error counts improve or remain unchanged. However, three subgroup MAEs regress: earlier comparison composition 7.204\u21927.454, earlier add/arithmetic-shift 0.103\u21920.129, and previous XOR/mask 0.0225\u21920.0242. QOI still has two cap32 and five cap64 false acceptances; the previous fresh panel retains one cap64 false acceptance. No production promotion: a new application-level test and remaining subgroup/budget work are needed.\n\nEvidence: plan committed at `714e6c74`; both fresh prediction arrays committed at `ef2e813c` before test measurement. The 217-feature control exactly replays all five earlier panels. All 32 circuits passed 11,392 sampled source-RTL comparisons. Archived packed netlists and logs independently agree with all 32 labels. Hashes, the fresh gate, and remaining subgroup regressions are in [audit.json](audit.json). Packing uses the same pinned nextpnr binary and iCE40 HX8K/CT256 settings as earlier experiments. This measures isolated packed cells, not placement, timing, CPU integration or exhaustive equivalence.\n\nReproduce each stage once in a clean checkout without completed outputs:\n\n```sh\n.venv/bin/python research/agent/arithmetic_packed.py prepare\n.venv/bin/python research/agent/arithmetic_packed.py train\nOPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python research/agent/arithmetic_packed.py freeze\n# Commit the prediction freeze before acquiring test labels.\n.venv/bin/python research/agent/arithmetic_packed.py test\n```\n\nBounded compute: two fixed fits, one worker, 16 training plus 16 evaluation target syntheses and packing jobs; feature extraction also uses the existing synthesis-backed pipeline. Completed artifacts are protected against overwrite. The next test should change compositions or use a new application rather than extrapolating these template gains.\n",
+            "revision": "b2a7db8b86ab478d05988ea874d83919e606f654",
+            "linked_from": "research/agent/README.md",
+            "truncated": false,
+            "document_sha256": "1ed7371183dd1da78a5ae5cf0dc8ed286a92445e46f3532c8274570556be0dae",
+            "sha256": "1ed7371183dd1da78a5ae5cf0dc8ed286a92445e46f3532c8274570556be0dae",
+            "authority": "linked_report_context_only"
+          }
+        ],
+        "added_characters": 3132,
+        "max_reports": 2,
+        "max_characters": 16000,
+        "selection": "One-hop links in top six passages; no question labels or semantic ranking changes"
+      }
+    },
+    {
+      "query": "What prevents the changed-composition arithmetic candidate from passing review even with fewer bad admissions?",
+      "before": {
+        "source_hit": true,
+        "facts": {
+          "subgroup_failure": true,
+          "decision": true,
+          "scope": true
+        },
+        "complete": true
+      },
+      "after": {
+        "source_hit": true,
+        "facts": {
+          "subgroup_failure": true,
+          "decision": true,
+          "scope": true
+        },
+        "complete": true
+      },
+      "expansion": {
+        "reports": [
+          {
+            "path": "research/agent/arithmetic-transfer/README.md",
+            "heading": "Linked experiment report",
+            "line": 1,
+            "text": "# Arithmetic composition transfer\n\nThe unchanged coverage model improves mean error on 16 new changed-composition circuits, but **fails the prespecified subgroup gate**.\n\n| Fresh panel | Control | Added arithmetic coverage |\n|---|---:|---:|\n| MAE, packed cells | 8.7192 | 5.3875 |\n| Worst underprediction | 27.7400 | 14.5800 |\n| Worst overprediction | 0.3533 | 6.6033 |\n| Cap128 false acceptances | 2 | 1 |\n| Cap32 / cap64 false acceptances | 0 / 0 | 0 / 0 |\n| False rejections, all caps | 0 | 0 |\n\n| Changed composition | Control MAE | Coverage MAE |\n|---|---:|---:|\n| Shifted add followed by add | 1.5108 | 3.4892 |\n| Shifted subtract followed by subtract | 23.9367 | 13.7967 |\n| Shifted add minus XOR | 7.6700 | 2.5592 |\n| Offset input minus arithmetic shift | 1.7592 | 1.7050 |\n\nThe first subgroup regresses and worst overprediction increases. Retain the negative result; no production promotion. This is broader than the preceding parameter-only panel, but still related synthetic arithmetic, not an independent application benchmark. The remaining cap128 false acceptance also prevents treating predicted area as verified feasibility.\n\nTraining is unchanged: control 1,937 rows, coverage 1,953 rows, selected 217 features, fixed 300-tree ExtraTrees. Two fits, one worker, 16 new target syntheses/packing jobs; synthesis-backed feature extraction is additional. Both models exactly replay all earlier consumed-panel predictions. Plan commit `ce58cd5b`; paired prediction freeze `8631ce00`, before labels. All circuits pass 5,696 sampled RTL checks. Archived netlist cell counts and pack logs agree with all labels. Target remains isolated iCE40 packed cells, not placed/routed CPU resources.\n\nReproduce stages with `research/agent/arithmetic_transfer.py prepare`, `freeze`, then `test` in a clean checkout without completed outputs. Commit predictions before acquiring evaluation labels. Audit without training or native jobs:\n\n```sh\n.venv/bin/python research/agent/audit_packed_trial.py research/agent/arithmetic-transfer\n```\n\n[Machine-readable audit](audit.json) independently recomputes errors and budget counts, checks source hashes and archived packing counts, and records the rejection reason. Next work should address the shifted-add/add regression while preserving the other gains; selecting a remedy on this panel consumes it for development and requires another frozen fresh evaluation.\n",
+            "revision": "b2a7db8b86ab478d05988ea874d83919e606f654",
+            "linked_from": "research/agent/README.md",
+            "truncated": false,
+            "document_sha256": "88e7ef3f476ebe38e341968d70716bef9c1391457f1fd7ff2995e72391b2ce75",
+            "sha256": "88e7ef3f476ebe38e341968d70716bef9c1391457f1fd7ff2995e72391b2ce75",
+            "authority": "linked_report_context_only"
+          }
+        ],
+        "added_characters": 2402,
+        "max_reports": 2,
+        "max_characters": 16000,
+        "selection": "One-hop links in top six passages; no question labels or semantic ranking changes"
+      }
+    }
+  ],
+  "complete_before": 7,
+  "complete_after": 8,
+  "total_added_characters": 10578
+}
