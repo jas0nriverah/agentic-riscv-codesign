@@ -206,3 +206,15 @@ A frozen diagnostic ranks circuits in each historical panel by standard deviatio
 | Arithmetic | 8/32 | 28.57 / 11.17 | 15.52 → 12.35 |
 
 Disagreement ranked absolute errors positively within all three panels. The median correction worsened primary error on two panels. The agent can instead test whether synthesizing high-disagreement cases improves error reduction per worker-second at a fixed budget. This experiment used a batch-relative threshold and previously observed panels. Correlation gives neither a calibrated error bound nor causal evidence for active learning. [Results](tree-disagreement.json)
+
+### Equal-label active acquisition
+
+The preceding disagreement diagnostic motivated a retrospective active-learning trial. Rotate the five archived group-disjoint folds through test and acquisition roles. In each rotation use three folds for initial training, one as an acquisition pool, and the remaining fold for evaluation. The two acquisition arms reveal 16 archived labels per rotation using a fixed seeded random sample or the 16 greatest initial tree standard deviations. Each arm refits the original 217-feature forest. Evaluation covers all 1,665 rows once across the rotating test folds. Selection uses no pool labels. This is an equal-label comparison with one random draw per fold. Synthesis cost per acquired circuit is unknown.
+
+| Arm | Group-average MAE | Positive MAPE | Worst underprediction |
+| --- | ---: | ---: | ---: |
+| Initial training | 11.125 | 26.47% | 210.78 |
+| Random acquisition | 10.909 | 24.94% | 197.46 |
+| Disagreement acquisition | 11.097 | 26.45% | 203.30 |
+
+Disagreement beat random on group-average MAE in two of five rotations. At cap64 its false accepts/rejects were 22/38 versus random's 26/46. At cap32 they were 24/110 versus 22/108. The results do not support adopting the disagreement-only policy. The run used 15 single-thread forest fits and archived labels. [Reproducible acquisition choices and fold outcomes](acquisition-trial.json)
