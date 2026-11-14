@@ -684,3 +684,13 @@ Example: `.venv/bin/python research/agent/evidence_agent.py 'Should the extra pa
 This is an evidence-retrieval and review component, not a complete autonomous research agent. It does not infer candidate identity, generate model modifications, execute jobs or promote models. Neural reranking remains a separate evaluated option and is not silently enabled. Legacy candidates without a decision in their context packet return `requires_explicit_review` rather than an inferred approval.
 
 Two boundary tests confirm that retrieved instructions cannot override rejection or enable execution and that invalid identities/search bounds are rejected. The three packed-review tests also pass. This tests the programmatic trust boundary, not general language-model prompt-injection resistance. [Implementation](evidence_agent.py), [tests](test_evidence_agent.py).
+
+### Bounded analysis execution and receipts
+
+`analysis_runner.py` executes four allowlisted read-only analyses: packed correction, packed review, carry review and budget risk. Each request has an action identity, Git revision, tracked-research fingerprint, runner hash, interpreter path and at-most-30-second timeout. A live OS file lock serializes actions within the shared run directory. The child inherits the lock descriptor, preventing a surviving child from losing that protection if its parent exits. Timeout handling kills the child's process group.
+
+Results retain stdout, stderr and an atomically written receipt under `generated/evidence-actions`. A repeat request reuses a completed receipt only when output hashes agree. Failed or unverifiable receipts require inspection rather than automatic retries. The cache is scoped to these analysis inputs; it is not a general environment-reproducibility guarantee. Different explicit run directories are separate lock domains and should not be used to bypass shared scheduling.
+
+The actual packed-correction action reproduced the recorded analysis exactly; its second request used the verified cache. Two tests cover cache reuse, tampering, a live competing lock and invalid action/time limits. [Validation receipt](analysis-runner-validation.json), [implementation](analysis_runner.py). Run `.venv/bin/python research/agent/analysis_runner.py packed_correction`.
+
+This is a bounded execution layer for existing analyses, not an autonomous training/synthesis scheduler. It cannot execute arbitrary planner text, buy compute or promote models. The broader research agent still needs trustworthy proposal generation, richer independent evaluation and experiment scheduling before end-to-end autonomy is established.
