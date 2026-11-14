@@ -27,7 +27,20 @@ def freeze():
     for name in ('queue-pilot','template-pilot','calibration-gate-pilot','frozen-weight-pilot'):
         history.update(json.loads((OUT.parent/name/'freeze.json').read_text())['formulas'])
     history.update(r['formula'] for r in json.loads((OUT.parent/'envelope-audit/outcome.json').read_text())['results'])
-    formulas=[pattern.format(v) for pattern,values,_ in TRIALS for v in values]
+    revised=[]
+    skipped=[]
+    for pattern,values,refs in TRIALS:
+        candidates=list(dict.fromkeys(values+list(range(239,1024,16) if 'mul' in pattern else range(1,31))))
+        allowed=[]
+        for value in candidates:
+            if pattern.format(value) in history:
+                skipped.append(pattern.format(value))
+            else:
+                allowed.append(value)
+            if len(allowed)==4:
+                break
+        revised.append((pattern,allowed,refs))
+    formulas=[pattern.format(v) for pattern,values,_ in revised for v in values]
     if len(set(formulas))!=16 or history.intersection(formulas):
         raise ValueError('Exact formula overlap')
     rows=[dict(formula=f) for f in formulas]
@@ -35,11 +48,11 @@ def freeze():
     x,_=predict.runtime.FeatureExtractor(WORK/'features',frozen_tool=model.frozen_tool).matrix(rows,workers=1)
     base=[r['predicted_lut4'] for r in model.predict_features(rows,x)]
     constrained=[]
-    for b,refs in zip(base,[refs for _,values,refs in TRIALS for _ in values],strict=True):
+    for b,refs in zip(base,[refs for _,values,refs in revised for _ in values],strict=True):
         constrained.append(mean(b+w*(correct(b,off)-b) for off,w in (settings()[r] for r in refs)))
     OUT.mkdir(exist_ok=True)
     with (OUT/'freeze.json').open('x') as f:
-        json.dump(dict(formulas=formulas,base=base,constrained=constrained,trial_specs=TRIALS,
+        json.dump(dict(formulas=formulas,base=base,constrained=constrained,trial_specs=revised,excluded_history_matches=skipped,
                        history_size=len(history),tool=model.frozen_tool),f,indent=2)
         f.write('\n')
 
