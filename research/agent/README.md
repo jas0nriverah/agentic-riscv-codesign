@@ -605,3 +605,18 @@ All 5,696 sampled RTL comparisons passed and packed counts match utilization log
 The decision is `reject_global_replacement`. The strong within-template result cannot hide the four new cap128 failures on changed compositions. Each failure includes its formula and before/after estimates, so the next proposal can address a concrete error rather than an aggregate score. The planner prompt requires fresh composition and application validation and preservation of packed-budget endpoints. This produces an evidence-grounded proposal context; it does not claim that the unreliable local language model has generated a successful repair.
 
 Three new tests cover the actual rejection, training-source tampering and incomplete/nonfinite predictions. The two carry-review tests also still pass. [Review implementation](review_packed.py), [machine-readable proposal packet](packed-proposal-context.json). This deterministic gate is an engineering requirement, not a statistical significance test or packed-to-routed feasibility guarantee.
+
+### Retrieval challenge for target changes and negative results
+
+Eight authored questions ask about packing overhead, changed-composition regressions, risk certification, local-planner failure, near-zero template results, the remaining QOI miss, consumed validation labels and fresh averaging performance. The queries and designated sections were committed before evaluation against a fixed corpus revision. This is a development diagnostic with one preferred section per question; other relevant passages can exist.
+
+| Retriever | Hit@3 | MRR@3 |
+| --- | ---: | ---: |
+| Paragraph lexical | 4/8 | 0.3542 |
+| Paragraph latent SVD | 6/8 | 0.4167 |
+| Paragraph hybrid | 6/8 | 0.6042 |
+| Section hybrid | 7/8 | 0.6458 |
+
+After seeing paragraph retrieval miss both the structural-regression and near-zero-template questions, we tested grouping each section's paragraphs and table rows into one document. Section retrieval finds both designated sections but loses the consumed-label review question. Its 7/8 result is therefore a post-hoc improvement on this authored set, with a new miss and no independent benchmark claim. Latent SVD is a local statistical representation, not a pretrained neural semantic encoder. Longer section hits also consume more planner context; the small local planner already struggles with long evidence packets.
+
+`section_retrieval.py` provides the experimental callable index and CLI without changing the original retriever's defaults. The deterministic candidate reviewers remain authoritative for model identity, metrics and label lifecycle. [Queries](resource-retrieval-queries.json), [all rankings and retrieved text](resource-retrieval-results.json), [comparison script](evaluate_resource_retrieval.py). No fitting of hardware models or synthesis was performed.
