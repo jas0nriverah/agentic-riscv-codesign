@@ -871,3 +871,8 @@ On the consumed eight-query caveat test, [the replay](report-expansion-results.j
 ### Shift expert extends to fresh swapped/shared inputs
 
 [Unchanged expert validation](shift-input-validation/README.md) lowers fresh MAE6.421→4.239 packed cells; all four groups and both error tails improve, with zero observed cap errors. Expert identity, routing and prior predictions reproduce exactly. This is a second passing synthetic panel, not independent application validation or resolution of earlier budget mistakes. Two fits and5,696 sampled RTL checks.
+
+
+### Shift expert enters scope-aware agent review
+
+The evidence agent now reviews `shift_expert` at pinned revision `e4424948`, independently recomputing both synthetic panels and checking expert identity, routing, freeze hashes and source identity. [The live promotion query](shift-agent-check.json) returns `requires_independent_application_validation`, attaches both report sources and retains three cap64 false acceptances. Passing synthetic gates does not enable execution or promotion; consumed jsmn evidence is explicitly ineligible as independent support. Nine review, context-boundary and runner tests pass. The bounded runner exposes `review_shift_expert` for reproducible no-fit analysis.

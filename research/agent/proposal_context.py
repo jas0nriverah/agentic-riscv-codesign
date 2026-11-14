@@ -5,6 +5,11 @@ from review_proposal import CANDIDATES, CUTOFF, review
 
 
 def packet(candidate, revision):
+    if candidate == "shift_expert":
+        from review_shift_expert import review as shift_review, CUTOFF as shift_cutoff
+        result = shift_review(shift_cutoff if revision == CUTOFF else revision)
+        result["task"] = "Freeze this unchanged expert on a new application source selected without looking at predicted gains. Report applicability, automatic budget errors and measurement costs. Do not count consumed jsmn evidence as independent or synthetic nonregression as production approval."
+        return result
     if candidate == "arithmetic_coverage":
         from review_arithmetic import review as arithmetic_review, CUTOFF as arithmetic_cutoff
         result = arithmetic_review(arithmetic_cutoff if revision == CUTOFF else revision)
@@ -34,7 +39,7 @@ def packet(candidate, revision):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('candidate', choices=[*CANDIDATES, 'carry', 'packed_expansion', 'arithmetic_coverage'])
+    parser.add_argument('candidate', choices=[*CANDIDATES, 'carry', 'packed_expansion', 'arithmetic_coverage', 'shift_expert'])
     parser.add_argument('--revision', default=CUTOFF)
     args = parser.parse_args()
     print(json.dumps(packet(args.candidate, args.revision), indent=2))
