@@ -1,0 +1,67 @@
+# An experiment agent for ISAForge
+
+The engineering question is whether access to past failures helps an agent choose training circuits that improve area prediction while preserving budget decisions. This directory implements and evaluates the retrieval stage. The proposed generator, experiment controller and prospective predictor comparison below are subsequent experiments.
+
+## What the literature contributes
+
+| Primary study | Finding or method | ISAForge design implication |
+| --- | --- | --- |
+| [Lewis et al., RAG](https://arxiv.org/abs/2005.11401) | A generator conditions answers on passages retrieved from external memory. | Retrieve an experiment passage, attach its revision and line, and require a hypothesis to identify the observation that motivates it. |
+| [Reimers and Gurevych, Sentence-BERT](https://arxiv.org/abs/1908.10084) | Independent sentence embeddings make cosine similarity search practical. | Cache report embeddings once per corpus revision. Compare paraphrase retrieval against the local latent-semantic baseline before paying the additional inference cost. |
+| [Thakur et al., BEIR](https://arxiv.org/abs/2104.08663) | Across 18 datasets BM25 remained competitive. Reranking improved average effectiveness at higher cost. | Keep a lexical control. Benchmark retrieval by query type, including exact cap values, formula syntax and paraphrased failure descriptions. |
+| [Yao et al., ReAct](https://arxiv.org/abs/2210.03629) | An agent interleaves actions with observations from tools. | Require a tool result after each acquisition, inference or scoring action. Store the observation alongside the proposal that triggered it. |
+| [AIDE](https://arxiv.org/abs/2502.13138) | ML engineering can be formulated as search over candidate implementations. | Represent each experiment as a child of a frozen baseline. Under the existing compute limit, try one intervention per comparison and retain failed children. |
+| [Chan et al., MLE-bench](https://arxiv.org/abs/2410.07095) | The benchmark evaluates ML agents on 75 competitions and investigates resource scaling and contamination. | Score the completed experimental artifact under equal resource limits. Keep future evaluation labels outside the agent's retrieval corpus. |
+| [Es et al., Ragas](https://arxiv.org/abs/2309.15217) | Retrieval relevance, answer relevance and faithful use of context can be evaluated separately. | Grade passage selection before testing a generator. A plausible proposal can still cite the wrong experiment. |
+| [Min et al., FActScore](https://arxiv.org/abs/2305.14251) | Generated statements can be decomposed into facts and checked against sources. | Break a proposal into claims about circuit count, target, cohort, comparator and direction of effect. Verify numerical claims against structured receipts. |
+
+These are transfers of methods to FPGA research. The papers evaluate other tasks. ISAForge needs its own evidence for retrieval quality, experiment quality and circuit prediction.
+
+## Runnable retrieval comparison
+
+From a normal repository checkout with the research environment installed, run the following commands. Shallow clones need the revision named in the script available locally.
+
+```sh
+.venv/bin/python research/agent/retrieve.py --evaluate
+.venv/bin/python research/agent/retrieve.py --method hybrid "Why did sharing coverage create unsafe budget decisions?"
+```
+
+The corpus consists of completed experiment README files from a single Git revision. Each passage records its report, line and heading. Search returns up to three distinct reports so that repeated paragraphs in one experiment cannot occupy the whole context. The prototype compares TF-IDF cosine similarity, 32-dimensional latent semantic analysis and an equal-weight combination. Latent semantic analysis learns term co-occurrence from this small corpus. A pretrained sentence encoder would introduce an external model and needs a separate comparison.
+
+| Development metric on eight authored questions | Lexical | Latent | Hybrid |
+| --- | ---: | ---: | ---: |
+| Intended report in top three | 6/8 | 7/8 | 7/8 |
+| Mean reciprocal rank through three | 0.688 | 0.729 | 0.750 |
+
+All three missed the question about directly learning hardware feasibility. The hybrid also moved the synthesis-timeout question from first to second. There is one author-assigned relevant report per question, although related reports may contain valid evidence. A report hit also gives no guarantee that the selected paragraph supports the answer. These are development measurements. Select a production retriever using new questions, passage-level judgments, multiple acceptable citations and unanswerable prompts. Record the fixed query set before trying BM25, pretrained dense retrieval or a reranker. Compare cold index cost, warm latency, retrieval quality and failures at the same context length.
+
+## Grounded proposal generation
+
+Give the generator the research question, resource envelope and passages with stable citations. Request structured fields for baseline commit, observed failure, supporting passages, counterevidence, hypothesized mechanism, a single planned change, predicted direction by subgroup, and a falsifying result. If support is insufficient, return the missing observation. Parse this response against a schema. Resolve every citation against the pinned corpus and check numerical claims using the corresponding JSON record. Human review can grade causal reasoning where the record supports several hypotheses.
+
+The first candidate question concerns circuits around 128 LUT4. The previous experiment acquired 32 training labels, yet the two new descriptor matches for three unsafe targets both measured within budget. A grounded proposal should cite that specific finding and the four newly introduced false acceptances. It could then request paired control/sharing variants with measured examples on both sides of the cap. Similarity between report passages or formulas alone cannot supply an area label. [Measured evidence](../../results/control-sharing-coverage/README.md)
+
+## Experiment loop
+
+1. Retrieve prior attempts, failures and counterexamples from material available before the proposed run. Freeze the index revision and write the returned passages to the run record.
+2. Generate one testable proposal. Check which earlier intervention it differs from, the hypothesized benefit and the hardware decisions that might regress.
+3. Freeze protocol, candidate generator, family-disjoint split, point-estimate comparator, metrics, maximum fits and synthesis budget. Forecast the complete mandatory cohort from observed worker timings.
+4. Acquire training evidence within that budget. For the paired-coverage hypothesis, require feasible and infeasible examples in the specified structural bins before fitting. Missing support is an acquisition result.
+5. Fit on eligible training data, evaluate retained development gates and freeze candidate predictions. A separate evaluator owns fresh labels. It joins them only after the prediction freeze.
+6. Record each result and stop reason, including timeouts. Add the final report to the corpus for future iterations. Repeated agent trials use independent experiment families and the same compute allowance.
+
+A controller can implement these as explicit states with a run ID, parent commit, input hashes, resumable receipts, remaining worker-seconds and a terminal decision. Replaying a completed stage should return the recorded result. The model proposes experiments. The controller counts jobs and enforces the protocol. The evaluator computes metrics from artifacts.
+
+## How to test whether the agent improves the predictor
+
+Use the same generator, prompts, temperature, tools, tokens, family split and synthesis allocation in three arms: no retrieved context, lexical context, and semantic/hybrid context. Pair runs by task and seed. Keep retrieved context lengths matched. Lock the arms and scoring rules before accessing new task outcomes. Start with historical time-sliced replay to test whether each arm can recover past failure evidence using only records available at the cutoff. Reserve new circuit families for a subsequent prospective trial.
+
+| Layer | Outcomes to record |
+| --- | --- |
+| Retrieval | Passage recall@3, reciprocal rank, latency, citation validity and correct abstention on unanswerable questions |
+| Proposal | Fraction of atomic empirical claims supported, numerical agreement with receipts, duplicate trials, feasible compute forecast and independently judged falsifiability |
+| Execution | Completed mandatory cohorts, valid artifacts, fits, summed worker time, retries and protocol deviations |
+| Predictor | Paired family-macro MAE, positive-target MAPE with denominator, worst underprediction, false accepts and rejects by cap and subgroup |
+| Decision | New cases harmed versus incumbent, repaired cases, eligibility under frozen gates and independent replay |
+
+Evaluate incomplete runs as incomplete in the agent completion denominator. For predictor outcomes require complete cohorts. Report per-family scores and paired differences before pooling. If enough independent families are available, quantify uncertainty by resampling families. An agent earns a performance claim when it increases the rate of independently validated predictor improvements at the same compute budget. This trial has measured only the first layer.
