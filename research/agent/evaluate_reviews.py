@@ -1,12 +1,13 @@
 """Exact evidence-set evaluation. Empty expected sets require abstention."""
+import argparse
 import json
 from pathlib import Path
 
 from review_proposal import review
 
 
-def evaluate():
-    cases = json.loads(Path(__file__).with_name('review-cases.json').read_text())
+def evaluate(filename="review-cases.json"):
+    cases = json.loads(Path(__file__).with_name(filename).read_text())
     rows = []
     for question, expected in cases:
         result = review(question)
@@ -17,4 +18,8 @@ def evaluate():
 
 
 if __name__ == '__main__':
-    print(json.dumps(evaluate(), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--challenge', action='store_true')
+    args = parser.parse_args()
+    filename = 'review-challenge.json' if args.challenge else 'review-cases.json'
+    print(json.dumps(evaluate(filename), indent=2))
