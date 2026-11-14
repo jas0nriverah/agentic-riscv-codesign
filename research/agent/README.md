@@ -661,3 +661,16 @@ Use [MS MARCO MiniLM-L6-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM
 Reranking improves the original set but does not increase paraphrase recall. Of four paraphrase misses, two designated sections are absent from the candidate pool and two remain below the top three after reranking. These are distinct failure modes. The successful paraphrase identities also change; the aggregate tie is not proof of unchanged behavior. No default is changed and no independently validated retrieval improvement is claimed.
 
 Local CPU inference scored 216 pairs in about 6.2 seconds with two threads, batches of eight and a 512-token pair limit. The pinned model and tokenizer were downloaded publicly, with inference offline and no project-data upload. [All scores, candidate availability and versions](rerank-results.json), [reranker](rerank_evidence.py). Export candidates using `.venv/bin/python research/agent/build_rerank_candidates.py > generated/rerank-candidates.json`, then run the reranker in the isolated ONNX proposal environment. The report retains model and candidate-content hashes. This completes an actual neural-reranking comparison while leaving broader RAG reliability unresolved.
+
+### Wider candidates recover paraphrase evidence with a ranking tradeoff
+
+Keep the same cross-encoder and corpus fixed. Increase each hybrid component's candidate depth from 10 to 40, then fuse at most 60 candidates per question. This single post-hoc ablation targets the earlier missing candidates; it does not retune neural weights or use the annotations to inject documents.
+
+| Configuration | Original eight Hit@3 | Paraphrase six Hit@3 | Paraphrase candidate recall | Local scoring time |
+| --- | ---: | ---: | ---: | ---: |
+| Depth10 / at most20 | 8/8 | 2/6 | 4/6 | 6.2 s |
+| Depth40 / at most60 | 7/8 | 4/6 | 6/6 | 21.0 s |
+
+The widened pool contains every designated answer section, separating the remaining two paraphrase misses from candidate recall. Those failures concern the packing-capacity explanation and consumed-label provenance. Extra distractors also remove one original-set top-three hit. The 786-pair local run therefore improves paraphrase coverage at a latency and ranking cost. Neither configuration establishes robust evidence retrieval, and no default is changed.
+
+Candidate depth and output limit are now explicit CLI options. Default fusion rankings reproduce all 14 previously recorded questions exactly. Run `build_rerank_candidates.py --depth 40 --limit 60`, then the unchanged reranker over the exported candidates. [Wide-pool scores, candidate recall and provenance](rerank-wide-results.json). The evaluation remains an authored, consumed development set and requires new queries before a broader improvement claim.

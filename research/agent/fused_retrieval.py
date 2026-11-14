@@ -5,7 +5,9 @@ from retrieve import Index
 from section_retrieval import SectionIndex
 
 class FusedIndex:
-    def __init__(self,revision):
+    def __init__(self,revision,depth=10):
+        if type(depth) is not int or depth < 1: raise ValueError("depth must be positive")
+        self.depth=depth
         self.paragraph=Index(include_tables=True,revision=revision,include_agent=True)
         self.section=SectionIndex(revision)
         self.revision=self.paragraph.revision
@@ -13,7 +15,7 @@ class FusedIndex:
         if k<=0: return []
         records={}; scores={}; ranks={}
         for name,index in [('paragraph',self.paragraph),('section',self.section)]:
-            for rank,hit in enumerate(index.search(query,'hybrid',k=10),1):
+            for rank,hit in enumerate(index.search(query,'hybrid',k=self.depth),1):
                 key=(hit['path'],hit['heading'])
                 records[key]=hit
                 scores[key]=scores.get(key,0)+1/(60+rank)
