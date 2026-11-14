@@ -218,3 +218,9 @@ The preceding disagreement diagnostic motivated a retrospective active-learning 
 | Disagreement acquisition | 11.097 | 26.45% | 203.30 |
 
 Disagreement beat random on group-average MAE in two of five rotations. At cap64 its false accepts/rejects were 22/38 versus random's 26/46. At cap32 they were 24/110 versus 22/108. The results do not support adopting the disagreement-only policy. The run used 15 single-thread forest fits and archived labels. [Reproducible acquisition choices and fold outcomes](acquisition-trial.json)
+
+### Diversity within uncertain acquisition batches
+
+The previous disagreement batches represented 12–16 distinct declared groups per 16 labels. The matched random batches represented 8–16. Repeated group membership alone does not explain disagreement's accuracy loss. To test diversity in continuous feature space, select the highest-disagreement row first, then repeatedly maximize the minimum distance to an already selected row among the 64 highest-disagreement candidates. Distances use 217 log-transformed descriptors scaled on seed training rows. The 64-row shortlist and 16-label budget were fixed before the trial.
+
+The diverse batches lowered group-macro MAE from 11.097 for disagreement alone to 10.940 LUT4. Random acquisition scored 10.909. Diversity beat random in three of five rotations, while its aggregate MAPE and worst underestimate were higher. Against random, cap32 false accepts/rejects changed from 22/108 to 20/107, cap64 from 26/46 to 24/36 and cap128 stayed 13/6. These are aggregate counts. They do not establish casewise preservation. This is a retrospective equal-label comparison with a single random draw per fold. Replay with `.venv/bin/python research/agent/acquisition_trial.py --diversity`. [Selected indices and metrics](diverse-trial.json)
