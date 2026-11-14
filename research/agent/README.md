@@ -753,3 +753,8 @@ All 5,696 sampled RTL checks passed, and packed counts match their logs. Two fix
 ### Packed-target feature ablation
 
 [Controlled 217 versus 336 feature comparison](packed-features.md): expanding inputs improves two interpolation panels but worsens three others and increases cap64 false acceptances on the latest panel from 1 to 3. Two fixed fits, identical 1,937 training circuits, exact selected-feature replay. No promotion or independent-validation claim.
+
+
+### Packed-area structural coverage
+
+[Training-support audit](packed-coverage-audit.md) finds zero matching literal-normalized training shapes for the recurring shifted-arithmetic failures (23.8–27.6 packed-cell MAE). Comparison errors persist despite four matching shapes. The next experiment targets measured arithmetic coverage with a fixed estimator and fresh prediction-before-label evaluation.
