@@ -1,0 +1,57 @@
+{
+  "train": [
+    "sub(addi(0,33),in0)",
+    "sub(addi(0,-1),in0)",
+    "sub(addi(0,65),in0)",
+    "sub(addi(0,31),in0)",
+    "sub(addi(0,-17),slli(in0,1))",
+    "sub(addi(0,33),slli(in0,1))",
+    "sub(addi(0,-65),slli(in0,1))",
+    "sub(addi(0,-15),slli(in0,1))",
+    "xor(sub(addi(0,-31),in0),in1)",
+    "xor(sub(addi(0,-33),in0),in1)",
+    "xor(sub(addi(0,15),in0),in1)",
+    "xor(sub(addi(0,-2),in0),in1)",
+    "sub(addi(0,-65),srli(in0,3))",
+    "sub(addi(0,-32),srli(in0,3))",
+    "sub(addi(0,65),srli(in0,3))",
+    "sub(addi(0,-8),srli(in0,3))"
+  ],
+  "test": [
+    "sub(addi(0,-3),in0)",
+    "sub(addi(0,-33),in0)",
+    "sub(addi(0,2),in0)",
+    "sub(addi(0,-15),in0)",
+    "sub(addi(0,-3),slli(in0,1))",
+    "sub(addi(0,-9),slli(in0,1))",
+    "sub(addi(0,17),slli(in0,1))",
+    "sub(addi(0,31),slli(in0,1))",
+    "xor(sub(addi(0,65),in0),in1)",
+    "xor(sub(addi(0,-15),in0),in1)",
+    "xor(sub(addi(0,-17),in0),in1)",
+    "xor(sub(addi(0,32),in0),in1)",
+    "sub(addi(0,-9),srli(in0,3))",
+    "sub(addi(0,-1),srli(in0,3))",
+    "sub(addi(0,17),srli(in0,3))",
+    "sub(addi(0,-31),srli(in0,3))"
+  ],
+  "patterns": [
+    "sub(addi(0,{}),in0)",
+    "sub(addi(0,{}),slli(in0,1))",
+    "xor(sub(addi(0,{}),in0),in1)",
+    "sub(addi(0,{}),srli(in0,3))"
+  ],
+  "history_revision": "51d8e26e25e822a330588b6db5d14f3133a3cb82",
+  "history_sha256": "51aad6c615eff63039dcc27ae2c459453b65c7b00022259e547d74132b691cee",
+  "diagnosis_sha256": "4b89d9f4da248ba1d5720acdbdd66239f41e603066e2cc5c35e680695d0e63be",
+  "scope": "Related synthetic parameter/composition coverage, not new independent application transfer. AES formula excluded and AES/heatshrink labels retained only for consumed replay.",
+  "selection": "First8 normalized-new formulas by SHA256 per prescribed shape; first4 train and last4 validation; no prediction or label selection",
+  "budget": {
+    "fits": 2,
+    "training_labels": 16,
+    "validation_labels": 16,
+    "workers": 1
+  },
+  "models": "Original1937 vs added16=1953; same217 features and300-tree parameters",
+  "gate": "All fresh pooled/subgroup MAE, both tails and cap32/64/128 false accepts/rejects no worse; inspect all consumed application endpoints. Freeze predictions before labels."
+}
