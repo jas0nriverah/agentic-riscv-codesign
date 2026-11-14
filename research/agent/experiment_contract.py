@@ -9,22 +9,26 @@ def digest(review):return sha256(json.dumps(review,sort_keys=True,separators=(',
 
 def validate(proposal,review):
     errors=[]
-    if not isinstance(proposal,dict) or set(proposal)!=FIELDS:
+    selective='coverage' in review
+    fields=FIELDS|({'coverage'} if selective else set())
+    if not isinstance(proposal,dict) or set(proposal)!=fields:
         return dict(valid=False,errors=['schema'],execution_authorized=False,hypothesis_verified=False)
     if proposal['candidate']!=review['candidate'] or proposal['review_revision']!=review['revision'] or proposal['review_sha256']!=digest(review):errors.append('review_identity')
     if proposal['action'] not in ('add_training','change_features','change_router','abstain'):errors.append('unknown_action')
+    if selective and json.dumps(proposal['coverage'],sort_keys=True)!=json.dumps(review['coverage'],sort_keys=True):errors.append('unsupported_coverage')
+    observation_keys={'metric','incumbent','candidate'}|({'reference','denominator','generalization_scope'} if selective else set())
     evidence={e['id']:e for e in review['evidence']}
     seen=set()
     if not isinstance(proposal['observations'],list):errors.append('observations_schema')
     else:
         for row in proposal['observations']:
-            if not isinstance(row,dict) or set(row)!={'evidence_id','metric','incumbent','candidate'}:
+            if not isinstance(row,dict) or set(row)!=({'evidence_id'}|observation_keys):
                 errors.append('observation_schema');continue
             ident=row['evidence_id']
             if not isinstance(ident,str) or ident not in evidence or ident in seen:
                 errors.append('unknown_or_duplicate_citation');continue
             seen.add(ident);e=evidence[ident]
-            if any(row[k]!=e.get(k) or type(row[k])!=type(e.get(k)) for k in ('metric','incumbent','candidate')):errors.append('unsupported_observation')
+            if any(row[k]!=e.get(k) or type(row[k])!=type(e.get(k)) for k in observation_keys):errors.append('unsupported_observation')
         if not set(review['regression_ids'])<=seen:errors.append('omitted_regression')
     for name in ('hypothesis','intervention'):
         if not isinstance(proposal[name],str) or not 1<=len(proposal[name])<=2000:errors.append(name)
@@ -37,6 +41,7 @@ def validate(proposal,review):
             if any(budget.values()):errors.append('abstention_has_compute')
         elif budget['validation_labels']!=16 or budget['workers']!=1:errors.append('missing_validation_budget')
     expected=dict(freeze_predictions_before_labels=True,keep_test_out_of_training=True,retain_negative_results=True,independent_application_claim=False,require_all_endpoints_no_worse=True,endpoints=ENDPOINTS)
+    if selective:expected.update(report_abstentions_and_measurement_cost=True,compare_common_predicted_cases=True)
     if json.dumps(proposal['validation'],sort_keys=True)!=json.dumps(expected,sort_keys=True):errors.append('validation_contract')
     return dict(valid=not errors,errors=errors,execution_authorized=False,hypothesis_verified=False,
                 status='proposal_requires_preregistered_circuits_and_fresh_evaluation' if not errors else 'rejected',

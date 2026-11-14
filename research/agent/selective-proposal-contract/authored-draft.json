@@ -1,0 +1,95 @@
+{
+  "origin": "authored_hypothesis_not_LLM_generated",
+  "proposal": {
+    "candidate": "prelut_router",
+    "review_revision": "0d7c78ac0b94381789272e5d7ecae24fbd2cf704",
+    "review_sha256": "d337f364058fe16e8e66dc63ce45cf872eca22c325e0e9179fe9af425f7c34c0",
+    "action": "change_router",
+    "observations": [
+      {
+        "evidence_id": "T12",
+        "metric": "mae",
+        "incumbent": 3.3173455062043042,
+        "candidate": 3.3519372194106283,
+        "reference": "expanded_arithmetic",
+        "denominator": 12,
+        "generalization_scope": "fresh_synthetic_selective_test_now_consumed"
+      },
+      {
+        "evidence_id": "T21",
+        "metric": "template_0_mae",
+        "incumbent": 1.1576627512323494,
+        "candidate": 1.2285338444050016,
+        "reference": "expanded_arithmetic",
+        "denominator": 4,
+        "generalization_scope": "fresh_synthetic_selective_test_now_consumed"
+      },
+      {
+        "evidence_id": "T23",
+        "metric": "template_3_mae",
+        "incumbent": 0.29099563622564517,
+        "candidate": 0.323899682671966,
+        "reference": "expanded_arithmetic",
+        "denominator": 4,
+        "generalization_scope": "fresh_synthetic_selective_test_now_consumed"
+      }
+    ],
+    "coverage": {
+      "reverse_subtraction": {
+        "predicted_count": 8,
+        "abstained_count": 8,
+        "measurements": 4,
+        "unresolved_after_measurements": 4
+      },
+      "expanded_arithmetic": {
+        "predicted_count": 12,
+        "abstained_count": 4,
+        "measurements": 4,
+        "unresolved_after_measurements": 0
+      },
+      "routed": {
+        "predicted_count": 12,
+        "abstained_count": 4,
+        "measurements": 4,
+        "unresolved_after_measurements": 0
+      }
+    },
+    "hypothesis": "A small error-prediction gate trained on grouped development residuals may avoid the two reverse-subtraction routing regressions; uncertain cases must remain explicit abstentions.",
+    "intervention": "Fit at most two routing candidates using only consumed grouped predictions. Freeze the selected gate and both expert artifacts before fresh circuits; retain the existing structural router as reference. Do not select experts using fresh measured errors.",
+    "budget": {
+      "fits": 2,
+      "training_labels": 0,
+      "validation_labels": 16,
+      "workers": 1
+    },
+    "validation": {
+      "freeze_predictions_before_labels": true,
+      "keep_test_out_of_training": true,
+      "retain_negative_results": true,
+      "independent_application_claim": false,
+      "require_all_endpoints_no_worse": true,
+      "endpoints": [
+        "pooled_mae",
+        "subgroup_mae",
+        "worst_underprediction",
+        "worst_overprediction",
+        "cap32_false_accept",
+        "cap32_false_reject",
+        "cap64_false_accept",
+        "cap64_false_reject",
+        "cap128_false_accept",
+        "cap128_false_reject"
+      ],
+      "report_abstentions_and_measurement_cost": true,
+      "compare_common_predicted_cases": true
+    }
+  },
+  "validation": {
+    "valid": true,
+    "errors": [],
+    "execution_authorized": false,
+    "hypothesis_verified": false,
+    "status": "proposal_requires_preregistered_circuits_and_fresh_evaluation",
+    "limitation": "Checks identity, copied observations and declared bounds only; does not prove the hypothesis, enforce a future run, or approve model promotion."
+  }
+}
