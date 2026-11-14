@@ -1,0 +1,239 @@
+{
+  "question": "Does the acceptance margin improve model accuracy or certify safe hardware budgets? Include deferred decisions and false rejections.",
+  "candidate": "budget_policy",
+  "revision": "fb024f9a02a971a18208be6b4e0ffda7d9383750",
+  "decision": "requires_independent_validation",
+  "review": {
+    "candidate": "budget_policy",
+    "revision": "fb024f9a02a971a18208be6b4e0ffda7d9383750",
+    "evidence": [
+      {
+        "id": "B1",
+        "metric": "accept",
+        "incumbent": 495,
+        "candidate": 433,
+        "denominator": 816,
+        "unit": "circuit_cap_pairs",
+        "source": "research/agent/panel-margin-audit/outcome.json",
+        "generalization_scope": "consumed_development_only"
+      },
+      {
+        "id": "B2",
+        "metric": "reject",
+        "incumbent": 225,
+        "candidate": 225,
+        "denominator": 816,
+        "unit": "circuit_cap_pairs",
+        "source": "research/agent/panel-margin-audit/outcome.json",
+        "generalization_scope": "consumed_development_only"
+      },
+      {
+        "id": "B3",
+        "metric": "unresolved",
+        "incumbent": 96,
+        "candidate": 158,
+        "denominator": 816,
+        "unit": "circuit_cap_pairs",
+        "source": "research/agent/panel-margin-audit/outcome.json",
+        "generalization_scope": "consumed_development_only"
+      },
+      {
+        "id": "B4",
+        "metric": "false_accept",
+        "incumbent": 5,
+        "candidate": 0,
+        "denominator": 816,
+        "unit": "circuit_cap_pairs",
+        "source": "research/agent/panel-margin-audit/outcome.json",
+        "generalization_scope": "consumed_development_only"
+      },
+      {
+        "id": "B5",
+        "metric": "false_reject",
+        "incumbent": 11,
+        "candidate": 11,
+        "denominator": 816,
+        "unit": "circuit_cap_pairs",
+        "source": "research/agent/panel-margin-audit/outcome.json",
+        "generalization_scope": "consumed_development_only"
+      }
+    ],
+    "decision": "requires_independent_validation",
+    "execution_allowed": false,
+    "model_accuracy_improved": false,
+    "calibrated_safety": false,
+    "distinct_circuits": 102,
+    "caps": [
+      32,
+      64,
+      80,
+      81,
+      84,
+      89,
+      95,
+      128
+    ],
+    "measurements": 0,
+    "fits": 0,
+    "interpretation": "Five observed false acceptances are deferred along with57 correct acceptances. False rejections remain11. This is an abstention tradeoff, not improved regression accuracy. Reused panels and selected caps preclude an independent safety claim.",
+    "related_sources": [
+      "research/agent/budget-consensus-audit/outcome.json",
+      "research/agent/semantic-collision-audit/outcome.json"
+    ],
+    "task": "Evaluate bounded measurement allocation without hiding unresolved cases or false rejections. Preserve consumed-data scope; do not claim improved ML accuracy or calibrated safety. Freeze any independent sampling and decision rule before new labels."
+  },
+  "context": [
+    {
+      "id": "C1",
+      "revision": "fb024f9a02a971a18208be6b4e0ffda7d9383750",
+      "path": "research/agent/panel-margin-audit/README.md",
+      "line": 3,
+      "heading": "Acceptance margin: development stress test",
+      "text": "A one-sided margin removes the five observed false acceptances by deferring62 previously accepted circuit\u2013cap pairs. It does not improve point predictions or repair false rejections.\n| Policy | Accept | Reject | Unresolved | False accept | False reject |\n| Unchanged point model | 495 | 225 | 96 | 5 | 11 |\n| Policy | Accept | Reject | Unresolved | False accept | False reject |\n| Leave-panel-out margin | 433 | 225 | 158 | 0 | 11 |\nFor each held-out panel, the margin is the maximum positive residual `max(0, measured \u2212 predicted)` among supported circuits in the other six panels. It is10.562 cells for the xxHash panel and14.196 cells elsewhere. Accept only if prediction plus margin is within the cap; retain the original rejection when prediction exceeds the cap; otherwise return unresolved. Unsupported predictions stay unresolved. No lookup of the held-out panel's labels occurs during margin selection.\nThe five prevented false acceptances account for only five of the62 new unresolved pairs;57 previously correct acceptances are deferred. Rejection and false-rejection counts stay unchanged by construction. This is a real coverage cost, not an ML accuracy gain. Counts pool102 circuits across eight caps (816 pairs), not816 independent examples.\n**Development evidence only.** All seven panels were consumed in model selection. Caps include previously observed failures. These are hand-built and application-derived samples, not an established exchangeable calibration/test sample. Zero observed false acceptances is not a safety certificate, and this is not an implementation or verification of a conformal coverage theorem. The maximum-residual rule was specified before this run without a threshold search; the experiment remains post-hoc overall.\nFive tests verify held-out-label exclusion, missing calibration handling, cap equality, abstention semantics, unchanged rejections and invalid inputs. Source hashes, margins, calibration counts and every panel/cap result are in `outcome.json`. No new fits, synthesis or production promotion. The reserved16 circuits remain unmeasured.\nNext: evaluate a bounded measurement allocation among these unresolved cases, comparing against boundary proximity at the same measurement budget. Report residual unresolved demand and false rejections rather than replacing every abstention with an assumed free measurement. Independent sampling is still needed before making a calibrated-risk claim.",
+      "sha256": "012ae0d180ac1530c31e3c9ec57a740c29c77970937ccd3be1a5eaf3d30f28e6",
+      "authority": "retrieved_context_only",
+      "component_ranks": {
+        "paragraph": 1,
+        "section": 1
+      }
+    },
+    {
+      "id": "C2",
+      "revision": "fb024f9a02a971a18208be6b4e0ffda7d9383750",
+      "path": "research/agent/semantic-collision-audit/README.md",
+      "line": 16,
+      "heading": "Literature-informed next experiment",
+      "text": "[Conformal Risk Control](https://arxiv.org/abs/2208.02814) controls expected monotone loss using calibration. For our application, increasing an acceptance margin makes the indicator of false acceptance nonincreasing. That is distinct from controlling error conditional on acceptance: the acceptance denominator changes. Coverage and false rejections must remain explicit; refusing every circuit is not a useful improvement.\n[Conformal Prediction Under Covariate Shift](https://arxiv.org/abs/1904.06019) requires known or accurately estimated density ratios for its weighted construction. Our hand-built template panels and small application samples do not establish those prerequisites. We therefore cannot attach distribution-free guarantees to an arbitrary residual margin or committee range.\nNext bounded implementation: leave one entire consumed panel out of residual-margin selection, freeze a one-sided rule, and report all panel/cap acceptance, rejection and unresolved counts. Use this only as a development stress test: model selection already used these panels. Keep the point prediction unchanged so acquisition gains cannot masquerade as lower regression MAE. Only a separate, predeclared calibration/evaluation sampling process could support a subsequent risk claim. Do not spend the reserved16 validation circuits while selecting the rule.\nNo new fits, synthesis, model promotion or production changes. `outcome.json` retains source hashes and all conflicting rows; `semantic_collision_audit.py` reconstructs features from the archived training netlists.",
+      "sha256": "1daac8b6079d8b331cda00fe4ebd8402f5c5306e392e8fa1d74b69638ec87ede",
+      "authority": "retrieved_context_only",
+      "component_ranks": {
+        "paragraph": 2,
+        "section": 4
+      }
+    },
+    {
+      "id": "C3",
+      "revision": "fb024f9a02a971a18208be6b4e0ffda7d9383750",
+      "path": "research/agent/prelut-integer-policy/README.md",
+      "line": 3,
+      "heading": "Symmetric integer-rounding audit",
+      "text": "**Rounding does not resolve the model tradeoffs.** This post-hoc replay applies the same nearest-integer, ties-to-even policy to every saved model. No fitting, new measurements, epsilon tuning or independent validation occurred; original predictions remain unchanged.\n| Rounded development holdout | Forest MAE | Routed positive MAE | Routed residual MAE |\n| Constant groups | 0.328125 | 0.406250 | 0.187500 |\n| Rounded development holdout | Forest MAE | Routed positive MAE | Routed residual MAE |\n| Whole circuit form | 0.921875 | 0.781250 | 1.000000 |\nOn constant holdout, rounding removes the residual model's four near64 false rejections. Rounded routed residual passes all endpoints against the rounded forest, but remains worse than the rounded positive model in worst underprediction and cap32 false acceptances.\nOn structure holdout, rounding the routed residual changes cap32 false acceptances0\u21923 and cap64 false acceptances3\u21927, while reducing cap32 false rejections5\u21922. Its rounded MAE and direct/left-shift subgroup errors are worse than both rounded references. The rounded forest itself also gains three cap32 false acceptances. Quantizing predicted area is not a hardware-feasibility guarantee.\n`budget-transitions.json` retains each per-arm decision change with formula, raw/rounded prediction and measurement. Three tests cover exact tie behavior, invalid inputs and a case where rounding removes a false rejection while creating a false acceptance.\nNo promotion. Future work must separate the area-estimation objective from budget decisions, retain raw predictions, and evaluate any abstention or uncertainty policy with explicit measurement cost. Do not adjust thresholds on these consumed outcomes and report fresh success.",
+      "sha256": "37c546e08d8db8a9a19b8934429c8ca1464544b3a35d38d4ce604f88bf4bcfe1",
+      "authority": "retrieved_context_only",
+      "component_ranks": {
+        "paragraph": 7,
+        "section": 3
+      }
+    },
+    {
+      "id": "C4",
+      "revision": "fb024f9a02a971a18208be6b4e0ffda7d9383750",
+      "path": "research/agent/disagreement-priority-replay/README.md",
+      "line": 3,
+      "heading": "Measurement allocation from model disagreement",
+      "text": "**No policy dominates.** A fixed four-measurement allowance is replayed on each64-circuit consumed development panel. Ranking sees only formula and three model predictions; measured labels are revealed afterward. Models are unchanged.\n| Panel / endpoint | Before measurement | Disagreement: remaining | Boundary proximity: remaining |\n| Constant: cap32 false acceptances | 1 | 0 | 1 |\n| Panel / endpoint | Before measurement | Disagreement: remaining | Boundary proximity: remaining |\n| Constant: cap64 false rejections | 4 | 4 | 0 |\n| Panel / endpoint | Before measurement | Disagreement: remaining | Boundary proximity: remaining |\n| Structure: cap64 false acceptances | 3 | 3 | 0 |\nOther errors remain: two constant-panel and five structure-panel cap32 false rejections. On the constant panel, boundary proximity spends all four measurements on predictions within0.004 cells above64, while disagreement catches the sole false acceptance. On structure holdout, disagreement misses every false acceptance that boundary proximity catches.\nPolicy: prioritize the number of caps with committee feasibility disagreement, then prediction spread, nearest boundary and deterministic formula hash. The committee is count forest, supported positive and supported residual. This is a heuristic, not calibrated uncertainty. Four tests verify ordering, permutation invariance, label-field rejection and invalid-input handling.\n`outcome.json` retains selections, all remaining endpoints and exact uniform-random expected remaining error counts. Replacing selected predictions with their known labels estimates a measurement-assisted workflow, not improved ML accuracy. No new synthesis, retraining or independent acquisition validation occurred. Actual future measurement failures and costs must also be included.\nNext prospective evaluation should freeze the selection rule and its intended error priority before labels; account for measurement budget and remaining false acceptances/rejections separately. Do not choose whichever policy won after observing the application labels. The ranking API never receives labels and cannot execute measurements itself.",
+      "sha256": "6567b56ee1a926a158c356ac6b49715e4a8a4620d4edd04ff11217e45c000ff4",
+      "authority": "retrieved_context_only",
+      "component_ranks": {
+        "paragraph": 9,
+        "section": 2
+      }
+    },
+    {
+      "id": "C5",
+      "revision": "fb024f9a02a971a18208be6b4e0ffda7d9383750",
+      "path": "research/agent/prelut-positive-comparison/README.md",
+      "line": 3,
+      "heading": "Nonnegative linear model with training-range fallback",
+      "text": "**Useful structural-transfer gain, but reject global replacement.** Nonnegative Ridge coefficients avoid the negative-XOR extrapolation failure. A fixed secondary rule uses the count forest whenever any feature lies outside its fold's training range.\n| Development holdout | Count forest MAE | Positive Ridge MAE | Range-routed MAE |\n| Constant groups | 0.33887 | 0.48473 | 0.48119 |\n| Development holdout | Count forest MAE | Positive Ridge MAE | Range-routed MAE |\n| Whole circuit form | 0.90808 | 0.98905 | 0.85359 |\nThe routed model passes every recorded endpoint against the forest on the structure split: MAE improves6.00%, cap64 false acceptances7\u21923, direct/left-shift subgroups improve, XOR/right-shift subgroups and both tails are unchanged. The rule falls back on32 of64 cases. Five cap32 false rejections and three cap64 false acceptances remain; passing a relative development gate does not establish safety.\nConstant holdout rejects the same candidate: MAE worsens, direct/right-shift subgroups and worst overprediction regress, and cap32 false rejections rise2\u21926, despite removing one false acceptance. Only5 of64 cases use fallback. Being inside coordinate-wise training ranges does not establish learned accuracy or joint-distribution support.\nThe unconstrained linear failure remains archived separately. Eight fixed fits,one worker,no new labels. Alpha1,positive coefficients,training-fold scaling and fallback rule were committed atf79515e5 before fitting; no parameter search or threshold tuning. Both models use unchanged grouped splits and count-forest references. All64 circuits remain consumed development evidence.\n`audit.json` verifies source hashes, all256 positive/routed predictions from saved coefficients and scalers, training-only bounds, routing decisions and reported metrics. The32/5 fallback counts are reproducible from saved models. No production promotion or independent accuracy claim.\nNext diagnose within-range constant errors and compare a constrained residual formulation against this routed baseline on development folds. A chosen revision still requires fresh circuits, unchanged hardware-budget checks and application applicability evidence.",
+      "sha256": "1619783bd457d85cd830e2437de4cdf161816e4376392055bb8f9213e12c4c94",
+      "authority": "retrieved_context_only",
+      "component_ranks": {
+        "paragraph": 8,
+        "section": 11
+      }
+    },
+    {
+      "id": "C6",
+      "revision": "fb024f9a02a971a18208be6b4e0ffda7d9383750",
+      "path": "research/agent/budget-consensus-audit/README.md",
+      "line": 3,
+      "heading": "Budget-aware measurement replay",
+      "text": "Four saved model variants agree on some wrong budget decisions. Agreement is not a safety certificate, and disagreement prioritization does not beat boundary proximity in this replay.\n| Workflow | Simulated measurements | Automated decisions | Unresolved | False accepts | False rejects |\n| Current point predictor | 0 | 720 | 96 | 5 | 11 |\n| Workflow | Simulated measurements | Automated decisions | Unresolved | False accepts | False rejects |\n| Disagreement priority | 224 | 496 | 96 | 1 | 0 |\n| Workflow | Simulated measurements | Automated decisions | Unresolved | False accepts | False rejects |\n| Boundary proximity | 224 | 496 | 96 | 1 | 0 |\nThese are **circuit\u2013cap pairs**, not independent circuits: 102 circuits across seven consumed panels, each checked at eight caps (32, 64, 80, 81, 84, 89, 95, 128). Each panel/cap receives at most four simulated measurements. Known synthesis labels replace selected decisions; no measurements actually run. Extra caps come from the previous error diagnostic, so this is post-hoc analysis, not independent validation or a deployment risk estimate.\nRanking receives only predictions, cap and row position. Disagreement is prioritized first; proximity to the requested cap breaks ties. The comparison ranks proximity alone. Unsupported rows remain unresolved unless measured. The four models share substantial training data and architecture.\nRequiring unanimous decisions after selection produces identical results: every supported disagreement already fits within the measurement budget. Before selection, ten circuit\u2013cap pairs have wrong unanimous decisions. One false acceptance survives both policies on the boundary panel at cap89. Thus consensus adds no protection in this experiment.\nNo model promotion, new labels or fits. The next useful policy must address shared underprediction, rather than merely adding correlated committee votes. Prospective testing must freeze acquisition rules before revealing new labels and account for failed measurements and abstentions.\n`outcome.json` records selections, denominators, source hashes and all panel/cap results. Its `measured` field means simulated label lookup; `wrong_unanimous` is counted before measurement. Four unit tests cover disagreement ordering, unsafe agreement, unresolved cases, equality and invalid input. Reproduce in a separate copy (the runner refuses to overwrite its artifact): `python research/agent/budget_consensus_audit.py`.",
+      "sha256": "f878f5099b1ed14f8b27740bc6265cd7726caafad5e5e060e3f72306cad59e08",
+      "authority": "retrieved_context_only",
+      "component_ranks": {
+        "paragraph": 11,
+        "section": 9
+      }
+    }
+  ],
+  "linked_context": {
+    "reports": [
+      {
+        "id": "R1",
+        "path": "research/agent/panel-margin-audit/README.md",
+        "revision": "fb024f9a02a971a18208be6b4e0ffda7d9383750",
+        "line": 1,
+        "text": "# Acceptance margin: development stress test\n\nA one-sided margin removes the five observed false acceptances by deferring62 previously accepted circuit\u2013cap pairs. It does not improve point predictions or repair false rejections.\n\n| Policy | Accept | Reject | Unresolved | False accept | False reject |\n|---|---:|---:|---:|---:|---:|\n| Unchanged point model | 495 | 225 | 96 | 5 | 11 |\n| Leave-panel-out margin | 433 | 225 | 158 | 0 | 11 |\n\nFor each held-out panel, the margin is the maximum positive residual `max(0, measured \u2212 predicted)` among supported circuits in the other six panels. It is10.562 cells for the xxHash panel and14.196 cells elsewhere. Accept only if prediction plus margin is within the cap; retain the original rejection when prediction exceeds the cap; otherwise return unresolved. Unsupported predictions stay unresolved. No lookup of the held-out panel's labels occurs during margin selection.\n\nThe five prevented false acceptances account for only five of the62 new unresolved pairs;57 previously correct acceptances are deferred. Rejection and false-rejection counts stay unchanged by construction. This is a real coverage cost, not an ML accuracy gain. Counts pool102 circuits across eight caps (816 pairs), not816 independent examples.\n\n**Development evidence only.** All seven panels were consumed in model selection. Caps include previously observed failures. These are hand-built and application-derived samples, not an established exchangeable calibration/test sample. Zero observed false acceptances is not a safety certificate, and this is not an implementation or verification of a conformal coverage theorem. The maximum-residual rule was specified before this run without a threshold search; the experiment remains post-hoc overall.\n\nFive tests verify held-out-label exclusion, missing calibration handling, cap equality, abstention semantics, unchanged rejections and invalid inputs. Source hashes, margins, calibration counts and every panel/cap result are in `outcome.json`. No new fits, synthesis or production promotion. The reserved16 circuits remain unmeasured.\n\nNext: evaluate a bounded measurement allocation among these unresolved cases, comparing against boundary proximity at the same measurement budget. Report residual unresolved demand and false rejections rather than replacing every abstention with an assumed free measurement. Independent sampling is still needed before making a calibrated-risk claim.\n",
+        "truncated": false,
+        "sha256": "fe7917dd7a384564dcfcd22ee8f9d4502bb117b5b8d91a3aa041be64c810590a",
+        "document_sha256": "fe7917dd7a384564dcfcd22ee8f9d4502bb117b5b8d91a3aa041be64c810590a",
+        "authority": "linked_report_context_only",
+        "selection": "explicit_review_source_link",
+        "evidence_ids": [
+          "B1",
+          "B2",
+          "B3",
+          "B4",
+          "B5"
+        ]
+      },
+      {
+        "id": "R2",
+        "path": "research/agent/budget-consensus-audit/README.md",
+        "revision": "fb024f9a02a971a18208be6b4e0ffda7d9383750",
+        "line": 1,
+        "text": "# Budget-aware measurement replay\n\nFour saved model variants agree on some wrong budget decisions. Agreement is not a safety certificate, and disagreement prioritization does not beat boundary proximity in this replay.\n\n| Workflow | Simulated measurements | Automated decisions | Unresolved | False accepts | False rejects |\n|---|---:|---:|---:|---:|---:|\n| Current point predictor | 0 | 720 | 96 | 5 | 11 |\n| Disagreement priority | 224 | 496 | 96 | 1 | 0 |\n| Boundary proximity | 224 | 496 | 96 | 1 | 0 |\n\nThese are **circuit\u2013cap pairs**, not independent circuits: 102 circuits across seven consumed panels, each checked at eight caps (32, 64, 80, 81, 84, 89, 95, 128). Each panel/cap receives at most four simulated measurements. Known synthesis labels replace selected decisions; no measurements actually run. Extra caps come from the previous error diagnostic, so this is post-hoc analysis, not independent validation or a deployment risk estimate.\n\nRanking receives only predictions, cap and row position. Disagreement is prioritized first; proximity to the requested cap breaks ties. The comparison ranks proximity alone. Unsupported rows remain unresolved unless measured. The four models share substantial training data and architecture.\n\nRequiring unanimous decisions after selection produces identical results: every supported disagreement already fits within the measurement budget. Before selection, ten circuit\u2013cap pairs have wrong unanimous decisions. One false acceptance survives both policies on the boundary panel at cap89. Thus consensus adds no protection in this experiment.\n\nNo model promotion, new labels or fits. The next useful policy must address shared underprediction, rather than merely adding correlated committee votes. Prospective testing must freeze acquisition rules before revealing new labels and account for failed measurements and abstentions.\n\n`outcome.json` records selections, denominators, source hashes and all panel/cap results. Its `measured` field means simulated label lookup; `wrong_unanimous` is counted before measurement. Four unit tests cover disagreement ordering, unsafe agreement, unresolved cases, equality and invalid input. Reproduce in a separate copy (the runner refuses to overwrite its artifact): `python research/agent/budget_consensus_audit.py`.\n",
+        "truncated": false,
+        "sha256": "6698f1efd28b7b666ec24d5d2f941f972808976ec590014e3e1b32e14876d1b7",
+        "document_sha256": "6698f1efd28b7b666ec24d5d2f941f972808976ec590014e3e1b32e14876d1b7",
+        "authority": "linked_report_context_only",
+        "selection": "explicit_review_source_link",
+        "evidence_ids": []
+      },
+      {
+        "id": "R3",
+        "path": "research/agent/semantic-collision-audit/README.md",
+        "revision": "fb024f9a02a971a18208be6b4e0ffda7d9383750",
+        "line": 1,
+        "text": "# Shared-underprediction diagnosis\n\nAudited 154 rows: all112 training circuits plus42 addition-routed evaluation circuits. One identical eight-feature vector has conflicting targets (32 and34 packed cells), both in reverse-subtraction training. Its minimum possible summed absolute error for a deterministic count-only predictor is2 cells. This confirms some information loss, **but does not explain the current addition failures**: no conflicting exact feature collision was found for those evaluation circuits. Equality, range and the absolute-error lower bound were independently recomputed from saved rows.\n\nThe remaining cap89 false acceptance after four simulated measurements is in the commuted-addition boundary panel. Two unanimously underestimated examples are:\n\n| Formula | Measured packed cells | Four-model prediction range |\n|---|---:|---:|\n| `add(addi(in1,-2147483648),in0)` | 95 | 75.396\u201384.438 |\n| `add(addi(in0,-2147483648),slli(in1,1))` | 92 | 72.507\u201381.450 |\n\nThe acquisition rule measures the first example; the second survives. Shared bias, rather than a large committee spread near the requested boundary, is the issue. This audit does not establish its physical cause. The result argues against treating extra correlated votes as independent evidence.\n\n## Literature-informed next experiment\n\n[Conformal Risk Control](https://arxiv.org/abs/2208.02814) controls expected monotone loss using calibration. For our application, increasing an acceptance margin makes the indicator of false acceptance nonincreasing. That is distinct from controlling error conditional on acceptance: the acceptance denominator changes. Coverage and false rejections must remain explicit; refusing every circuit is not a useful improvement.\n\n[Conformal Prediction Under Covariate Shift](https://arxiv.org/abs/1904.06019) requires known or accurately estimated density ratios for its weighted construction. Our hand-built template panels and small application samples do not establish those prerequisites. We therefore cannot attach distribution-free guarantees to an arbitrary residual margin or committee range.\n\nNext bounded implementation: leave one entire consumed panel out of residual-margin selection, freeze a one-sided rule, and report all panel/cap acceptance, rejection and unresolved counts. Use this only as a development stress test: model selection already used these panels. Keep the point prediction unchanged so acquisition gains cannot masquerade as lower regression MAE. Only a separate, predeclared calibration/evaluation sampling process could support a subsequent risk claim. Do not spend the reserved16 validation circuits while selecting the rule.\n\nNo new fits, synthesis, model promotion or production changes. `outcome.json` retains source hashes and all conflicting rows; `semantic_collision_audit.py` reconstructs features from the archived training netlists.\n",
+        "truncated": false,
+        "sha256": "7c8184133bb5943e0e0b06037f7219f192f82bc6a2d09f88458148b17548976b",
+        "document_sha256": "7c8184133bb5943e0e0b06037f7219f192f82bc6a2d09f88458148b17548976b",
+        "authority": "linked_report_context_only",
+        "selection": "explicit_review_source_link",
+        "evidence_ids": []
+      }
+    ],
+    "missing_reports": [],
+    "selection": "Deterministic source lookup from explicit candidate review; not semantic retrieval success"
+  },
+  "retrieval": {
+    "mode": "hybrid",
+    "include_nested": true
+  },
+  "retrieval_report_context": {
+    "reports": [],
+    "added_characters": 0
+  },
+  "execution": {
+    "allowed": false,
+    "reason": "Read-only evidence retrieval and review; no generated proposal is executed"
+  },
+  "limitations": [
+    "Retrieval is fallible and context may be irrelevant.",
+    "A deterministic review decision is not a statistical safety certification.",
+    "Candidate identity is explicit; natural-language intent routing is unverified."
+  ]
+}

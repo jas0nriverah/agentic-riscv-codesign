@@ -5,6 +5,11 @@ from review_proposal import CANDIDATES, CUTOFF, review
 
 
 def packet(candidate, revision):
+    if candidate == "budget_policy":
+        from review_budget_policy import review as budget_review, CUTOFF as budget_cutoff
+        result = budget_review(budget_cutoff if revision == CUTOFF else revision)
+        result["task"] = "Evaluate bounded measurement allocation without hiding unresolved cases or false rejections. Preserve consumed-data scope; do not claim improved ML accuracy or calibrated safety. Freeze any independent sampling and decision rule before new labels."
+        return result
     if candidate == "addition_pipeline":
         from review_addition_pipeline import review as addition_review, CUTOFF as addition_cutoff
         result = addition_review(addition_cutoff if revision == CUTOFF else revision)
@@ -59,7 +64,7 @@ def packet(candidate, revision):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('candidate', choices=[*CANDIDATES, 'carry', 'packed_expansion', 'arithmetic_coverage', 'shift_expert', 'comparator_coverage', 'reverse_regime', 'prelut_router', 'addition_pipeline'])
+    parser.add_argument('candidate', choices=[*CANDIDATES, 'budget_policy', 'carry', 'packed_expansion', 'arithmetic_coverage', 'shift_expert', 'comparator_coverage', 'reverse_regime', 'prelut_router', 'addition_pipeline'])
     parser.add_argument('--revision', default=CUTOFF)
     args = parser.parse_args()
     print(json.dumps(packet(args.candidate, args.revision), indent=2))

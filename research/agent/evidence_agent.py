@@ -8,7 +8,7 @@ from review_proposal import CUTOFF as LEGACY_CUTOFF
 from fused_retrieval import FusedIndex
 from candidate_context import linked_reports
 
-CANDIDATES={'addition_pipeline','prelut_router','reverse_regime','comparator_coverage','shift_expert','arithmetic_coverage','carry','packed_expansion','width','size','topology','raw'}
+CANDIDATES={'budget_policy','addition_pipeline','prelut_router','reverse_regime','comparator_coverage','shift_expert','arithmetic_coverage','carry','packed_expansion','width','size','topology','raw'}
 
 def answer(question,candidate,*,depth=40,limit=6,retrieval="hybrid"):
     if candidate not in CANDIDATES: raise ValueError('Explicit known candidate identity required')
@@ -51,6 +51,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('question'); parser.add_argument('--candidate',required=True,choices=sorted(CANDIDATES))
     parser.add_argument('--depth',type=int,default=40); parser.add_argument('--limit',type=int,default=6)
-    parser.add_argument('--retrieval',choices=['hybrid','neural'],default='hybrid')
+    parser.add_argument('--retrieval',choices=['hybrid','hybrid_reports','neural'],default='hybrid')
     args=parser.parse_args()
     print(json.dumps(answer(args.question,args.candidate,depth=args.depth,limit=args.limit,retrieval=args.retrieval),indent=2))
