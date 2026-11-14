@@ -433,3 +433,16 @@ Sixteen new comparison-template circuits augment the 256 audited training record
 All four template means improved. For the budget diagnostic, both arms use the same frozen base LUT estimate and combine it with predicted carry using `max`. The target is the measured mapped-resource lower bound, not packed physical area. False rejections were zero for both arms at caps32/64/128, and false accepts at caps32/128 were also zero. Thus the lower-bound classification improved on this batch, without proving that accepted circuits physically fit.
 
 Training and testing each passed 5,696 sampled RTL comparisons, for 11,392 total. Both mapped resources were recounted from each netlist. Compute used 32 target syntheses, two single-thread forest fits and one feature-extraction worker. This is prospective parameter transfer within four deliberately covered templates. It does not establish unseen-template or application transfer, and the deployed model remains unchanged. [Plan](carry-coverage/plan.json), [frozen predictions](carry-coverage/freeze.json), [test results](carry-coverage/outcome.json), [artifact hashes](carry-coverage/manifest.json). `carry_coverage.py` separates prepare, train, freeze and test stages and refuses output overwrites. Raw evidence is retained in the train/test ZIP archives.
+
+### Carry transfer beyond the added training templates
+
+The same 256-row control and 272-row coverage training sets were refit with unchanged parameters for a second prospective batch. All 16 test predictions were committed before target measurement. The batch includes XOR of unsigned comparisons, AND of signed comparisons, a shifted offset followed by subtraction, and XOR feeding addition. Each template contributes four new constants. Input-only exact-string screening excludes recorded historical formulas; this is not proof of semantic independence.
+
+| Endpoint | Control | Comparison coverage |
+| --- | ---: | ---: |
+| Carry MAE | 15.5258 | 2.1438 |
+| Worst carry underestimate | 40.6767 | 4.0500 |
+| Cap64 mapped-lower-bound false accepts | 4 | 0 |
+| XOR/add control MAE | 1.6108 | 1.9392 |
+
+Three template means improved; the XOR/add arithmetic control regressed by 0.3283 carry cells. There were no false rejections at caps32/64/128 and no false accepts at caps32/128 for either arm. Lower-bound decisions combine the unchanged base LUT predictor with the respective carry predictor. They remain distinct from packed capacity or timing guarantees. All 5,696 sampled RTL comparisons passed; both mapped resource counts were checked against netlists. This bounded run used two fits and 16 target syntheses, reusing the earlier training labels. It provides fresh structural-transfer evidence for these related synthetic compositions, with a retained subgroup regression and no application-wide promotion. [Frozen predictions](carry-transfer/freeze.json), [outcomes](carry-transfer/outcome.json), [hashes](carry-transfer/manifest.json), [raw evidence](carry-transfer/test-evidence.zip).
