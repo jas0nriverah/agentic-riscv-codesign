@@ -15,7 +15,7 @@ def read(path):
     return json.loads(git('show', f'{REVISION}:{path}'))
 
 
-def main(upward_only=False):
+def compute(upward_only=False, repair=None):
     folder = 'results/feature-comparison'
     columns = read(f'{folder}/columns.json')
     train_rows = read(f'{folder}/rows.json')
@@ -53,6 +53,10 @@ def main(upward_only=False):
                 point = min(point, cap) if base[i] <= cap else max(point, np.nextafter(float(cap), np.inf))
             if upward_only:
                 point = max(base[i], point)
+            if repair == 'unanimous' and not np.all(adjusted > base[i]):
+                point = base[i]
+            elif repair == 'half_step':
+                point = base[i] + .5*(point-base[i])
             pred[i] = point
             if point != base[i]:
                 changed.append(i)
@@ -62,10 +66,10 @@ def main(upward_only=False):
             return dict(pooled_mae=float(np.mean(abs(p-truth))),
                         worst_underestimate=float(np.max(truth-p)))
         panels[panel] = dict(count=len(rows), changed=changed, base=scores(base), width=scores(pred))
-    print(json.dumps(dict(revision=REVISION, panels=panels), indent=2))
+    return dict(revision=REVISION, panels=panels)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--upward-only', action='store_true')
-    main(parser.parse_args().upward_only)
+    print(json.dumps(compute(parser.parse_args().upward_only), indent=2))

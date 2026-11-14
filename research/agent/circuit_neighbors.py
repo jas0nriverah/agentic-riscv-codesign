@@ -26,7 +26,7 @@ def operand_key(formula):
     return f'{operation}/{widths[0]}/{widths[1]}'
 
 
-def compare(size_adjusted=False, match_topology=False, match_width=False, upward_only=False):
+def compare(size_adjusted=False, match_topology=False, match_width=False, upward_only=False, repair=None):
     folder = 'results/feature-comparison'
     points = json.loads(git('show', f'{REVISION}:{folder}/predictions.json'))
     data = subprocess.check_output(['git', 'show', f'{REVISION}:{folder}/inputs.npz'], cwd=ROOT)
@@ -75,6 +75,10 @@ def compare(size_adjusted=False, match_topology=False, match_width=False, upward
         proposed = np.where(eligible, proposed, base[test])
         if upward_only:
             proposed = np.maximum(proposed, base[test])
+        if repair == 'unanimous':
+            proposed = np.where(np.all(estimates > base[test, None], axis=1), proposed, base[test])
+        elif repair == 'half_step':
+            proposed = base[test] + .5*(proposed-base[test])
         pred[test] = proposed
         if size_adjusted:
             for pos, i in enumerate(np.flatnonzero(test)):
