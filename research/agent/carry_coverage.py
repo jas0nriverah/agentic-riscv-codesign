@@ -49,7 +49,7 @@ def measure(stage,forms):
             if p.is_file(): archive.write(p,p.relative_to(work))
     return dict(labels=labels,rtl_checks=proof['total_comparisons'])
 
-def freeze():
+def freeze(*, comparison_route=False):
     plan=json.loads((OUT/'plan.json').read_text())
     train=json.loads((OUT/'train.json').read_text())
     _,verified=inventory(); xs=[]; ys=[]; seen=set()
@@ -70,6 +70,9 @@ def freeze():
     for name,a,b in [('control',orig,ys),('coverage',np.vstack([orig,tx]),ys+[r['carry'] for r in train['labels']])]:
         forest=ExtraTreesRegressor(**predict.runtime.FIXED_PARAMETERS).fit(a,b)
         predictions[name]=forest.predict(qx).tolist()
+    if comparison_route:
+        from carry_router import route
+        predictions['routed']=route(plan['test'],predictions['control'],predictions['coverage'])
     lut=[r['predicted_lut4'] for r in model.predict_features(rows[16:],x[16:])]
     save('freeze.json',dict(formulas=plan['test'],predictions=predictions,lut_predictions=lut,
                            plan_sha256=sha256((OUT/'plan.json').read_bytes()).hexdigest(),

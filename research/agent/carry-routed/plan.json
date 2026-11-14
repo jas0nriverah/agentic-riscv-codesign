@@ -1,0 +1,48 @@
+{
+  "train": [
+    "sltiu(addi(in0,101),2)",
+    "sltiu(addi(in0,109),2)",
+    "sltiu(addi(in0,117),2)",
+    "sltiu(addi(in0,125),2)",
+    "or(sltiu(addi(in0,101),2),sltiu(in1,1))",
+    "or(sltiu(addi(in0,109),2),sltiu(in1,1))",
+    "or(sltiu(addi(in0,117),2),sltiu(in1,1))",
+    "or(sltiu(addi(in0,125),2),sltiu(in1,1))",
+    "slti(addi(in0,101),0)",
+    "slti(addi(in0,109),0)",
+    "slti(addi(in0,117),0)",
+    "slti(addi(in0,125),0)",
+    "add(sltiu(addi(in0,101),2),in1)",
+    "add(sltiu(addi(in0,109),2),in1)",
+    "add(sltiu(addi(in0,117),2),in1)",
+    "add(sltiu(addi(in0,125),2),in1)"
+  ],
+  "test": [
+    "xor(sltiu(addi(in0,243),3),sltiu(in1,2))",
+    "xor(sltiu(addi(in0,251),3),sltiu(in1,2))",
+    "xor(sltiu(addi(in0,259),3),sltiu(in1,2))",
+    "xor(sltiu(addi(in0,267),3),sltiu(in1,2))",
+    "and(slti(addi(in0,243),0),slti(in1,0))",
+    "and(slti(addi(in0,251),0),slti(in1,0))",
+    "and(slti(addi(in0,259),0),slti(in1,0))",
+    "and(slti(addi(in0,267),0),slti(in1,0))",
+    "sub(slli(addi(in0,243),2),in1)",
+    "sub(slli(addi(in0,251),2),in1)",
+    "sub(slli(addi(in0,259),2),in1)",
+    "sub(slli(addi(in0,267),2),in1)",
+    "add(xor(in0,in1),addi(in1,243))",
+    "add(xor(in0,in1),addi(in1,251))",
+    "add(xor(in0,in1),addi(in1,259))",
+    "add(xor(in0,in1),addi(in1,267))"
+  ],
+  "scope": "Two changed comparison templates and two arithmetic controls; fixed existing training labels",
+  "fits": 2,
+  "workers": 1,
+  "caps": [
+    32,
+    64,
+    128
+  ],
+  "history_size": 11503,
+  "training_source": "research/agent/carry-coverage/train.json"
+}
