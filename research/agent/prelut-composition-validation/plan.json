@@ -1,0 +1,55 @@
+{
+  "test": [
+    "sub(addi(0,2047),slli(in0,2))",
+    "sub(addi(0,-2048),slli(in0,2))",
+    "sub(addi(0,4194303),slli(in0,2))",
+    "sub(addi(0,4096),slli(in0,2))",
+    "sub(addi(0,2047),srli(in0,5))",
+    "sub(addi(0,-2048),srli(in0,5))",
+    "sub(addi(0,4194303),srli(in0,5))",
+    "sub(addi(0,4096),srli(in0,5))",
+    "or(sub(addi(0,2047),in0),in1)",
+    "or(sub(addi(0,-2048),in0),in1)",
+    "or(sub(addi(0,4194303),in0),in1)",
+    "or(sub(addi(0,4096),in0),in1)",
+    "sub(addi(0,2047),xor(in0,in1))",
+    "sub(addi(0,-2048),xor(in0,in1))",
+    "sub(addi(0,4194303),xor(in0,in1))",
+    "sub(addi(0,4096),xor(in0,in1))"
+  ],
+  "constants": [
+    2047,
+    -2048,
+    4194303,
+    4096
+  ],
+  "patterns": [
+    "sub(addi(0,{}),slli(in0,2))",
+    "sub(addi(0,{}),srli(in0,5))",
+    "or(sub(addi(0,{}),in0),in1)",
+    "sub(addi(0,{}),xor(in0,in1))"
+  ],
+  "source_sha256": {
+    "prelut-fresh-validation/models.joblib": "0b9f99ffaed7ae25950505cc5e656768f7d0317498e3c79a982b27003dd6627e",
+    "prelut-development-corpus/outcome.json": "348e2c747e0026f80e014408217578b148130f488d60f4fbceab389a6d781e80",
+    "prelut-positive-comparison/plan.json": "ee29156f1f24752caf1ac5174a6a60ceaed23e7fc4d7dbc5dd93cd9068dde606",
+    "prelut_grouped_comparison.py": "e58f34494ec7121bc5ab2e6672f0ef31a4c801a4e52bc0c5dabd85c399b9d32e",
+    "prelut_graph_features.py": "486f7265cdf9ad10f4efad160ea5ec8512c509a1512cbd54b4010aa5c8d3e2ed",
+    "prelut-residual-comparison/plan.json": "0ffaa2ae1a30dfa9bc40b85e0da4531f6066c38dfa7101cb4c1f02aa3bcbb5aa",
+    "prelut_compact_features.py": "8aeb5f897a53104fc4fbc20cba9fe20c1d1ffb9f27843007c45ffbfdef17805b",
+    "disagreement_priority.py": "cf43a7fcc61ec4ad399fd59d3356ba67b24d8f131397d1e467205d274c671ecb",
+    "budget_priority.py": "15da9c01ffcef36ef26cd82fe897738676d22687978271ba5d44efba4cb461d7"
+  },
+  "implementation_sha256": "a95c8b32f12d1a2d81962e567a1c7813d831358309ba9d445321afcb52180123",
+  "history_sha256": "0fdbdea9ad518a6c968c6c590358111f59c897e86597886dff1bacb0fa01a1f9",
+  "history_revision": "b797b175ed569ed5ab973ee36dac5bf1432d8b79",
+  "compute": {
+    "fits": 0,
+    "partial_synthesis": 16,
+    "validation_synthesis_pack": 16,
+    "workers": 1,
+    "policy_measurements": 4
+  },
+  "scope": "Fresh changed shifts, OR composition and XOR input; frozen models, no fits or application-transfer claim. All16 labels collected for auditing; four-label acquisition effects are retrospective reveal of prospectively frozen selections.",
+  "gate": "Compare supported residual against both count forest and supported positive on all pooled/subgroup/tail/cap errors. Preserve raw continuous predictions; no rounding. Freeze policies before labels."
+}
