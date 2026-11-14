@@ -523,3 +523,16 @@ The installed nextpnr-ice40 tool packed all 51 archived QOI netlists using HX8K/
 These are the fixed carry router combined with the unchanged base LUT predictor, evaluated retrospectively. Packed-count false rejections are zero at all three caps. Eight circuits at cap32 and eight at cap64 fit the measured resource lower bound but exceed the packed count cap. For example, one LUT plus 61 carry cells becomes 66 packed logic cells after packing and carry-chain legalization. This shows why the earlier lower-bound results could not establish hardware fit.
 
 The target now includes the packer's constant and carry-chain support cells for isolated top-level datapaths. Placement, routing, timing and processor integration are still unmeasured; a CPU-integrated design can share or change support logic. These counts must not be silently substituted into frozen LUT4 benchmarks. They motivate a separate packed-cell target and evaluation endpoint. No forest was retrained, and no synthesis labels were replaced. [Packed results and commands](qoi-packing/outcome.json), [raw evidence](qoi-packing/evidence.zip), [replay script](qoi_packing.py).
+
+### First direct packed-cell predictor
+
+Pack all 256 audited historical training netlists and the 16 comparison-coverage training netlists with the same nextpnr binary and HX8K/CT256 settings used for QOI. Train one fixed 300-tree ExtraTrees model on the existing 217 pre-target features, using packed `ICESTORM_LC` counts as labels. All 272 training counts match their utilization logs, and no exact QOI formula appears in fitting. The QOI panel remains consumed retrospective evidence.
+
+| Estimator against packed labels | MAE (cells) | Worst underestimate | Cap32 false accepts | Cap64 false accepts |
+| --- | ---: | ---: | ---: | ---: |
+| Existing LUT/carry maximum | 5.2418 | 35.2733 | 7 | 9 |
+| Direct packed-cell forest | 7.2639 | 21.8300 | 3 | 5 |
+
+Both estimators have zero false rejections at caps32/64/128 and zero false acceptances at cap128. Learning the packed target reduces budget misses and the underprediction tail, but worsens average accuracy. The packed forest is therefore an experimental baseline, with no promotion. The comparison also changes training scope: the direct forest has 272 fitting circuits while the LUT component of the reference uses its original larger training set. These results cannot isolate target choice from training coverage.
+
+The run uses 272 pack-only jobs, one single-thread model fit, and no new synthesis. Retained packed netlists and logs establish target provenance. No placement, routing or timing is measured. [Training records, predictions and metrics](packed-baseline/outcome.json), [largest remaining errors](packed-baseline/largest-errors.json), [raw packing evidence](packed-baseline/evidence.zip), [replay script](packed_baseline.py). The next improvement should test coverage or calibrated correction against this explicit packed target while retaining average, tail and cap endpoints together.
