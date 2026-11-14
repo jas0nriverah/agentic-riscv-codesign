@@ -536,3 +536,18 @@ Pack all 256 audited historical training netlists and the 16 comparison-coverage
 Both estimators have zero false rejections at caps32/64/128 and zero false acceptances at cap128. Learning the packed target reduces budget misses and the underprediction tail, but worsens average accuracy. The packed forest is therefore an experimental baseline, with no promotion. The comparison also changes training scope: the direct forest has 272 fitting circuits while the LUT component of the reference uses its original larger training set. These results cannot isolate target choice from training coverage.
 
 The run uses 272 pack-only jobs, one single-thread model fit, and no new synthesis. Retained packed netlists and logs establish target provenance. No placement, routing or timing is measured. [Training records, predictions and metrics](packed-baseline/outcome.json), [largest remaining errors](packed-baseline/largest-errors.json), [raw packing evidence](packed-baseline/evidence.zip), [replay script](packed_baseline.py). The next improvement should test coverage or calibrated correction against this explicit packed target while retaining average, tail and cap endpoints together.
+
+### Packed-model correction diagnostic
+
+Compare two fixed combinations of the existing LUT/carry surrogate and the direct packed forest on consumed QOI labels. Equal averaging gives each predictor half weight. Upward-only correction takes their maximum. Neither rule was calibrated on a separate set, so this is post-hoc development analysis.
+
+| Packed-cell estimator | MAE | Worst underestimate | Worst overestimate | Cap32 / cap64 false accepts |
+| --- | ---: | ---: | ---: | ---: |
+| LUT/carry surrogate | 5.2418 | 35.2733 | 3.3933 | 7 / 9 |
+| Direct packed forest | 7.2639 | 21.8300 | 26.6800 | 3 / 5 |
+| Equal average | 4.5378 | 21.6733 | 12.3333 | 6 / 5 |
+| Upward-only correction | 6.8203 | 21.5167 | 26.6800 | 3 / 5 |
+
+Every arm has zero false rejections at the tested caps and zero cap128 false accepts. Equal averaging improves mean error and budget counts relative to the surrogate but increases worst overprediction. Upward-only correction protects against new false acceptances relative to the surrogate by construction, yet worsens mean error and can create false rejections on other data. Neither is promoted. The equal-average candidate needs frozen predictions on a new circuit panel, including comparison, arithmetic and low-resource wiring cases, before any independent improvement claim.
+
+[All paired predictions, mistake transitions and source hashes](packed-correction.json), [replay script](packed_correction.py). This diagnostic performs no new fits, target synthesis or packing. It does not repair the target-model training imbalance or certify physical feasibility.
