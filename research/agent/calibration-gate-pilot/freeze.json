@@ -1,0 +1,159 @@
+{
+  "formulas": [
+    "mul(xor(in0,in1),addi(0,175))",
+    "mul(xor(in0,in1),addi(0,191))",
+    "mul(xor(in0,in1),addi(0,207))",
+    "mul(xor(in0,in1),addi(0,223))",
+    "xor(mul(in0,addi(0,175)),in1)",
+    "xor(mul(in0,addi(0,191)),in1)",
+    "xor(mul(in0,addi(0,207)),in1)",
+    "xor(mul(in0,addi(0,223)),in1)",
+    "sub(srai(xor(in0,in1),1),srai(in1,31))",
+    "sub(srai(xor(in0,in1),3),srai(in1,31))",
+    "sub(srai(xor(in0,in1),5),srai(in1,31))",
+    "sub(srai(xor(in0,in1),7),srai(in1,31))",
+    "sub(srai(and(in0,in1),1),srai(in1,31))",
+    "sub(srai(and(in0,in1),3),srai(in1,31))",
+    "sub(srai(and(in0,in1),5),srai(in1,31))",
+    "sub(srai(and(in0,in1),7),srai(in1,31))"
+  ],
+  "templates": [
+    "xor_then_constmul",
+    "xor_then_constmul",
+    "xor_then_constmul",
+    "xor_then_constmul",
+    "constmul_then_xor",
+    "constmul_then_xor",
+    "constmul_then_xor",
+    "constmul_then_xor",
+    "xor_signed_shift",
+    "xor_signed_shift",
+    "xor_signed_shift",
+    "xor_signed_shift",
+    "and_signed_shift",
+    "and_signed_shift",
+    "and_signed_shift",
+    "and_signed_shift"
+  ],
+  "rules": {
+    "xor_then_constmul": {
+      "offset": -34.02166666666666,
+      "gap": 11.561666666666653,
+      "active": false,
+      "ids": [
+        "v15-stress:eb431ef7e340b2f7174c4f1538d60a66b9e34e72a9066c6a5129ecc71476d637",
+        "v15-stress:8eba2977f72bc86359d36847fecede4df96133b0b93b503d876601c640630f47",
+        "v15-stress:2625615cf46c0c95f4f745572e8f5ec674ca322a1b6b4f6c5a53e22c750bf88d",
+        "v15-stress:56b9d2fae361cc26a24b923c2c9ce27d6e9864b8a790263d88e1fb325e34ee9c",
+        "v15-stress:9eb80e0870af1a7e29d0d3700db2a8db23ad088fec7d20d8730e9733d28ad243",
+        "v15-stress:4f4b72975e42b3e3f62b3a4ea85046e706956d4df13c1c08eca9e6c870b0662d",
+        "v15-stress:b62dd84c0c144477f4537799591ec497e56fd2410048e5aa588a59c559680e63",
+        "v15-stress:4c83074c7ad01772bc7d4625b22b2ba9c3bd2fa6c280586cda23443a8ac08202"
+      ]
+    },
+    "constmul_then_xor": {
+      "offset": -25.86833333333334,
+      "gap": 12.301666666666662,
+      "active": false,
+      "ids": [
+        "v15-stress:467a8878342786253e9d6f675a2f2ac1af419599042891b0ecf52a9e5305aa30",
+        "v15-stress:c6862a8ffe7558082eb658c9ec6f0bec444397bf40c5a4cf842561b15e576959",
+        "v15-stress:050b512cc3c600b6df4cf421d0cce5cbcbafa45a4faa0d7958b11d9749613505",
+        "v15-stress:5ada72649de721a96b9c90fdd2a98d69acb809760a8eaa8ac36230ed480ccd8e",
+        "v15-stress:3f3138add599eafe4fee0970a1ce1bb06ac4782747fc759434b0017692134a99",
+        "v15-stress:bc50b3ad1ed0450d96054dff8aad956d48030a9d366e35fd14a77ef50357d836",
+        "v15-stress:9d3bff07c756c16ebb5dd5bca92ce8bd2a293dbaf81dfe3476decb5d61d44e39",
+        "v15-stress:fcef5836edfeee016922fe13c07af462b50b28d9e038d09f417d0bc2f16943f5"
+      ]
+    },
+    "xor_signed_shift": {
+      "offset": -7.719166666666666,
+      "gap": 0.8591666666666669,
+      "active": true,
+      "ids": [
+        "v15-stress:52ddf8a06dc153a253b7b7e955665fcc64d74a17063a9fc96e44c7cb94c3a35f",
+        "v15-stress:8e3811d7122a1d54675da1fafa184441abc33bfc57cef92d028725ebda5385e8",
+        "v15-stress:49c403fbbbc972cdeb9abf2b477ce5804fd5f72c6fb50ce6ac988d93f8f5d7a4",
+        "v15-stress:6a3b972869353fbf897145c25b0cf05e4ff2916e8b67897cc22c09686c4aa2a0",
+        "v15-stress:a74fa2e9450c0e7a4dc15f9fed149aace43561d7df0813b030d09f41ef96ce06",
+        "v15-stress:d826e3f45a00d8cde14ee077145a4073791bfbce09b625e27ac501e014c702a1",
+        "v15-stress:559cbdaeaf9539bfc5838ab6ba29b9dc8b6547b114b973861de08b2d9a5b8967",
+        "v15-stress:a4656a1b97706a3831925c81f4491cd40164a1c8388bfce8e40cde7c75bf9f2a"
+      ]
+    },
+    "and_signed_shift": {
+      "offset": -8.745833333333334,
+      "gap": 1.6449999999999996,
+      "active": true,
+      "ids": [
+        "v15-stress:71bdbc66c3d3b4a7162b233aa81be0e517c5943b75fbd9e02d64293e4b2335a3",
+        "v15-stress:b355a43bb532cbb63ed41ccac0919f8a1902eb703e79ae50f274ce2ba892adb7",
+        "v15-stress:736e6f5afb361bda5f69ee283503c7ebcb55d5d6f223963fcd1b0ad3cc3a5ce6",
+        "v15-stress:415b212f85375817b9999660f74b51645e735414647f646d182eacb7f0648fa5",
+        "v15-stress:40a1df09fa0c760c94db09b7151e3f9af1f8be5b2489e91c3d4c487025405af4",
+        "v15-stress:2d93e7ce944ca7b96b793abf75b38881937a3cca4f2fb9f52b0083ca44a7f0ac",
+        "v15-stress:c001cc7ca2bddd363dd2b4eea576b739b55c963a88c97b2d282018eacaf65c71",
+        "v15-stress:23fda28ddde167aa7b1f88ff6b04225a086208896716cc92854cb9c90528f6df"
+      ]
+    }
+  },
+  "base": [
+    354.06333333333333,
+    386.55,
+    338.7366666666667,
+    376.75,
+    324.73333333333335,
+    352.5133333333333,
+    308.77,
+    343.04333333333335,
+    66.85,
+    65.41666666666667,
+    63.165,
+    61.52166666666667,
+    67.25,
+    66.35333333333334,
+    63.068333333333335,
+    61.81166666666667
+  ],
+  "adjusted": [
+    320.0416666666667,
+    352.52833333333336,
+    304.71500000000003,
+    342.72833333333335,
+    298.865,
+    326.645,
+    282.90166666666664,
+    317.175,
+    64.00000000000001,
+    64.00000000000001,
+    55.44583333333333,
+    53.8025,
+    64.00000000000001,
+    64.00000000000001,
+    54.322500000000005,
+    53.06583333333333
+  ],
+  "gated": [
+    354.06333333333333,
+    386.55,
+    338.7366666666667,
+    376.75,
+    324.73333333333335,
+    352.5133333333333,
+    308.77,
+    343.04333333333335,
+    64.00000000000001,
+    64.00000000000001,
+    55.44583333333333,
+    53.8025,
+    64.00000000000001,
+    64.00000000000001,
+    54.322500000000005,
+    53.06583333333333
+  ],
+  "history_size": 11452,
+  "tool": {
+    "version": "Yosys 0.69+post (git sha1 143eb14f9cc55d6f8927e68523b0c9d2166ed02c, Release, AppleClang clang++ 21.0.0.21000334)",
+    "executable_sha256": "1222a95c90c84f66238b0a5ecb8b228bf787318cf1c412b41363e26ace5544cf"
+  }
+}
