@@ -1,0 +1,253 @@
+{
+  "source_url": "https://github.com/atomicobject/heatshrink",
+  "source_revision": "7d419e1fa4830d0b919b9b6a91fe2fb786cf3280",
+  "source_sha256": {
+    "LICENSE": "719955e6b3498b00d36046f19f4b785b238c65501bd009373b5af573912a7037",
+    "heatshrink_common.h": "b64f5af3614f6f892d0e01cbe030bf13f1f781a018840a27b64ede82d6971ef3",
+    "heatshrink_config.h": "7e91307108451351dfe5631410c7344466ff153f3d2a2454dcf8d003325512ff",
+    "heatshrink_decoder.c": "5ced6bb057741a5772edaf46f7c8466b5da1751d7e704ffdb79eedd5aadf7821",
+    "heatshrink_decoder.h": "2678f67add847b08b5debd234e2435135f3b83c8e5cee565789cf9f8c4887096"
+  },
+  "script_sha256": "a746710dc66bb4aba15ad69c40e25a00538e38410dc148ee4854e15af5261bc9",
+  "expert_sha256": "f732cb02a562efc5b73c77440e4f63e8d743a199bd914f4c32dc1803a3a24dcb",
+  "compiler": "15.2.0",
+  "flags": [
+    "-march=rv32im",
+    "-mabi=ilp32",
+    "-O2",
+    "-ffreestanding",
+    "-fno-builtin",
+    "-DHEATSHRINK_DYNAMIC_ALLOC=0",
+    "/Users/jasonrivera/Documents/Codex/2026-10-11/can-this-run-offline/work/agentic-riscv-codesign/research/agent/heatshrink-transfer/heatshrink_decoder.c",
+    "-nostdlib",
+    "-Wl,-e,heatshrink_decoder_poll",
+    "-Wl,--defsym,memset=0x200000",
+    "-Wl,--defsym,memcpy=0x200100",
+    "-o",
+    "/Users/jasonrivera/Documents/Codex/2026-10-11/can-this-run-offline/work/agentic-riscv-codesign/generated/heatshrink-transfer/decoder.elf"
+  ],
+  "elf_sha256": "d34c821809f6306318a42b3689ab26c79bbb776ac5f21f9777eb157b49a49689",
+  "history_revision": "ae014f1bcf6c8c82ee6f0a386f45fb6ec7e7d91a",
+  "normalized_history_count": 12634,
+  "pool_count": 24,
+  "novel_count": 13,
+  "eligible_pool_count": 0,
+  "eligible_novel_count": 0,
+  "selected": [
+    "srli(slli(addi(in0,1),16),16)",
+    "srli(slli(ori(in0,1),16),16)",
+    "addi(or(in0,in1),1)",
+    "add(in0,addi(in1,13))",
+    "and(addi(0,128),in0)",
+    "and(addi(in0,0),in1)",
+    "addi(lui(65536),1676)",
+    "srli(slli(sub(in0,in1),16),16)",
+    "slli(addi(0,1),31)",
+    "addi(lui(65536),-1)",
+    "srli(slli(slli(in0,1),16),16)",
+    "slli(ori(in0,1),16)",
+    "slli(slli(in0,1),16)"
+  ],
+  "eligible_selected_count": 0,
+  "pool": [
+    {
+      "formula": "srli(slli(addi(in0,1),16),16)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": true
+    },
+    {
+      "formula": "slli(addi(in0,1),16)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": false
+    },
+    {
+      "formula": "srli(slli(ori(in0,1),16),16)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": true
+    },
+    {
+      "formula": "andi(sub(in0,in1),255)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": false
+    },
+    {
+      "formula": "addi(or(in0,in1),1)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": true
+    },
+    {
+      "formula": "slli(add(in0,in1),16)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": false
+    },
+    {
+      "formula": "add(in0,addi(in1,13))",
+      "functions": [
+        "heatshrink_decoder_sink"
+      ],
+      "eligible": false,
+      "normalized_new": true
+    },
+    {
+      "formula": "and(addi(0,128),in0)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": true
+    },
+    {
+      "formula": "add(slli(in0,2),in1)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": false
+    },
+    {
+      "formula": "and(addi(in0,0),in1)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": true
+    },
+    {
+      "formula": "addi(lui(65536),1676)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": true
+    },
+    {
+      "formula": "or(sltiu(in0,1),in1)",
+      "functions": [
+        "heatshrink_decoder_poll",
+        "heatshrink_decoder_sink"
+      ],
+      "eligible": false,
+      "normalized_new": false
+    },
+    {
+      "formula": "srli(slli(in0,16),16)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": false
+    },
+    {
+      "formula": "srli(slli(sub(in0,in1),16),16)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": true
+    },
+    {
+      "formula": "slli(sub(in0,in1),16)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": false
+    },
+    {
+      "formula": "srli(slli(add(in0,in1),16),16)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": false
+    },
+    {
+      "formula": "slli(addi(0,1),31)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": true
+    },
+    {
+      "formula": "sltiu(sub(in0,in1),1)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": false
+    },
+    {
+      "formula": "addi(lui(65536),-1)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": true
+    },
+    {
+      "formula": "srli(slli(slli(in0,1),16),16)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": true
+    },
+    {
+      "formula": "srai(slli(in0,24),24)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": false
+    },
+    {
+      "formula": "slli(ori(in0,1),16)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": true
+    },
+    {
+      "formula": "add(in0,andi(in1,255))",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": false
+    },
+    {
+      "formula": "slli(slli(in0,1),16)",
+      "functions": [
+        "heatshrink_decoder_poll"
+      ],
+      "eligible": false,
+      "normalized_new": true
+    }
+  ],
+  "selection": "First up to16 normalized-new formulas by SHA256, without predictions or labels",
+  "compute": {
+    "fits": 0,
+    "synthesis": 0
+  },
+  "scope": "Static decoder disassembly only; uniform visits; ELF never executed. memcpy/memset are dummy link addresses. No application correctness, dynamic hotness or speedup claim. Normalization only excludes direct shift-count modulo32 duplicates."
+}
