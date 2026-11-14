@@ -1,0 +1,1078 @@
+{
+  "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+  "model_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "model_sha256": "5d3e70fd0c9ff14b9b5169a51e957b7a9c74897afd0a35ce4bd318150c1d4d4a",
+  "candidate_sha256": "208062866d9b8311bb4b96d9b21f368b51279b4d65901581b47bcd55b655516f",
+  "corpus_revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+  "onnxruntime": "1.32.0",
+  "tokenizers": "0.23.3",
+  "elapsed_seconds": 13.623737083980814,
+  "pairs": 480,
+  "cpu_threads": 2,
+  "max_tokens": 512,
+  "summary": {
+    "hits_at_6": 11,
+    "mrr_at_6": 0.8055555555555555,
+    "candidate_recall": 1.0
+  },
+  "cases": [
+    {
+      "query": "Can the model's new arithmetic examples handle a different combination of additions and shifts without hurting any group?",
+      "headings": [
+        "Arithmetic composition transfer"
+      ],
+      "paths": [
+        "research/agent/arithmetic-transfer/README.md"
+      ],
+      "candidate_has_target": true,
+      "rank": 3,
+      "hits": [
+        {
+          "path": "results/signed-refinement/README.md",
+          "line": 22,
+          "heading": "Targeted repair",
+          "text": "The previous model underestimated two complex signed shifts, while another structural class overshot some signed-add/Boolean targets. We added **32 measured training circuits**, producing a **1,793-row forest** with the unchanged 217 features, 300 trees and fixed seed.\nThe new forest handles only original formulas matching either of these predeclared structures:\n- An `sra` with an input-bearing shift operand and both `addi` and `xori` in its data operand subtree.\n- An input-controlled `sra`, plus addition, XOR and AND/OR, with no subtraction or multiplication anywhere in the original formula.\nOther cases retain the previous predictor exactly. Only six rows across the seven consumed panels fall within this refinement scope. The same final cap guard remains: `min(max(base, scoped), nextcap(base))`. It preserves baseline cap decisions and cannot worsen underprediction relative to base. Maximum underprediction versus the **previous model** is also checked empirically on every retained panel and the fresh cohort.\nTwo policies and a deterministic development-only selection order were frozen before new labels. The primary policy passed and was selected before fresh labels. The fallback remains reported; no decision was changed after examining the fresh test. This is a composite of four saved forests and explicit AST rules, not a single end-to-end learned router.\n| Consumed target | Previous MAE | Refined MAE |\n| Research panel, 192 circuits | 31.6287 | **31.4271** |\n| Consumed target | Previous MAE | Refined MAE |\n| Signed-add/Boolean subgroup, 4 circuits | 12.5521 | **2.9383** |\nThe research score also beats the earlier guard's 31.6017. The four-case MAPE falls 10.0055% \u2192 2.1953%. All seven retained panels pass the stricter incremental MAE, MAPE and tail criteria; previous arithmetic-stress and signed-dual repairs are preserved. These are consumed development results, not additional independent tests.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.024099883855981417,
+          "component_ranks": {
+            "paragraph": 22,
+            "section": 24
+          },
+          "rerank_logit": -2.90643572807312
+        },
+        {
+          "path": "results/targeted-coverage/README.md",
+          "line": 3,
+          "heading": "Targeted variable-shift and mixed-arithmetic coverage",
+          "text": "**New training coverage improves fresh accuracy, but this first candidate still fails the retained-panel budget gate.** No default model is changed.\nThe experiment adds 64 measured circuits to the original 1,665 fitting circuits, using the same 217 features, 300 trees and fixed seed. A raw augmented model is compared with the base and a predeclared original-AST routing policy: use augmented for any variable shift, or for add/subtract/XOR mixtures containing no multiplication; otherwise use base. This route is fixed before new labels.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.013513513513513514,
+          "component_ranks": {
+            "section": 14
+          },
+          "rerank_logit": -3.381115436553955
+        },
+        {
+          "path": "research/agent/arithmetic-transfer/README.md",
+          "line": 3,
+          "heading": "Arithmetic composition transfer",
+          "text": "The unchanged coverage model improves mean error on 16 new changed-composition circuits, but **fails the prespecified subgroup gate**.\n| Fresh panel | Control | Added arithmetic coverage |\n| MAE, packed cells | 8.7192 | 5.3875 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Worst underprediction | 27.7400 | 14.5800 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Worst overprediction | 0.3533 | 6.6033 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Cap128 false acceptances | 2 | 1 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Cap32 / cap64 false acceptances | 0 / 0 | 0 / 0 |\n| Fresh panel | Control | Added arithmetic coverage |\n| False rejections, all caps | 0 | 0 |\n| Changed composition | Control MAE | Coverage MAE |\n| Shifted add followed by add | 1.5108 | 3.4892 |\n| Changed composition | Control MAE | Coverage MAE |\n| Shifted subtract followed by subtract | 23.9367 | 13.7967 |\n| Changed composition | Control MAE | Coverage MAE |\n| Shifted add minus XOR | 7.6700 | 2.5592 |\n| Changed composition | Control MAE | Coverage MAE |\n| Offset input minus arithmetic shift | 1.7592 | 1.7050 |\nThe first subgroup regresses and worst overprediction increases. Retain the negative result; no production promotion. This is broader than the preceding parameter-only panel, but still related synthetic arithmetic, not an independent application benchmark. The remaining cap128 false acceptance also prevents treating predicted area as verified feasibility.\nTraining is unchanged: control 1,937 rows, coverage 1,953 rows, selected 217 features, fixed 300-tree ExtraTrees. Two fits, one worker, 16 new target syntheses/packing jobs; synthesis-backed feature extraction is additional. Both models exactly replay all earlier consumed-panel predictions. Plan commit `ce58cd5b`; paired prediction freeze `8631ce00`, before labels. All circuits pass 5,696 sampled RTL checks. Archived netlist cell counts and pack logs agree with all labels. Target remains isolated iCE40 packed cells, not placed/routed CPU resources.\nReproduce stages with `research/agent/arithmetic_transfer.py prepare`, `freeze`, then `test` in a clean checkout without completed outputs. Commit predictions before acquiring evaluation labels. Audit without training or native jobs:\n[Machine-readable audit](audit.json) independently recomputes errors and budget counts, checks source hashes and archived packing counts, and records the rejection reason. Next work should address the shifted-add/add regression while preserving the other gains; selecting a remedy on this panel consumes it for development and requires another frozen fresh evaluation.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.022073984232868403,
+          "component_ranks": {
+            "paragraph": 25,
+            "section": 37
+          },
+          "rerank_logit": -4.528376579284668
+        },
+        {
+          "path": "results/guarded-revision/README.md",
+          "line": 22,
+          "heading": "What was repaired",
+          "text": "The previous upward-only correction sometimes raised estimates that already exceeded measured area. The repair adds **32 new measured signed-arithmetic circuits** to the previous 1,729 fitting rows, retaining the same 217 features, 300 trees and fixed seed.\nWithin the existing active route, the new 1,761-row forest is used only when the original formula contains a signed shift (`sra` or `srai`), subtraction and XOR. The previous forest handles other cases. A predeclared fallback uses the original base on mixed-arithmetic formulas with a constant arithmetic-right shift and no variable shift. This prevents unjustified upward correction in that structural class.\nThe fallback was selected by a fixed development-only hierarchy **before fresh labels**. The primary candidate narrowly failed the older research panel's MAPE criterion. Both candidates and their scores remain recorded; there was no choice based on the fresh test.\nThe final point still uses the frozen rule `min(max(base, scoped), nextcap(base))`. It stays in the baseline's budget interval and never falls below the baseline, so decisions at the three specified caps and pointwise underprediction cannot worsen. This does not fix budget classification mistakes, cover arbitrary caps, or provide calibrated feasibility.\n| Consumed development set | Base MAE | Previous MAE | Revised MAE |\n| Arithmetic stress, 32 cases | 15.5211 | 15.6698 | **15.5211** |\n| Consumed development set | Base MAE | Previous MAE | Revised MAE |\n| Signed dual arithmetic, 4 cases | 18.0358 | 20.6313 | **15.1817** |\nBoth named groups also improve MAPE versus the incumbent. All six retained development panels satisfy the declared MAE/MAPE criteria against the original base. These are consumed data, not independent confirmation.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.02150786308973173,
+          "component_ranks": {
+            "paragraph": 32,
+            "section": 34
+          },
+          "rerank_logit": -4.763176918029785
+        },
+        {
+          "path": "results/budget-preserving-coverage/README.md",
+          "line": 20,
+          "heading": "What changed",
+          "text": "The [first coverage experiment](../targeted-coverage/README.md) adds 64 verified variable-shift and mixed-arithmetic circuits to the original 1,665 training examples, keeping 217 features and 300 ExtraTrees. It improves a separate fresh 40-case test but fails two retained-panel budget checks. Those failed candidates and all results remain frozen.\nThis follow-up reuses those weights with **zero additional fits**. Let `b` be the baseline prediction and `s` the predeclared scoped coverage prediction. Let `U(b)` be the smallest cap in `{32,64,128}` that is at least `b`, or infinity if `b>128`:\nThe correction can only raise the baseline estimate within its existing budget interval. Therefore:\n- `prediction <= cap` exactly when `b <= cap`, for each of the three declared caps. False-accept and false-reject counts are unchanged for any measured targets.\n- `prediction >= b`, so underprediction cannot worsen for any circuit.\n- MAE and MAPE can still worsen if the correction overshoots the actual area. Their improvement must be measured.\nThis **preserves budget mistakes; it does not correct them**. The guarantee concerns the three exact caps only, not arbitrary budgets, calibrated feasibility, carry resources, physical area, timing, power or an integrated CPU. The policy also discards potentially useful downward corrections.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.027417840375586856,
+          "component_ranks": {
+            "paragraph": 11,
+            "section": 15
+          },
+          "rerank_logit": -5.484838008880615
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 319,
+          "heading": "Use the experimental constrained predictor",
+          "text": "The command runs the authenticated base model on cached features, recognizes the four canonical formula patterns, and emits the base and interpolated estimates plus the template and weight. The parameter envelope is restricted to multiply constants 31 through 287 in increments of 16 and shift amounts 1 through 16. The envelope audit below records synthesis labels for every supported canonical formula. Other formulas use the base point. The coefficients come from the frozen research commit and the lookup uses no query labels. The runtime reproduced the 16 frozen-weight pilot estimates exactly, routed all 32 historical arithmetic cases, and returned the base estimate on four unsupported probes. These checks cover deployment fidelity of the research rule. Its cap-preserving design leaves existing budget mistakes intact.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.013888888888888888,
+          "component_ranks": {
+            "paragraph": 12
+          },
+          "rerank_logit": -8.111319541931152
+        }
+      ]
+    },
+    {
+      "query": "Show the experiment where sixteen additional labeled circuits removed all three unsafe decisions on a new arithmetic batch.",
+      "headings": [
+        "Measured arithmetic coverage"
+      ],
+      "paths": [
+        "research/agent/arithmetic-packed/README.md"
+      ],
+      "candidate_has_target": true,
+      "rank": 1,
+      "hits": [
+        {
+          "path": "research/agent/README.md",
+          "line": 765,
+          "heading": "Measured arithmetic coverage",
+          "text": "[Targeted packed-arithmetic experiment](arithmetic-packed/README.md): 16 added training circuits lower fresh 16-circuit MAE 13.574\u21922.132 packed cells; cap128 false acceptances 3\u21920, with all fresh subgroups improving. Consumed-panel aggregate error improves throughout, but three subgroup regressions and remaining application budget mistakes prevent promotion. Predictions were committed before fresh labels; 11,392 sampled RTL checks passed.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.024827586206896554,
+          "component_ranks": {
+            "paragraph": 27,
+            "section": 15
+          },
+          "rerank_logit": 1.7209622859954834
+        },
+        {
+          "path": "research/agent/arithmetic-packed/README.md",
+          "line": 3,
+          "heading": "Targeted packed-arithmetic coverage",
+          "text": "Adding 16 measured arithmetic circuits to the same 1,937-row training population reduces fresh-panel MAE **13.574 \u2192 2.132 packed cells (84.29%)**. Both arms use the same selected 217 features and fixed 300-tree ExtraTrees settings. No hyperparameter search or routing is used.\n| Fresh evaluation (16 circuits) | Control | Added coverage |\n| Mean absolute error | 13.574 | 2.132 |\n| Fresh evaluation (16 circuits) | Control | Added coverage |\n| Worst underprediction | 27.707 | 6.007 |\n| Fresh evaluation (16 circuits) | Control | Added coverage |\n| Worst overprediction | 11.593 | 1.473 |\n| Fresh evaluation (16 circuits) | Control | Added coverage |\n| False acceptances, cap128 | 3 | 0 |\n| Fresh evaluation (16 circuits) | Control | Added coverage |\n| False acceptances, cap32 / cap64 | 0 / 0 | 0 / 0 |\n| Fresh evaluation (16 circuits) | Control | Added coverage |\n| False rejections, all three caps | 0 | 0 |\nAll four fresh subgroup MAEs improve: 8.019\u21922.439, 24.358\u21924.718, 11.844\u21921.083, and 10.074\u21920.288. The fresh-panel gate passes. Training and evaluation formulas were selected before measurement against 12,412 recorded formulas; alternating previously unused shift values define the two groups. Exact-new formulas are related templates, not an independent application distribution.\n| Consumed panel | Control MAE | Coverage MAE |\n| QOI | 1.7485 | 1.4020 |\n| Consumed panel | Control MAE | Coverage MAE |\n| Earlier validation | 2.3535 | 1.9377 |\n| Consumed panel | Control MAE | Coverage MAE |\n| Parameter expansion | 2.3702 | 1.8323 |\n| Consumed panel | Control MAE | Coverage MAE |\n| Structural transfer | 8.7688 | 2.7846 |\n| Consumed panel | Control MAE | Coverage MAE |\n| Previous fresh panel | 7.9825 | 1.4067 |\nAll consumed-panel budget-error counts improve or remain unchanged. However, three subgroup MAEs regress: earlier comparison composition 7.204\u21927.454, earlier add/arithmetic-shift 0.103\u21920.129, and previous XOR/mask 0.0225\u21920.0242. QOI still has two cap32 and five cap64 false acceptances; the previous fresh panel retains one cap64 false acceptance. No production promotion: a new application-level test and remaining subgroup/budget work are needed.\nEvidence: plan committed at `714e6c74`; both fresh prediction arrays committed at `ef2e813c` before test measurement. The 217-feature control exactly replays all five earlier panels. All 32 circuits passed 11,392 sampled source-RTL comparisons. Archived packed netlists and logs independently agree with all 32 labels. Hashes, the fresh gate, and remaining subgroup regressions are in [audit.json](audit.json). Packing uses the same pinned nextpnr binary and iCE40 HX8K/CT256 settings as earlier experiments. This measures isolated packed cells, not placement, timing, CPU integration or exhaustive equivalence.\nReproduce each stage once in a clean checkout without completed outputs:",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.029877369007803793,
+          "component_ranks": {
+            "paragraph": 5,
+            "section": 9
+          },
+          "rerank_logit": 0.7307034134864807
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 306,
+          "heading": "Prospective replay of frozen calibration weights",
+          "text": "Reuse the four interpolation weights and all template offsets from their preceding committed revisions. Freeze estimates for the next four exact-new parameters per arithmetic template before measuring any labels. On these 16 circuits, the base, full and constrained estimators had MAE 19.672, 7.053 and 13.929 LUT4 respectively. Their largest underestimates were 0, 25.065 and 0 LUT4. Constrained interpolation improved mean error on three templates and used the base estimate on the fourth. All three methods made zero errors at the three caps. This panel supports parameter transfer of the frozen policy within known templates. It does not evaluate transfer to unseen templates or establish a general underprediction bound. The earlier panel's 0.168 LUT4 constrained underestimate remains part of the evidence. [Premeasurement predictions](frozen-weight-pilot/freeze.json), [paired results](frozen-weight-pilot/outcome.json), [RTL and synthesis evidence](frozen-weight-pilot/evidence.zip).",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.028594771241830064,
+          "component_ranks": {
+            "paragraph": 12,
+            "section": 8
+          },
+          "rerank_logit": 0.5731871724128723
+        },
+        {
+          "path": "research/agent/arithmetic-transfer/README.md",
+          "line": 3,
+          "heading": "Arithmetic composition transfer",
+          "text": "The unchanged coverage model improves mean error on 16 new changed-composition circuits, but **fails the prespecified subgroup gate**.\n| Fresh panel | Control | Added arithmetic coverage |\n| MAE, packed cells | 8.7192 | 5.3875 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Worst underprediction | 27.7400 | 14.5800 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Worst overprediction | 0.3533 | 6.6033 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Cap128 false acceptances | 2 | 1 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Cap32 / cap64 false acceptances | 0 / 0 | 0 / 0 |\n| Fresh panel | Control | Added arithmetic coverage |\n| False rejections, all caps | 0 | 0 |\n| Changed composition | Control MAE | Coverage MAE |\n| Shifted add followed by add | 1.5108 | 3.4892 |\n| Changed composition | Control MAE | Coverage MAE |\n| Shifted subtract followed by subtract | 23.9367 | 13.7967 |\n| Changed composition | Control MAE | Coverage MAE |\n| Shifted add minus XOR | 7.6700 | 2.5592 |\n| Changed composition | Control MAE | Coverage MAE |\n| Offset input minus arithmetic shift | 1.7592 | 1.7050 |\nThe first subgroup regresses and worst overprediction increases. Retain the negative result; no production promotion. This is broader than the preceding parameter-only panel, but still related synthetic arithmetic, not an independent application benchmark. The remaining cap128 false acceptance also prevents treating predicted area as verified feasibility.\nTraining is unchanged: control 1,937 rows, coverage 1,953 rows, selected 217 features, fixed 300-tree ExtraTrees. Two fits, one worker, 16 new target syntheses/packing jobs; synthesis-backed feature extraction is additional. Both models exactly replay all earlier consumed-panel predictions. Plan commit `ce58cd5b`; paired prediction freeze `8631ce00`, before labels. All circuits pass 5,696 sampled RTL checks. Archived netlist cell counts and pack logs agree with all labels. Target remains isolated iCE40 packed cells, not placed/routed CPU resources.\nReproduce stages with `research/agent/arithmetic_transfer.py prepare`, `freeze`, then `test` in a clean checkout without completed outputs. Commit predictions before acquiring evaluation labels. Audit without training or native jobs:\n[Machine-readable audit](audit.json) independently recomputes errors and budget counts, checks source hashes and archived packing counts, and records the rejection reason. Next work should address the shifted-add/add regression while preserving the other gains; selecting a remedy on this panel consumes it for development and requires another frozen fresh evaluation.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.012658227848101266,
+          "component_ranks": {
+            "section": 19
+          },
+          "rerank_logit": 0.3036175072193146
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 282,
+          "heading": "Prospective test of calibration stability",
+          "text": "For each of the four arithmetic templates, compute the median residual from eight historical labels. Apply it only if the median offsets from the alternating halves differ by at most 4 LUT4. The threshold was an engineering choice informed by the prior retrospective diagnostic. We froze the rule and all three estimators before measuring 16 new exact formulas. This checks new parameter settings within familiar templates. The gate applied corrections on the two shift templates and abstained on both multiply templates.\n| Estimator | MAE, LUT4 | Positive MAPE | Worst underprediction, LUT4 |\n| Base | 16.54 | 9.96% | 0.00 |\n| Estimator | MAE, LUT4 | Positive MAPE | Worst underprediction, LUT4 |\n| Unconditional calibration | 5.82 | 2.98% | 23.28 |\n| Estimator | MAE, LUT4 | Positive MAPE | Worst underprediction, LUT4 |\n| Stability-gated calibration | 14.14 | 5.65% | 1.68 |\nAll three estimators retained the same four false rejections at cap64 and zero false acceptances across the declared caps. The gate substantially reduced the tail regression of unconditional calibration, while giving up much of its average gain. Worst underprediction still exceeded the base result, so the experiment does not justify replacing the default. All 5,696 RTL comparisons passed and every area label was recounted from its netlist. [Frozen inputs and predictions](calibration-gate-pilot/freeze.json), [metrics](calibration-gate-pilot/outcome.json) and [measurement evidence](calibration-gate-pilot/evidence.zip).",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.025503573749187783,
+          "component_ranks": {
+            "paragraph": 16,
+            "section": 21
+          },
+          "rerank_logit": -1.0824402570724487
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 294,
+          "heading": "Calibration choices scored on later measurements",
+          "text": "A cutoff-separated replay asks the local planner to minimize mean absolute area error by choosing the base forest or unconditional calibration for each of four arithmetic templates. The evidence arm supplies the template's two MAEs from the earlier arithmetic calibration study. The question-only arm uses the same options and ordering. For each template, cross both option orders and both answer-letter orders. Only after generating choices does the evaluator load the later 16-circuit synthesis record. This is a retrospective planner evaluation designed with knowledge of the experiment history. The predictor measurements themselves were prospective.\nBoth arms selected the lower-MAE candidate in 8/16 presentations and realized the same presentation-averaged MAE of 11.178 LUT4. Always choosing calibration scored 5.819 on this particular objective, and always choosing base scored 16.537. The planner task evaluated mean error alone. The underlying calibration candidate still worsened worst underprediction. There were four distinct decisions across related templates, each repeated four ways. This experiment used direct structured retrieval by template, so it isolates use of a relevant numerical record from search quality. [Prompts, logits, choices and scored outcomes](calibration-policy.json)",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.03021353930031804,
+          "component_ranks": {
+            "paragraph": 11,
+            "section": 2
+          },
+          "rerank_logit": -1.823534607887268
+        }
+      ]
+    },
+    {
+      "query": "Did using every available input descriptor improve packed-area estimation consistently?",
+      "headings": [
+        "Packed-target feature ablation"
+      ],
+      "paths": [],
+      "candidate_has_target": true,
+      "rank": 3,
+      "hits": [
+        {
+          "path": "results/feature-comparison/README.md",
+          "line": 3,
+          "heading": "Which features improve area prediction?",
+          "text": "**Selecting 128 features improves development MAE, but does not yet justify replacing the base model.** The fixed 217-input view is not a capacity limit. Simply adding every available descriptor is less effective here than selecting a subset within the training data.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.031099324975891997,
+          "component_ranks": {
+            "paragraph": 8,
+            "section": 1
+          },
+          "rerank_logit": 3.8031554222106934
+        },
+        {
+          "path": "research/agent/arithmetic-transfer/README.md",
+          "line": 3,
+          "heading": "Arithmetic composition transfer",
+          "text": "The unchanged coverage model improves mean error on 16 new changed-composition circuits, but **fails the prespecified subgroup gate**.\n| Fresh panel | Control | Added arithmetic coverage |\n| MAE, packed cells | 8.7192 | 5.3875 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Worst underprediction | 27.7400 | 14.5800 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Worst overprediction | 0.3533 | 6.6033 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Cap128 false acceptances | 2 | 1 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Cap32 / cap64 false acceptances | 0 / 0 | 0 / 0 |\n| Fresh panel | Control | Added arithmetic coverage |\n| False rejections, all caps | 0 | 0 |\n| Changed composition | Control MAE | Coverage MAE |\n| Shifted add followed by add | 1.5108 | 3.4892 |\n| Changed composition | Control MAE | Coverage MAE |\n| Shifted subtract followed by subtract | 23.9367 | 13.7967 |\n| Changed composition | Control MAE | Coverage MAE |\n| Shifted add minus XOR | 7.6700 | 2.5592 |\n| Changed composition | Control MAE | Coverage MAE |\n| Offset input minus arithmetic shift | 1.7592 | 1.7050 |\nThe first subgroup regresses and worst overprediction increases. Retain the negative result; no production promotion. This is broader than the preceding parameter-only panel, but still related synthetic arithmetic, not an independent application benchmark. The remaining cap128 false acceptance also prevents treating predicted area as verified feasibility.\nTraining is unchanged: control 1,937 rows, coverage 1,953 rows, selected 217 features, fixed 300-tree ExtraTrees. Two fits, one worker, 16 new target syntheses/packing jobs; synthesis-backed feature extraction is additional. Both models exactly replay all earlier consumed-panel predictions. Plan commit `ce58cd5b`; paired prediction freeze `8631ce00`, before labels. All circuits pass 5,696 sampled RTL checks. Archived netlist cell counts and pack logs agree with all labels. Target remains isolated iCE40 packed cells, not placed/routed CPU resources.\nReproduce stages with `research/agent/arithmetic_transfer.py prepare`, `freeze`, then `test` in a clean checkout without completed outputs. Commit predictions before acquiring evaluation labels. Audit without training or native jobs:\n[Machine-readable audit](audit.json) independently recomputes errors and budget counts, checks source hashes and archived packing counts, and records the rejection reason. Next work should address the shifted-add/add regression while preserving the other gains; selecting a remedy on this panel consumes it for development and requires another frozen fresh evaluation.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.014705882352941176,
+          "component_ranks": {
+            "section": 8
+          },
+          "rerank_logit": -1.6011379957199097
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 755,
+          "heading": "Packed-target feature ablation",
+          "text": "[Controlled 217 versus 336 feature comparison](packed-features.md): expanding inputs improves two interpolation panels but worsens three others and increases cap64 false acceptances on the latest panel from 1 to 3. Two fixed fits, identical 1,937 training circuits, exact selected-feature replay. No promotion or independent-validation claim.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.02967032967032967,
+          "component_ranks": {
+            "paragraph": 10,
+            "section": 5
+          },
+          "rerank_logit": -1.9471546411514282
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 92,
+          "heading": "Paired execution and predictor trials",
+          "text": "The serial scheduling replay selected the first available completed case from each of four general templates. Both schedules repeated the archive digest, protocol, point freeze and output comparisons for every circuit. The fresh schedule created a Python process per circuit. The reused schedule ran four circuits per process. Across forward and reverse orders, fresh batches took 5.37 and 5.02 seconds versus 3.24 and 3.27 seconds for reused batches. These timings include imports and child exit. The serial replay covers four known formulas and excludes new RTL verification, training and feature extraction. The full-cohort cost forecast still needs measurements for the other template populations. [Execution record](worker-comparison.json)\nA second experiment tested whether circuit-level retrieval could improve actual point estimates. Within each existing grouped fold, the candidate retrieved five training rows by Euclidean distance on 336 log-transformed descriptors standardized using training data. It gave their median measured area 20% weight and the frozen out-of-fold base estimate 80%. The candidate clipped the blend to the incumbent's decision interval at 32, 64 and 128 LUT4. The neighbor count and weight are engineering choices tested once. These folds contain previously studied development data.\nAcross 1,665 circuits and 522 groups, group-macro MAE rose from 10.57 to 18.74 LUT4, positive-target MAPE rose from 24.32% to 33.99%, and worst underprediction rose from 190.40 to 383.33 LUT4. Clipping preserved every cap decision by construction. Reject this blend. A subsequent diagnostic should inspect which retrieved neighbors disagree on mapped area within costly groups before proposing another estimator. Reproduce with `.venv/bin/python research/agent/circuit_neighbors.py`. [Predictor comparison](circuit-neighbors.json)",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.012048192771084338,
+          "component_ranks": {
+            "section": 23
+          },
+          "rerank_logit": -3.332221746444702
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 557,
+          "heading": "Fresh packed-target validation of equal averaging",
+          "text": "The equal-average rule was frozen before measuring 16 exact-new formulas across four templates: unsigned-comparison OR, shifted add/subtract, add with arithmetic right shift, and immediate AND masks. The reference LUT/carry models and direct packed forest use the unchanged fitting records and parameters. Test netlists were synthesized and packed with the same tool binary and HX8K/CT256 settings as the archived training labels.\n| Packed-cell estimator | MAE | Worst underestimate | Worst overestimate | Budget mistakes |\n| LUT/carry reference | 10.2331 | 25.3233 | 2.0600 | 1 false accept at cap32 |\n| Packed-cell estimator | MAE | Worst underestimate | Worst overestimate | Budget mistakes |\n| Direct packed forest | 14.9190 | 5.1267 | 27.5433 | 4 false rejects at cap128 |\n| Packed-cell estimator | MAE | Worst underestimate | Worst overestimate | Budget mistakes |\n| Equal average | 7.3485 | 8.5200 | 12.7583 | 0 at caps32/64/128 |\nEqual averaging improves overall MAE by 28.19% and removes the reference's observed budget mistake, but fails subgroup preservation. Add-with-arithmetic-shift MAE rises from 1.9208 to 12.1817 cells, and immediate-mask MAE rises from 2.0333 to 6.0521. Comparison OR and shifted arithmetic improve. The direct forest exhibits larger overprediction on the low-resource groups. These failures are retained and prevent promotion under the current subgroup criterion.\nAll 5,696 sampled RTL comparisons passed. Packed counts independently match the nextpnr utilization logs. Compute used three fixed single-thread fits, 16 target syntheses and 16 packing jobs, with one feature worker. The panel is intentionally constructed synthetic evidence, with some related arithmetic templates from prior work. It does not establish independent application performance or statistical risk certification. [Frozen paired predictions](packed-validation/packed-freeze.json), [measured results](packed-validation/outcome.json), [artifact hashes](packed-validation/manifest.json), [synthesis evidence](packed-validation/test-evidence.zip), [packing evidence](packed-validation/packing-evidence.zip). The deployed model remains unchanged.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.02804284323271665,
+          "component_ranks": {
+            "paragraph": 5,
+            "section": 19
+          },
+          "rerank_logit": -3.362189292907715
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 760,
+          "heading": "Packed-area structural coverage",
+          "text": "[Training-support audit](packed-coverage-audit.md) finds zero matching literal-normalized training shapes for the recurring shifted-arithmetic failures (23.8\u201327.6 packed-cell MAE). Comparison errors persist despite four matching shapes. The next experiment targets measured arithmetic coverage with a fixed estimator and fresh prediction-before-label evaluation.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.03252247488101534,
+          "component_ranks": {
+            "paragraph": 1,
+            "section": 2
+          },
+          "rerank_logit": -3.3975181579589844
+        }
+      ]
+    },
+    {
+      "query": "Is our training set missing the structures that produce the biggest shifted-arithmetic errors?",
+      "headings": [
+        "Packed-area structural coverage"
+      ],
+      "paths": [],
+      "candidate_has_target": true,
+      "rank": 1,
+      "hits": [
+        {
+          "path": "research/agent/README.md",
+          "line": 760,
+          "heading": "Packed-area structural coverage",
+          "text": "[Training-support audit](packed-coverage-audit.md) finds zero matching literal-normalized training shapes for the recurring shifted-arithmetic failures (23.8\u201327.6 packed-cell MAE). Comparison errors persist despite four matching shapes. The next experiment targets measured arithmetic coverage with a fixed estimator and fresh prediction-before-label evaluation.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.032018442622950824,
+          "component_ranks": {
+            "paragraph": 4,
+            "section": 1
+          },
+          "rerank_logit": 3.5667736530303955
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 587,
+          "heading": "Changed compositions expose packed-model negative transfer",
+          "text": "Keep all 288 packed training circuits fixed and test 16 exact-new formulas from four changed compositions: XOR of comparisons, shifted subtraction feeding addition, subtraction of an arithmetic shift, and XOR with an immediate mask. All five estimators' predictions were committed before synthesis and packing. This changes operator composition while retaining related formula structures and parameter ranges.\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 / cap128 false accepts |\n| LUT/carry reference | 12.9827 | 36.2867 | 1 / 4 |\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 / cap128 false accepts |\n| Original packed forest | 7.0694 | 8.5467 | 1 / 0 |\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 / cap128 false accepts |\n| Original equal average | 9.5048 | 22.4167 | 1 / 4 |\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 / cap128 false accepts |\n| Expanded packed forest | 10.8490 | 19.3767 | 1 / 4 |\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 / cap128 false accepts |\n| Expanded equal average | 11.3562 | 27.8317 | 1 / 4 |\nExpanded training improves comparison-XOR and masked-XOR error relative to the original packed forest, but worsens the two arithmetic compositions. Most importantly, it introduces four cap128 false acceptances that the original packed forest avoided. All arms have zero false rejections and zero cap32 false accepts. The expanded forest must not replace the original globally. The near-zero preceding result reflected covered-template behavior and did not predict structural transfer. The original packed forest also remains imperfect, including its cap64 failure and a masked-XOR subgroup regression versus the reference.\nAll 5,696 sampled RTL comparisons passed and packed counts match utilization logs. Four fixed single-thread fits, 16 syntheses and 16 packing jobs were used. [Frozen predictions](packed-structural/packed-freeze.json), [outcomes](packed-structural/outcome.json), [new budget failures by formula](packed-structural/regressions.json), [hashes](packed-structural/manifest.json), [synthesis evidence](packed-structural/test-evidence.zip), [packing evidence](packed-structural/packing-evidence.zip). This negative transfer result is retained as a required regression panel for subsequent model development; using it for development consumes its independent-test role.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.015384615384615385,
+          "component_ranks": {
+            "section": 5
+          },
+          "rerank_logit": -1.1480993032455444
+        },
+        {
+          "path": "research/agent/arithmetic-transfer/README.md",
+          "line": 3,
+          "heading": "Arithmetic composition transfer",
+          "text": "The unchanged coverage model improves mean error on 16 new changed-composition circuits, but **fails the prespecified subgroup gate**.\n| Fresh panel | Control | Added arithmetic coverage |\n| MAE, packed cells | 8.7192 | 5.3875 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Worst underprediction | 27.7400 | 14.5800 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Worst overprediction | 0.3533 | 6.6033 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Cap128 false acceptances | 2 | 1 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Cap32 / cap64 false acceptances | 0 / 0 | 0 / 0 |\n| Fresh panel | Control | Added arithmetic coverage |\n| False rejections, all caps | 0 | 0 |\n| Changed composition | Control MAE | Coverage MAE |\n| Shifted add followed by add | 1.5108 | 3.4892 |\n| Changed composition | Control MAE | Coverage MAE |\n| Shifted subtract followed by subtract | 23.9367 | 13.7967 |\n| Changed composition | Control MAE | Coverage MAE |\n| Shifted add minus XOR | 7.6700 | 2.5592 |\n| Changed composition | Control MAE | Coverage MAE |\n| Offset input minus arithmetic shift | 1.7592 | 1.7050 |\nThe first subgroup regresses and worst overprediction increases. Retain the negative result; no production promotion. This is broader than the preceding parameter-only panel, but still related synthetic arithmetic, not an independent application benchmark. The remaining cap128 false acceptance also prevents treating predicted area as verified feasibility.\nTraining is unchanged: control 1,937 rows, coverage 1,953 rows, selected 217 features, fixed 300-tree ExtraTrees. Two fits, one worker, 16 new target syntheses/packing jobs; synthesis-backed feature extraction is additional. Both models exactly replay all earlier consumed-panel predictions. Plan commit `ce58cd5b`; paired prediction freeze `8631ce00`, before labels. All circuits pass 5,696 sampled RTL checks. Archived netlist cell counts and pack logs agree with all labels. Target remains isolated iCE40 packed cells, not placed/routed CPU resources.\nReproduce stages with `research/agent/arithmetic_transfer.py prepare`, `freeze`, then `test` in a clean checkout without completed outputs. Commit predictions before acquiring evaluation labels. Audit without training or native jobs:\n[Machine-readable audit](audit.json) independently recomputes errors and budget counts, checks source hashes and archived packing counts, and records the rejection reason. Next work should address the shifted-add/add regression while preserving the other gains; selecting a remedy on this panel consumes it for development and requires another frozen fresh evaluation.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.029386529386529386,
+          "component_ranks": {
+            "paragraph": 14,
+            "section": 3
+          },
+          "rerank_logit": -1.9818627834320068
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 738,
+          "heading": "Paired maximum: retrospective gains and prospective tradeoff",
+          "text": "Taking the larger prediction from the full-population and union packed models cannot add false acceptances or worsen underprediction relative to the full-population model. It can increase false rejections and overprediction. A post-hoc replay improved MAE across all four consumed panels, including QOI 1.6690 to 1.5303, with no newly observed budget errors. [Retrospective paired diagnostic](packed-maximum.json).\nThe rule was then frozen before synthesizing and packing 16 exact-new formulas across nested comparison OR, shifted subtract/add, subtraction of arithmetic shift and masked XOR. Both model training populations and hyperparameters were unchanged.\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 false accepts / rejects | Cap128 false accepts |\n| Full-population control | 11.6358 | 35.8767 | 4 / 3 | 4 |\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 false accepts / rejects | Cap128 false accepts |\n| Union | 7.9825 | 26.4567 | 1 / 3 | 4 |\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 false accepts / rejects | Cap128 false accepts |\n| Paired maximum | 7.9858 | 26.4567 | 1 / 3 | 4 |\nThe maximum improves comparison and shifted-arithmetic subgroup means and preserves the masked-XOR mean. Arithmetic-shift subtraction worsens from 4.7958 to 5.0833 cells, and worst overprediction rises from 6.6933 to 6.9300. No new false rejections appear in this batch, but the subgroup regression and remaining budget failures prevent a global promotion. The mathematical false-acceptance property is relative to a fallible control, not an absolute safety guarantee.\nAll 5,696 sampled RTL checks passed, and packed counts match their logs. Two fixed fits, 16 syntheses and 16 pack-only jobs used one worker. The new formulas are related synthetic compositions, not a fresh application workload. [Frozen predictions](maximum-validation/packed-freeze.json), [results](maximum-validation/outcome.json), [artifact hashes](maximum-validation/manifest.json), [synthesis evidence](maximum-validation/test-evidence.zip), [packing evidence](maximum-validation/packing-evidence.zip).",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.016129032258064516,
+          "component_ranks": {
+            "section": 2
+          },
+          "rerank_logit": -2.1247293949127197
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 557,
+          "heading": "Fresh packed-target validation of equal averaging",
+          "text": "The equal-average rule was frozen before measuring 16 exact-new formulas across four templates: unsigned-comparison OR, shifted add/subtract, add with arithmetic right shift, and immediate AND masks. The reference LUT/carry models and direct packed forest use the unchanged fitting records and parameters. Test netlists were synthesized and packed with the same tool binary and HX8K/CT256 settings as the archived training labels.\n| Packed-cell estimator | MAE | Worst underestimate | Worst overestimate | Budget mistakes |\n| LUT/carry reference | 10.2331 | 25.3233 | 2.0600 | 1 false accept at cap32 |\n| Packed-cell estimator | MAE | Worst underestimate | Worst overestimate | Budget mistakes |\n| Direct packed forest | 14.9190 | 5.1267 | 27.5433 | 4 false rejects at cap128 |\n| Packed-cell estimator | MAE | Worst underestimate | Worst overestimate | Budget mistakes |\n| Equal average | 7.3485 | 8.5200 | 12.7583 | 0 at caps32/64/128 |\nEqual averaging improves overall MAE by 28.19% and removes the reference's observed budget mistake, but fails subgroup preservation. Add-with-arithmetic-shift MAE rises from 1.9208 to 12.1817 cells, and immediate-mask MAE rises from 2.0333 to 6.0521. Comparison OR and shifted arithmetic improve. The direct forest exhibits larger overprediction on the low-resource groups. These failures are retained and prevent promotion under the current subgroup criterion.\nAll 5,696 sampled RTL comparisons passed. Packed counts independently match the nextpnr utilization logs. Compute used three fixed single-thread fits, 16 target syntheses and 16 packing jobs, with one feature worker. The panel is intentionally constructed synthetic evidence, with some related arithmetic templates from prior work. It does not establish independent application performance or statistical risk certification. [Frozen paired predictions](packed-validation/packed-freeze.json), [measured results](packed-validation/outcome.json), [artifact hashes](packed-validation/manifest.json), [synthesis evidence](packed-validation/test-evidence.zip), [packing evidence](packed-validation/packing-evidence.zip). The deployed model remains unchanged.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.03149801587301587,
+          "component_ranks": {
+            "paragraph": 3,
+            "section": 4
+          },
+          "rerank_logit": -2.8902223110198975
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 102,
+          "heading": "Structural size and retrieval support",
+          "text": "The most harmed circuit computes the signed high half of a multiply followed by an arithmetic shift. Its measured cost is 3,012 LUT4. Its five neighbors include masked multiplies ranging from 581 to 3,008 LUT4. Cover scaling still pushes the incumbent estimate down by 46.79 LUT4. This observation motivated a follow-up requiring the same operator tree and operand order while ignoring immediate values. Across the held-out groups, zero rows have five qualifying training neighbors. The policy falls back on every circuit. Any future retrieval policy needs to report how often it actually changes a prediction. [Coverage replay](topology-neighbors.json)",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.011627906976744186,
+          "component_ranks": {
+            "paragraph": 26
+          },
+          "rerank_logit": -2.897867202758789
+        }
+      ]
+    },
+    {
+      "query": "Where did we find enough archived netlists to relabel all the original fitting examples?",
+      "headings": [
+        "Recover the full original training population for packed targets"
+      ],
+      "paths": [],
+      "candidate_has_target": true,
+      "rank": 1,
+      "hits": [
+        {
+          "path": "research/agent/README.md",
+          "line": 700,
+          "heading": "Recover the full original training population for packed targets",
+          "text": "A local archive search recovered retained synthesis artifacts for all 1,665 original LUT-model fitting formulas. For each formula, the mapped netlist LUT count matches both the frozen training label and saved metrics; the carry count matches metrics; and the retained RTL hashes to the recorded source identity. All records report the same Yosys version string. The recovery does not establish a new RTL/netlist equivalence proof or independently verify the historical executable binary from its version string.\nThe 4,995 files\u2014metrics, mapped netlists and source RTL for every fitting row\u2014are now in a 38.5 MB compressed archive with row-order identity and per-member SHA256 hashes. Every archived member was reread and verified. The model's original feature matrix can therefore be paired with newly packed labels for the same 1,665 fitting rows, instead of relying only on the narrower 272/288-circuit packed training set. This removes an avoidable training-population mismatch from the next model comparison.\nNo target synthesis, packing or model fit was launched in this recovery. Existing evaluation labels were not added to the original fitting population. [Recovery manifest](recovered-training/manifest.json), [retained evidence](recovered-training/evidence.zip), [recovery script](recover_training_netlists.py). The recovery script needs local historical generated artifacts; downstream experiments can use the committed archive directly and verify its hashes.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.032266458495966696,
+          "component_ranks": {
+            "paragraph": 3,
+            "section": 1
+          },
+          "rerank_logit": 2.302323341369629
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 708,
+          "heading": "Full original training population for packed-cell prediction",
+          "text": "Pack all 1,665 recovered original fitting netlists with the unchanged HX8K/CT256 configuration and train one fixed 300-tree forest using the original 217 aligned features. Each packed count matches its utilization log. No new synthesis is required. Exact test-formula overlap with the original fitting population is checked and absent for the scored panels. All evaluations below reuse consumed panels and are retrospective.\n| Panel | 272-row packed MAE | Full 1,665-row packed MAE |\n| QOI, 51 circuits | 7.2639 | 1.6690 |\n| Panel | 272-row packed MAE | Full 1,665-row packed MAE |\n| Initial packed validation, 16 | 14.9190 | 12.4327 |\n| Panel | 272-row packed MAE | Full 1,665-row packed MAE |\n| Parameter follow-up, 16 | 14.0587 | 12.4663 |\n| Panel | 272-row packed MAE | Full 1,665-row packed MAE |\n| Changed compositions, 16 | 7.0694 | 15.9444 |\nThe broader fitting population strongly improves QOI average accuracy but is not a global improvement. QOI cap32 false accepts fall from three to zero, while cap64 false accepts rise from five to six and worst underprediction rises from 21.83 to 31.72 cells. On changed compositions, the full model introduces three cap64 false rejections and four cap128 false acceptances, although it repairs the original packed model's one cap64 false acceptance. Worst underprediction rises from 8.55 to 33.38 cells. On each of the two related parameter panels it removes four false rejections but worsens underprediction tails.\nThe training sets are different populations, not nested additions: the 272-row comparator contains targeted historical training plus comparison coverage, while the full model uses the original LUT fitting population. This ablation establishes the value and limits of recovering that population, not a causal claim that adding rows alone caused each effect. No model is promoted. All packed labels and netlists remain available for a future controlled union or coverage experiment. [Predictions and training targets](full-packed/outcome.json), [subgroup errors](full-packed/subgroup-errors.json), [packing evidence](full-packed/evidence.zip), [replay script](full_packed.py). Compute used 1,665 single-worker pack-only jobs and one model fit, with no place-and-route or timing claim.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.03225806451612903,
+          "component_ranks": {
+            "paragraph": 2,
+            "section": 2
+          },
+          "rerank_logit": -0.6049465537071228
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 418,
+          "heading": "Typed resource evidence for the agent",
+          "text": "`resource_evidence.py` authenticates all 256 historical carry-training formulas against revision-pinned archived metrics and netlists. Both resource counts agree for every formula, and the missing comparison coverage is confirmed. The archive members must match the SHA256 references in the retained labels. This establishes consistency of saved labels and mapped netlists, not equivalence to source semantics or physical packing.\nThe lookup returns separate `lut4` and `carry` measurements with source pointers and training roles. Asking for `logic_cells` returns only the mapped-resource lower bound. A lower bound below a requested cap produces `requires_packing_validation`, never a physical-fit confirmation. Training evidence is explicitly ineligible as independent evaluation. This is a callable structured retrieval tool; it is not yet wired into the language-model planner. Exact formula misses abstain.\nExample: `.venv/bin/python research/agent/resource_evidence.py 'sll(addi(in0,2),andi(in1,31))' --resource carry --cap 32`. Run without a formula to reproduce the [label audit](resource-label-audit.json). Two contract tests cover the dangerous one-LUT/61-carry case, unknown formulas, unsupported resource types and invalid budgets. The evidence revision is fixed so later dataset edits cannot silently change answers.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.02712049508554787,
+          "component_ranks": {
+            "paragraph": 7,
+            "section": 22
+          },
+          "rerank_logit": -1.103890061378479
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 557,
+          "heading": "Fresh packed-target validation of equal averaging",
+          "text": "The equal-average rule was frozen before measuring 16 exact-new formulas across four templates: unsigned-comparison OR, shifted add/subtract, add with arithmetic right shift, and immediate AND masks. The reference LUT/carry models and direct packed forest use the unchanged fitting records and parameters. Test netlists were synthesized and packed with the same tool binary and HX8K/CT256 settings as the archived training labels.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.012345679012345678,
+          "component_ranks": {
+            "paragraph": 21
+          },
+          "rerank_logit": -1.7249208688735962
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 515,
+          "heading": "Packed logic-cell audit exposes additional budget mistakes",
+          "text": "The installed nextpnr-ice40 tool packed all 51 archived QOI netlists using HX8K/CT256, seed 1, one thread and automatic IO. The [official nextpnr project](https://github.com/YosysHQ/nextpnr) documents the Yosys-to-nextpnr flow; this experiment uses the locally supported `--pack-only` option. The tool binary hash, commands, mapped inputs, packed JSON and logs are retained. Every packed `ICESTORM_LC` count was checked against its utilization log.\n| Cap (logic cells) | Lower-bound false accepts | Packed-count false accepts |\n| 32 | 0 | 7 |\n| Cap (logic cells) | Lower-bound false accepts | Packed-count false accepts |\n| 64 | 1 | 9 |\n| Cap (logic cells) | Lower-bound false accepts | Packed-count false accepts |\n| 128 | 0 | 0 |\nThese are the fixed carry router combined with the unchanged base LUT predictor, evaluated retrospectively. Packed-count false rejections are zero at all three caps. Eight circuits at cap32 and eight at cap64 fit the measured resource lower bound but exceed the packed count cap. For example, one LUT plus 61 carry cells becomes 66 packed logic cells after packing and carry-chain legalization. This shows why the earlier lower-bound results could not establish hardware fit.\nThe target now includes the packer's constant and carry-chain support cells for isolated top-level datapaths. Placement, routing, timing and processor integration are still unmeasured; a CPU-integrated design can share or change support logic. These counts must not be silently substituted into frozen LUT4 benchmarks. They motivate a separate packed-cell target and evaluation endpoint. No forest was retrained, and no synthesis labels were replaced. [Packed results and commands](qoi-packing/outcome.json), [raw evidence](qoi-packing/evidence.zip), [replay script](qoi_packing.py).",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.013888888888888888,
+          "component_ranks": {
+            "section": 12
+          },
+          "rerank_logit": -2.454900026321411
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 529,
+          "heading": "First direct packed-cell predictor",
+          "text": "Pack all 256 audited historical training netlists and the 16 comparison-coverage training netlists with the same nextpnr binary and HX8K/CT256 settings used for QOI. Train one fixed 300-tree ExtraTrees model on the existing 217 pre-target features, using packed `ICESTORM_LC` counts as labels. All 272 training counts match their utilization logs, and no exact QOI formula appears in fitting. The QOI panel remains consumed retrospective evidence.\n| Estimator against packed labels | MAE (cells) | Worst underestimate | Cap32 false accepts | Cap64 false accepts |\n| Existing LUT/carry maximum | 5.2418 | 35.2733 | 7 | 9 |\n| Estimator against packed labels | MAE (cells) | Worst underestimate | Cap32 false accepts | Cap64 false accepts |\n| Direct packed-cell forest | 7.2639 | 21.8300 | 3 | 5 |\nBoth estimators have zero false rejections at caps32/64/128 and zero false acceptances at cap128. Learning the packed target reduces budget misses and the underprediction tail, but worsens average accuracy. The packed forest is therefore an experimental baseline, with no promotion. The comparison also changes training scope: the direct forest has 272 fitting circuits while the LUT component of the reference uses its original larger training set. These results cannot isolate target choice from training coverage.\nThe run uses 272 pack-only jobs, one single-thread model fit, and no new synthesis. Retained packed netlists and logs establish target provenance. No placement, routing or timing is measured. [Training records, predictions and metrics](packed-baseline/outcome.json), [largest remaining errors](packed-baseline/largest-errors.json), [raw packing evidence](packed-baseline/evidence.zip), [replay script](packed_baseline.py). The next improvement should test coverage or calibrated correction against this explicit packed target while retaining average, tail and cap endpoints together.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.029030910609857977,
+          "component_ranks": {
+            "paragraph": 16,
+            "section": 3
+          },
+          "rerank_logit": -4.266104221343994
+        }
+      ]
+    },
+    {
+      "query": "What happened to application accuracy and unfamiliar structures after training directly on all original packed-cell targets?",
+      "headings": [
+        "Full original training population for packed-cell prediction"
+      ],
+      "paths": [],
+      "candidate_has_target": true,
+      "rank": 1,
+      "hits": [
+        {
+          "path": "research/agent/README.md",
+          "line": 708,
+          "heading": "Full original training population for packed-cell prediction",
+          "text": "Pack all 1,665 recovered original fitting netlists with the unchanged HX8K/CT256 configuration and train one fixed 300-tree forest using the original 217 aligned features. Each packed count matches its utilization log. No new synthesis is required. Exact test-formula overlap with the original fitting population is checked and absent for the scored panels. All evaluations below reuse consumed panels and are retrospective.\n| Panel | 272-row packed MAE | Full 1,665-row packed MAE |\n| QOI, 51 circuits | 7.2639 | 1.6690 |\n| Panel | 272-row packed MAE | Full 1,665-row packed MAE |\n| Initial packed validation, 16 | 14.9190 | 12.4327 |\n| Panel | 272-row packed MAE | Full 1,665-row packed MAE |\n| Parameter follow-up, 16 | 14.0587 | 12.4663 |\n| Panel | 272-row packed MAE | Full 1,665-row packed MAE |\n| Changed compositions, 16 | 7.0694 | 15.9444 |\nThe broader fitting population strongly improves QOI average accuracy but is not a global improvement. QOI cap32 false accepts fall from three to zero, while cap64 false accepts rise from five to six and worst underprediction rises from 21.83 to 31.72 cells. On changed compositions, the full model introduces three cap64 false rejections and four cap128 false acceptances, although it repairs the original packed model's one cap64 false acceptance. Worst underprediction rises from 8.55 to 33.38 cells. On each of the two related parameter panels it removes four false rejections but worsens underprediction tails.\nThe training sets are different populations, not nested additions: the 272-row comparator contains targeted historical training plus comparison coverage, while the full model uses the original LUT fitting population. This ablation establishes the value and limits of recovering that population, not a causal claim that adding rows alone caused each effect. No model is promoted. All packed labels and netlists remain available for a future controlled union or coverage experiment. [Predictions and training targets](full-packed/outcome.json), [subgroup errors](full-packed/subgroup-errors.json), [packing evidence](full-packed/evidence.zip), [replay script](full_packed.py). Compute used 1,665 single-worker pack-only jobs and one model fit, with no place-and-route or timing claim.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.03057889822595705,
+          "component_ranks": {
+            "paragraph": 3,
+            "section": 8
+          },
+          "rerank_logit": 2.315977096557617
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 571,
+          "heading": "Added packed training coverage fixes the studied template errors",
+          "text": "The previous 16-circuit packed validation batch is explicitly consumed as development training, increasing the packed-model fit from 272 to 288 circuits. Its historical evidence remains unchanged. Before new measurements, freeze the original and expanded direct forests and both equal-average variants on the next 16 exact-new formulas from the same four templates. The test strings are disjoint from the added training strings. This is within-template parameter transfer, not new application or structural-family validation.\n| Estimator | Packed-cell MAE | Worst underestimate | Worst overestimate |\n| LUT/carry reference | 10.2021 | 25.8367 | 2.0400 |\n| Estimator | Packed-cell MAE | Worst underestimate | Worst overestimate |\n| Original packed forest | 14.0587 | 4.2133 | 23.9833 |\n| Estimator | Packed-cell MAE | Worst underestimate | Worst overestimate |\n| Original equal average | 6.9721 | 7.9183 | 11.1167 |\n| Estimator | Packed-cell MAE | Worst underestimate | Worst overestimate |\n| Expanded packed forest | 0.0896 | 0.0633 | 0.3667 |\n| Estimator | Packed-cell MAE | Worst underestimate | Worst overestimate |\n| Expanded equal average | 5.0658 | 12.8867 | 1.0200 |\nThe expanded direct model improves all four template means relative to the reference, to 0.0342, 0.0358, 0.2883 and 0 cells. It has zero false acceptances or rejections at caps32/64/128. All other arms also have zero errors except the original direct forest's four cap128 false rejections. Thus this panel demonstrates accuracy recovery without new budget errors, but offers little boundary-risk discrimination. Closely related constants can have identical packed costs, limiting what near-zero error establishes.\nAll 5,696 sampled RTL comparisons passed and packed counts match utilization logs. Four fits, 16 syntheses and 16 packing jobs completed with one worker. The expansion-plan's four-fit bound supersedes the generic three-fit description inherited in plan.json. No model is promoted. A subsequent test must change circuit composition and include application-derived cases before generalizing the coverage gain. [Frozen predictions and consumed-training provenance](packed-expansion/packed-freeze.json), [results](packed-expansion/outcome.json), [hashes](packed-expansion/manifest.json), [synthesis evidence](packed-expansion/test-evidence.zip), [packing evidence](packed-expansion/packing-evidence.zip).",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.03225806451612903,
+          "component_ranks": {
+            "paragraph": 2,
+            "section": 2
+          },
+          "rerank_logit": 2.0147695541381836
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 529,
+          "heading": "First direct packed-cell predictor",
+          "text": "Pack all 256 audited historical training netlists and the 16 comparison-coverage training netlists with the same nextpnr binary and HX8K/CT256 settings used for QOI. Train one fixed 300-tree ExtraTrees model on the existing 217 pre-target features, using packed `ICESTORM_LC` counts as labels. All 272 training counts match their utilization logs, and no exact QOI formula appears in fitting. The QOI panel remains consumed retrospective evidence.\n| Estimator against packed labels | MAE (cells) | Worst underestimate | Cap32 false accepts | Cap64 false accepts |\n| Existing LUT/carry maximum | 5.2418 | 35.2733 | 7 | 9 |\n| Estimator against packed labels | MAE (cells) | Worst underestimate | Cap32 false accepts | Cap64 false accepts |\n| Direct packed-cell forest | 7.2639 | 21.8300 | 3 | 5 |\nBoth estimators have zero false rejections at caps32/64/128 and zero false acceptances at cap128. Learning the packed target reduces budget misses and the underprediction tail, but worsens average accuracy. The packed forest is therefore an experimental baseline, with no promotion. The comparison also changes training scope: the direct forest has 272 fitting circuits while the LUT component of the reference uses its original larger training set. These results cannot isolate target choice from training coverage.\nThe run uses 272 pack-only jobs, one single-thread model fit, and no new synthesis. Retained packed netlists and logs establish target provenance. No placement, routing or timing is measured. [Training records, predictions and metrics](packed-baseline/outcome.json), [largest remaining errors](packed-baseline/largest-errors.json), [raw packing evidence](packed-baseline/evidence.zip), [replay script](packed_baseline.py). The next improvement should test coverage or calibrated correction against this explicit packed target while retaining average, tail and cap endpoints together.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.031544957774465976,
+          "component_ranks": {
+            "paragraph": 1,
+            "section": 6
+          },
+          "rerank_logit": 1.8225536346435547
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 760,
+          "heading": "Packed-area structural coverage",
+          "text": "[Training-support audit](packed-coverage-audit.md) finds zero matching literal-normalized training shapes for the recurring shifted-arithmetic failures (23.8\u201327.6 packed-cell MAE). Comparison errors persist despite four matching shapes. The next experiment targets measured arithmetic coverage with a fixed estimator and fresh prediction-before-label evaluation.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.030309988518943745,
+          "component_ranks": {
+            "paragraph": 5,
+            "section": 7
+          },
+          "rerank_logit": 0.8796482086181641
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 700,
+          "heading": "Recover the full original training population for packed targets",
+          "text": "A local archive search recovered retained synthesis artifacts for all 1,665 original LUT-model fitting formulas. For each formula, the mapped netlist LUT count matches both the frozen training label and saved metrics; the carry count matches metrics; and the retained RTL hashes to the recorded source identity. All records report the same Yosys version string. The recovery does not establish a new RTL/netlist equivalence proof or independently verify the historical executable binary from its version string.\nThe 4,995 files\u2014metrics, mapped netlists and source RTL for every fitting row\u2014are now in a 38.5 MB compressed archive with row-order identity and per-member SHA256 hashes. Every archived member was reread and verified. The model's original feature matrix can therefore be paired with newly packed labels for the same 1,665 fitting rows, instead of relying only on the narrower 272/288-circuit packed training set. This removes an avoidable training-population mismatch from the next model comparison.\nNo target synthesis, packing or model fit was launched in this recovery. Existing evaluation labels were not added to the original fitting population. [Recovery manifest](recovered-training/manifest.json), [retained evidence](recovered-training/evidence.zip), [recovery script](recover_training_netlists.py). The recovery script needs local historical generated artifacts; downstream experiments can use the committed archive directly and verify its hashes.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.02919863597612958,
+          "component_ranks": {
+            "paragraph": 8,
+            "section": 9
+          },
+          "rerank_logit": 0.09470898658037186
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 587,
+          "heading": "Changed compositions expose packed-model negative transfer",
+          "text": "Keep all 288 packed training circuits fixed and test 16 exact-new formulas from four changed compositions: XOR of comparisons, shifted subtraction feeding addition, subtraction of an arithmetic shift, and XOR with an immediate mask. All five estimators' predictions were committed before synthesis and packing. This changes operator composition while retaining related formula structures and parameter ranges.\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 / cap128 false accepts |\n| LUT/carry reference | 12.9827 | 36.2867 | 1 / 4 |\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 / cap128 false accepts |\n| Original packed forest | 7.0694 | 8.5467 | 1 / 0 |\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 / cap128 false accepts |\n| Original equal average | 9.5048 | 22.4167 | 1 / 4 |\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 / cap128 false accepts |\n| Expanded packed forest | 10.8490 | 19.3767 | 1 / 4 |\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 / cap128 false accepts |\n| Expanded equal average | 11.3562 | 27.8317 | 1 / 4 |\nExpanded training improves comparison-XOR and masked-XOR error relative to the original packed forest, but worsens the two arithmetic compositions. Most importantly, it introduces four cap128 false acceptances that the original packed forest avoided. All arms have zero false rejections and zero cap32 false accepts. The expanded forest must not replace the original globally. The near-zero preceding result reflected covered-template behavior and did not predict structural transfer. The original packed forest also remains imperfect, including its cap64 failure and a masked-XOR subgroup regression versus the reference.\nAll 5,696 sampled RTL comparisons passed and packed counts match utilization logs. Four fixed single-thread fits, 16 syntheses and 16 packing jobs were used. [Frozen predictions](packed-structural/packed-freeze.json), [outcomes](packed-structural/outcome.json), [new budget failures by formula](packed-structural/regressions.json), [hashes](packed-structural/manifest.json), [synthesis evidence](packed-structural/test-evidence.zip), [packing evidence](packed-structural/packing-evidence.zip). This negative transfer result is retained as a required regression panel for subsequent model development; using it for development consumes its independent-test role.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.03131881575727918,
+          "component_ranks": {
+            "paragraph": 7,
+            "section": 1
+          },
+          "rerank_logit": 0.09197534620761871
+        }
+      ]
+    },
+    {
+      "query": "Does combining the old fitting population with targeted examples avoid new capacity mistakes?",
+      "headings": [
+        "Controlled union of full and targeted packed training"
+      ],
+      "paths": [],
+      "candidate_has_target": true,
+      "rank": 1,
+      "hits": [
+        {
+          "path": "research/agent/README.md",
+          "line": 723,
+          "heading": "Controlled union of full and targeted packed training",
+          "text": "Add all 272 targeted packed-training rows to the original 1,665 rows, yielding 1,937 distinct formulas. Both arms retain the fixed 217 features and 300-tree parameters. A no-addition refit reproduces every previous full-population prediction exactly. All evaluated formulas remain absent from fitting, but the panels have already informed development, so the evaluation is retrospective.\n| Panel | Full-population MAE | Union MAE |\n| QOI | 1.6690 | 1.7485 |\n| Panel | Full-population MAE | Union MAE |\n| Initial packed validation | 12.4327 | 2.3535 |\n| Panel | Full-population MAE | Union MAE |\n| Parameter follow-up | 12.4663 | 2.3702 |\n| Panel | Full-population MAE | Union MAE |\n| Changed compositions | 15.9444 | 8.7688 |\nTargeted data substantially improves all three synthetic panels. On QOI, however, mean error increases and two new cap32 false acceptances appear. The cap64 false-accept count falls from six to five. On changed compositions, three cap64 false rejections and four cap128 false acceptances remain unchanged. Underprediction tails improve across all panels, which does not eliminate the pointwise budget regressions. The union therefore fails the no-worse-budget criterion and is not promoted.\nThe report records both new QOI mistakes by formula and retains every paired prediction, source hash and subgroup score. This is a controlled data-addition comparison rather than the previous comparison of separate training populations. It uses two fixed fits and cached/pre-target feature extraction, with no new target synthesis or packing. [All results and new failures](packed-union.json), [replay script](packed_union.py).",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.03200204813108039,
+          "component_ranks": {
+            "paragraph": 2,
+            "section": 3
+          },
+          "rerank_logit": 0.7703278064727783
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 708,
+          "heading": "Full original training population for packed-cell prediction",
+          "text": "Pack all 1,665 recovered original fitting netlists with the unchanged HX8K/CT256 configuration and train one fixed 300-tree forest using the original 217 aligned features. Each packed count matches its utilization log. No new synthesis is required. Exact test-formula overlap with the original fitting population is checked and absent for the scored panels. All evaluations below reuse consumed panels and are retrospective.\n| Panel | 272-row packed MAE | Full 1,665-row packed MAE |\n| QOI, 51 circuits | 7.2639 | 1.6690 |\n| Panel | 272-row packed MAE | Full 1,665-row packed MAE |\n| Initial packed validation, 16 | 14.9190 | 12.4327 |\n| Panel | 272-row packed MAE | Full 1,665-row packed MAE |\n| Parameter follow-up, 16 | 14.0587 | 12.4663 |\n| Panel | 272-row packed MAE | Full 1,665-row packed MAE |\n| Changed compositions, 16 | 7.0694 | 15.9444 |\nThe broader fitting population strongly improves QOI average accuracy but is not a global improvement. QOI cap32 false accepts fall from three to zero, while cap64 false accepts rise from five to six and worst underprediction rises from 21.83 to 31.72 cells. On changed compositions, the full model introduces three cap64 false rejections and four cap128 false acceptances, although it repairs the original packed model's one cap64 false acceptance. Worst underprediction rises from 8.55 to 33.38 cells. On each of the two related parameter panels it removes four false rejections but worsens underprediction tails.\nThe training sets are different populations, not nested additions: the 272-row comparator contains targeted historical training plus comparison coverage, while the full model uses the original LUT fitting population. This ablation establishes the value and limits of recovering that population, not a causal claim that adding rows alone caused each effect. No model is promoted. All packed labels and netlists remain available for a future controlled union or coverage experiment. [Predictions and training targets](full-packed/outcome.json), [subgroup errors](full-packed/subgroup-errors.json), [packing evidence](full-packed/evidence.zip), [replay script](full_packed.py). Compute used 1,665 single-worker pack-only jobs and one model fit, with no place-and-route or timing claim.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.03278688524590164,
+          "component_ranks": {
+            "paragraph": 1,
+            "section": 1
+          },
+          "rerank_logit": 0.33010372519493103
+        },
+        {
+          "path": "results/budget-preserving-coverage/README.md",
+          "line": 20,
+          "heading": "What changed",
+          "text": "The [first coverage experiment](../targeted-coverage/README.md) adds 64 verified variable-shift and mixed-arithmetic circuits to the original 1,665 training examples, keeping 217 features and 300 ExtraTrees. It improves a separate fresh 40-case test but fails two retained-panel budget checks. Those failed candidates and all results remain frozen.\nThis follow-up reuses those weights with **zero additional fits**. Let `b` be the baseline prediction and `s` the predeclared scoped coverage prediction. Let `U(b)` be the smallest cap in `{32,64,128}` that is at least `b`, or infinity if `b>128`:\nThe correction can only raise the baseline estimate within its existing budget interval. Therefore:\n- `prediction <= cap` exactly when `b <= cap`, for each of the three declared caps. False-accept and false-reject counts are unchanged for any measured targets.\n- `prediction >= b`, so underprediction cannot worsen for any circuit.\n- MAE and MAPE can still worsen if the correction overshoots the actual area. Their improvement must be measured.\nThis **preserves budget mistakes; it does not correct them**. The guarantee concerns the three exact caps only, not arbitrary budgets, calibrated feasibility, carry resources, physical area, timing, power or an integrated CPU. The policy also discards potentially useful downward corrections.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.030536130536130537,
+          "component_ranks": {
+            "paragraph": 6,
+            "section": 5
+          },
+          "rerank_logit": -3.80340576171875
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 700,
+          "heading": "Recover the full original training population for packed targets",
+          "text": "A local archive search recovered retained synthesis artifacts for all 1,665 original LUT-model fitting formulas. For each formula, the mapped netlist LUT count matches both the frozen training label and saved metrics; the carry count matches metrics; and the retained RTL hashes to the recorded source identity. All records report the same Yosys version string. The recovery does not establish a new RTL/netlist equivalence proof or independently verify the historical executable binary from its version string.\nThe 4,995 files\u2014metrics, mapped netlists and source RTL for every fitting row\u2014are now in a 38.5 MB compressed archive with row-order identity and per-member SHA256 hashes. Every archived member was reread and verified. The model's original feature matrix can therefore be paired with newly packed labels for the same 1,665 fitting rows, instead of relying only on the narrower 272/288-circuit packed training set. This removes an avoidable training-population mismatch from the next model comparison.\nNo target synthesis, packing or model fit was launched in this recovery. Existing evaluation labels were not added to the original fitting population. [Recovery manifest](recovered-training/manifest.json), [retained evidence](recovered-training/evidence.zip), [recovery script](recover_training_netlists.py). The recovery script needs local historical generated artifacts; downstream experiments can use the committed archive directly and verify its hashes.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.031754032258064516,
+          "component_ranks": {
+            "paragraph": 4,
+            "section": 2
+          },
+          "rerank_logit": -3.975511312484741
+        },
+        {
+          "path": "results/targeted-coverage/README.md",
+          "line": 3,
+          "heading": "Targeted variable-shift and mixed-arithmetic coverage",
+          "text": "**New training coverage improves fresh accuracy, but this first candidate still fails the retained-panel budget gate.** No default model is changed.\nThe experiment adds 64 measured circuits to the original 1,665 fitting circuits, using the same 217 features, 300 trees and fixed seed. A raw augmented model is compared with the base and a predeclared original-AST routing policy: use augmented for any variable shift, or for add/subtract/XOR mixtures containing no multiplication; otherwise use base. This route is fixed before new labels.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.027972027972027972,
+          "component_ranks": {
+            "paragraph": 18,
+            "section": 6
+          },
+          "rerank_logit": -4.665864944458008
+        },
+        {
+          "path": "research/agent/arithmetic-packed/README.md",
+          "line": 3,
+          "heading": "Targeted packed-arithmetic coverage",
+          "text": "Adding 16 measured arithmetic circuits to the same 1,937-row training population reduces fresh-panel MAE **13.574 \u2192 2.132 packed cells (84.29%)**. Both arms use the same selected 217 features and fixed 300-tree ExtraTrees settings. No hyperparameter search or routing is used.\n| Fresh evaluation (16 circuits) | Control | Added coverage |\n| Mean absolute error | 13.574 | 2.132 |\n| Fresh evaluation (16 circuits) | Control | Added coverage |\n| Worst underprediction | 27.707 | 6.007 |\n| Fresh evaluation (16 circuits) | Control | Added coverage |\n| Worst overprediction | 11.593 | 1.473 |\n| Fresh evaluation (16 circuits) | Control | Added coverage |\n| False acceptances, cap128 | 3 | 0 |\n| Fresh evaluation (16 circuits) | Control | Added coverage |\n| False acceptances, cap32 / cap64 | 0 / 0 | 0 / 0 |\n| Fresh evaluation (16 circuits) | Control | Added coverage |\n| False rejections, all three caps | 0 | 0 |\nAll four fresh subgroup MAEs improve: 8.019\u21922.439, 24.358\u21924.718, 11.844\u21921.083, and 10.074\u21920.288. The fresh-panel gate passes. Training and evaluation formulas were selected before measurement against 12,412 recorded formulas; alternating previously unused shift values define the two groups. Exact-new formulas are related templates, not an independent application distribution.\n| Consumed panel | Control MAE | Coverage MAE |\n| QOI | 1.7485 | 1.4020 |\n| Consumed panel | Control MAE | Coverage MAE |\n| Earlier validation | 2.3535 | 1.9377 |\n| Consumed panel | Control MAE | Coverage MAE |\n| Parameter expansion | 2.3702 | 1.8323 |\n| Consumed panel | Control MAE | Coverage MAE |\n| Structural transfer | 8.7688 | 2.7846 |\n| Consumed panel | Control MAE | Coverage MAE |\n| Previous fresh panel | 7.9825 | 1.4067 |\nAll consumed-panel budget-error counts improve or remain unchanged. However, three subgroup MAEs regress: earlier comparison composition 7.204\u21927.454, earlier add/arithmetic-shift 0.103\u21920.129, and previous XOR/mask 0.0225\u21920.0242. QOI still has two cap32 and five cap64 false acceptances; the previous fresh panel retains one cap64 false acceptance. No production promotion: a new application-level test and remaining subgroup/budget work are needed.\nEvidence: plan committed at `714e6c74`; both fresh prediction arrays committed at `ef2e813c` before test measurement. The 217-feature control exactly replays all five earlier panels. All 32 circuits passed 11,392 sampled source-RTL comparisons. Archived packed netlists and logs independently agree with all 32 labels. Hashes, the fresh gate, and remaining subgroup regressions are in [audit.json](audit.json). Packing uses the same pinned nextpnr binary and iCE40 HX8K/CT256 settings as earlier experiments. This measures isolated packed cells, not placement, timing, CPU integration or exhaustive equivalence.\nReproduce each stage once in a clean checkout without completed outputs:",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.025856389986824768,
+          "component_ranks": {
+            "paragraph": 9,
+            "section": 28
+          },
+          "rerank_logit": -4.909025192260742
+        }
+      ]
+    },
+    {
+      "query": "Did taking the higher of two area predictions solve all the fresh subgroup failures?",
+      "headings": [
+        "Paired maximum: retrospective gains and prospective tradeoff"
+      ],
+      "paths": [],
+      "candidate_has_target": true,
+      "rank": 1,
+      "hits": [
+        {
+          "path": "research/agent/README.md",
+          "line": 738,
+          "heading": "Paired maximum: retrospective gains and prospective tradeoff",
+          "text": "Taking the larger prediction from the full-population and union packed models cannot add false acceptances or worsen underprediction relative to the full-population model. It can increase false rejections and overprediction. A post-hoc replay improved MAE across all four consumed panels, including QOI 1.6690 to 1.5303, with no newly observed budget errors. [Retrospective paired diagnostic](packed-maximum.json).\nThe rule was then frozen before synthesizing and packing 16 exact-new formulas across nested comparison OR, shifted subtract/add, subtraction of arithmetic shift and masked XOR. Both model training populations and hyperparameters were unchanged.\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 false accepts / rejects | Cap128 false accepts |\n| Full-population control | 11.6358 | 35.8767 | 4 / 3 | 4 |\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 false accepts / rejects | Cap128 false accepts |\n| Union | 7.9825 | 26.4567 | 1 / 3 | 4 |\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 false accepts / rejects | Cap128 false accepts |\n| Paired maximum | 7.9858 | 26.4567 | 1 / 3 | 4 |\nThe maximum improves comparison and shifted-arithmetic subgroup means and preserves the masked-XOR mean. Arithmetic-shift subtraction worsens from 4.7958 to 5.0833 cells, and worst overprediction rises from 6.6933 to 6.9300. No new false rejections appear in this batch, but the subgroup regression and remaining budget failures prevent a global promotion. The mathematical false-acceptance property is relative to a fallible control, not an absolute safety guarantee.\nAll 5,696 sampled RTL checks passed, and packed counts match their logs. Two fixed fits, 16 syntheses and 16 pack-only jobs used one worker. The new formulas are related synthetic compositions, not a fresh application workload. [Frozen predictions](maximum-validation/packed-freeze.json), [results](maximum-validation/outcome.json), [artifact hashes](maximum-validation/manifest.json), [synthesis evidence](maximum-validation/test-evidence.zip), [packing evidence](maximum-validation/packing-evidence.zip).",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.015625,
+          "component_ranks": {
+            "section": 4
+          },
+          "rerank_logit": 0.27063825726509094
+        },
+        {
+          "path": "research/agent/arithmetic-transfer/README.md",
+          "line": 3,
+          "heading": "Arithmetic composition transfer",
+          "text": "The unchanged coverage model improves mean error on 16 new changed-composition circuits, but **fails the prespecified subgroup gate**.\n| Fresh panel | Control | Added arithmetic coverage |\n| MAE, packed cells | 8.7192 | 5.3875 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Worst underprediction | 27.7400 | 14.5800 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Worst overprediction | 0.3533 | 6.6033 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Cap128 false acceptances | 2 | 1 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Cap32 / cap64 false acceptances | 0 / 0 | 0 / 0 |\n| Fresh panel | Control | Added arithmetic coverage |\n| False rejections, all caps | 0 | 0 |\n| Changed composition | Control MAE | Coverage MAE |\n| Shifted add followed by add | 1.5108 | 3.4892 |\n| Changed composition | Control MAE | Coverage MAE |\n| Shifted subtract followed by subtract | 23.9367 | 13.7967 |\n| Changed composition | Control MAE | Coverage MAE |\n| Shifted add minus XOR | 7.6700 | 2.5592 |\n| Changed composition | Control MAE | Coverage MAE |\n| Offset input minus arithmetic shift | 1.7592 | 1.7050 |\nThe first subgroup regresses and worst overprediction increases. Retain the negative result; no production promotion. This is broader than the preceding parameter-only panel, but still related synthetic arithmetic, not an independent application benchmark. The remaining cap128 false acceptance also prevents treating predicted area as verified feasibility.\nTraining is unchanged: control 1,937 rows, coverage 1,953 rows, selected 217 features, fixed 300-tree ExtraTrees. Two fits, one worker, 16 new target syntheses/packing jobs; synthesis-backed feature extraction is additional. Both models exactly replay all earlier consumed-panel predictions. Plan commit `ce58cd5b`; paired prediction freeze `8631ce00`, before labels. All circuits pass 5,696 sampled RTL checks. Archived netlist cell counts and pack logs agree with all labels. Target remains isolated iCE40 packed cells, not placed/routed CPU resources.\nReproduce stages with `research/agent/arithmetic_transfer.py prepare`, `freeze`, then `test` in a clean checkout without completed outputs. Commit predictions before acquiring evaluation labels. Audit without training or native jobs:\n[Machine-readable audit](audit.json) independently recomputes errors and budget counts, checks source hashes and archived packing counts, and records the rejection reason. Next work should address the shifted-add/add regression while preserving the other gains; selecting a remedy on this panel consumes it for development and requires another frozen fresh evaluation.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.01639344262295082,
+          "component_ranks": {
+            "section": 1
+          },
+          "rerank_logit": -0.05778086930513382
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 765,
+          "heading": "Measured arithmetic coverage",
+          "text": "[Targeted packed-arithmetic experiment](arithmetic-packed/README.md): 16 added training circuits lower fresh 16-circuit MAE 13.574\u21922.132 packed cells; cap128 false acceptances 3\u21920, with all fresh subgroups improving. Consumed-panel aggregate error improves throughout, but three subgroup regressions and remaining application budget mistakes prevent promotion. Predictions were committed before fresh labels; 11,392 sampled RTL checks passed.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.014705882352941176,
+          "component_ranks": {
+            "section": 8
+          },
+          "rerank_logit": -0.37757155299186707
+        },
+        {
+          "path": "results/budget-release/README.md",
+          "line": 29,
+          "heading": "Frozen policy and development selection",
+          "text": "One fixed 300-tree, 217-feature forest is fitted on **1,825 training rows**, adding 32 new measured rows to the previous 1,793. It uses the existing settings and seed. Consumed evaluation rows are never fitted.\nTwo policies, their order and all gates were frozen before new labels. The primary releases the cap clip on the previous compound-or-addBoolean original-AST route. The fallback releases only the compound route: an input-controlled `sra` whose data subtree contains both `addi` and `xori`. On that route, `p=max(signed_incumbent,new_raw)`; elsewhere it preserves the signed incumbent exactly. Predictions can only rise. This prevents new false acceptances mechanically, while false rejections require separate empirical checks.\nThe primary fails development gates, including new false rejections. The compound-only fallback passes every accuracy, separate cap-FA/cap-FR and maximum-underprediction gate across all **eight consumed panels, 743 circuits**, preserving prior named repairs. It was selected and all 40 fresh predictions were frozen before fresh labels. The fresh gate then rejects it. The broader primary also fails fresh gates and cannot replace it.\n| Consumed four-case compound regression | MAE | Positive-target MAPE |\n| Previous guarded 1,761-row policy | 26.0050 | 15.6803% |\n| Consumed four-case compound regression | MAE | Positive-target MAPE |\n| Signed 1,793-row incumbent | 26.4408 | 15.7757% |\n| Consumed four-case compound regression | MAE | Positive-target MAPE |\n| Cached 1,793-row uncapping diagnostic | 16.5033 | 10.5177% |\n| Consumed four-case compound regression | MAE | Positive-target MAPE |\n| New compound release | 13.3417 | 8.8227% |\nThis repairs the previously reported subgroup regression against the actual earlier comparator. On the consumed fourth-fresh40 panel, FA128 falls **9 \u2192 5**, with no new false rejections; the fresh failure is additional evidence.\nA zero-fit uncapping ablation was frozen as a diagnostic and was never eligible for selection. On the fresh compound16, it has MAE **19.3604**, MAPE **10.5627%**, and FA128/FR128 **0/0**; the new forest improves accuracy further but adds the one rejection. The overall ablation uses the broader primary route, whereas the selected fallback uses only compound; their full-cohort difference cannot be attributed solely to additional training. No new alternative is selected after seeing this result. A future, separately preregistered experiment could study boundary-aware decision calibration or adjudication; it is not implemented or evaluated on this fresh cohort.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.016129032258064516,
+          "component_ranks": {
+            "section": 2
+          },
+          "rerank_logit": -1.934165358543396
+        },
+        {
+          "path": "results/boundary-repair/README.md",
+          "line": 9,
+          "heading": "Repair mechanism and consumed evidence",
+          "text": "The existing 1,825-row forest has 300 trees. On the original signed compound AST route, start with the frozen budget-release point. For each cap32/64/128, test whether `signed <= cap < release` and the **median of all 300 tree predictions is <=cap**. Return the smallest qualifying cap; otherwise retain release exactly. Outside the compound route, retain release exactly. Decisions use inclusive `point<=cap`.\nThe even-tree median averages the two central predictions. It is not equivalent to strict majority voting, and correlated trees do not provide calibrated uncertainty. The heuristic has no new numerical threshold or fit, but its design uses consumed development evidence.\nFor the known failure, the signed point is **126.5067**, release **129.3167**, median **128**, and actual **125 LUT4**. The rule returns **128**, correcting the false rejection. Across all **nine consumed panels, 783 circuits**, this is the only modified prediction. Every retained MAE, positive-target MAPE, FA, maximum-underprediction and prior named-subgroup gain is preserved; FR is no worse than the signed incumbent at each cap. The consumed fifth-fresh40 MAE improves **11.3996 \u2192 11.3667**, MAPE **8.1164% \u2192 8.0901%**, and FR128 **1 \u2192 0**, while FA128 remains **3**. These are development results.\nInference uses the original AST, cached features, fixed caps and saved forest outputs. The named case's index and label are used only for evaluation, never for prediction routing.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.02210552027357108,
+          "component_ranks": {
+            "paragraph": 29,
+            "section": 32
+          },
+          "rerank_logit": -3.0279266834259033
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 603,
+          "heading": "Packed-model evidence enters the automated review loop",
+          "text": "`proposal_context.py packed_expansion` now emits a revision-pinned packet for the 272-to-288-row intervention. The reviewer recomputes average, subgroup, tail and cap metrics from frozen predictions and packed labels. It keeps within-template and changed-composition panels separate, records individual new false acceptances and verifies the consumed-validation training identities and hashes. The previous validation cohort is explicitly ineligible as independent test evidence for this intervention.\nThe decision is `reject_global_replacement`. The strong within-template result cannot hide the four new cap128 failures on changed compositions. Each failure includes its formula and before/after estimates, so the next proposal can address a concrete error rather than an aggregate score. The planner prompt requires fresh composition and application validation and preservation of packed-budget endpoints. This produces an evidence-grounded proposal context; it does not claim that the unreliable local language model has generated a successful repair.\nThree new tests cover the actual rejection, training-source tampering and incomplete/nonfinite predictions. The two carry-review tests also still pass. [Review implementation](review_packed.py), [machine-readable proposal packet](packed-proposal-context.json). This deterministic gate is an engineering requirement, not a statistical significance test or packed-to-routed feasibility guarantee.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.023952954675846242,
+          "component_ranks": {
+            "paragraph": 24,
+            "section": 23
+          },
+          "rerank_logit": -4.178051948547363
+        }
+      ]
+    },
+    {
+      "query": "How does the local analysis tool prevent concurrent jobs and repeated execution of completed work?",
+      "headings": [
+        "Bounded analysis execution and receipts"
+      ],
+      "paths": [],
+      "candidate_has_target": true,
+      "rank": 1,
+      "hits": [
+        {
+          "path": "research/agent/README.md",
+          "line": 690,
+          "heading": "Bounded analysis execution and receipts",
+          "text": "`analysis_runner.py` executes four allowlisted read-only analyses: packed correction, packed review, carry review and budget risk. Each request has an action identity, Git revision, tracked-research fingerprint, runner hash, interpreter path and at-most-30-second timeout. A live OS file lock serializes actions within the shared run directory. The child inherits the lock descriptor, preventing a surviving child from losing that protection if its parent exits. Timeout handling kills the child's process group.\nResults retain stdout, stderr and an atomically written receipt under `generated/evidence-actions`. A repeat request reuses a completed receipt only when output hashes agree. Failed or unverifiable receipts require inspection rather than automatic retries. The cache is scoped to these analysis inputs; it is not a general environment-reproducibility guarantee. Different explicit run directories are separate lock domains and should not be used to bypass shared scheduling.\nThe actual packed-correction action reproduced the recorded analysis exactly; its second request used the verified cache. Two tests cover cache reuse, tampering, a live competing lock and invalid action/time limits. [Validation receipt](analysis-runner-validation.json), [implementation](analysis_runner.py). Run `.venv/bin/python research/agent/analysis_runner.py packed_correction`.\nThis is a bounded execution layer for existing analyses, not an autonomous training/synthesis scheduler. It cannot execute arbitrary planner text, buy compute or promote models. The broader research agent still needs trustworthy proposal generation, richer independent evaluation and experiment scheduling before end-to-end autonomy is established.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.03057889822595705,
+          "component_ranks": {
+            "paragraph": 3,
+            "section": 8
+          },
+          "rerank_logit": -3.593240737915039
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 92,
+          "heading": "Paired execution and predictor trials",
+          "text": "The serial scheduling replay selected the first available completed case from each of four general templates. Both schedules repeated the archive digest, protocol, point freeze and output comparisons for every circuit. The fresh schedule created a Python process per circuit. The reused schedule ran four circuits per process. Across forward and reverse orders, fresh batches took 5.37 and 5.02 seconds versus 3.24 and 3.27 seconds for reused batches. These timings include imports and child exit. The serial replay covers four known formulas and excludes new RTL verification, training and feature extraction. The full-cohort cost forecast still needs measurements for the other template populations. [Execution record](worker-comparison.json)\nA second experiment tested whether circuit-level retrieval could improve actual point estimates. Within each existing grouped fold, the candidate retrieved five training rows by Euclidean distance on 336 log-transformed descriptors standardized using training data. It gave their median measured area 20% weight and the frozen out-of-fold base estimate 80%. The candidate clipped the blend to the incumbent's decision interval at 32, 64 and 128 LUT4. The neighbor count and weight are engineering choices tested once. These folds contain previously studied development data.\nAcross 1,665 circuits and 522 groups, group-macro MAE rose from 10.57 to 18.74 LUT4, positive-target MAPE rose from 24.32% to 33.99%, and worst underprediction rose from 190.40 to 383.33 LUT4. Clipping preserved every cap decision by construction. Reject this blend. A subsequent diagnostic should inspect which retrieved neighbors disagree on mapped area within costly groups before proposing another estimator. Reproduce with `.venv/bin/python research/agent/circuit_neighbors.py`. [Predictor comparison](circuit-neighbors.json)",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.02637768817204301,
+          "component_ranks": {
+            "paragraph": 4,
+            "section": 33
+          },
+          "rerank_logit": -6.290210247039795
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 79,
+          "heading": "Measurement cost audit",
+          "text": "The archive contains both Yosys end-of-script times for every completed label. Reconcile these against elapsed worker time with `.venv/bin/python research/agent/profile_measurement.py`. The replay authenticates each archive against the pinned Git manifest. The residual includes all time outside the two rounded tool-reported intervals. It has no independent attribution to individual operations.\n| Completed labels | Worker seconds | Generic Yosys | iCE40 Yosys | Residual |\n| Training, 32 | 43.64 | 3.68 | 16.30 | 23.66 |\n| Completed labels | Worker seconds | Generic Yosys | iCE40 Yosys | Residual |\n| Fresh, first 16 | 102.60 | 6.75 | 24.65 | 71.20 |\nEliminating the entire fresh-label residual would put the earlier mean forecast at 287.96 worker-seconds, with just 12.04 seconds below the cap. This optimistic scenario assumes that the missing circuits have comparable synthesis costs. Partial savings alone could still exceed the budget. [Per-circuit timings](measurement-profile.json)\nA serial warm-process replay of the first and last completed fresh circuits reproduced their RTL hashes, synthesis tool versions, generic cell types and depth, and mapped cell types. The synthesis calls took 0.66 and 0.86 seconds on this host. The original protocol validation and point-freeze checks together took 0.045 seconds in the replay. This measurement gives little reason to remove those checks. A matched cold-worker versus persistent-worker comparison across template families is needed to identify how much time can reliably be saved. Run `.venv/bin/python research/agent/time_known_labels.py` on the recorded native toolchain to repeat the diagnostic. [Component timings](known-label-profile.json)",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.026279628993473032,
+          "component_ranks": {
+            "paragraph": 11,
+            "section": 22
+          },
+          "rerank_logit": -8.366847038269043
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 46,
+          "heading": "Experiment loop",
+          "text": "1. Retrieve prior attempts, failures and counterexamples from material available before the proposed run. Freeze the index revision and write the returned passages to the run record.\n2. Generate one testable proposal. Check which earlier intervention it differs from, the hypothesized benefit and the hardware decisions that might regress.\n3. Freeze protocol, candidate generator, family-disjoint split, point-estimate comparator, metrics, maximum fits and synthesis budget. Forecast the complete mandatory cohort from observed worker timings.\n4. Acquire training evidence within that budget. For the paired-coverage hypothesis, require feasible and infeasible examples in the specified structural bins before fitting. Missing support is an acquisition result.\n5. Fit on eligible training data, evaluate retained development gates and freeze candidate predictions. A separate evaluator owns fresh labels. It joins them only after the prediction freeze.\n6. Record each result and stop reason, including timeouts. Add the final report to the corpus for future iterations. Repeated agent trials use independent experiment families and the same compute allowance.\nA controller can implement these as explicit states with a run ID, parent commit, input hashes, resumable receipts, remaining worker-seconds and a terminal decision. Replaying a completed stage should return the recorded result. The model proposes experiments. The controller counts jobs and enforces the protocol. The evaluator computes metrics from artifacts.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.03225806451612903,
+          "component_ranks": {
+            "paragraph": 2,
+            "section": 2
+          },
+          "rerank_logit": -8.502440452575684
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 22,
+          "heading": "Runnable retrieval comparison",
+          "text": "From a normal repository checkout with the research environment installed, run the following commands. Shallow clones need the revision named in the script available locally.\n.venv/bin/python research/agent/retrieve.py --method hybrid \"Why did sharing coverage create unsafe budget decisions?\"\nThe corpus consists of completed experiment README files from a single Git revision. Each passage records its report, line and heading. Search returns up to three distinct reports so that repeated paragraphs in one experiment cannot occupy the whole context. The prototype compares TF-IDF cosine similarity, 32-dimensional latent semantic analysis and an equal-weight combination. Latent semantic analysis learns term co-occurrence from this small corpus. A pretrained sentence encoder would introduce an external model and needs a separate comparison.\n| Development metric on eight authored questions | Lexical | Latent | Hybrid |\n| Intended report in top three | 6/8 | 7/8 | 7/8 |\n| Development metric on eight authored questions | Lexical | Latent | Hybrid |\n| Mean reciprocal rank through three | 0.688 | 0.729 | 0.750 |\nAll three missed the question about directly learning hardware feasibility. The hybrid also moved the synthesis-timeout question from first to second. There is one author-assigned relevant report per question, although related reports may contain valid evidence. A report hit also gives no guarantee that the selected paragraph supports the answer. These are development measurements. Select a production retriever using new questions, passage-level judgments, multiple acceptable citations and unanswerable prompts. Record the fixed query set before trying BM25, pretrained dense retrieval or a reranker. Compare cold index cost, warm latency, retrieval quality and failures at the same context length.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.03278688524590164,
+          "component_ranks": {
+            "paragraph": 1,
+            "section": 1
+          },
+          "rerank_logit": -8.777732849121094
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 458,
+          "heading": "Local proposal generation on the carry feedback",
+          "text": "The cached Qwen2.5 0.5B four-bit model received the carry review packet in three evidence-order rotations, with greedy decoding and a 200-token response limit. All three full-packet outputs copied evidence instead of producing a proposal and were truncated. A subsequent compact-format experiment rendered all metrics to four decimal places, retaining their IDs and ordering variants. Its three outputs looked like proposals but all cited numeric `1` instead of the observed regression ID `E18`. Two also exceeded the two-fit limit. Removing outer Markdown fences for diagnosis did not make any proposal valid.\n| Presentation | Attempts | Valid proposals | Main observed failure |\n| Full evidence objects | 3 | 0 | Evidence copying and truncation |\n| Presentation | Attempts | Valid proposals | Main observed failure |\n| Compact metric lines | 3 | 0 | Wrong citation; two over-budget proposals |\nNo proposal was executed. The validator checks exact schema, allowed actions, regression citation, integer compute caps and nonempty hypothesis. It explicitly does not certify hypothesis semantics or authorize execution. Its contract test covers incorrect citations, excessive budgets, invalid types and malformed responses. This is a tiny authored development comparison with a sequential prompt revision, not an independent estimate of general planner quality. The available local model is not reliable enough for autonomous experiment planning under this interface. Structured deterministic control remains necessary; a stronger planner or constrained generation requires a separate evaluation.\nRun `carry_planner.py <local-model-directory>` in the isolated MLX environment, optionally with `--compact`. [Full-packet responses](carry-planner.json), [compact responses](carry-planner-compact.json), [validator and generator](carry_planner.py). Six local generations used at most 1,200 output tokens and launched no synthesis or fitting jobs. Model-weight and evidence-packet hashes are retained with both reports.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.02819138376017471,
+          "component_ranks": {
+            "paragraph": 13,
+            "section": 9
+          },
+          "rerank_logit": -9.01741886138916
+        }
+      ]
+    },
+    {
+      "query": "Does replacing local statistical text features with a pretrained sentence encoder solve the difficult questions?",
+      "headings": [
+        "Pretrained semantic encoder comparison"
+      ],
+      "paths": [],
+      "candidate_has_target": true,
+      "rank": 1,
+      "hits": [
+        {
+          "path": "research/agent/README.md",
+          "line": 640,
+          "heading": "Pretrained semantic encoder comparison",
+          "text": "Evaluate [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) as a pretrained sentence encoder, using its ONNX artifact at revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`. The model card specifies attention-masked mean pooling and normalization, with a 256-wordpiece sentence-transformer limit. We apply that recipe to the same 629 frozen heading/paragraph documents and preserve the existing distinct-source ranking rule. Two passages exceed the token limit and are truncated. The model was selected after prior retrieval failures; this is a retrospective development comparison.\n| Method | Original eight Hit@3 | Paraphrase six Hit@3 | Paraphrase MRR@3 |\n| Paragraph hybrid | 6/8 | 1/6 | 0.0833 |\n| Method | Original eight Hit@3 | Paraphrase six Hit@3 | Paraphrase MRR@3 |\n| Section hybrid / rank fusion | 7/8 | 2/6 | 0.2222 |\n| Method | Original eight Hit@3 | Paraphrase six Hit@3 | Paraphrase MRR@3 |\n| MiniLM paragraph cosine | 6/8 | 2/6 | 0.3333 |\nMiniLM ranks its two paraphrase matches first but does not improve their count over section retrieval. It misses the designated structural-regression, near-zero-template, label-lifecycle and risk-calibration sections on that set. It also loses two original-set sections. A general pretrained encoder therefore does not establish reliable retrieval for this specialized experimental evidence. The default retriever stays unchanged; identity-bound structured evidence remains required for promotion decisions.\nThe evaluation runs offline after downloading the public model, using CPU ONNX Runtime with two threads and batches of eight. Inference over the corpus and queries took roughly 3.5 seconds on the local machine. Dependencies were installed only in the isolated proposal environment, leaving the hardware-model environment unchanged. [All rankings, versions, model/corpus hashes and truncation count](neural-retrieval-results.json), [evaluation script](neural_retrieval_eval.py). Export `retrieve.corpus(True, revision='77491c46', include_agent=True)` with its resolved revision to JSON under keys `passages` and `revision`; pass that file and the local model directory to the script. The model directory contains the pinned ONNX artifact, tokenizer files and `revision.txt`. No hardware model fitting, synthesis, paid inference or remote data upload was performed.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.03278688524590164,
+          "component_ranks": {
+            "paragraph": 1,
+            "section": 1
+          },
+          "rerank_logit": 1.0621123313903809
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 611,
+          "heading": "Retrieval challenge for target changes and negative results",
+          "text": "Eight authored questions ask about packing overhead, changed-composition regressions, risk certification, local-planner failure, near-zero template results, the remaining QOI miss, consumed validation labels and fresh averaging performance. The queries and designated sections were committed before evaluation against a fixed corpus revision. This is a development diagnostic with one preferred section per question; other relevant passages can exist.\n| Retriever | Hit@3 | MRR@3 |\n| Paragraph lexical | 4/8 | 0.3542 |\n| Retriever | Hit@3 | MRR@3 |\n| Paragraph latent SVD | 6/8 | 0.4167 |\n| Retriever | Hit@3 | MRR@3 |\n| Paragraph hybrid | 6/8 | 0.6042 |\n| Retriever | Hit@3 | MRR@3 |\n| Section hybrid | 7/8 | 0.6458 |\nAfter seeing paragraph retrieval miss both the structural-regression and near-zero-template questions, we tested grouping each section's paragraphs and table rows into one document. Section retrieval finds both designated sections but loses the consumed-label review question. Its 7/8 result is therefore a post-hoc improvement on this authored set, with a new miss and no independent benchmark claim. Latent SVD is a local statistical representation, not a pretrained neural semantic encoder. Longer section hits also consume more planner context; the small local planner already struggles with long evidence packets.\n`section_retrieval.py` provides the experimental callable index and CLI without changing the original retriever's defaults. The deterministic candidate reviewers remain authoritative for model identity, metrics and label lifecycle. [Queries](resource-retrieval-queries.json), [all rankings and retrieved text](resource-retrieval-results.json), [comparison script](evaluate_resource_retrieval.py). No fitting of hardware models or synthesis was performed.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.027637721755368813,
+          "component_ranks": {
+            "paragraph": 25,
+            "section": 3
+          },
+          "rerank_logit": -2.7409534454345703
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 22,
+          "heading": "Runnable retrieval comparison",
+          "text": "From a normal repository checkout with the research environment installed, run the following commands. Shallow clones need the revision named in the script available locally.\n.venv/bin/python research/agent/retrieve.py --method hybrid \"Why did sharing coverage create unsafe budget decisions?\"\nThe corpus consists of completed experiment README files from a single Git revision. Each passage records its report, line and heading. Search returns up to three distinct reports so that repeated paragraphs in one experiment cannot occupy the whole context. The prototype compares TF-IDF cosine similarity, 32-dimensional latent semantic analysis and an equal-weight combination. Latent semantic analysis learns term co-occurrence from this small corpus. A pretrained sentence encoder would introduce an external model and needs a separate comparison.\n| Development metric on eight authored questions | Lexical | Latent | Hybrid |\n| Intended report in top three | 6/8 | 7/8 | 7/8 |\n| Development metric on eight authored questions | Lexical | Latent | Hybrid |\n| Mean reciprocal rank through three | 0.688 | 0.729 | 0.750 |\nAll three missed the question about directly learning hardware feasibility. The hybrid also moved the synthesis-timeout question from first to second. There is one author-assigned relevant report per question, although related reports may contain valid evidence. A report hit also gives no guarantee that the selected paragraph supports the answer. These are development measurements. Select a production retriever using new questions, passage-level judgments, multiple acceptable citations and unanswerable prompts. Record the fixed query set before trying BM25, pretrained dense retrieval or a reranker. Compare cold index cost, warm latency, retrieval quality and failures at the same context length.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.03076923076923077,
+          "component_ranks": {
+            "paragraph": 5,
+            "section": 5
+          },
+          "rerank_logit": -3.7873547077178955
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 626,
+          "heading": "Rank fusion does not resolve paraphrase retrieval failures",
+          "text": "Implement [Reciprocal Rank Fusion](https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf) over paragraph-hybrid and section-hybrid top-ten rankings, with fixed reciprocal-rank constant 60 and identity keyed by source path and heading. The rule and six new authored questions were committed before their first evaluation. The new questions were written with knowledge of prior failure modes, so they are not an external or independently authored benchmark.\n| Retrieval method | Original eight Hit@3 | New six Hit@3 | New six MRR@3 |\n| Paragraph hybrid | 6/8 | 1/6 | 0.0833 |\n| Retrieval method | Original eight Hit@3 | New six Hit@3 | New six MRR@3 |\n| Section hybrid | 7/8 | 2/6 | 0.2222 |\n| Retrieval method | Original eight Hit@3 | New six Hit@3 | New six MRR@3 |\n| Rank fusion | 7/8 | 2/6 | 0.2222 |\nFusion does not improve designated-section recall over section retrieval. The new paraphrases expose substantially weaker behavior than the original authored set. Single-section annotations can omit alternative useful passages, but these results still prevent claiming robust semantic search. A pretrained semantic encoder or query-rewriting approach requires a separate fixed-corpus evaluation, with provenance and negative-result questions retained. No existing retrieval default is changed.\nThe CLI retains component ranks and immutable revision citations for inspection. [Fixed fusion implementation](fused_retrieval.py), [new questions](fusion-queries.json), [all retrieved passages and ranks](fusion-results.json), [evaluation](evaluate_fusion.py). This was a bounded local retrieval experiment without hardware fitting, synthesis or paid services.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.03225806451612903,
+          "component_ranks": {
+            "paragraph": 2,
+            "section": 2
+          },
+          "rerank_logit": -4.253845691680908
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 667,
+          "heading": "Wider candidates recover paraphrase evidence with a ranking tradeoff",
+          "text": "Keep the same cross-encoder and corpus fixed. Increase each hybrid component's candidate depth from 10 to 40, then fuse at most 60 candidates per question. This single post-hoc ablation targets the earlier missing candidates; it does not retune neural weights or use the annotations to inject documents.\n| Configuration | Original eight Hit@3 | Paraphrase six Hit@3 | Paraphrase candidate recall | Local scoring time |\n| Depth10 / at most20 | 8/8 | 2/6 | 4/6 | 6.2 s |\n| Configuration | Original eight Hit@3 | Paraphrase six Hit@3 | Paraphrase candidate recall | Local scoring time |\n| Depth40 / at most60 | 7/8 | 4/6 | 6/6 | 21.0 s |\nThe widened pool contains every designated answer section, separating the remaining two paraphrase misses from candidate recall. Those failures concern the packing-capacity explanation and consumed-label provenance. Extra distractors also remove one original-set top-three hit. The 786-pair local run therefore improves paraphrase coverage at a latency and ranking cost. Neither configuration establishes robust evidence retrieval, and no default is changed.\nCandidate depth and output limit are now explicit CLI options. Default fusion rankings reproduce all 14 previously recorded questions exactly. Run `build_rerank_candidates.py --depth 40 --limit 60`, then the unchanged reranker over the exported candidates. [Wide-pool scores, candidate recall and provenance](rerank-wide-results.json). The evaluation remains an authored, consumed development set and requires new queries before a broader improvement claim.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.031024531024531024,
+          "component_ranks": {
+            "paragraph": 3,
+            "section": 6
+          },
+          "rerank_logit": -6.37999963760376
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 654,
+          "heading": "Cross-encoder reranking separates ranking and candidate failures",
+          "text": "Use [MS MARCO MiniLM-L6-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2) at revision `233902d25c440f23af6f7d6e94d2946bac0bee0a` to jointly score each query/passage pair. The fixed fusion candidate pool contains at most 20 unique sections drawn from the two component top-ten lists. This model's relevance logits reorder the candidates without injecting annotated target sections. The experiment retains the same consumed authored queries and corpus revision.\n| Set | Fusion Hit@3 | Reranked Hit@3 | Reranked MRR@3 | Candidate recall |\n| Original eight | 7/8 | 8/8 | 0.8125 | 8/8 |\n| Set | Fusion Hit@3 | Reranked Hit@3 | Reranked MRR@3 | Candidate recall |\n| Paraphrase six | 2/6 | 2/6 | 0.3333 | 4/6 |\nReranking improves the original set but does not increase paraphrase recall. Of four paraphrase misses, two designated sections are absent from the candidate pool and two remain below the top three after reranking. These are distinct failure modes. The successful paraphrase identities also change; the aggregate tie is not proof of unchanged behavior. No default is changed and no independently validated retrieval improvement is claimed.\nLocal CPU inference scored 216 pairs in about 6.2 seconds with two threads, batches of eight and a 512-token pair limit. The pinned model and tokenizer were downloaded publicly, with inference offline and no project-data upload. [All scores, candidate availability and versions](rerank-results.json), [reranker](rerank_evidence.py). Export candidates using `.venv/bin/python research/agent/build_rerank_candidates.py > generated/rerank-candidates.json`, then run the reranker in the isolated ONNX proposal environment. The report retains model and candidate-content hashes. This completes an actual neural-reranking comparison while leaving broader RAG reliability unresolved.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.03125,
+          "component_ranks": {
+            "paragraph": 4,
+            "section": 4
+          },
+          "rerank_logit": -7.327734470367432
+        }
+      ]
+    },
+    {
+      "query": "What changed when the reranker was allowed to inspect a much larger set of retrieved passages?",
+      "headings": [
+        "Wider candidates recover paraphrase evidence with a ranking tradeoff"
+      ],
+      "paths": [],
+      "candidate_has_target": true,
+      "rank": null,
+      "hits": [
+        {
+          "path": "research/agent/README.md",
+          "line": 654,
+          "heading": "Cross-encoder reranking separates ranking and candidate failures",
+          "text": "Use [MS MARCO MiniLM-L6-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2) at revision `233902d25c440f23af6f7d6e94d2946bac0bee0a` to jointly score each query/passage pair. The fixed fusion candidate pool contains at most 20 unique sections drawn from the two component top-ten lists. This model's relevance logits reorder the candidates without injecting annotated target sections. The experiment retains the same consumed authored queries and corpus revision.\n| Set | Fusion Hit@3 | Reranked Hit@3 | Reranked MRR@3 | Candidate recall |\n| Original eight | 7/8 | 8/8 | 0.8125 | 8/8 |\n| Set | Fusion Hit@3 | Reranked Hit@3 | Reranked MRR@3 | Candidate recall |\n| Paraphrase six | 2/6 | 2/6 | 0.3333 | 4/6 |\nReranking improves the original set but does not increase paraphrase recall. Of four paraphrase misses, two designated sections are absent from the candidate pool and two remain below the top three after reranking. These are distinct failure modes. The successful paraphrase identities also change; the aggregate tie is not proof of unchanged behavior. No default is changed and no independently validated retrieval improvement is claimed.\nLocal CPU inference scored 216 pairs in about 6.2 seconds with two threads, batches of eight and a 512-token pair limit. The pinned model and tokenizer were downloaded publicly, with inference offline and no project-data upload. [All scores, candidate availability and versions](rerank-results.json), [reranker](rerank_evidence.py). Export candidates using `.venv/bin/python research/agent/build_rerank_candidates.py > generated/rerank-candidates.json`, then run the reranker in the isolated ONNX proposal environment. The report retains model and candidate-content hashes. This completes an actual neural-reranking comparison while leaving broader RAG reliability unresolved.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.016129032258064516,
+          "component_ranks": {
+            "section": 2
+          },
+          "rerank_logit": -1.7033135890960693
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 9,
+          "heading": "What the literature contributes",
+          "text": "| Primary study | Finding or method | ISAForge design implication |\n| [Lewis et al., RAG](https://arxiv.org/abs/2005.11401) | A generator conditions answers on passages retrieved from external memory. | Retrieve an experiment passage, attach its revision and line, and require a hypothesis to identify the observation that motivates it. |\n| Primary study | Finding or method | ISAForge design implication |\n| [Reimers and Gurevych, Sentence-BERT](https://arxiv.org/abs/1908.10084) | Independent sentence embeddings make cosine similarity search practical. | Cache report embeddings once per corpus revision. Compare paraphrase retrieval against the local latent-semantic baseline before paying the additional inference cost. |\n| Primary study | Finding or method | ISAForge design implication |\n| [Thakur et al., BEIR](https://arxiv.org/abs/2104.08663) | Across 18 datasets BM25 remained competitive. Reranking improved average effectiveness at higher cost. | Keep a lexical control. Benchmark retrieval by query type, including exact cap values, formula syntax and paraphrased failure descriptions. |\n| Primary study | Finding or method | ISAForge design implication |\n| [Yao et al., ReAct](https://arxiv.org/abs/2210.03629) | An agent interleaves actions with observations from tools. | Require a tool result after each acquisition, inference or scoring action. Store the observation alongside the proposal that triggered it. |\n| Primary study | Finding or method | ISAForge design implication |\n| [AIDE](https://arxiv.org/abs/2502.13138) | ML engineering can be formulated as search over candidate implementations. | Represent each experiment as a child of a frozen baseline. Under the existing compute limit, try one intervention per comparison and retain failed children. |\n| Primary study | Finding or method | ISAForge design implication |\n| [Chan et al., MLE-bench](https://arxiv.org/abs/2410.07095) | The benchmark evaluates ML agents on 75 competitions and investigates resource scaling and contamination. | Score the completed experimental artifact under equal resource limits. Keep future evaluation labels outside the agent's retrieval corpus. |\n| Primary study | Finding or method | ISAForge design implication |\n| [Es et al., Ragas](https://arxiv.org/abs/2309.15217) | Retrieval relevance, answer relevance and faithful use of context can be evaluated separately. | Grade passage selection before testing a generator. A plausible proposal can still cite the wrong experiment. |\n| Primary study | Finding or method | ISAForge design implication |\n| [Min et al., FActScore](https://arxiv.org/abs/2305.14251) | Generated statements can be decomposed into facts and checked against sources. | Break a proposal into claims about circuit count, target, cohort, comparator and direction of effect. Verify numerical claims against structured receipts. |\nThese are transfers of methods to FPGA research. The papers evaluate other tasks. ISAForge needs its own evidence for retrieval quality, experiment quality and circuit prediction.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.02797339593114241,
+          "component_ranks": {
+            "paragraph": 11,
+            "section": 12
+          },
+          "rerank_logit": -4.3594183921813965
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 626,
+          "heading": "Rank fusion does not resolve paraphrase retrieval failures",
+          "text": "Implement [Reciprocal Rank Fusion](https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf) over paragraph-hybrid and section-hybrid top-ten rankings, with fixed reciprocal-rank constant 60 and identity keyed by source path and heading. The rule and six new authored questions were committed before their first evaluation. The new questions were written with knowledge of prior failure modes, so they are not an external or independently authored benchmark.\n| Retrieval method | Original eight Hit@3 | New six Hit@3 | New six MRR@3 |\n| Paragraph hybrid | 6/8 | 1/6 | 0.0833 |\n| Retrieval method | Original eight Hit@3 | New six Hit@3 | New six MRR@3 |\n| Section hybrid | 7/8 | 2/6 | 0.2222 |\n| Retrieval method | Original eight Hit@3 | New six Hit@3 | New six MRR@3 |\n| Rank fusion | 7/8 | 2/6 | 0.2222 |\nFusion does not improve designated-section recall over section retrieval. The new paraphrases expose substantially weaker behavior than the original authored set. Single-section annotations can omit alternative useful passages, but these results still prevent claiming robust semantic search. A pretrained semantic encoder or query-rewriting approach requires a separate fixed-corpus evaluation, with provenance and negative-result questions retained. No existing retrieval default is changed.\nThe CLI retains component ranks and immutable revision citations for inspection. [Fixed fusion implementation](fused_retrieval.py), [new questions](fusion-queries.json), [all retrieved passages and ranks](fusion-results.json), [evaluation](evaluate_fusion.py). This was a bounded local retrieval experiment without hardware fitting, synthesis or paid services.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.01639344262295082,
+          "component_ranks": {
+            "section": 1
+          },
+          "rerank_logit": -4.927709579467773
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 611,
+          "heading": "Retrieval challenge for target changes and negative results",
+          "text": "Eight authored questions ask about packing overhead, changed-composition regressions, risk certification, local-planner failure, near-zero template results, the remaining QOI miss, consumed validation labels and fresh averaging performance. The queries and designated sections were committed before evaluation against a fixed corpus revision. This is a development diagnostic with one preferred section per question; other relevant passages can exist.\n| Retriever | Hit@3 | MRR@3 |\n| Paragraph lexical | 4/8 | 0.3542 |\n| Retriever | Hit@3 | MRR@3 |\n| Paragraph latent SVD | 6/8 | 0.4167 |\n| Retriever | Hit@3 | MRR@3 |\n| Paragraph hybrid | 6/8 | 0.6042 |\n| Retriever | Hit@3 | MRR@3 |\n| Section hybrid | 7/8 | 0.6458 |\nAfter seeing paragraph retrieval miss both the structural-regression and near-zero-template questions, we tested grouping each section's paragraphs and table rows into one document. Section retrieval finds both designated sections but loses the consumed-label review question. Its 7/8 result is therefore a post-hoc improvement on this authored set, with a new miss and no independent benchmark claim. Latent SVD is a local statistical representation, not a pretrained neural semantic encoder. Longer section hits also consume more planner context; the small local planner already struggles with long evidence packets.\n`section_retrieval.py` provides the experimental callable index and CLI without changing the original retriever's defaults. The deterministic candidate reviewers remain authoritative for model identity, metrics and label lifecycle. [Queries](resource-retrieval-queries.json), [all rankings and retrieved text](resource-retrieval-results.json), [comparison script](evaluate_resource_retrieval.py). No fitting of hardware models or synthesis was performed.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.015625,
+          "component_ranks": {
+            "section": 4
+          },
+          "rerank_logit": -5.04735803604126
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 775,
+          "heading": "Arithmetic evidence-agent review",
+          "text": "`evidence_agent.py --candidate arithmetic_coverage` now binds its decision to a pinned review of both arithmetic panels. It recomputes all errors and budget endpoints, verifies freeze/training identities, and rejects global replacement for changed-composition subgroup and overprediction regressions. The bounded analysis runner also exposes `review_arithmetic`; it performs no fitting or synthesis. Six review, context-boundary and runner checks pass.\n[Live agent check](arithmetic-agent-check.json) correctly rejects promotion and disables execution, but its six retrieved context passages miss the latest arithmetic experiment section. This is a retained retrieval failure, not evidence of successful topic retrieval. The next retrieval improvement should bind explicit candidate identity to its experiment sources while preserving broad contextual search and measuring relevance separately from decision correctness.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.02736726874657909,
+          "component_ranks": {
+            "paragraph": 3,
+            "section": 27
+          },
+          "rerank_logit": -5.260002136230469
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 22,
+          "heading": "Runnable retrieval comparison",
+          "text": "From a normal repository checkout with the research environment installed, run the following commands. Shallow clones need the revision named in the script available locally.\n.venv/bin/python research/agent/retrieve.py --method hybrid \"Why did sharing coverage create unsafe budget decisions?\"\nThe corpus consists of completed experiment README files from a single Git revision. Each passage records its report, line and heading. Search returns up to three distinct reports so that repeated paragraphs in one experiment cannot occupy the whole context. The prototype compares TF-IDF cosine similarity, 32-dimensional latent semantic analysis and an equal-weight combination. Latent semantic analysis learns term co-occurrence from this small corpus. A pretrained sentence encoder would introduce an external model and needs a separate comparison.\n| Development metric on eight authored questions | Lexical | Latent | Hybrid |\n| Intended report in top three | 6/8 | 7/8 | 7/8 |\n| Development metric on eight authored questions | Lexical | Latent | Hybrid |\n| Mean reciprocal rank through three | 0.688 | 0.729 | 0.750 |\nAll three missed the question about directly learning hardware feasibility. The hybrid also moved the synthesis-timeout question from first to second. There is one author-assigned relevant report per question, although related reports may contain valid evidence. A report hit also gives no guarantee that the selected paragraph supports the answer. These are development measurements. Select a production retriever using new questions, passage-level judgments, multiple acceptable citations and unanswerable prompts. Record the fixed query set before trying BM25, pretrained dense retrieval or a reranker. Compare cold index cost, warm latency, retrieval quality and failures at the same context length.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.030090497737556562,
+          "component_ranks": {
+            "paragraph": 5,
+            "section": 8
+          },
+          "rerank_logit": -5.39055061340332
+        }
+      ]
+    },
+    {
+      "query": "If the search omits a known candidate's own experiment reports, how can the agent still obtain them?",
+      "headings": [
+        "Candidate-linked context"
+      ],
+      "paths": [],
+      "candidate_has_target": true,
+      "rank": 1,
+      "hits": [
+        {
+          "path": "research/agent/README.md",
+          "line": 782,
+          "heading": "Candidate-linked context",
+          "text": "The evidence agent now includes revision-pinned reports linked from the candidate review's actual evidence sources, separately from semantic search results. [The repeated arithmetic query](arithmetic-linked-check.json) receives both the parameter and changed-composition reports with no truncation, and still rejects global replacement. This resolves the prior report omission through explicit identity lookup, not improved semantic ranking. Context cannot alter the deterministic decision or enable execution.\nThe lookup allows at most four reports of 12,000 characters each, records full-document and excerpt hashes, shows truncation and missing reports explicitly, and rejects sources outside the results/research paths. Seven tests cover real paired-report retrieval, missing sources, path/output bounds, decision boundaries and the arithmetic review. The original semantic retrieval miss remains retained in `arithmetic-agent-check.json`; natural-language candidate identification and broader paraphrase retrieval remain unproven.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.030117753623188408,
+          "component_ranks": {
+            "paragraph": 9,
+            "section": 4
+          },
+          "rerank_logit": 0.025980915874242783
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 789,
+          "heading": "Nested report retrieval ablation",
+          "text": "The old index omits nested experiment READMEs. An opt-in `include_nested=True` corpus expansion adds those reports at the requested Git revision without changing ranking. At pinned revision `d3434cf8`, passages increase 698\u2192730 and expected-report hits improve 0/4\u21923/4 at six results on four authored arithmetic diagnostic queries (including the previously observed miss). The six consumed paraphrase checks remain 2/6 at three results. These are development diagnostics, not independent retrieval accuracy estimates.\n[Full queries and ranks](nested-retrieval-results.json) retain misses. Existing defaults are unchanged; explicit candidate-linked reports continue to ensure source availability for known candidates. The corpus test verifies preservation of existing passages, deduplication, README-only inclusion, and the previously missing pinned transfer report. Run `nested_retrieval_eval.py` in a checkout without its completed output to replay the ablation. Next work should evaluate source expansion on a broader, prospectively frozen question set before changing default search behavior.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.031099324975891997,
+          "component_ranks": {
+            "paragraph": 8,
+            "section": 1
+          },
+          "rerank_logit": -0.9537675976753235
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 775,
+          "heading": "Arithmetic evidence-agent review",
+          "text": "`evidence_agent.py --candidate arithmetic_coverage` now binds its decision to a pinned review of both arithmetic panels. It recomputes all errors and budget endpoints, verifies freeze/training identities, and rejects global replacement for changed-composition subgroup and overprediction regressions. The bounded analysis runner also exposes `review_arithmetic`; it performs no fitting or synthesis. Six review, context-boundary and runner checks pass.\n[Live agent check](arithmetic-agent-check.json) correctly rejects promotion and disables execution, but its six retrieved context passages miss the latest arithmetic experiment section. This is a retained retrieval failure, not evidence of successful topic retrieval. The next retrieval improvement should bind explicit candidate identity to its experiment sources while preserving broad contextual search and measuring relevance separately from decision correctness.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.029236022193768675,
+          "component_ranks": {
+            "paragraph": 6,
+            "section": 11
+          },
+          "rerank_logit": -3.1171975135803223
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 680,
+          "heading": "Integrated read-only evidence agent",
+          "text": "`evidence_agent.py` connects fusion retrieval and the existing identity-bound proposal reviewers in one callable entry point. Supply a question and an explicit candidate ID. The review resolves its fixed evidence revision first, and retrieval searches that same revision. The response separates verified metrics and decision from fallible retrieved context, with source lines and text hashes. Search work is bounded to depth40 per component and at most six returned context items.\nExample: `.venv/bin/python research/agent/evidence_agent.py 'Should the extra packed training examples replace our original model globally, and what failed?' --candidate packed_expansion`. The [recorded response](evidence-agent-example.json) rejects global replacement and includes all four measured new cap128 failures plus ranked supporting context.\nThis is an evidence-retrieval and review component, not a complete autonomous research agent. It does not infer candidate identity, generate model modifications, execute jobs or promote models. Neural reranking remains a separate evaluated option and is not silently enabled. Legacy candidates without a decision in their context packet return `requires_explicit_review` rather than an inferred approval.\nTwo boundary tests confirm that retrieved instructions cannot override rejection or enable execution and that invalid identities/search bounds are rejected. The three packed-review tests also pass. This tests the programmatic trust boundary, not general language-model prompt-injection resistance. [Implementation](evidence_agent.py), [tests](test_evidence_agent.py).",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.028665028665028666,
+          "component_ranks": {
+            "paragraph": 14,
+            "section": 6
+          },
+          "rerank_logit": -3.733722686767578
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 130,
+          "heading": "Candidate attribution and abstention",
+          "text": "Eight authored development questions test exact source-file attribution. Four name one measured candidate. The other four are ambiguous, request multiple candidates, or name an unsupported method. An empty expected evidence set requires abstention for the single-candidate review operation. The original reviewer returned the exact set on 4/8 questions. Size and topology shared a heading, so either question could receive both experiments' results. The raw-neighbor question returned no evidence.\nThe revised reviewer maps recognized candidate aliases to their measurement filenames and requires a citation in the report at the requested Git cutoff. Semantic matches remain available as background. Each supported receipt is read once. This resolves all eight development questions and preserves abstention for the width question before its experiment was published. Alias coverage was developed on these cases. Performance on independently phrased queries and new candidate families remains open. Run `.venv/bin/python research/agent/evaluate_reviews.py` to compare the [original outcomes](review-baseline.json) with the [updated outcomes](review-evaluation.json).",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.029083245521601686,
+          "component_ranks": {
+            "paragraph": 13,
+            "section": 5
+          },
+          "rerank_logit": -3.96608304977417
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 136,
+          "heading": "Natural-language challenge and controller identity",
+          "text": "The frozen 16-question challenge measured the existing alias reviewer on four groups of equal size. It scored 0/4 on paraphrases outside its vocabulary, 4/4 on known names, 0/4 on questions mentioning a known method while asking about another, and 4/4 on the remaining unsupported or multi-candidate questions. Four eligible questions lost their evidence and four questions received another candidate's evidence. The challenge was written with knowledge of the implementation, then committed before scoring. It is a targeted failure probe. [Questions](review-challenge.json) and [outcomes](review-challenge-results.json)\nA controller with a structured candidate ID can pass it directly to the reviewer. For example, run `.venv/bin/python research/agent/review_proposal.py 'Summarize this run' --candidate-id width`. The result identifies the source of the selection, checks citations at the chosen revision and evaluates the two width receipts. This interface addresses controller calls where the experiment identity is known upstream. Free-text evaluation remains 8/16 on the challenge. A future language resolver should be assessed with independently collected questions and an explicit wrong-candidate rate.",
+          "revision": "9973f0312a4ef2cf0d31ccd922dbf73e0fe9429e",
+          "score": 0.029850746268656716,
+          "component_ranks": {
+            "paragraph": 7,
+            "section": 7
+          },
+          "rerank_logit": -4.430821418762207
+        }
+      ]
+    }
+  ],
+  "candidate_depth": 40,
+  "candidate_limit": 40,
+  "scope": "Retrospective authored-query reranking of the declared fixed candidate pool. No hardware model changes."
+}
