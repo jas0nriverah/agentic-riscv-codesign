@@ -154,3 +154,15 @@ The first autonomous generation trial used MLX LM with a 4-bit Qwen2.5 0.5B Inst
 The model chose the unanimity intervention but attributed failure to `base_estimate`. The measured failure was `research-baselines/pooled_mae`. The controller rejected the proposal before execution. The raw hypothesis also failed to specify an expected measurable effect of unanimity. The automated validator checks the citation and output fields. Hypothesis quality requires a further evaluation. This trial shows that a syntactically valid response can misstate evidence even when the exact metric appears in the prompt. [First completion and provenance](local-proposal.json)
 
 With the checkpoint downloaded at the recorded revision and the recorded MLX LM version installed, run `HF_HUB_OFFLINE=1 python research/agent/generate_iteration.py /path/to/checkpoint`. The checkpoint occupies about 284 MiB. The default ISAForge environment and startup flow have no MLX dependency.
+
+### Citation selection under evidence reordering
+
+The local Qwen checkpoint received three retrospective packets containing measured errors. Two packets each contained one regression and the third contained three ties. Each packet appeared in three cyclic orders, using either stable IDs or metric paths as row labels. Greedy decoding had a 48-token ceiling and one attempt per prompt. The protocol was committed before execution. The exact-match rule accepts the single correct label or NONE. The two formats differ in token length and semantic information. [Prompts, expected labels and raw responses](citation-trial.json)
+
+| Packet | IDs, exact / 3 | Metric paths, exact / 3 |
+| --- | ---: | ---: |
+| Development tail regression | 1 | 0 |
+| Synthetic-panel MAE regression | 1 | 1 |
+| Three unchanged measurements | 3 | 0 |
+
+Short IDs increased exact responses from 1/9 to 5/9. On the two packets containing a regression, IDs succeeded on just 2/6 presentations. Reordering changed the selected row. Only three distinct packets were used, and exact responses measure both numeric judgment and format compliance. Continue computing directional changes directly from receipts before giving the planner a proposal task. Run `HF_HUB_OFFLINE=1 python research/agent/evaluate_citations.py /path/to/checkpoint` in the local MLX environment.
