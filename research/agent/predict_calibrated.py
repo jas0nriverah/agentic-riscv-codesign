@@ -9,7 +9,7 @@ from calibration_gate import TEMPLATES, correct, predict
 from frozen_weight_trial import artifact, PARENT
 
 # Observed arithmetic parameter sequences, spanning calibration and both pilots.
-# The range includes unmeasured values. Results report that distinction.
+# The envelope audit reconciles every supported canonical formula to a measured label.
 PARAMETERS = {'multiply': range(31, 288, 16), 'shift': range(1, 17)}
 
 
