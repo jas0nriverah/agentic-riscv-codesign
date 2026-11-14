@@ -674,3 +674,13 @@ Keep the same cross-encoder and corpus fixed. Increase each hybrid component's c
 The widened pool contains every designated answer section, separating the remaining two paraphrase misses from candidate recall. Those failures concern the packing-capacity explanation and consumed-label provenance. Extra distractors also remove one original-set top-three hit. The 786-pair local run therefore improves paraphrase coverage at a latency and ranking cost. Neither configuration establishes robust evidence retrieval, and no default is changed.
 
 Candidate depth and output limit are now explicit CLI options. Default fusion rankings reproduce all 14 previously recorded questions exactly. Run `build_rerank_candidates.py --depth 40 --limit 60`, then the unchanged reranker over the exported candidates. [Wide-pool scores, candidate recall and provenance](rerank-wide-results.json). The evaluation remains an authored, consumed development set and requires new queries before a broader improvement claim.
+
+### Integrated read-only evidence agent
+
+`evidence_agent.py` connects fusion retrieval and the existing identity-bound proposal reviewers in one callable entry point. Supply a question and an explicit candidate ID. The review resolves its fixed evidence revision first, and retrieval searches that same revision. The response separates verified metrics and decision from fallible retrieved context, with source lines and text hashes. Search work is bounded to depth40 per component and at most six returned context items.
+
+Example: `.venv/bin/python research/agent/evidence_agent.py 'Should the extra packed training examples replace our original model globally, and what failed?' --candidate packed_expansion`. The [recorded response](evidence-agent-example.json) rejects global replacement and includes all four measured new cap128 failures plus ranked supporting context.
+
+This is an evidence-retrieval and review component, not a complete autonomous research agent. It does not infer candidate identity, generate model modifications, execute jobs or promote models. Neural reranking remains a separate evaluated option and is not silently enabled. Legacy candidates without a decision in their context packet return `requires_explicit_review` rather than an inferred approval.
+
+Two boundary tests confirm that retrieved instructions cannot override rejection or enable execution and that invalid identities/search bounds are rejected. The three packed-review tests also pass. This tests the programmatic trust boundary, not general language-model prompt-injection resistance. [Implementation](evidence_agent.py), [tests](test_evidence_agent.py).
