@@ -46,7 +46,7 @@ def extract(prefix):
                      compiler=subprocess.check_output([prefix+'gcc','-dumpfullversion'],text=True).strip(),flags=flags)
 
 
-def freeze(prefix):
+def freeze(prefix, limit=16):
     pool,provenance=extract(prefix)
     history=set(read('results/control-sharing-coverage-data/historical-formulas.json'))
     for p in OUT.parent.glob('*/freeze.json'):
@@ -56,7 +56,7 @@ def freeze(prefix):
     fitrows=read('results/feature-comparison/rows.json')
     fitform={r['formula'] for r in fitrows}
     history.update(fitform)
-    forms=sorted(set(pool)-history,key=lambda f:sha256(f.encode()).hexdigest())[:16]
+    forms=sorted(set(pool)-history,key=lambda f:sha256(f.encode()).hexdigest())[:limit]
     if not forms: raise ValueError('No exact-new formulas')
     base_model=predict.load('base')
     def points(rows,features):
