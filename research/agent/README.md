@@ -493,3 +493,19 @@ Refit the same two carry models and score all 51 already measured QOI circuits, 
 Routing improves all eight comparison cases and preserves the other 43 predictions. Every arm retains one mapped-lower-bound false rejection at cap32 and one false acceptance at cap64. The cap64 miss is `sub(slli(add(in0,in1),2),in1)`, measured at 92 LUT4 and 59 carry cells. Its LUT prediction is 56.65 while its carry prediction is already 59.73. This identifies a LUT-model deficiency that further carry training alone cannot repair. The largest remaining carry errors involve nested comparison compositions. These two failure mechanisms should be treated separately in subsequent coverage and evaluation.
 
 The diagnostic uses two fixed single-thread fits and cached/pre-target feature extraction, with no new target synthesis. All QOI labels are rechecked through the archived resource audit. [Predictions and provenance](carry-qoi/freeze.json), [metrics and individual budget mistakes](carry-qoi/outcome.json), [ranked residual cases](carry-qoi/error-analysis.json), [replay script](carry_qoi.py). The combined budget diagnostic uses the unchanged base LUT predictor, rather than the separate earlier QOI LUT-acquisition model. Packed hardware feasibility remains unmeasured.
+
+### Literature-informed budget-risk evaluation
+
+[Learn then Test](https://arxiv.org/abs/2110.01052) treats calibration as hypothesis testing and supports risk control over candidate policies. Its relevance here is to freeze candidate policies, reserve calibration evidence and account for multiple tested choices. [Conformal Risk Control](https://arxiv.org/abs/2208.02814) controls expected monotone loss under its assumptions. A hardware margin can make the unconditional unsafe-acceptance indicator monotone, but the violation fraction *among accepted circuits* need not be monotone because the denominator changes. These are different targets. Applying a conformal method without defining the loss and sampling assumptions would not establish our intended guarantee.
+
+The new `budget_risk.py` reports acceptance denominators and conditional violation counts from the frozen router predictions. It computes illustrative one-sided exact binomial upper bounds, including a three-cap Bonferroni calculation. These are hypothetical IID fixed-policy diagnostics, not confidence claims for our correlated, adaptively studied datasets. The tool explicitly returns `insufficient_independent_data_for_certification`.
+
+| Panel / cap | Accepted | Unsafe accepts | Hypothetical IID 95% upper bound |
+| --- | ---: | ---: | ---: |
+| Fresh parameter batch / 64 | 4 | 0 | 52.71% |
+| Consumed QOI / 64 | 44 | 1 | 10.33% |
+| Consumed QOI / 128 | 51 | 0 | 5.70% |
+
+For planning only, zero failures in 59 independent accepted samples supports a one-sided 95% upper bound at 5% for a single predeclared policy/cap. Testing three caps with Bonferroni requires 80 zero-error accepted samples per cap. These counts are not total circuit counts and do not authorize pooling correlated template variants. Additional policy selection requires further multiplicity handling or an untouched final test. The 5% target is illustrative, not an approved hardware reliability requirement.
+
+Next evaluation design should freeze the resource target, model and margin candidates; separate fitting, calibration and final validation; draw application-level units from a declared workload population; record acceptance coverage alongside conditional risk; and evaluate packed resource consumption before any physical-capacity claim. Current evidence supports descriptive improvements only. [Recomputed risk diagnostics](budget-risk.json), [implementation](budget_risk.py). Two tests cover exact zero-error bounds, empty acceptance, multiplicity and invalid counts. This evaluation change uses no model fitting or synthesis.
