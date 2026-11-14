@@ -377,3 +377,17 @@ The next workload used QOI encode/decode at upstream commit ffb2d2cb74a1de60819b
 Extraction yielded 70 distinct formulas. An exact-string historical filter left 51, and the predeclared SHA256 ordering selected 16 before inference or label access. Using the original 1,665 fitting rows, each acquisition arm added 16 labels from the prior application panel. Both forests applied the already defined upward-only cap-preserving policy. Predictions and selection were committed before measuring QOI labels.
 
 On the 16 circuits, MAE was 1.010625 LUT4 for base, 1.006875 for disagreement acquisition and 1.037292 for random. The disagreement model changed only two estimates, by 0.01 and 0.05 LUT4, both in the correct direction. Positive-target MAPE uses 11 circuits, with five zero-area targets retained in MAE. Every policy kept one false rejection at cap32 and zero false accepts. All 5,696 sampled RTL comparisons passed. This is a small prospective area-transfer signal on statically extracted application formulas. Functional CPU integration, dynamic coverage and unseen structural-family generalization are untested. [Freeze and build provenance](qoi-pilot/freeze.json), [outcomes](qoi-pilot/outcome.json), [raw netlists and ELF](qoi-pilot/evidence.zip), [upstream source](https://github.com/phoboslab/qoi/tree/ffb2d2cb74a1de60819b21b939f7209aa53e91c1).
+
+### Complete remaining QOI pool
+
+The follow-up froze all 35 remaining exact-new formulas from the same static build before measuring them. Acquisition batches, training parameters and upward-only budget projection were unchanged. This exhausted the 51-formula eligible pool without selecting additional formulas by observed error. The follow-up protocol was chosen after the first 16 outcomes.
+
+| Estimator | MAE (LUT4) | Positive MAPE | Worst underestimate (LUT4) |
+| --- | ---: | ---: | ---: |
+| Base | 5.2258 | 326.84% | 35.3533 |
+| Disagreement acquisition | 4.8443 | 326.33% | 30.8267 |
+| Random acquisition | 5.0656 | 328.16% | 32.4500 |
+
+Disagreement improved MAE by 7.30%. All arms retained five false rejections at cap32 and one false acceptance at cap64. The 12,460 sampled RTL comparisons passed, and each mapped LUT4 count was independently recounted from its netlist. MAPE includes 29 positive targets and excludes six zeros. Two one-LUT comparison compositions still have predictions above 42 LUT4, exposing a substantial remaining weakness. The mixed shift/add/subtract circuit measured at 92 LUT4 remains incorrectly accepted under cap64. Future changes need to address both comparison simplification and arithmetic underprediction, with semantic and synthesis audits before interpreting the one-LUT cases as training targets.
+
+Across both sequential cohorts, descriptive pooled MAE is 3.9034 for base, 3.6404 for disagreement and 3.8018 for random. This is one workload with exact-string novelty filtering and potentially related circuits. The pooled result does not establish independent workload generalization. No model is promoted. [Frozen predictions](qoi-remaining/freeze.json), [measurements](qoi-remaining/outcome.json), [error analysis](qoi-remaining/analysis.json), [raw evidence](qoi-remaining/evidence.zip). Reproduce the bounded follow-up with `qoi_remaining.py freeze --prefix <toolchain-prefix>` and `qoi_remaining.py measure` in a separate output location after preserving the existing records. Output files deliberately refuse overwrites.
