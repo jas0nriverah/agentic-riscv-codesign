@@ -1,0 +1,47 @@
+{
+  "source_sha256": {
+    "prelut-fresh-validation/models.joblib": "0b9f99ffaed7ae25950505cc5e656768f7d0317498e3c79a982b27003dd6627e",
+    "xxhash-coverage-expansion/models.joblib": "a205e1a7bcc63b466850a14156d786c6110d7b3b69988725081270ea3d3afa4b",
+    "prelut_domain_router.py": "f38563db7d694b78a2ff73b43264b30307836ef7eab61d500849f837e4bcc9de",
+    "prelut_selective_inference.py": "6e79ea7d037f6bb5898f67352dd35b8adebd0888338578f9bcb6a552d1e8b851",
+    "prelut-development-corpus/outcome.json": "348e2c747e0026f80e014408217578b148130f488d60f4fbceab389a6d781e80",
+    "xxhash-application/packed-freeze.json": "7b6ce31c7b28926694783b6decb9ba5711cbc38b34a36c275f39ba1c8e38dcf8",
+    "prelut-fresh-validation/packed-freeze.json": "0ed56450d8816d687bda94c3662a63ef9c1f78b67ea29ceb007b586f5aaae67b",
+    "prelut-fresh-validation/outcome.json": "aa4fe1787f98173f26f074e727128161d3ed9d8249f1d8f5870c7ef5a5ee2c0b",
+    "prelut-composition-validation/packed-freeze.json": "8dad5bc825e154e437ae50bf9fda13da617cfd19f30a479665bdb21c7a3b16ed",
+    "prelut-composition-validation/outcome.json": "3795484a048bd52cf6d4c8c3760de76d3b3e27c9946e451aeadc08e0d21a89fa",
+    "prelut-router-validation/packed-freeze.json": "b8846d2e20d69e261e3a0c2174508d2ffe1a80187ae1b09947e931929d632b4f",
+    "prelut-router-validation/outcome.json": "e06ab50e0a1fc9cdd08d1a803b974bc4225c08a2a3b3bf6385c49e2105837e01",
+    "xxhash-coverage-expansion/packed-freeze.json": "4a7924d2371a28d0b4359831cb9b6acc6bd2d6102f37292534ed63162593460d",
+    "xxhash-coverage-expansion/outcome.json": "d1692837731fecfd7ecfa0c30d8838b44507a70b62766f27ed40a8eaf00248b1"
+  },
+  "implementation_sha256": "355c66614ec4aeb6e3cb9699f98dfe4ac8ecf598ff39bd2b8b805baca70d1540",
+  "training_panels": [
+    "prelut-fresh-validation",
+    "prelut-composition-validation"
+  ],
+  "evaluation_panels": [
+    "prelut-router-validation",
+    "xxhash-coverage-expansion"
+  ],
+  "fits": 2,
+  "workers": 1,
+  "new_labels": 0,
+  "parameters": [
+    {
+      "max_depth": 1,
+      "min_samples_leaf": 4,
+      "random_state": 2026111403
+    },
+    {
+      "max_depth": 2,
+      "min_samples_leaf": 4,
+      "random_state": 2026111403
+    }
+  ],
+  "target": "Absolute error of expanded expert minus absolute error of specialist. Train only rows supported by both frozen experts, excluded from their training sets.",
+  "selection": "Depth2 primary, depth1 ablation. No winner selection from evaluation. Both evaluation panels already consumed; no independent validation claim.",
+  "rule": "Keep structural-router abstentions. Switch only if both experts support row and agree on all three fixed caps and caller cap. No cap rounding.",
+  "gate": "Every evaluated panel and template: MAE and both tails no worse; budget counts and coverage identical. No production promotion.",
+  "literature": "https://proceedings.mlr.press/v119/mozannar20b.html; inspired by error-sensitive expert allocation, not a replication or application of its consistency guarantee."
+}
