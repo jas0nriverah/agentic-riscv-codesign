@@ -1,0 +1,389 @@
+{
+  "source_sha256": {
+    "lz4-application/inventory.json": "fb362bd59463ef00f589cc1df53c749304d55bc40c8dbc204db06356c385716f",
+    "xxhash-application/inventory.json": "15f404abdfe95875a18169bd01bc8ac330d185cafe2d9ac7dad3d98e1ea93038"
+  },
+  "model_sha256": "7807ccee8b83685cafa88ffe7192f2c9120feaf89feffdeade59996122d0518c",
+  "implementation_sha256": "c0e07bce2dae32a49ab12b33da9a54b455df2e18a9d3b34aea3b4f6de62403b4",
+  "scope": "Complete saved static extraction pools; syntax eligibility is an upper bound before baseline support checks, not runtime-weighted applicability.",
+  "results": {
+    "lz4-application": {
+      "pool_count": 9,
+      "counts": {
+        "unmeasured_constant": 2,
+        "outside_addition_syntax": 7
+      },
+      "rows": [
+        {
+          "formula": "add(addi(in0,1260),in1)",
+          "functions": [
+            "LZ4_decompress_safe"
+          ],
+          "reason": "unmeasured_constant"
+        },
+        {
+          "formula": "add(addi(in0,1292),in1)",
+          "functions": [
+            "LZ4_decompress_safe"
+          ],
+          "reason": "unmeasured_constant"
+        },
+        {
+          "formula": "add(addi(lui(65536),1260),in0)",
+          "functions": [
+            "LZ4_decompress_safe"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "add(addi(lui(65536),1292),in0)",
+          "functions": [
+            "LZ4_decompress_safe"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "addi(lui(65536),1260)",
+          "functions": [
+            "LZ4_decompress_safe"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "addi(lui(65536),1292)",
+          "functions": [
+            "LZ4_decompress_safe"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "addi(sub(in0,in1),-1)",
+          "functions": [
+            "LZ4_decompress_safe"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "or(slli(in0,8),in1)",
+          "functions": [
+            "LZ4_decompress_safe"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "sub(0,sltu(0,in0))",
+          "functions": [
+            "LZ4_decompress_safe"
+          ],
+          "reason": "outside_addition_syntax"
+        }
+      ],
+      "source_revision": "ebb370ca83af193212df4dcbadcc5d87bc0de2f0",
+      "extraction_scope": "Static RV32IM/O2 extraction, four distinct instruction limit, uniform instruction counts. Reachable decoder linked with section garbage collection. ELF disassembled only, never executed; three dummy memory-function addresses. No decoder correctness, runtime-frequency or processor-speedup claim."
+    },
+    "xxhash-application": {
+      "pool_count": 41,
+      "counts": {
+        "outside_addition_syntax": 37,
+        "unmeasured_constant": 4
+      },
+      "rows": [
+        {
+          "formula": "add(in0,add(srli(in1,20),slli(in1,12)))",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "add(in0,add(srli(in1,25),slli(in1,7)))",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "add(in0,addi(in1,-15))",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "unmeasured_constant"
+        },
+        {
+          "formula": "add(in0,addi(in1,1064))",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "unmeasured_constant"
+        },
+        {
+          "formula": "add(in0,addi(in1,1615))",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "unmeasured_constant"
+        },
+        {
+          "formula": "add(in0,addi(in1,1969))",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "unmeasured_constant"
+        },
+        {
+          "formula": "add(in0,addi(lui(1640529920),1615))",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "add(in0,addi(lui(374759424),1969))",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "add(in0,addi(lui(606289920),1064))",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "add(in0,andi(in1,-4))",
+          "functions": [
+            "XXH32_finalize"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "add(in0,slli(in1,12))",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "add(in0,slli(in1,7))",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "add(slli(add(in0,in1),13),srli(add(in0,in1),19))",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "add(slli(in0,11),in1)",
+          "functions": [
+            "XXH32_finalize"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "add(slli(in0,13),in1)",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "add(slli(in0,13),srli(in0,19))",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "add(slli(in0,17),in1)",
+          "functions": [
+            "XXH32_finalize"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "add(srli(in0,20),slli(in0,12))",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "add(srli(in0,25),in1)",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "add(srli(in0,25),slli(in0,7))",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "addi(add(in0,in1),0)",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "addi(andi(in0,-16),-16)",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "addi(lui(-1028476928),-451)",
+          "functions": [
+            "XXH32_finalize"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "addi(lui(-1640529920),-1615)",
+          "functions": [
+            "XXH32_finalize",
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "addi(lui(-2048143360),-1417)",
+          "functions": [
+            "XXH32_finalize",
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "addi(lui(1640529920),1615)",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "addi(lui(374759424),1969)",
+          "functions": [
+            "XXH32_finalize",
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "addi(lui(606289920),1064)",
+          "functions": [
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "addi(lui(668266496),-1233)",
+          "functions": [
+            "XXH32_finalize"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "mul(in0,addi(in1,-1417))",
+          "functions": [
+            "XXH32_finalize"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "mul(in0,addi(lui(-2048143360),-1417))",
+          "functions": [
+            "XXH32_finalize"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "mul(xor(in0,in1),addi(lui(-2048143360),-1417))",
+          "functions": [
+            "XXH32_finalize"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "mul(xor(srli(in0,13),in0),in1)",
+          "functions": [
+            "XXH32_finalize"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "mul(xor(srli(in0,15),in0),addi(in1,-1417))",
+          "functions": [
+            "XXH32_finalize"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "mul(xor(srli(in0,15),in0),in1)",
+          "functions": [
+            "XXH32_finalize"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "or(slli(in0,16),in1)",
+          "functions": [
+            "XXH32_finalize",
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "or(slli(in0,24),in1)",
+          "functions": [
+            "XXH32_finalize",
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "or(slli(in0,8),in1)",
+          "functions": [
+            "XXH32_finalize",
+            "isaforge_hash"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "xor(in0,srli(in0,16))",
+          "functions": [
+            "XXH32_finalize"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "xor(srli(in0,13),in0)",
+          "functions": [
+            "XXH32_finalize"
+          ],
+          "reason": "outside_addition_syntax"
+        },
+        {
+          "formula": "xor(srli(in0,15),in0)",
+          "functions": [
+            "XXH32_finalize"
+          ],
+          "reason": "outside_addition_syntax"
+        }
+      ],
+      "source_revision": "e626a72bc2321cd320e953a0ccf1584cad60f363",
+      "extraction_scope": "Static RV32IM/O2 extraction, four distinct instruction limit, uniform instruction counts. ELF disassembled only, never executed; dummy memcpy address. No hash correctness, runtime-frequency or processor-speedup claim."
+    }
+  }
+}
