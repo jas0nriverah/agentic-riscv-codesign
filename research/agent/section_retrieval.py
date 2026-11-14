@@ -5,8 +5,8 @@ from sklearn.preprocessing import normalize
 from retrieve import Index
 
 class SectionIndex(Index):
-    def __init__(self, revision):
-        super().__init__(include_tables=True,revision=revision,include_agent=True)
+    def __init__(self, revision, include_nested=False):
+        super().__init__(include_tables=True,revision=revision,include_agent=True,include_nested=include_nested)
         sections={}
         for passage in self.passages:
             key=(passage['path'],passage['heading'])

@@ -17,15 +17,17 @@ def git(*args):
     return subprocess.check_output(['git', *args], cwd=ROOT, text=True)
 
 
-def corpus(include_tables=False, revision=REVISION, include_agent=False):
+def corpus(include_tables=False, revision=REVISION, include_agent=False, include_nested=False):
     names = git('ls-tree', '-r', '--name-only', revision, 'results').splitlines()
     agent_report = 'research/agent/README.md'
     if include_agent:
         names.extend(git('ls-tree', '-r', '--name-only', revision, agent_report).splitlines())
+    if include_nested:
+        names.extend(git('ls-tree', '-r', '--name-only', revision, 'research/agent').splitlines())
     passages = []
-    for name in names:
+    for name in dict.fromkeys(names):
         path = Path(name)
-        if name != agent_report and (len(path.parts) != 3 or path.name != 'README.md'):
+        if not (include_nested and name.startswith('research/agent/') and path.name == 'README.md') and name != agent_report and (len(path.parts) != 3 or path.name != 'README.md'):
             continue
         lines = git('show', f'{revision}:{name}').splitlines()
         heading = ''
@@ -47,9 +49,9 @@ def corpus(include_tables=False, revision=REVISION, include_agent=False):
 
 
 class Index:
-    def __init__(self, include_tables=False, revision=REVISION, include_agent=False):
+    def __init__(self, include_tables=False, revision=REVISION, include_agent=False, include_nested=False):
         self.revision = git('rev-parse', '--verify', revision + '^{commit}').strip()
-        self.passages = corpus(include_tables, self.revision, include_agent)
+        self.passages = corpus(include_tables, self.revision, include_agent, include_nested)
         self.vectorizer = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)
         docs = [f"{p['heading']} {p['text']}" for p in self.passages]
         self.words = self.vectorizer.fit_transform(docs)

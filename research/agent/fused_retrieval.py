@@ -5,11 +5,11 @@ from retrieve import Index
 from section_retrieval import SectionIndex
 
 class FusedIndex:
-    def __init__(self,revision,depth=10):
+    def __init__(self,revision,depth=10,include_nested=False):
         if type(depth) is not int or depth < 1: raise ValueError("depth must be positive")
         self.depth=depth
-        self.paragraph=Index(include_tables=True,revision=revision,include_agent=True)
-        self.section=SectionIndex(revision)
+        self.paragraph=Index(include_tables=True,revision=revision,include_agent=True,include_nested=include_nested)
+        self.section=SectionIndex(revision,include_nested=include_nested)
         self.revision=self.paragraph.revision
     def search(self,query,k=3):
         if k<=0: return []
