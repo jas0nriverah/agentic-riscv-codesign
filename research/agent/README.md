@@ -861,3 +861,8 @@ On the consumed eight-query caveat test, [the replay](report-expansion-results.j
 ### Shift coverage transfers strongly to right shifts but still regresses
 
 [Fresh shift-composition validation](shift-coverage/README.md): overall MAE14.408→7.467; logical-right-shift subgroup18.323→0.187 and arithmetic-right-shift9.076→1.172. Added-input left shifts worsen7.388→7.515, and a consumed cap64 false acceptance count rises1→2, so no promotion. Fresh targets all exceed128 cells, limiting budget evidence. Jsmn replay improves but includes a semantic training equivalent and is not independent transfer. Two fits and5,696 sampled RTL checks.
+
+
+### Scoped shift expert passes one fresh nonregression panel
+
+[Direct-input shift expert](shift-expert-validation/README.md): fresh MAE4.564→4.380 with both eligible groups improving and other groups exactly preserved. Budget errors do not increase, but three cap64 false acceptances remain. No production promotion; swapped/shared-input applicability remains unvalidated. Two fits,16 measurements,5,696 sampled RTL checks and two routing tests.
