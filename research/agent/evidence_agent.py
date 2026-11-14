@@ -8,7 +8,7 @@ from review_proposal import CUTOFF as LEGACY_CUTOFF
 from fused_retrieval import FusedIndex
 from candidate_context import linked_reports
 
-CANDIDATES={'prelut_router','reverse_regime','comparator_coverage','shift_expert','arithmetic_coverage','carry','packed_expansion','width','size','topology','raw'}
+CANDIDATES={'addition_pipeline','prelut_router','reverse_regime','comparator_coverage','shift_expert','arithmetic_coverage','carry','packed_expansion','width','size','topology','raw'}
 
 def answer(question,candidate,*,depth=40,limit=6,retrieval="hybrid"):
     if candidate not in CANDIDATES: raise ValueError('Explicit known candidate identity required')

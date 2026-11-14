@@ -5,6 +5,11 @@ from review_proposal import CANDIDATES, CUTOFF, review
 
 
 def packet(candidate, revision):
+    if candidate == "addition_pipeline":
+        from review_addition_pipeline import review as addition_review, CUTOFF as addition_cutoff
+        result = addition_review(addition_cutoff if revision == CUTOFF else revision)
+        result["task"] = "Preserve synthetic versus application-adaptation scope, all denominators, the two changed LZ4 cases and the failed global replacement. Propose broader boundary and application validation with bounded compute; no production or research-superiority claim."
+        return result
     if candidate == "prelut_router":
         from review_prelut_router import review as router_review, CUTOFF as router_cutoff
         result = router_review(router_cutoff if revision == CUTOFF else revision)
@@ -54,7 +59,7 @@ def packet(candidate, revision):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('candidate', choices=[*CANDIDATES, 'carry', 'packed_expansion', 'arithmetic_coverage', 'shift_expert', 'comparator_coverage', 'reverse_regime', 'prelut_router'])
+    parser.add_argument('candidate', choices=[*CANDIDATES, 'carry', 'packed_expansion', 'arithmetic_coverage', 'shift_expert', 'comparator_coverage', 'reverse_regime', 'prelut_router', 'addition_pipeline'])
     parser.add_argument('--revision', default=CUTOFF)
     args = parser.parse_args()
     print(json.dumps(packet(args.candidate, args.revision), indent=2))
