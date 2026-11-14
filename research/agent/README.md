@@ -479,3 +479,17 @@ After the local planner failed validation, a deterministic engineering intervent
 Routing improved both comparison groups and exactly preserved both arithmetic groups relative to control. The coverage-everywhere arm again worsened XOR/add error, from 1.5000 to 2.0483. Routing avoids that regression but gives up a gain on shift/subtract and has higher average and tail errors than unrestricted coverage. Every arm retains one false rejection at cap64. Other tested caps have zero errors. All budget metrics concern the mapped-resource lower bound, with the same base LUT estimate across arms.
 
 All 5,696 sampled RTL comparisons passed. Two fixed forest fits and 16 target syntheses completed with one worker. The routing contract test checks preservation, nested comparison detection and input-length rejection. No deployed model was changed. Broader application transfer, other comparison structures, packed capacity and timing remain open. [Frozen ablation](carry-routed/freeze.json), [results](carry-routed/outcome.json), [artifact hashes](carry-routed/manifest.json), [raw evidence](carry-routed/test-evidence.zip), [router](carry_router.py).
+
+### Retrospective application stress test of carry routing
+
+Refit the same two carry models and score all 51 already measured QOI circuits, including the eight comparison formulas. The control reproduces every prior carry-baseline prediction exactly. Neither model fits QOI labels. The panel has already informed diagnostics, so this is a retrospective stress test and does not provide a new independent validation claim.
+
+| Carry estimator | Overall MAE | Comparison MAE | Non-comparison MAE | Worst underestimate |
+| --- | ---: | ---: | ---: | ---: |
+| Control | 6.8843 | 26.4821 | 3.2382 | 35.6767 |
+| Coverage everywhere | 4.9380 | 9.3608 | 4.1151 | 16.5167 |
+| Comparison routing | 4.1986 | 9.3608 | 3.2382 | 16.5167 |
+
+Routing improves all eight comparison cases and preserves the other 43 predictions. Every arm retains one mapped-lower-bound false rejection at cap32 and one false acceptance at cap64. The cap64 miss is `sub(slli(add(in0,in1),2),in1)`, measured at 92 LUT4 and 59 carry cells. Its LUT prediction is 56.65 while its carry prediction is already 59.73. This identifies a LUT-model deficiency that further carry training alone cannot repair. The largest remaining carry errors involve nested comparison compositions. These two failure mechanisms should be treated separately in subsequent coverage and evaluation.
+
+The diagnostic uses two fixed single-thread fits and cached/pre-target feature extraction, with no new target synthesis. All QOI labels are rechecked through the archived resource audit. [Predictions and provenance](carry-qoi/freeze.json), [metrics and individual budget mistakes](carry-qoi/outcome.json), [ranked residual cases](carry-qoi/error-analysis.json), [replay script](carry_qoi.py). The combined budget diagnostic uses the unchanged base LUT predictor, rather than the separate earlier QOI LUT-acquisition model. Packed hardware feasibility remains unmeasured.
