@@ -1,0 +1,56 @@
+{
+  "test": [
+    "sub(addi(0,257),slli(in0,3))",
+    "sub(addi(0,-257),slli(in0,3))",
+    "sub(addi(0,65535),slli(in0,3))",
+    "sub(addi(0,1048575),slli(in0,3))",
+    "mul(xor(srli(in0,11),in0),addi(in1,257))",
+    "mul(xor(srli(in0,11),in0),addi(in1,-257))",
+    "mul(xor(srli(in0,11),in0),addi(in1,65535))",
+    "mul(xor(srli(in0,11),in0),addi(in1,1048575))",
+    "add(slli(in0,9),addi(in1,257))",
+    "add(slli(in0,9),addi(in1,-257))",
+    "add(slli(in0,9),addi(in1,65535))",
+    "add(slli(in0,9),addi(in1,1048575))",
+    "xor(sub(addi(0,257),in0),slli(in1,2))",
+    "xor(sub(addi(0,-257),in0),slli(in1,2))",
+    "xor(sub(addi(0,65535),in0),slli(in1,2))",
+    "xor(sub(addi(0,1048575),in0),slli(in1,2))"
+  ],
+  "constants": [
+    257,
+    -257,
+    65535,
+    1048575
+  ],
+  "patterns": [
+    "sub(addi(0,{}),slli(in0,3))",
+    "mul(xor(srli(in0,11),in0),addi(in1,{}))",
+    "add(slli(in0,9),addi(in1,{}))",
+    "xor(sub(addi(0,{}),in0),slli(in1,2))"
+  ],
+  "source_sha256": {
+    "prelut-fresh-validation/models.joblib": "0b9f99ffaed7ae25950505cc5e656768f7d0317498e3c79a982b27003dd6627e",
+    "prelut-development-corpus/outcome.json": "348e2c747e0026f80e014408217578b148130f488d60f4fbceab389a6d781e80",
+    "prelut-positive-comparison/plan.json": "ee29156f1f24752caf1ac5174a6a60ceaed23e7fc4d7dbc5dd93cd9068dde606",
+    "prelut_grouped_comparison.py": "e58f34494ec7121bc5ab2e6672f0ef31a4c801a4e52bc0c5dabd85c399b9d32e",
+    "prelut_graph_features.py": "486f7265cdf9ad10f4efad160ea5ec8512c509a1512cbd54b4010aa5c8d3e2ed",
+    "prelut-residual-comparison/plan.json": "0ffaa2ae1a30dfa9bc40b85e0da4531f6066c38dfa7101cb4c1f02aa3bcbb5aa",
+    "prelut_compact_features.py": "8aeb5f897a53104fc4fbc20cba9fe20c1d1ffb9f27843007c45ffbfdef17805b",
+    "prelut_domain_router.py": "f38563db7d694b78a2ff73b43264b30307836ef7eab61d500849f837e4bcc9de",
+    "prelut_selective_inference.py": "6e79ea7d037f6bb5898f67352dd35b8adebd0888338578f9bcb6a552d1e8b851",
+    "xxhash-coverage-expansion/models.joblib": "a205e1a7bcc63b466850a14156d786c6110d7b3b69988725081270ea3d3afa4b"
+  },
+  "implementation_sha256": "fd932ffb69b3db561217c432e7ebbcb772fec57fc2a84d45df159b66973399c3",
+  "history_sha256": "34e2df72edc000d4c47f1b94fbfef905e8f46b575a5781d66571c92019174a80",
+  "history_revision": "a3ffa256f8cdea1ad237383c9dec6c1c3bf2f18a",
+  "compute": {
+    "fits": 0,
+    "partial_synthesis": 16,
+    "validation_synthesis_pack": 16,
+    "workers": 1,
+    "policy_measurements": 4
+  },
+  "scope": "Fresh mixed synthetic compositions for frozen selective router, no fits or application-transfer claim. All16 labels collected for auditing; four-label acquisition effects are retrospective reveal of prospectively frozen selections.",
+  "gate": "Report coverage and abstentions for each expert and router. Compare errors only on common predicted rows, plus resolved errors after four frozen measurements and unresolved counts. Never count abstentions as correct. No rounding or automatic promotion."
+}
