@@ -304,3 +304,16 @@ On the later 16-circuit record, interpolated MAE was 12.048 LUT4 and positive MA
 ### Prospective replay of frozen calibration weights
 
 Reuse the four interpolation weights and all template offsets from their preceding committed revisions. Freeze estimates for the next four exact-new parameters per arithmetic template before measuring any labels. On these 16 circuits, the base, full and constrained estimators had MAE 19.672, 7.053 and 13.929 LUT4 respectively. Their largest underestimates were 0, 25.065 and 0 LUT4. Constrained interpolation improved mean error on three templates and used the base estimate on the fourth. All three methods made zero errors at the three caps. This panel supports parameter transfer of the frozen policy within known templates. It does not evaluate transfer to unseen templates or establish a general underprediction bound. The earlier panel's 0.168 LUT4 constrained underestimate remains part of the evidence. [Premeasurement predictions](frozen-weight-pilot/freeze.json), [paired results](frozen-weight-pilot/outcome.json), [RTL and synthesis evidence](frozen-weight-pilot/evidence.zip).
+
+### Use the experimental constrained predictor
+
+Run the following from the research branch in a normal Git clone with the frozen rule commit available. Choose a new output filename for every run.
+
+```sh
+.venv/bin/python research/agent/predict_calibrated.py \
+  --candidates results/arithmetic-stress/candidates.json \
+  --features results/arithmetic-stress/features.json \
+  --output generated/calibrated-area.json
+```
+
+The command runs the authenticated base model on cached features, recognizes the four canonical formula patterns, and emits the base and interpolated estimates plus the template and weight. The parameter envelope is restricted to multiply constants 31 through 287 in increments of 16 and shift amounts 1 through 16. Some intermediate parameters in this envelope were not independently scored. Other formulas use the base point. The coefficients come from the frozen research commit and the lookup uses no query labels. The runtime reproduced the 16 frozen-weight pilot estimates exactly, routed all 32 historical arithmetic cases, and returned the base estimate on four unsupported probes. These checks cover deployment fidelity of the research rule. Its cap-preserving design leaves existing budget mistakes intact.
