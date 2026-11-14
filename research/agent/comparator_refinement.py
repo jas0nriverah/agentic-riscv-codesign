@@ -1,0 +1,72 @@
+"""Execute the bounded coverage proposal with a frozen train/validation split."""
+import argparse
+from hashlib import sha256
+import json
+import re
+import subprocess
+from zipfile import ZipFile
+import comparator_coverage as trial
+from experiment_contract import validate
+from review_comparator import review
+SOURCE=trial.OUT
+trial.OUT=trial.HERE/'comparator-refinement'
+trial.WORK=trial.ROOT/'generated/comparator-refinement'
+
+
+def prepare():
+    proposal_raw=(trial.HERE/'comparator-next-proposal.json').read_bytes()
+    proposal=json.loads(proposal_raw)['proposal'];checked=validate(proposal,review())
+    if not checked['valid']:raise ValueError(checked['errors'])
+    history=set()
+    def collect(v):
+        if isinstance(v,str) and '(' in v:
+            try:history.add(trial.base.normalized(v))
+            except ValueError:pass
+        elif isinstance(v,list):
+            for x in v:collect(x)
+        elif isinstance(v,dict):
+            for x in v.values():collect(x)
+    for p in sorted((trial.ROOT/'results').rglob('*.json'))+sorted(trial.HERE.rglob('*.json')):
+        if trial.OUT in p.parents:continue
+        try:collect(json.loads(p.read_text()))
+        except (ValueError,UnicodeDecodeError):pass
+    patterns=['or(addi(in0,7),sltiu(sltiu(addi(in1,{}),3),1))',
+              'xor(in0,sltiu(sltiu(addi(in1,{}),7),1))',
+              'or(addi(in0,13),sltiu(sltiu(addi(in1,{}),5),1))',
+              'xor(addi(in0,7),sltiu(sltiu(addi(in1,{}),7),1))']
+    train=[];test=[]
+    for pattern in patterns:
+        options=[pattern.format(k) for k in range(5121,5185) if trial.base.normalized(pattern.format(k)) not in history]
+        selected=sorted(options,key=lambda f:sha256(f.encode()).hexdigest())[:8]
+        if len(selected)!=8:raise ValueError('Insufficient fresh formulas')
+        train.extend(selected[:4]);test.extend(selected[4:])
+    if len(set(train+test))!=32:raise ValueError('Split overlap')
+    trial.OUT.mkdir(exist_ok=True)
+    trial.save('plan.json',dict(train=train,test=test,patterns=patterns,
+        proposal_sha256=sha256(proposal_raw).hexdigest(),proposal_validation=checked,
+        prior_training_sha256=sha256((SOURCE/'training.json').read_bytes()).hexdigest(),
+        prior_training_formulas=[r['formula'] for r in json.loads((SOURCE/'training.json').read_text())['training']],
+        baseline_rows=1953,candidate_rows=1969,budget=proposal['budget'],
+        history_revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=trial.ROOT,text=True).strip(),
+        history_sha256=sha256('\n'.join(sorted(history)).encode()).hexdigest(),
+        selection='First8 normalized-new formulas by SHA256 in each prescribed template; first4 train, last4 test; no predictions or labels',
+        scope='Related transformed-input comparator templates; not independent application validation or guaranteed budget risk',
+        validation=proposal['validation']))
+    print('Plan frozen:16 training,16 reserved validation; no new labels yet')
+
+
+def train():
+    trial.measure_training()
+    outcome=trial.read('training.json')
+    with ZipFile(trial.OUT/'training-packed-evidence.zip') as z:
+        for i,row in enumerate(outcome['training']):
+            net=json.loads(z.read(f'train/labels/{i}/packed.json'))
+            count=sum(c['type']=='ICESTORM_LC' for c in net['modules']['top']['cells'].values())
+            logged=int(re.search(r'ICESTORM_LC:\s+(\d+)/',z.read(f'train/labels/{i}/pack.log').decode()).group(1))
+            if count!=row['packed_logic_cells'] or count!=logged:raise ValueError('Training evidence count mismatch')
+    trial.save('train.json',dict(packed_labels=[r['packed_logic_cells'] for r in outcome['training']],training_sha256=sha256((trial.OUT/'training.json').read_bytes()).hexdigest()))
+    print('Training archive counts independently cross-checked')
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('stage',choices=['prepare','train']);a=p.parse_args()
+    {'prepare':prepare,'train':train}[a.stage]()
