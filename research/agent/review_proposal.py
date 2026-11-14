@@ -26,11 +26,13 @@ def resolve(question):
     return matches[0] if len(matches) == 1 else None
 
 
-def review(question, revision=CUTOFF):
+def review(question, revision=CUTOFF, *, candidate_id=None):
     index = Index(include_tables=True, revision=revision, include_agent=True)
     hits = index.search(question, 'hybrid', k=3)
     proposals = []
-    candidate = resolve(question)
+    if candidate_id is not None and candidate_id not in CANDIDATES:
+        raise ValueError(f'Unknown experiment candidate ID {candidate_id!r}')
+    candidate = candidate_id if candidate_id is not None else resolve(question)
     files = CANDIDATES[candidate][1] if candidate else ()
     # Retrieve supporting citations by candidate identity within the cutoff.
     # Semantic hits remain available as context and cannot authorize another
@@ -77,7 +79,7 @@ def review(question, revision=CUTOFF):
                                   report=hit['path'], scope=record['scope'], comparisons=comparisons,
                                   regressions=regressions, changed_rows=changed,
                                   decision='reject' if regressions or changed == 0 else 'requires_fresh_validation'))
-    return dict(question=question, resolved_candidate=candidate, revision=index.revision, retrieved=hits,
+    return dict(question=question, resolved_candidate=candidate, identity_source='run_id' if candidate_id is not None else 'question_alias', revision=index.revision, retrieved=hits,
                 overall_decision=('insufficient_evidence' if not proposals else
                                   'reject' if any(p['decision']=='reject' for p in proposals)
                                   else 'requires_fresh_validation'),
@@ -89,5 +91,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('question', nargs='?', default=QUESTION)
     parser.add_argument('--revision', default=CUTOFF)
+    parser.add_argument('--candidate-id', choices=sorted(CANDIDATES),
+                        help='Authoritative candidate from a structured run record')
     args = parser.parse_args()
-    print(json.dumps(review(args.question, args.revision), indent=2))
+    print(json.dumps(review(args.question, args.revision, candidate_id=args.candidate_id), indent=2))
