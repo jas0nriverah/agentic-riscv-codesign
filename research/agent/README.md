@@ -826,3 +826,8 @@ On the consumed eight-query caveat test, [the replay](report-expansion-results.j
 ### Subtraction-only routing still fails a fresh subgroup
 
 [Fresh routed validation](subtraction-validation/README.md): MAE 8.902→7.191 packed cells, unchanged budget errors and improved worst underprediction, but shifted-add-minus-XOR subgroup error 0.6975→1.5792. The router therefore fails the prespecified gate despite repairing earlier consumed-panel regressions. Both models were refit once, predictions committed before labels, and 5,696 sampled RTL checks passed. No promotion.
+
+
+### Equal-budget acquisition: random beats disagreement in the pilot
+
+[Measured active/random comparison](acquisition-comparison/README.md): on 16 reserved circuits, coverage MAE 11.020→4.287 with disagreement selection versus 3.829 with stratified random selection. Both improve every fresh subgroup; random has zero fresh budget errors. However, consumed-panel cap64 false acceptances rise 1→2 (active) and 1→4 (random), so neither is promoted. Four fits, 43 measurements and 15,308 sampled RTL checks; no active-learning superiority claim.
