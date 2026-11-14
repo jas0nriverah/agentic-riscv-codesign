@@ -509,3 +509,17 @@ The new `budget_risk.py` reports acceptance denominators and conditional violati
 For planning only, zero failures in 59 independent accepted samples supports a one-sided 95% upper bound at 5% for a single predeclared policy/cap. Testing three caps with Bonferroni requires 80 zero-error accepted samples per cap. These counts are not total circuit counts and do not authorize pooling correlated template variants. Additional policy selection requires further multiplicity handling or an untouched final test. The 5% target is illustrative, not an approved hardware reliability requirement.
 
 Next evaluation design should freeze the resource target, model and margin candidates; separate fitting, calibration and final validation; draw application-level units from a declared workload population; record acceptance coverage alongside conditional risk; and evaluate packed resource consumption before any physical-capacity claim. Current evidence supports descriptive improvements only. [Recomputed risk diagnostics](budget-risk.json), [implementation](budget_risk.py). Two tests cover exact zero-error bounds, empty acceptance, multiplicity and invalid counts. This evaluation change uses no model fitting or synthesis.
+
+### Packed logic-cell audit exposes additional budget mistakes
+
+The installed nextpnr-ice40 tool packed all 51 archived QOI netlists using HX8K/CT256, seed 1, one thread and automatic IO. The [official nextpnr project](https://github.com/YosysHQ/nextpnr) documents the Yosys-to-nextpnr flow; this experiment uses the locally supported `--pack-only` option. The tool binary hash, commands, mapped inputs, packed JSON and logs are retained. Every packed `ICESTORM_LC` count was checked against its utilization log.
+
+| Cap (logic cells) | Lower-bound false accepts | Packed-count false accepts |
+| --- | ---: | ---: |
+| 32 | 0 | 7 |
+| 64 | 1 | 9 |
+| 128 | 0 | 0 |
+
+These are the fixed carry router combined with the unchanged base LUT predictor, evaluated retrospectively. Packed-count false rejections are zero at all three caps. Eight circuits at cap32 and eight at cap64 fit the measured resource lower bound but exceed the packed count cap. For example, one LUT plus 61 carry cells becomes 66 packed logic cells after packing and carry-chain legalization. This shows why the earlier lower-bound results could not establish hardware fit.
+
+The target now includes the packer's constant and carry-chain support cells for isolated top-level datapaths. Placement, routing, timing and processor integration are still unmeasured; a CPU-integrated design can share or change support logic. These counts must not be silently substituted into frozen LUT4 benchmarks. They motivate a separate packed-cell target and evaluation endpoint. No forest was retrained, and no synthesis labels were replaced. [Packed results and commands](qoi-packing/outcome.json), [raw evidence](qoi-packing/evidence.zip), [replay script](qoi_packing.py).
