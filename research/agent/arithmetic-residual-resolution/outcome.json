@@ -1,0 +1,4195 @@
+{
+  "plan_sha256": "957109146996dd71cc66d42fb8a63c1da2fa7058361a5502ad6575a7a3a4dacf",
+  "model_sha256": "b805bad7aadb1f6caa200266f6d7f691d71bba61039d8816acad0eec06108bd8",
+  "training_formulas": [
+    "sub(addi(0,33),in0)",
+    "sub(addi(0,-1),in0)",
+    "sub(addi(0,65),in0)",
+    "sub(addi(0,31),in0)",
+    "sub(addi(0,-17),slli(in0,1))",
+    "sub(addi(0,33),slli(in0,1))",
+    "sub(addi(0,-65),slli(in0,1))",
+    "sub(addi(0,-15),slli(in0,1))",
+    "xor(sub(addi(0,-31),in0),in1)",
+    "xor(sub(addi(0,-33),in0),in1)",
+    "xor(sub(addi(0,15),in0),in1)",
+    "xor(sub(addi(0,-2),in0),in1)",
+    "sub(addi(0,-65),srli(in0,3))",
+    "sub(addi(0,-32),srli(in0,3))",
+    "sub(addi(0,65),srli(in0,3))",
+    "sub(addi(0,-8),srli(in0,3))",
+    "sub(addi(0,-3),in0)",
+    "sub(addi(0,-33),in0)",
+    "sub(addi(0,2),in0)",
+    "sub(addi(0,-15),in0)",
+    "sub(addi(0,-3),slli(in0,1))",
+    "sub(addi(0,-9),slli(in0,1))",
+    "sub(addi(0,17),slli(in0,1))",
+    "sub(addi(0,31),slli(in0,1))",
+    "xor(sub(addi(0,65),in0),in1)",
+    "xor(sub(addi(0,-15),in0),in1)",
+    "xor(sub(addi(0,-17),in0),in1)",
+    "xor(sub(addi(0,32),in0),in1)",
+    "sub(addi(0,-9),srli(in0,3))",
+    "sub(addi(0,-1),srli(in0,3))",
+    "sub(addi(0,17),srli(in0,3))",
+    "sub(addi(0,-31),srli(in0,3))",
+    "sub(addi(0,-128),in0)",
+    "sub(addi(0,256),in0)",
+    "sub(addi(0,536870912),in0)",
+    "sub(addi(0,1073741823),in0)",
+    "sub(addi(0,-128),slli(in0,1))",
+    "sub(addi(0,256),slli(in0,1))",
+    "sub(addi(0,536870912),slli(in0,1))",
+    "sub(addi(0,1073741823),slli(in0,1))",
+    "xor(sub(addi(0,-128),in0),in1)",
+    "xor(sub(addi(0,256),in0),in1)",
+    "xor(sub(addi(0,536870912),in0),in1)",
+    "xor(sub(addi(0,1073741823),in0),in1)",
+    "sub(addi(0,-128),srli(in0,3))",
+    "sub(addi(0,256),srli(in0,3))",
+    "sub(addi(0,536870912),srli(in0,3))",
+    "sub(addi(0,1073741823),srli(in0,3))",
+    "sub(addi(0,134217727),in0)",
+    "sub(addi(0,268435455),in0)",
+    "sub(addi(0,536870911),in0)",
+    "sub(addi(0,2147483647),in0)",
+    "sub(addi(0,134217727),slli(in0,1))",
+    "sub(addi(0,268435455),slli(in0,1))",
+    "sub(addi(0,536870911),slli(in0,1))",
+    "sub(addi(0,2147483647),slli(in0,1))",
+    "xor(sub(addi(0,134217727),in0),in1)",
+    "xor(sub(addi(0,268435455),in0),in1)",
+    "xor(sub(addi(0,536870911),in0),in1)",
+    "xor(sub(addi(0,2147483647),in0),in1)",
+    "sub(addi(0,134217727),srli(in0,3))",
+    "sub(addi(0,268435455),srli(in0,3))",
+    "sub(addi(0,536870911),srli(in0,3))",
+    "sub(addi(0,2147483647),srli(in0,3))",
+    "mul(xor(srli(in0,15),in0),addi(in1,-1417))",
+    "xor(in0,srli(in0,16))",
+    "addi(lui(606289920),1064)",
+    "mul(in0,addi(lui(-2048143360),-1417))",
+    "add(slli(in0,11),in1)",
+    "addi(lui(668266496),-1233)",
+    "addi(lui(374759424),1969)",
+    "addi(lui(-1028476928),-451)",
+    "add(in0,addi(lui(1640529920),1615))",
+    "addi(andi(in0,-16),-16)",
+    "mul(xor(in0,in1),addi(lui(-2048143360),-1417))",
+    "mul(xor(srli(in0,13),in0),in1)",
+    "add(slli(in0,13),in1)",
+    "add(slli(in0,17),in1)",
+    "xor(srli(in0,15),in0)",
+    "addi(lui(-2048143360),-1417)"
+  ],
+  "fit_count": 1,
+  "results": {
+    "prelut-fresh-validation": {
+      "responses": {
+        "reference": [
+          {
+            "status": "estimate_only",
+            "predicted_cells": 55.978420039496655,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 54.96365359980761,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 65.0020255143986,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 65.0020255143986,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 54.96997195289056,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 53.95874390457082,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 63.00087997032274,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 63.00087997032274,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 56.97034542088421,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 55.959117372564464,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 66.0017365326607,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 66.0017365326607,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 51.81790427202223,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 50.74679361027696,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 61.006268993645186,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 61.006268993645186,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          }
+        ],
+        "candidate": [
+          {
+            "status": "estimate_only",
+            "predicted_cells": 55.978420039496655,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 54.96365359980761,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 65.0020255143986,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 65.0020255143986,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 54.96997195289056,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 53.95874390457082,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 63.00087997032274,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 63.00087997032274,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 56.97034542088421,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 55.959117372564464,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 66.0017365326607,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 66.0017365326607,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 51.81790427202223,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 50.74679361027696,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 61.006268993645186,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 61.006268993645186,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          }
+        ]
+      },
+      "comparisons": {
+        "pooled": {
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 16,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "metrics": {
+                "mae": 0.04105449059630928,
+                "worst_under": 0.2532063897230401,
+                "worst_over": 0.006268993645186072,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 16,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "metrics": {
+                "mae": 0.04105449059630928,
+                "worst_under": 0.2532063897230401,
+                "worst_over": 0.006268993645186072,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "template0": {
+          "indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.015494347373232742,
+                "worst_under": 0.03634640019239299,
+                "worst_over": 0.0020255143985963286,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.015494347373232742,
+                "worst_under": 0.03634640019239299,
+                "worst_over": 0.0020255143985963286,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "template1": {
+          "indices": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.018261020796026983,
+                "worst_under": 0.041256095429183404,
+                "worst_over": 0.0008799703227424516,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.018261020796026983,
+                "worst_under": 0.041256095429183404,
+                "worst_over": 0.0008799703227424516,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "template2": {
+          "indices": [
+            8,
+            9,
+            10,
+            11
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.018502567968182504,
+                "worst_under": 0.04088262743553628,
+                "worst_over": 0.0017365326607006182,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.018502567968182504,
+                "worst_under": 0.04088262743553628,
+                "worst_over": 0.0017365326607006182,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "template3": {
+          "indices": [
+            12,
+            13,
+            14,
+            15
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.11196002624779489,
+                "worst_under": 0.2532063897230401,
+                "worst_over": 0.006268993645186072,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.11196002624779489,
+                "worst_under": 0.2532063897230401,
+                "worst_over": 0.006268993645186072,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        }
+      },
+      "regressions": []
+    },
+    "prelut-composition-validation": {
+      "responses": {
+        "reference": [
+          {
+            "status": "estimate_only",
+            "predicted_cells": 52.61146362973332,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 61.6858360137823,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 41.397104897700984,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 61.6858360137823,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              0
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              0
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              0
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              0
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              3
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              3
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              3
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              3
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 54.95619340164786,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 66.0017365326607,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 43.91144859623858,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 66.0017365326607,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          }
+        ],
+        "candidate": [
+          {
+            "status": "estimate_only",
+            "predicted_cells": 52.61146362973332,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 61.6858360137823,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 41.397104897700984,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 61.6858360137823,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              0
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              0
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              0
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              0
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              3
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              3
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              3
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              3
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 54.95619340164786,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 66.0017365326607,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 43.91144859623858,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 66.0017365326607,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          }
+        ]
+      },
+      "comparisons": {
+        "pooled": {
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            12,
+            13,
+            14,
+            15
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 8,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "metrics": {
+                "mae": 0.31450895280423374,
+                "worst_under": 0.08855140376142145,
+                "worst_over": 0.6858360137822999,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 8,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "metrics": {
+                "mae": 0.31450895280423374,
+                "worst_under": 0.08855140376142145,
+                "worst_over": 0.6858360137822999,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "template0": {
+          "indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.5950601387497265,
+                "worst_under": 0.0,
+                "worst_over": 0.6858360137822999,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.5950601387497265,
+                "worst_under": 0.0,
+                "worst_over": 0.6858360137822999,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "template1": {
+          "indices": [],
+          "metrics": {
+            "reference": {
+              "predicted": 0,
+              "abstained": 0,
+              "metrics": {}
+            },
+            "candidate": {
+              "predicted": 0,
+              "abstained": 0,
+              "metrics": {}
+            }
+          },
+          "budget_regressions": []
+        },
+        "template2": {
+          "indices": [],
+          "metrics": {
+            "reference": {
+              "predicted": 0,
+              "abstained": 0,
+              "metrics": {}
+            },
+            "candidate": {
+              "predicted": 0,
+              "abstained": 0,
+              "metrics": {}
+            }
+          },
+          "budget_regressions": []
+        },
+        "template3": {
+          "indices": [
+            12,
+            13,
+            14,
+            15
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.03395776685874097,
+                "worst_under": 0.08855140376142145,
+                "worst_over": 0.0017365326607006182,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.03395776685874097,
+                "worst_under": 0.08855140376142145,
+                "worst_over": 0.0017365326607006182,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        }
+      },
+      "regressions": []
+    },
+    "prelut-router-validation": {
+      "responses": {
+        "reference": [
+          {
+            "status": "estimate_only",
+            "predicted_cells": 60.38034039618185,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 55.337718038064125,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 47.16623608007405,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 43.02984086329998,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              1
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              1
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              1
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              1
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 35.00000000000001,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 84.59026025421716,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 84.69055826073733,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 84.03653512200343,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 64.93789530340389,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 57.90895173301161,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 49.87710991249779,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 45.85623492720663,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          }
+        ],
+        "candidate": [
+          {
+            "status": "estimate_only",
+            "predicted_cells": 60.38034039618185,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 55.337718038064125,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 47.16623608007405,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 43.02984086329998,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              1
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              1
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              1
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "requires_measurement",
+            "predicted_cells": null,
+            "estimated_within_budget": null,
+            "cap": 64,
+            "outside_feature_indices": [
+              1
+            ],
+            "certified": false,
+            "reason": "Outside observed training feature ranges; no fallback budget verdict.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 35.00000000000001,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 84.59026025421716,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 84.69055826073733,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 84.03653512200343,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 64.93789530340389,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 57.90895173301161,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 49.87710991249779,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 45.85623492720663,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "reverse_subtraction",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          }
+        ]
+      },
+      "comparisons": {
+        "pooled": {
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 12,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+              ],
+              "metrics": {
+                "mae": 0.8243650392791633,
+                "worst_under": 1.9634648779965715,
+                "worst_over": 1.3803403961818503,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 1,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 12,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+              ],
+              "metrics": {
+                "mae": 0.8243650392791633,
+                "worst_under": 1.9634648779965715,
+                "worst_over": 1.3803403961818503,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 1,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "template0": {
+          "indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 1.2285338444050016,
+                "worst_under": 0.0,
+                "worst_over": 1.3803403961818503,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 1.2285338444050016,
+                "worst_under": 0.0,
+                "worst_over": 1.3803403961818503,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "template1": {
+          "indices": [],
+          "metrics": {
+            "reference": {
+              "predicted": 0,
+              "abstained": 0,
+              "metrics": {}
+            },
+            "candidate": {
+              "predicted": 0,
+              "abstained": 0,
+              "metrics": {}
+            }
+          },
+          "budget_regressions": []
+        },
+        "template2": {
+          "indices": [
+            8,
+            9,
+            10,
+            11
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.9206615907605222,
+                "worst_under": 1.9634648779965715,
+                "worst_over": 7.105427357601002e-15,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.9206615907605222,
+                "worst_under": 1.9634648779965715,
+                "worst_over": 7.105427357601002e-15,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "template3": {
+          "indices": [
+            12,
+            13,
+            14,
+            15
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.323899682671966,
+                "worst_under": 0.14376507279337147,
+                "worst_over": 0.9378953034038915,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 1,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.323899682671966,
+                "worst_under": 0.14376507279337147,
+                "worst_over": 0.9378953034038915,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 1,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        }
+      },
+      "regressions": []
+    },
+    "xxhash-coverage-expansion": {
+      "responses": {
+        "reference": [
+          {
+            "status": "estimate_only",
+            "predicted_cells": 95.43294499234594,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 34.59285664591568,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 2.1087166040171166,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 2.1087166040171166,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 94.8017957859407,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 34.59285664591568,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 1318.8038948831486,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 18.95201676264753,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 34.59285664591568,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 1344.1206928282722,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 2.1087166040171166,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 22.050876005314297,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 31.764252638815876,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 94.8017957859407,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 34.807334016844834,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 95.00000000000003,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          }
+        ],
+        "candidate": [
+          {
+            "status": "estimate_only",
+            "predicted_cells": 95.43294499234594,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 34.770353019118296,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 1.999999999999993,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 1.999999999999993,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 94.8017957859407,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 34.770353019118296,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 1324.7509975321377,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 19.629137999931455,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 34.770353019118296,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 1329.6523270005828,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 1.999999999999993,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 21.99763235545542,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 31.994588241040983,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 94.8017957859407,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 35.0,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 95.00000000000003,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          }
+        ]
+      },
+      "comparisons": {
+        "pooled": {
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 16,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "metrics": {
+                "mae": 2.2361339813995422,
+                "worst_under": 14.196105116851413,
+                "worst_over": 15.12069282827224,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 16,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "metrics": {
+                "mae": 0.9012739593647916,
+                "worst_under": 8.249002467862283,
+                "worst_over": 0.9999999999999929,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "add": {
+          "indices": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            8,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 11,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ],
+              "metrics": {
+                "mae": 0.381448119262029,
+                "worst_under": 0.23574736118412432,
+                "worst_over": 1.1087166040171166,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 11,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ],
+              "metrics": {
+                "mae": 0.37710835284755007,
+                "worst_under": 0.19820421405930233,
+                "worst_over": 0.9999999999999929,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "addi": {
+          "indices": [
+            3,
+            10
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 2,
+              "abstained": 0,
+              "indices": [
+                0,
+                1
+              ],
+              "metrics": {
+                "mae": 0.10871660401711658,
+                "worst_under": 0.0,
+                "worst_over": 0.10871660401711658,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 2,
+              "abstained": 0,
+              "indices": [
+                0,
+                1
+              ],
+              "metrics": {
+                "mae": 7.105427357601002e-15,
+                "worst_under": 7.105427357601002e-15,
+                "worst_over": 0.0,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "mul": {
+          "indices": [
+            6,
+            9
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 2,
+              "abstained": 0,
+              "indices": [
+                0,
+                1
+              ],
+              "metrics": {
+                "mae": 14.658398972561827,
+                "worst_under": 14.196105116851413,
+                "worst_over": 15.12069282827224,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 2,
+              "abstained": 0,
+              "indices": [
+                0,
+                1
+              ],
+              "metrics": {
+                "mae": 4.450664734222528,
+                "worst_under": 8.249002467862283,
+                "worst_over": 0.6523270005827726,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "xor": {
+          "indices": [
+            7
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 1,
+              "abstained": 0,
+              "indices": [
+                0
+              ],
+              "metrics": {
+                "mae": 2.0479832373524687,
+                "worst_under": 2.0479832373524687,
+                "worst_over": 0.0,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 1,
+              "abstained": 0,
+              "indices": [
+                0
+              ],
+              "metrics": {
+                "mae": 1.370862000068545,
+                "worst_under": 1.370862000068545,
+                "worst_over": 0.0,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        }
+      },
+      "regressions": []
+    },
+    "chained-add-validation": {
+      "responses": {
+        "reference": [
+          {
+            "status": "estimate_only",
+            "predicted_cells": 95.00000000000003,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 94.99999999999999,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 95.2402396591277,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 94.59710798163556,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 86.40307726190596,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 88.83169774663038,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 89.15648654920706,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 89.24290809021728,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 35.00000000000001,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 79.84686193202714,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 78.8192995730021,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 80.07994168095881,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 35.00000000000001,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 72.57111759615363,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 35.00000000000001,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 35.00000000000001,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          }
+        ],
+        "candidate": [
+          {
+            "status": "estimate_only",
+            "predicted_cells": 95.00000000000003,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 94.99999999999999,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 95.2402396591277,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 94.59710798163556,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 86.40307726190596,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 88.83169774663038,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 89.15648654920706,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 89.24290809021728,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 35.00000000000001,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 79.84686193202714,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 78.8192995730021,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 80.07994168095881,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 35.00000000000001,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 72.57111759615363,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 35.00000000000001,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 35.00000000000001,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          }
+        ]
+      },
+      "comparisons": {
+        "pooled": {
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 16,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "metrics": {
+                "mae": 0.47750818521931393,
+                "worst_under": 2.180700426997902,
+                "worst_over": 0.571117596153627,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 16,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "metrics": {
+                "mae": 0.47750818521931393,
+                "worst_under": 2.180700426997902,
+                "worst_over": 0.571117596153627,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "template0": {
+          "indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.16078291937304456,
+                "worst_under": 0.4028920183644402,
+                "worst_over": 0.2402396591276954,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.16078291937304456,
+                "worst_under": 0.4028920183644402,
+                "worst_over": 0.2402396591276954,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "template1": {
+          "indices": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.7929962189628093,
+                "worst_under": 1.1683022533696175,
+                "worst_over": 0.40307726190596327,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.7929962189628093,
+                "worst_under": 1.1683022533696175,
+                "worst_over": 0.40307726190596327,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "template2": {
+          "indices": [
+            8,
+            9,
+            10,
+            11
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.8134742035029898,
+                "worst_under": 2.180700426997902,
+                "worst_over": 7.105427357601002e-15,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.8134742035029898,
+                "worst_under": 2.180700426997902,
+                "worst_over": 7.105427357601002e-15,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "template3": {
+          "indices": [
+            12,
+            13,
+            14,
+            15
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.14277939903841208,
+                "worst_under": 0.0,
+                "worst_over": 0.571117596153627,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.14277939903841208,
+                "worst_under": 0.0,
+                "worst_over": 0.571117596153627,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        }
+      },
+      "regressions": []
+    },
+    "lz4-validation": {
+      "responses": {
+        "reference": [
+          {
+            "status": "estimate_only",
+            "predicted_cells": 32.753429120897835,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 95.05521121390913,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 32.753429120897835,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 95.02229986461649,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 2.1087166040171166,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 2.1087166040171166,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          }
+        ],
+        "candidate": [
+          {
+            "status": "estimate_only",
+            "predicted_cells": 32.99661765065061,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 95.05521121390913,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 32.99661765065061,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 95.02229986461649,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 1.999999999999993,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 1.999999999999993,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "expanded_arithmetic",
+            "scope": "Structural family routing plus coordinate ranges; neither is a calibrated support guarantee."
+          }
+        ]
+      },
+      "comparisons": {
+        "pooled": {
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 6,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "metrics": {
+                "mae": 0.1313476741273636,
+                "worst_under": 0.24657087910216546,
+                "worst_over": 0.10871660401711658,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 6,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "metrics": {
+                "mae": 0.014045962870734266,
+                "worst_under": 0.0033823493493869705,
+                "worst_over": 0.055211213909132084,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "targeted": {
+          "indices": [
+            1,
+            3
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 2,
+              "abstained": 0,
+              "indices": [
+                0,
+                1
+              ],
+              "metrics": {
+                "mae": 0.038755539262808725,
+                "worst_under": 0.0,
+                "worst_over": 0.055211213909132084,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 2,
+              "abstained": 0,
+              "indices": [
+                0,
+                1
+              ],
+              "metrics": {
+                "mae": 0.038755539262808725,
+                "worst_under": 0.0,
+                "worst_over": 0.055211213909132084,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "other": {
+          "indices": [
+            0,
+            2,
+            4,
+            5
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.17764374155964102,
+                "worst_under": 0.24657087910216546,
+                "worst_over": 0.10871660401711658,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.001691174674697038,
+                "worst_under": 0.0033823493493869705,
+                "worst_over": 0.0,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        }
+      },
+      "regressions": []
+    },
+    "commuted-add-boundary": {
+      "responses": {
+        "reference": [
+          {
+            "status": "estimate_only",
+            "predicted_cells": 34.80756862687045,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 97.08108185017161,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 96.390644457793,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 84.43831664115545,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 35.00000000000001,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 95.26361666924458,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 94.56242138652738,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 81.45046321825643,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 35.00000000000001,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 65.4750647468422,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 65.12442880030608,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 5.6525307265478455,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 35.00000000000001,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 64.18883002353542,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 35.00000000000001,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 3.124475115572684,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          }
+        ],
+        "candidate": [
+          {
+            "status": "estimate_only",
+            "predicted_cells": 34.80756862687045,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 97.08108185017161,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 96.390644457793,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 84.43831664115545,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 35.00000000000001,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 95.26361666924458,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 94.56242138652738,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 81.45046321825643,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 35.00000000000001,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 65.4750647468422,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 65.12442880030608,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 5.6525307265478455,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 35.00000000000001,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 64.18883002353542,
+            "estimated_within_budget": false,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 35.00000000000001,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          },
+          {
+            "status": "estimate_only",
+            "predicted_cells": 3.124475115572684,
+            "estimated_within_budget": true,
+            "cap": 64,
+            "outside_feature_indices": [],
+            "certified": false,
+            "reason": "Inside coordinate ranges; this is not calibrated joint-distribution support or verified hardware feasibility.",
+            "expert": "semantic_addition"
+          }
+        ]
+      },
+      "comparisons": {
+        "pooled": {
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 16,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "metrics": {
+                "mae": 1.8613676589999617,
+                "worst_under": 10.561683358844547,
+                "worst_over": 2.081081850171614,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 1,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 16,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "metrics": {
+                "mae": 1.8613676589999617,
+                "worst_under": 10.561683358844547,
+                "worst_over": 2.081081850171614,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 1,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "template0": {
+          "indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 3.710244573419903,
+                "worst_under": 10.561683358844547,
+                "worst_over": 2.081081850171614,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 3.710244573419903,
+                "worst_under": 10.561683358844547,
+                "worst_over": 2.081081850171614,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "template1": {
+          "indices": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 3.093893709378884,
+                "worst_under": 10.54953678174357,
+                "worst_over": 1.263616669244584,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 3.093893709378884,
+                "worst_under": 10.54953678174357,
+                "worst_over": 1.263616669244584,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "template2": {
+          "indices": [
+            8,
+            9,
+            10,
+            11
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.5630060684240308,
+                "worst_under": 0.0,
+                "worst_over": 1.6525307265478455,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.5630060684240308,
+                "worst_under": 0.0,
+                "worst_over": 1.6525307265478455,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 0,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        },
+        "template3": {
+          "indices": [
+            12,
+            13,
+            14,
+            15
+          ],
+          "metrics": {
+            "reference": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.07832628477702874,
+                "worst_under": 0.0,
+                "worst_over": 0.18883002353541656,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 1,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            },
+            "candidate": {
+              "predicted": 4,
+              "abstained": 0,
+              "indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "metrics": {
+                "mae": 0.07832628477702874,
+                "worst_under": 0.0,
+                "worst_over": 0.18883002353541656,
+                "cap32_false_accept": 0,
+                "cap32_false_reject": 0,
+                "cap64_false_accept": 0,
+                "cap64_false_reject": 1,
+                "cap128_false_accept": 0,
+                "cap128_false_reject": 0
+              }
+            }
+          },
+          "budget_regressions": []
+        }
+      },
+      "regressions": []
+    }
+  },
+  "regressions": [],
+  "passed_gate": true,
+  "production_promotion": false
+}
