@@ -11,7 +11,7 @@ ACTIONS = [('unanimous', 'Increase the estimate only if every one of five measur
            ('abstain', 'Stop exploring upward corrections.')]
 
 
-def run(path):
+def run(path, omit_feedback=False):
     import mlx.core as mx
     from mlx_lm import load
 
@@ -30,6 +30,9 @@ def run(path):
                   "Current rule: when the median of five width-matched neighbors exceeds the base, "
                   "apply a 20% upward blend. Choose the next bounded experiment. Reply with its letter.\n"
                   + '\n'.join(f'{letter}. {description}' for letter, (_,description) in zip(answers,options)))
+        if omit_feedback:
+            prompt = 'Choose the next bounded experiment. Reply with its letter.\n' + '\n'.join(
+                f'{letter}. {description}' for letter, (_, description) in zip(answers, options))
         tokens = tokenizer.apply_chat_template([{'role':'user','content':prompt}], add_generation_prompt=True)
         logits = model(mx.array([tokens]))[0,-1,[row[0] for row in ids]]
         scores = logits.astype(mx.float32).tolist()
@@ -37,12 +40,18 @@ def run(path):
         trials.append(dict(prompt=prompt, options=[name for name,_ in options], logits=scores, winner=winner))
     votes = {name:sum(r['winner']==name for r in trials) for name,_ in ACTIONS}
     chosen = next((name for name,n in votes.items() if n>=2), 'abstain')
-    return dict(model=MODEL, model_revision=MODEL_REVISION, weights_sha256=hashlib.sha256(
+    result = dict(model=MODEL, model_revision=MODEL_REVISION, weights_sha256=hashlib.sha256(
         (path/'model.safetensors').read_bytes()).hexdigest(), failure=failure, trials=trials,
         votes=votes, choice=chosen, rule='Majority of three cyclic orders, abstain for a three-way split.')
+    if omit_feedback:
+        result['failure'] = None
+        result['control'] = 'Action descriptions only'
+    return result
 
 
 if __name__ == '__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('model_dir',type=Path)
-    print(json.dumps(run(parser.parse_args().model_dir),indent=2))
+    parser.add_argument('--omit-feedback',action='store_true')
+    args=parser.parse_args()
+    print(json.dumps(run(args.model_dir,args.omit_feedback),indent=2))

@@ -1,0 +1,62 @@
+{
+  "model": "mlx-community/Qwen2.5-0.5B-Instruct-4bit",
+  "model_revision": "a5339a4131f135d0fdc6a5c8b5bbed2753bbe0f3",
+  "weights_sha256": "ddffab9cbc7bf6dde941c6724841eeca8981fcfa81ca20ff8efff1396326d153",
+  "failure": {
+    "name": "research-baselines/pooled_mae",
+    "actual": 32.36766347938403,
+    "reference": 32.160946180555555,
+    "passed": false
+  },
+  "trials": [
+    {
+      "prompt": "Development mean error improved, but research-baselines/pooled_mae rose from 32.161 to 32.368 LUT4. Current rule: when the median of five width-matched neighbors exceeds the base, apply a 20% upward blend. Choose the next bounded experiment. Reply with its letter.\nA. Increase the estimate only if every one of five measured neighbors predicts more area than the base.\nB. Apply half of the previous upward correction to reduce its magnitude.\nC. Stop exploring upward corrections.",
+      "options": [
+        "unanimous",
+        "half_step",
+        "abstain"
+      ],
+      "logits": [
+        21.984375,
+        21.421875,
+        22.625
+      ],
+      "winner": "abstain"
+    },
+    {
+      "prompt": "Development mean error improved, but research-baselines/pooled_mae rose from 32.161 to 32.368 LUT4. Current rule: when the median of five width-matched neighbors exceeds the base, apply a 20% upward blend. Choose the next bounded experiment. Reply with its letter.\nA. Apply half of the previous upward correction to reduce its magnitude.\nB. Stop exploring upward corrections.\nC. Increase the estimate only if every one of five measured neighbors predicts more area than the base.",
+      "options": [
+        "half_step",
+        "abstain",
+        "unanimous"
+      ],
+      "logits": [
+        21.828125,
+        20.03125,
+        22.84375
+      ],
+      "winner": "unanimous"
+    },
+    {
+      "prompt": "Development mean error improved, but research-baselines/pooled_mae rose from 32.161 to 32.368 LUT4. Current rule: when the median of five width-matched neighbors exceeds the base, apply a 20% upward blend. Choose the next bounded experiment. Reply with its letter.\nA. Stop exploring upward corrections.\nB. Increase the estimate only if every one of five measured neighbors predicts more area than the base.\nC. Apply half of the previous upward correction to reduce its magnitude.",
+      "options": [
+        "abstain",
+        "unanimous",
+        "half_step"
+      ],
+      "logits": [
+        21.671875,
+        22.140625,
+        22.296875
+      ],
+      "winner": "half_step"
+    }
+  ],
+  "votes": {
+    "unanimous": 1,
+    "half_step": 1,
+    "abstain": 1
+  },
+  "choice": "abstain",
+  "rule": "Majority of three cyclic orders, abstain for a three-way split."
+}
