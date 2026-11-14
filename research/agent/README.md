@@ -634,3 +634,17 @@ Implement [Reciprocal Rank Fusion](https://cormack.uwaterloo.ca/cormacksigir09-r
 Fusion does not improve designated-section recall over section retrieval. The new paraphrases expose substantially weaker behavior than the original authored set. Single-section annotations can omit alternative useful passages, but these results still prevent claiming robust semantic search. A pretrained semantic encoder or query-rewriting approach requires a separate fixed-corpus evaluation, with provenance and negative-result questions retained. No existing retrieval default is changed.
 
 The CLI retains component ranks and immutable revision citations for inspection. [Fixed fusion implementation](fused_retrieval.py), [new questions](fusion-queries.json), [all retrieved passages and ranks](fusion-results.json), [evaluation](evaluate_fusion.py). This was a bounded local retrieval experiment without hardware fitting, synthesis or paid services.
+
+### Pretrained semantic encoder comparison
+
+Evaluate [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) as a pretrained sentence encoder, using its ONNX artifact at revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`. The model card specifies attention-masked mean pooling and normalization, with a 256-wordpiece sentence-transformer limit. We apply that recipe to the same 629 frozen heading/paragraph documents and preserve the existing distinct-source ranking rule. Two passages exceed the token limit and are truncated. The model was selected after prior retrieval failures; this is a retrospective development comparison.
+
+| Method | Original eight Hit@3 | Paraphrase six Hit@3 | Paraphrase MRR@3 |
+| --- | ---: | ---: | ---: |
+| Paragraph hybrid | 6/8 | 1/6 | 0.0833 |
+| Section hybrid / rank fusion | 7/8 | 2/6 | 0.2222 |
+| MiniLM paragraph cosine | 6/8 | 2/6 | 0.3333 |
+
+MiniLM ranks its two paraphrase matches first but does not improve their count over section retrieval. It misses the designated structural-regression, near-zero-template, label-lifecycle and risk-calibration sections on that set. It also loses two original-set sections. A general pretrained encoder therefore does not establish reliable retrieval for this specialized experimental evidence. The default retriever stays unchanged; identity-bound structured evidence remains required for promotion decisions.
+
+The evaluation runs offline after downloading the public model, using CPU ONNX Runtime with two threads and batches of eight. Inference over the corpus and queries took roughly 3.5 seconds on the local machine. Dependencies were installed only in the isolated proposal environment, leaving the hardware-model environment unchanged. [All rankings, versions, model/corpus hashes and truncation count](neural-retrieval-results.json), [evaluation script](neural_retrieval_eval.py). Export `retrieve.corpus(True, revision='77491c46', include_agent=True)` with its resolved revision to JSON under keys `passages` and `revision`; pass that file and the local model directory to the script. The model directory contains the pinned ONNX artifact, tokenizer files and `revision.txt`. No hardware model fitting, synthesis, paid inference or remote data upload was performed.

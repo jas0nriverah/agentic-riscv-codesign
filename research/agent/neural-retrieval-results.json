@@ -1,0 +1,423 @@
+{
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "model_sha256": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452",
+  "corpus_revision": "77491c462e5107c80d215f407b8f8cd1ea55dd15",
+  "corpus_sha256": "9a3b0ab38625604b223070cb9ae994afc95d103d3df17278d2044e7b73b79a05",
+  "onnxruntime": "1.32.0",
+  "tokenizers": "0.23.3",
+  "passages": 629,
+  "truncated_passages": 2,
+  "pooling": "attention-masked mean then L2 normalization",
+  "max_tokens": 256,
+  "batch_size": 8,
+  "cpu_threads": 2,
+  "elapsed_seconds": 3.4258639170438983,
+  "results": {
+    "old_development": {
+      "hit_at_3": 0.75,
+      "mrr_at_3": 0.5416666666666666,
+      "cases": [
+        {
+          "query": "Why can a circuit with one LUT still need more than sixty physical cells?",
+          "heading": "Packed logic-cell audit exposes additional budget mistakes",
+          "rank": 2,
+          "hits": [
+            {
+              "path": "research/agent/README.md",
+              "line": 399,
+              "heading": "Resource-vector audit changes the interpretation of area errors",
+              "text": "The archive audit verifies freeze and archive hashes, recounts both resources from every netlist and cross-checks synthesis metrics. Eight of 51 QOI circuits use more carry cells than LUT4s. Five circuits fit a measured 32-LUT budget but exceed a 32-cell lower bound. The disagreement predictor rejects all five at cap32, so these LUT-target false rejections cannot simply be described as bad physical-capacity decisions. Its existing cap64 false acceptance remains a violation of the resource lower bound as well.",
+              "score": 0.47791685429755304
+            },
+            {
+              "path": "research/agent/README.md",
+              "line": 523,
+              "heading": "Packed logic-cell audit exposes additional budget mistakes",
+              "text": "These are the fixed carry router combined with the unchanged base LUT predictor, evaluated retrospectively. Packed-count false rejections are zero at all three caps. Eight circuits at cap32 and eight at cap64 fit the measured resource lower bound but exceed the packed count cap. For example, one LUT plus 61 carry cells becomes 66 packed logic cells after packing and carry-chain legalization. This shows why the earlier lower-bound results could not establish hardware fit.",
+              "score": 0.46252928323240783
+            },
+            {
+              "path": "results/selection-stability/README.md",
+              "line": 18,
+              "heading": "Hardware-budget tradeoffs",
+              "text": "The following counts sum three repeated evaluations of the same circuits; they are **not counts of distinct independent test circuits**.",
+              "score": 0.41442975580313063
+            }
+          ]
+        },
+        {
+          "query": "Did the extra packed training examples help when operators changed rather than constants?",
+          "heading": "Changed compositions expose packed-model negative transfer",
+          "rank": 1,
+          "hits": [
+            {
+              "path": "research/agent/README.md",
+              "line": 587,
+              "heading": "Changed compositions expose packed-model negative transfer",
+              "text": "Keep all 288 packed training circuits fixed and test 16 exact-new formulas from four changed compositions: XOR of comparisons, shifted subtraction feeding addition, subtraction of an arithmetic shift, and XOR with an immediate mask. All five estimators' predictions were committed before synthesis and packing. This changes operator composition while retaining related formula structures and parameter ranges.",
+              "score": 0.4768341856121084
+            },
+            {
+              "path": "results/signed-refinement/README.md",
+              "line": 55,
+              "heading": "Evidence and bounded compute",
+              "text": "The 32 training and 40 test inputs were jointly frozen before new measurements. Finite canonical/normalization, composition and feature-collision screens checked the retained inventory of 9,126 formulas/aliases. They found no known overlap, but do not prove exhaustive semantic novelty.",
+              "score": 0.4456371964279174
+            },
+            {
+              "path": "results/boundary-corroboration/README.md",
+              "line": 11,
+              "heading": "Whole-pipeline corroboration: negative result",
+              "text": "The new pure helper propagates conservative RV32 ADD/ADDI known bits using possible carries, including nested arithmetic. It preserves old helpers and diagnostics. [Compiler-analysis motivation](method-rationale.json) cites LLVM KnownBits; soundness does not imply area accuracy. The 233-vs 217 ablation tests the complete 16-column localized representation, not carry propagation alone. Overall results also change training coverage and policy.",
+              "score": 0.44016423177878417
+            }
+          ]
+        },
+        {
+          "query": "Can we certify safety because a test batch had zero over-budget accepted circuits?",
+          "heading": "Literature-informed budget-risk evaluation",
+          "rank": 1,
+          "hits": [
+            {
+              "path": "research/agent/README.md",
+              "line": 499,
+              "heading": "Literature-informed budget-risk evaluation",
+              "text": "[Learn then Test](https://arxiv.org/abs/2110.01052) treats calibration as hypothesis testing and supports risk control over candidate policies. Its relevance here is to freeze candidate policies, reserve calibration evidence and account for multiple tested choices. [Conformal Risk Control](https://arxiv.org/abs/2208.02814) controls expected monotone loss under its assumptions. A hardware margin can make the unconditional unsafe-acceptance indicator monotone, but the violation fraction *among accepted circuits* need not be monotone because the denominator changes. These are different targets. Applying a conformal method without defining the loss and sampling assumptions would not establish our intended guarantee.",
+              "score": 0.5737459834894725
+            },
+            {
+              "path": "research/agent/README.md",
+              "line": 254,
+              "heading": "Prioritizing synthesis checks",
+              "text": "All ten synthetic mistakes caught by tree votes were false rejections. Cap distance caught four false acceptances there. Optimizing total error yield alone therefore misses the user's more consequential over-budget acceptances. The three panels differ in prevalence and historical overlap. Costs are measured in reviewed circuits, with archived outcomes serving as verification, and no new synthesis timing. Replay using `.venv/bin/python research/agent/verification_queue.py`. [Queue membership and cap-level outcomes](verification-queue.json)",
+              "score": 0.48365789702461875
+            },
+            {
+              "path": "results/boundary-refinement/README.md",
+              "line": 71,
+              "heading": "Bounded evidence and reproduction",
+              "text": "Validation: **483 tests and 40 subtests pass**. Cached inference, read-only model replay and the independent final audit also pass; integrity does not imply scientific eligibility.",
+              "score": 0.4737809445953576
+            }
+          ]
+        },
+        {
+          "query": "Did the tiny local planner respect evidence citations and experiment compute limits?",
+          "heading": "Local proposal generation on the carry feedback",
+          "rank": 1,
+          "hits": [
+            {
+              "path": "research/agent/README.md",
+              "line": 465,
+              "heading": "Local proposal generation on the carry feedback",
+              "text": "No proposal was executed. The validator checks exact schema, allowed actions, regression citation, integer compute caps and nonempty hypothesis. It explicitly does not certify hypothesis semantics or authorize execution. Its contract test covers incorrect citations, excessive budgets, invalid types and malformed responses. This is a tiny authored development comparison with a sequential prompt revision, not an independent estimate of general planner quality. The available local model is not reliable enough for autonomous experiment planning under this interface. Structured deterministic control remains necessary; a stronger planner or constrained generation requires a separate evaluation.",
+              "score": 0.5420565668392688
+            },
+            {
+              "path": "research/agent/README.md",
+              "line": 154,
+              "heading": "Local language-model planner",
+              "text": "The model chose the unanimity intervention but attributed failure to `base_estimate`. The measured failure was `research-baselines/pooled_mae`. The controller rejected the proposal before execution. The raw hypothesis also failed to specify an expected measurable effect of unanimity. The automated validator checks the citation and output fields. Hypothesis quality requires a further evaluation. This trial shows that a syntactically valid response can misstate evidence even when the exact metric appears in the prompt. [First completion and provenance](local-proposal.json)",
+              "score": 0.5027517445212397
+            },
+            {
+              "path": "research/agent/README.md",
+              "line": 168,
+              "heading": "Citation selection under evidence reordering",
+              "text": "Short IDs increased exact responses from 1/9 to 5/9. On the two packets containing a regression, IDs succeeded on just 2/6 presentations. Reordering changed the selected row. Only three distinct packets were used, and exact responses measure both numeric judgment and format compliance. Continue computing directional changes directly from receipts before giving the planner a proposal task. Run `HF_HUB_OFFLINE=1 python research/agent/evaluate_citations.py /path/to/checkpoint` in the local MLX environment.",
+              "score": 0.4771803198616312
+            }
+          ]
+        },
+        {
+          "query": "Which experiment obtained almost zero packed prediction error but only tested parameters from covered patterns?",
+          "heading": "Added packed training coverage fixes the studied template errors",
+          "rank": 2,
+          "hits": [
+            {
+              "path": "research/agent/README.md",
+              "line": 435,
+              "heading": "Prospective comparison coverage for carry prediction",
+              "text": "Training and testing each passed 5,696 sampled RTL comparisons, for 11,392 total. Both mapped resources were recounted from each netlist. Compute used 32 target syntheses, two single-thread forest fits and one feature-extraction worker. This is prospective parameter transfer within four deliberately covered templates. It does not establish unseen-template or application transfer, and the deployed model remains unchanged. [Plan](carry-coverage/plan.json), [frozen predictions](carry-coverage/freeze.json), [test results](carry-coverage/outcome.json), [artifact hashes](carry-coverage/manifest.json). `carry_coverage.py` separates prepare, train, freeze and test stages and refuses output overwrites. Raw evidence is retained in the train/test ZIP archives.",
+              "score": 0.4849860906981197
+            },
+            {
+              "path": "research/agent/README.md",
+              "line": 575,
+              "heading": "Added packed training coverage fixes the studied template errors",
+              "text": "| Estimator | Packed-cell MAE | Worst underestimate | Worst overestimate |\n| LUT/carry reference | 10.2021 | 25.8367 | 2.0400 |",
+              "score": 0.48271331395814254
+            },
+            {
+              "path": "results/boundary-challenge/README.md",
+              "line": 60,
+              "heading": "Compute and reproducibility",
+              "text": "Validation: **472 tests and 40 subtests passed**. Cached inference reproduces all selected frozen predictions.",
+              "score": 0.47996462147839525
+            }
+          ]
+        },
+        {
+          "query": "What caused the remaining QOI capacity miss after improving the carry predictor?",
+          "heading": "Retrospective application stress test of carry routing",
+          "rank": 3,
+          "hits": [
+            {
+              "path": "research/agent/README.md",
+              "line": 383,
+              "heading": "Complete remaining QOI pool",
+              "text": "The follow-up froze all 35 remaining exact-new formulas from the same static build before measuring them. Acquisition batches, training parameters and upward-only budget projection were unchanged. This exhausted the 51-formula eligible pool without selecting additional formulas by observed error. The follow-up protocol was chosen after the first 16 outcomes.",
+              "score": 0.6302941791709782
+            },
+            {
+              "path": "research/agent/README.md",
+              "line": 405,
+              "heading": "First separate carry predictor",
+              "text": "Seven historical training-data cohorts retain carry labels and cached features, providing 256 distinct circuits. Validation directories and QOI labels are excluded from fitting, and the script checks exact-formula separation from QOI. A single 300-tree ExtraTrees regressor uses the existing 217 features and fixed parameters. The constant comparator predicts the training-label median. This is a retrospective diagnostic on the already consumed 51-circuit QOI panel.",
+              "score": 0.5861830445412815
+            },
+            {
+              "path": "research/agent/README.md",
+              "line": 495,
+              "heading": "Retrospective application stress test of carry routing",
+              "text": "The diagnostic uses two fixed single-thread fits and cached/pre-target feature extraction, with no new target synthesis. All QOI labels are rechecked through the archived resource audit. [Predictions and provenance](carry-qoi/freeze.json), [metrics and individual budget mistakes](carry-qoi/outcome.json), [ranked residual cases](carry-qoi/error-analysis.json), [replay script](carry_qoi.py). The combined budget diagnostic uses the unchanged base LUT predictor, rather than the separate earlier QOI LUT-acquisition model. Packed hardware feasibility remains unmeasured.",
+              "score": 0.583609496728507
+            }
+          ]
+        },
+        {
+          "query": "How do we stop old validation labels used for fitting from counting as independent evidence?",
+          "heading": "Packed-model evidence enters the automated review loop",
+          "rank": null,
+          "hits": [
+            {
+              "path": "results/guarded-revision/README.md",
+              "line": 46,
+              "heading": "Freeze, evidence and compute",
+              "text": "Both cohorts\u201432 training and 40 validation circuits\u2014were fixed before new labels. The joint screen checked 8,994 prior formulas/aliases and constant-erased composition structures; no known overlap or exact 217-feature collision was found. These finite checks cannot establish exhaustive semantic novelty.",
+              "score": 0.5892651823238322
+            },
+            {
+              "path": "results/boundary-refinement/README.md",
+              "line": 67,
+              "heading": "Bounded evidence and reproduction",
+              "text": "The general failure must remain part of any future method's retained evidence. The [unexecuted training hypothesis](next-experiment-hypothesis.json) shifts attention to coverage and representation: at most32 newly measured Boolean-sharing/narrow-signed compounds, one planned fit (maximum two), a small preregistered topology/width feature set, and disjoint fresh general plus activated validation under the same300-second/two-worker bound. Exact features must be frozen before new labels; consumed evaluation labels remain excluded from fitting. Additional threshold adjustment is not proposed. No fit or native job for that hypothesis is implemented here.",
+              "score": 0.47160305634157385
+            },
+            {
+              "path": "results/budget-release/README.md",
+              "line": 54,
+              "heading": "Compute and evidence",
+              "text": "Validation: **451 tests and 40 subtests passed**. The comparison figure was visually checked.",
+              "score": 0.46074533378767385
+            }
+          ]
+        },
+        {
+          "query": "What happened when we averaged a packed-cell prediction with the LUT and carry estimate on new circuits?",
+          "heading": "Fresh packed-target validation of equal averaging",
+          "rank": null,
+          "hits": [
+            {
+              "path": "research/agent/README.md",
+              "line": 523,
+              "heading": "Packed logic-cell audit exposes additional budget mistakes",
+              "text": "These are the fixed carry router combined with the unchanged base LUT predictor, evaluated retrospectively. Packed-count false rejections are zero at all three caps. Eight circuits at cap32 and eight at cap64 fit the measured resource lower bound but exceed the packed count cap. For example, one LUT plus 61 carry cells becomes 66 packed logic cells after packing and carry-chain legalization. This shows why the earlier lower-bound results could not establish hardware fit.",
+              "score": 0.6008854988676244
+            },
+            {
+              "path": "research/agent/README.md",
+              "line": 533,
+              "heading": "First direct packed-cell predictor",
+              "text": "| Estimator against packed labels | MAE (cells) | Worst underestimate | Cap32 false accepts | Cap64 false accepts |\n| Existing LUT/carry maximum | 5.2418 | 35.2733 | 7 | 9 |",
+              "score": 0.5867933318306875
+            },
+            {
+              "path": "research/agent/README.md",
+              "line": 575,
+              "heading": "Added packed training coverage fixes the studied template errors",
+              "text": "| Estimator | Packed-cell MAE | Worst underestimate | Worst overestimate |\n| LUT/carry reference | 10.2021 | 25.8367 | 2.0400 |",
+              "score": 0.5561146634189056
+            }
+          ]
+        }
+      ]
+    },
+    "new_authored": {
+      "hit_at_3": 0.3333333333333333,
+      "mrr_at_3": 0.3333333333333333,
+      "cases": [
+        {
+          "query": "Where is the evidence that packing broke our apparent capacity guarantees?",
+          "heading": "Packed logic-cell audit exposes additional budget mistakes",
+          "rank": 1,
+          "hits": [
+            {
+              "path": "research/agent/README.md",
+              "line": 520,
+              "heading": "Packed logic-cell audit exposes additional budget mistakes",
+              "text": "| Cap (logic cells) | Lower-bound false accepts | Packed-count false accepts |\n| 64 | 1 | 9 |",
+              "score": 0.41782372617732544
+            },
+            {
+              "path": "research/agent/README.md",
+              "line": 452,
+              "heading": "Carry evidence enters the proposal loop",
+              "text": "`proposal_context.py carry` now retrieves the two carry experiment receipts at a fixed Git revision, verifies the plan/training/freeze hash links, and recomputes average, subgroup, tail and budget metrics from saved labels and predictions. The structured packet includes resource units and source paths. It returns `hold_for_regression` because `E18` records the XOR/add control MAE increase from 1.6108 to 1.9392. The prompt asks for a bounded follow-up addressing that evidence, retaining every budget endpoint and fresh validation. This integrates carry evidence into the existing proposal-context entry point; it does not claim an LLM has generated or executed a successful repair.",
+              "score": 0.3983155302054474
+            },
+            {
+              "path": "research/agent/README.md",
+              "line": 605,
+              "heading": "Packed-model evidence enters the automated review loop",
+              "text": "The decision is `reject_global_replacement`. The strong within-template result cannot hide the four new cap128 failures on changed compositions. Each failure includes its formula and before/after estimates, so the next proposal can address a concrete error rather than an aggregate score. The planner prompt requires fresh composition and application validation and preservation of packed-budget endpoints. This produces an evidence-grounded proposal context; it does not claim that the unreliable local language model has generated a successful repair.",
+              "score": 0.3927051809746982
+            }
+          ]
+        },
+        {
+          "query": "Which training change caused four new unsafe admissions on unfamiliar operator combinations?",
+          "heading": "Changed compositions expose packed-model negative transfer",
+          "rank": null,
+          "hits": [
+            {
+              "path": "results/boundary-coverage/README.md",
+              "line": 3,
+              "heading": "Matched coverage and representation learning",
+              "text": "**Added training coverage repairs all 30 required development cases, but the fresh learned action creates a false acceptance. The experiment is ineligible and the goal remains active.** Fresh general 32 passes every gate; conditional 9 and active 1 fail safety/accuracy gates, and activity 1 case/1 template also fails the preregistered 4/2 requirement. Neither failure is relaxed or hidden by pooling.",
+              "score": 0.5104208329056619
+            },
+            {
+              "path": "results/control-sharing-coverage/README.md",
+              "line": 24,
+              "heading": "Measured training coverage is not adverse-class coverage",
+              "text": "These are local descriptor matches, not identical 233 vectors or cost-transfer proofs. The profile bins were covered, but they did not provide the adverse cost/class evidence needed for the three unsafe cases. No labels were replaced or extra fit tried after this finding.",
+              "score": 0.5028447818597926
+            },
+            {
+              "path": "results/budget-preserving-coverage/README.md",
+              "line": 20,
+              "heading": "What changed",
+              "text": "The [first coverage experiment](../targeted-coverage/README.md) adds 64 verified variable-shift and mixed-arithmetic circuits to the original 1,665 training examples, keeping 217 features and 300 ExtraTrees. It improves a separate fresh 40-case test but fails two retained-panel budget checks. Those failed candidates and all results remain frozen.",
+              "score": 0.47025487107502867
+            }
+          ]
+        },
+        {
+          "query": "Why did a model nearly memorize the resource costs of new constants?",
+          "heading": "Added packed training coverage fixes the studied template errors",
+          "rank": null,
+          "hits": [
+            {
+              "path": "research/agent/README.md",
+              "line": 144,
+              "heading": "First model-authored proposal replay",
+              "text": "On development, 36 predictions changed. Group-macro MAE moved from 10.568 to 10.531 LUT4, worst underprediction from 190.40 to 187.16, and positive-target MAPE from 24.321% to 24.328%. Cap decisions were identical. On the historical synthetic panel, nine changes raised pooled MAE from 32.161 to 32.368. This violated the proposal's fixed criterion. The application and arithmetic panels respectively changed two and zero predictions. The one-sided rule bounds underprediction mechanically and can increase overprediction. No fit or synthesis was required. [Development](upward-development.json) and [transfer](upward-transfer.json)",
+              "score": 0.3693042965122389
+            },
+            {
+              "path": "research/agent/README.md",
+              "line": 319,
+              "heading": "Use the experimental constrained predictor",
+              "text": "The command runs the authenticated base model on cached features, recognizes the four canonical formula patterns, and emits the base and interpolated estimates plus the template and weight. The parameter envelope is restricted to multiply constants 31 through 287 in increments of 16 and shift amounts 1 through 16. The envelope audit below records synthesis labels for every supported canonical formula. Other formulas use the base point. The coefficients come from the frozen research commit and the lookup uses no query labels. The runtime reproduced the 16 frozen-weight pilot estimates exactly, routed all 32 historical arithmetic cases, and returned the base estimate on four unsupported probes. These checks cover deployment fidelity of the research rule. Its cap-preserving design leaves existing budget mistakes intact.",
+              "score": 0.3622418466907442
+            },
+            {
+              "path": "research/agent/README.md",
+              "line": 327,
+              "heading": "Retrieve a measured cost by formula",
+              "text": "For a known arithmetic formula, query the pinned measurement inventory directly. For example, `.venv/bin/python research/agent/measured_area.py 'xor(mul(in0,addi(0,63)),in1)'` returns 202 iCE40 LUT4 with its Git revision, outcome file and JSON pointer. Changing the operator order to multiply after XOR returns 233. An unmeasured formula returns `outside_measured_inventory`, which refers specifically to these 66 formulas. The lookup preserves calibration and evaluation provenance. Use it as an evidence tool for the planner. Using its labels as predictor outputs on the same evaluation records would invalidate an accuracy comparison.",
+              "score": 0.3599687682110714
+            }
+          ]
+        },
+        {
+          "query": "What checks stop recycled evaluation labels from supporting a promotion?",
+          "heading": "Packed-model evidence enters the automated review loop",
+          "rank": null,
+          "hits": [
+            {
+              "path": "results/selection-validation/README.md",
+              "line": 37,
+              "heading": "Decision and next experiment",
+              "text": "Keep both candidates frozen. The next model revision should use an explicitly separated development set and a new untouched evaluation cohort; these 40 circuits are now consumed evidence. Fix the accuracy and per-cap decision criteria before training. Do not tune a threshold on these labels and call it independent validation. Promotion requires passing both the stability and fresh-validation criteria; neither condition is relaxed after seeing results.",
+              "score": 0.5268426493289142
+            },
+            {
+              "path": "research/agent/README.md",
+              "line": 454,
+              "heading": "Carry evidence enters the proposal loop",
+              "text": "The reviewer rejects incomplete panels, negative/nonfinite predictions and invalid resource counts. Two tests verify the actual subgroup hold and malformed-panel rejection. The gate is an engineering decision rule, not a statistical significance test. Input consistency checks do not establish independent workload generalization or mapped-netlist equivalence. Even a regression-free receipt requires application and physical validation before a broader promotion claim. [Review implementation](review_carry.py), [citation-addressable packet](carry-proposal-context.json).",
+              "score": 0.46993107393928885
+            },
+            {
+              "path": "results/budget-release/README.md",
+              "line": 3,
+              "heading": "Bounded budget-release experiment",
+              "text": "**The development-selected policy reduces false acceptances and repairs the signed compound subgroup, but fails fresh validation because it introduces one false rejection. It is retained as a negative result and is not promoted.** No policy, gate, threshold or cohort changed after labels.",
+              "score": 0.43638209354358154
+            }
+          ]
+        },
+        {
+          "query": "How many independent accepted samples would we need to support a small violation rate?",
+          "heading": "Literature-informed budget-risk evaluation",
+          "rank": null,
+          "hits": [
+            {
+              "path": "results/boundary-abstention/README.md",
+              "line": 17,
+              "heading": "Prospective populations",
+              "text": "The input-only fixed 128 pool contains general 32, mandatory unsupported 8, and challenge 88. All fixed 40 cases are labeled without filtering. Prospective 217/233 freshness checks pass against **3,235 historical records /2,542 distinct keys**, including all earlier labeled and unlabeled pools.",
+              "score": 0.5398702138189164
+            },
+            {
+              "path": "results/boundary-feasibility/README.md",
+              "line": 37,
+              "heading": "Fresh populations and outcomes",
+              "text": "General 32 passes all six comparator gates, strict signed accuracy/FA gains and separate cap gates. Maximum underprediction is 49.62333 versus 87 signed, matching release. This passing population cannot replace the failed mandatory/conditional populations.",
+              "score": 0.47645393588840057
+            },
+            {
+              "path": "results/boundary-refinement/README.md",
+              "line": 21,
+              "heading": "Prospective populations and selection",
+              "text": "There are **18 eligible, unique challenge activations**. Fixed template round-robin selects16 across six templates, all at cap128. The other two activations remain unlabeled under the frozen quota. General32 plus active16 gives **48 unique labels**. Conditional-full24 consists of active16 plus the **same eight general controls**. These shared controls are explicit; general, conditional-full and active-only metrics are separate and are neither pooled nor claimed independent. All 128 pool rows, including80 unlabeled cases, remain consumed for future novelty.",
+              "score": 0.4538516741742141
+            }
+          ]
+        },
+        {
+          "query": "Was the 0.5B proposal generator able to cite the failing metric and stay within two fits?",
+          "heading": "Local proposal generation on the carry feedback",
+          "rank": 1,
+          "hits": [
+            {
+              "path": "research/agent/README.md",
+              "line": 463,
+              "heading": "Local proposal generation on the carry feedback",
+              "text": "| Presentation | Attempts | Valid proposals | Main observed failure |\n| Compact metric lines | 3 | 0 | Wrong citation; two over-budget proposals |",
+              "score": 0.5595075158159333
+            },
+            {
+              "path": "research/agent/README.md",
+              "line": 40,
+              "heading": "Grounded proposal generation",
+              "text": "Give the generator the research question, resource envelope and passages with stable citations. Request structured fields for baseline commit, observed failure, supporting passages, counterevidence, hypothesized mechanism, a single planned change, predicted direction by subgroup, and a falsifying result. If support is insufficient, return the missing observation. Parse this response against a schema. Resolve every citation against the pinned corpus and check numerical claims using the corresponding JSON record. Human review can grade causal reasoning where the record supports several hypotheses.",
+              "score": 0.505808065979767
+            },
+            {
+              "path": "research/agent/README.md",
+              "line": 166,
+              "heading": "Citation selection under evidence reordering",
+              "text": "| Packet | IDs, exact / 3 | Metric paths, exact / 3 |\n| Three unchanged measurements | 3 | 0 |",
+              "score": 0.47079772326614555
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scope": "Retrospective authored-query comparison after prior retrieval failures; no external benchmark claim."
+}
