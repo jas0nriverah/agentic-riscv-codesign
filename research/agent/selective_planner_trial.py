@@ -5,7 +5,6 @@ from hashlib import sha256
 from pathlib import Path
 from time import monotonic
 from importlib.metadata import version
-from prelut_router_proposal import draft
 from experiment_contract import validate
 
 HERE=Path(__file__).resolve().parent
@@ -23,6 +22,7 @@ def evaluate(response,arm,template,review):
     return dict(validate(p,review),proposal=p)
 
 def prepare():
+    from prelut_router_proposal import draft
     review,template=draft()
     template['hypothesis']='';template['intervention']='';template['action']=''
     evidence={k:review[k] for k in ('candidate','regression_ids','coverage')}
