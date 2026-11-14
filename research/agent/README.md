@@ -166,3 +166,9 @@ The local Qwen checkpoint received three retrospective packets containing measur
 | Three unchanged measurements | 3 | 0 |
 
 Short IDs increased exact responses from 1/9 to 5/9. On the two packets containing a regression, IDs succeeded on just 2/6 presentations. Reordering changed the selected row. Only three distinct packets were used, and exact responses measure both numeric judgment and format compliance. Continue computing directional changes directly from receipts before giving the planner a proposal task. Run `HF_HUB_OFFLINE=1 python research/agent/evaluate_citations.py /path/to/checkpoint` in the local MLX environment.
+
+### Constrained action selection
+
+The controller supplied the previously verified failing metric and its two values to the local language model. Three single-token labels represented two bounded repairs and abstention. Each action occupied each label once in three cyclic orders. Before inference we fixed a majority rule and a three-way-split fallback to abstention. The model ranked C first on all three presentations. Each action won once, so the controller stopped before predictor evaluation. A subsequent action-descriptions-only control also chose C each time. Order, letter and final list position are confounded in this probe. One task cannot establish whether evidence improves planning across experiments.
+
+Run `HF_HUB_OFFLINE=1 python research/agent/choose_repair.py /path/to/checkpoint` in the MLX environment. Add `--omit-feedback` for the control. The records preserve prompts, token logits, action orders, votes and the final decision. [With feedback](repair-choice.json) and [without feedback](repair-choice-control.json).
