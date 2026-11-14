@@ -1,0 +1,176 @@
+{
+  "scope": "Prospective fixed-policy comparison on one new static application sample. All sample labels measured to evaluate selections and misses. No model retraining or policy tuning.",
+  "rows": [
+    {
+      "formula": "sub(addi(0,-16),in0)",
+      "measured": 65,
+      "prediction": 38.42
+    },
+    {
+      "formula": "xor(andi(sub(0,in0),27),slli(in1,1))",
+      "measured": 10,
+      "prediction": 8.47
+    },
+    {
+      "formula": "xor(andi(sub(0,srli(in0,7)),27),in1)",
+      "measured": 11,
+      "prediction": 9.086666666666666
+    },
+    {
+      "formula": "xor(andi(in0,27),in1)",
+      "measured": 6,
+      "prediction": 6.0
+    },
+    {
+      "formula": "andi(sub(0,srli(in0,7)),27)",
+      "measured": 10,
+      "prediction": 7.66
+    },
+    {
+      "formula": "xor(andi(sub(0,in0),27),in1)",
+      "measured": 11,
+      "prediction": 9.063333333333333
+    },
+    {
+      "formula": "andi(sub(0,in0),27)",
+      "measured": 10,
+      "prediction": 7.66
+    },
+    {
+      "formula": "addi(lui(69632),-1212)",
+      "measured": 2,
+      "prediction": 1.96875
+    },
+    {
+      "formula": "xor(in0,slli(in1,1))",
+      "measured": 33,
+      "prediction": 33.0
+    },
+    {
+      "formula": "sub(0,srli(in0,7))",
+      "measured": 53,
+      "prediction": 47.31333333333333
+    },
+    {
+      "formula": "xor(andi(in0,27),slli(in1,1))",
+      "measured": 5,
+      "prediction": 5.09
+    }
+  ],
+  "policies": {
+    "boundary": {
+      "selected_formulas": [
+        "xor(in0,slli(in1,1))",
+        "sub(addi(0,-16),in0)",
+        "sub(0,srli(in0,7))",
+        "xor(andi(sub(0,srli(in0,7)),27),in1)"
+      ],
+      "captured_absolute_error": 34.18,
+      "budget_errors": {
+        "32": {
+          "total_false_accept": 0,
+          "caught_false_accept": 0,
+          "remaining_false_accept": 0,
+          "total_false_reject": 0,
+          "caught_false_reject": 0,
+          "remaining_false_reject": 0
+        },
+        "64": {
+          "total_false_accept": 1,
+          "caught_false_accept": 1,
+          "remaining_false_accept": 0,
+          "total_false_reject": 0,
+          "caught_false_reject": 0,
+          "remaining_false_reject": 0
+        },
+        "128": {
+          "total_false_accept": 0,
+          "caught_false_accept": 0,
+          "remaining_false_accept": 0,
+          "total_false_reject": 0,
+          "caught_false_reject": 0,
+          "remaining_false_reject": 0
+        }
+      }
+    },
+    "diverse": {
+      "selected_formulas": [
+        "xor(in0,slli(in1,1))",
+        "sub(addi(0,-16),in0)",
+        "sub(0,srli(in0,7))",
+        "xor(andi(sub(0,srli(in0,7)),27),in1)"
+      ],
+      "captured_absolute_error": 34.18,
+      "budget_errors": {
+        "32": {
+          "total_false_accept": 0,
+          "caught_false_accept": 0,
+          "remaining_false_accept": 0,
+          "total_false_reject": 0,
+          "caught_false_reject": 0,
+          "remaining_false_reject": 0
+        },
+        "64": {
+          "total_false_accept": 1,
+          "caught_false_accept": 1,
+          "remaining_false_accept": 0,
+          "total_false_reject": 0,
+          "caught_false_reject": 0,
+          "remaining_false_reject": 0
+        },
+        "128": {
+          "total_false_accept": 0,
+          "caught_false_accept": 0,
+          "remaining_false_accept": 0,
+          "total_false_reject": 0,
+          "caught_false_reject": 0,
+          "remaining_false_reject": 0
+        }
+      }
+    },
+    "random": {
+      "selected_formulas": [
+        "andi(sub(0,in0),27)",
+        "sub(0,srli(in0,7))",
+        "xor(andi(sub(0,in0),27),slli(in1,1))",
+        "xor(andi(sub(0,in0),27),in1)"
+      ],
+      "captured_absolute_error": 11.493333333333334,
+      "budget_errors": {
+        "32": {
+          "total_false_accept": 0,
+          "caught_false_accept": 0,
+          "remaining_false_accept": 0,
+          "total_false_reject": 0,
+          "caught_false_reject": 0,
+          "remaining_false_reject": 0
+        },
+        "64": {
+          "total_false_accept": 1,
+          "caught_false_accept": 0,
+          "remaining_false_accept": 1,
+          "total_false_reject": 0,
+          "caught_false_reject": 0,
+          "remaining_false_reject": 0
+        },
+        "128": {
+          "total_false_accept": 0,
+          "caught_false_accept": 0,
+          "remaining_false_accept": 0,
+          "total_false_reject": 0,
+          "caught_false_reject": 0,
+          "remaining_false_reject": 0
+        }
+      }
+    }
+  },
+  "rtl_checks": 3916,
+  "two_cell_targets": 1,
+  "source_sha256": {
+    "plan.json": "59fc132d319e544b77bb3e226b1b69000b87861fb9585f53442285d5845eb351",
+    "packed-freeze.json": "35460a6d98ef58dc6451c29f486f69e028ba535f19ed649a9e94050eb7177d24",
+    "policy-freeze.json": "cf60724d4845750b1c9f21199b1ebd81af5a197042e302d967a9f39307154895",
+    "outcome.json": "d6d0cc3c44f179ffbd416864501ab6ef653dd6a0c1df1088c81d6fbb08826509",
+    "packing-evidence.zip": "28ba6b278337e1cd7e3a1662d63f38c8fcbada1033a2386b61961d0456cc05a1"
+  }
+}
