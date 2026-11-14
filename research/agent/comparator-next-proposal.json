@@ -1,0 +1,64 @@
+{
+  "proposal": {
+    "candidate": "comparator_coverage",
+    "review_revision": "d6c32987053f7002fc9726fc9dd513fa4178b50f",
+    "review_sha256": "3d91be427b8c0a04a6afbd95201f5fa40a927ec55d1236feba8731f07c117c6e",
+    "action": "add_training",
+    "observations": [
+      {
+        "evidence_id": "Q15",
+        "metric": "worst_under",
+        "incumbent": 12.60666666666667,
+        "candidate": 13.763333333333335
+      },
+      {
+        "evidence_id": "Q19",
+        "metric": "template_2_mae",
+        "incumbent": 10.170000000000002,
+        "candidate": 11.807499999999997
+      },
+      {
+        "evidence_id": "Q24",
+        "metric": "cap64_false_reject",
+        "incumbent": 0,
+        "candidate": 1
+      }
+    ],
+    "hypothesis": "Measured transformed-input comparator coverage may reduce subgroup underprediction without adding cap64 errors.",
+    "intervention": "Add a bounded batch spanning transformed full-width inputs and nested comparison thresholds; retain the fixed model and features.",
+    "budget": {
+      "fits": 2,
+      "training_labels": 16,
+      "validation_labels": 16,
+      "workers": 1
+    },
+    "validation": {
+      "freeze_predictions_before_labels": true,
+      "keep_test_out_of_training": true,
+      "retain_negative_results": true,
+      "independent_application_claim": false,
+      "require_all_endpoints_no_worse": true,
+      "endpoints": [
+        "pooled_mae",
+        "subgroup_mae",
+        "worst_underprediction",
+        "worst_overprediction",
+        "cap32_false_accept",
+        "cap32_false_reject",
+        "cap64_false_accept",
+        "cap64_false_reject",
+        "cap128_false_accept",
+        "cap128_false_reject"
+      ]
+    }
+  },
+  "validation": {
+    "valid": true,
+    "errors": [],
+    "execution_authorized": false,
+    "hypothesis_verified": false,
+    "status": "proposal_requires_preregistered_circuits_and_fresh_evaluation",
+    "limitation": "Checks identity, copied observations and declared bounds only; does not prove the hypothesis, enforce a future run, or approve model promotion."
+  },
+  "origin": "authored_hypothesis_not_LLM_generated"
+}
