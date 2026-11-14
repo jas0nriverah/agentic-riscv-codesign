@@ -758,3 +758,8 @@ All 5,696 sampled RTL checks passed, and packed counts match their logs. Two fix
 ### Packed-area structural coverage
 
 [Training-support audit](packed-coverage-audit.md) finds zero matching literal-normalized training shapes for the recurring shifted-arithmetic failures (23.8–27.6 packed-cell MAE). Comparison errors persist despite four matching shapes. The next experiment targets measured arithmetic coverage with a fixed estimator and fresh prediction-before-label evaluation.
+
+
+### Measured arithmetic coverage
+
+[Targeted packed-arithmetic experiment](arithmetic-packed/README.md): 16 added training circuits lower fresh 16-circuit MAE 13.574→2.132 packed cells; cap128 false acceptances 3→0, with all fresh subgroups improving. Consumed-panel aggregate error improves throughout, but three subgroup regressions and remaining application budget mistakes prevent promotion. Predictions were committed before fresh labels; 11,392 sampled RTL checks passed.
