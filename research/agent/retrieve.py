@@ -17,7 +17,7 @@ def git(*args):
     return subprocess.check_output(['git', *args], cwd=ROOT, text=True)
 
 
-def corpus():
+def corpus(include_tables=False):
     names = git('ls-tree', '-r', '--name-only', REVISION, 'results').splitlines()
     passages = []
     for name in names:
@@ -26,17 +26,26 @@ def corpus():
             continue
         lines = git('show', f'{REVISION}:{name}').splitlines()
         heading = ''
+        table_header = ''
         for number, line in enumerate(lines, 1):
             if line.startswith('#'):
                 heading = line.lstrip('# ')
+            elif include_tables and line.startswith('|'):
+                if not table_header:
+                    table_header = line
+                elif any(char.isalnum() for char in line):
+                    passages.append(dict(path=name, line=number, heading=heading,
+                                         text=table_header + '\n' + line))
+            elif not line.strip():
+                table_header = ''
             elif len(line.split()) >= 8 and not line.startswith(('|', '    ')):
                 passages.append(dict(path=name, line=number, heading=heading, text=line))
     return passages
 
 
 class Index:
-    def __init__(self):
-        self.passages = corpus()
+    def __init__(self, include_tables=False):
+        self.passages = corpus(include_tables)
         self.vectorizer = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)
         docs = [f"{p['heading']} {p['text']}" for p in self.passages]
         self.words = self.vectorizer.fit_transform(docs)
@@ -68,8 +77,9 @@ def main():
     parser.add_argument('query', nargs='?')
     parser.add_argument('--evaluate', action='store_true')
     parser.add_argument('--method', choices=['lexical', 'latent', 'hybrid'], default='lexical')
+    parser.add_argument('--tables', action='store_true', help='Include table rows with column headers')
     args = parser.parse_args()
-    index = Index()
+    index = Index(args.tables)
     if args.evaluate:
         queries = json.loads(Path(__file__).with_name('queries.json').read_text())
         output = {}

@@ -1,0 +1,40 @@
+{
+  "revision": "b6cd37c727781e58a264d3c24a3d8d8e2a9f91b0",
+  "query": "unsafe 129/130/129 profile measured new costs",
+  "citation": {
+    "path": "results/control-sharing-coverage/README.md",
+    "line": 22,
+    "heading": "Measured training coverage is not adverse-class coverage",
+    "text": "| Consumed target | New exact 16-descriptor matches | Measured new costs | Meaning |\n| Unsafe actual 129/130/129 profile |2|128,125|Both feasible; not unsafe class support|",
+    "revision": "b6cd37c727781e58a264d3c24a3d8d8e2a9f91b0",
+    "score": 0.723445071607917
+  },
+  "sources": [
+    "results/control-sharing-coverage/failure-diagnostics.json",
+    "results/control-sharing-coverage/incomplete-outcome.json",
+    "results/control-sharing-coverage-validation/completion.json"
+  ],
+  "observed_training_costs_lut4": [
+    128,
+    125
+  ],
+  "observed_repaired_profile_costs": [
+    125,
+    127
+  ],
+  "hypothesis": "Paired training circuits spanning both sides of 128 LUT4 may distinguish unsafe control from feasible sharing.",
+  "single_change": "Vary the outer AND/OR operand and control polarity in paired acquisition templates.",
+  "support_gate": "Require measured examples on both sides within the target control bin before fitting.",
+  "rejection_criteria": "Reject for new budget mistakes, failed retained accuracy gates or incomplete fresh populations.",
+  "forecast_basis": "Repeat prior phase sizes and recorded feature, training and proof costs. Extrapolate completed fresh label durations to the full panel. Order and censoring limit precision.",
+  "fresh_labels_forecast": 55,
+  "observed_durations": 16,
+  "forecast_worker_seconds": {
+    "median": 377.74967063052463,
+    "mean": 532.7288354907578
+  },
+  "budget_worker_seconds": 300,
+  "status": "budget_forecast_exceeded",
+  "fits_launched": 0,
+  "native_jobs_launched": 0
+}

@@ -65,3 +65,11 @@ Use the same generator, prompts, temperature, tools, tokens, family split and sy
 | Decision | New cases harmed versus incumbent, repaired cases, eligibility under frozen gates and independent replay |
 
 Evaluate incomplete runs as incomplete in the agent completion denominator. For predictor outcomes require complete cohorts. Report per-family scores and paired differences before pooling. If enough independent families are available, quantify uncertainty by resampling families. An agent earns a performance claim when it increases the rate of independently validated predictor improvements at the same compute budget. This trial has measured only the first layer.
+
+## Boundary acquisition replay
+
+Run `.venv/bin/python research/agent/boundary_proposal.py` to compile the first structured proposal and its budget decision. This deterministic task-specific compiler uses a targeted follow-up query, retrieves the cost table, checks its values against the pinned JSON diagnostics and derives estimates from completed worker timings. The archived [proposal](boundary-proposal.json) contains the source revision, passage and rejection criteria. The intervention and query were authored with prior knowledge of the failures. This replay measures engineering feasibility. A blinded comparison of generated proposals is still pending.
+
+Table retrieval is optional. On the original eight development questions, adding table rows reduced hybrid hit@3 from 7/8 to 6/8 and MRR@3 from 0.750 to 0.500. For the targeted profile question it retrieved the relevant table row first. Use `retrieve.py --tables --evaluate` to reproduce the aggregate result.
+
+Repeating the previous phase sizes and extrapolating 16 completed fresh-label worker durations to 55 labels gives 378 worker-seconds using the median or 533 using the mean. Both exceed the 300-second limit. These are planning scenarios from the first general cases. Missing later templates could change the estimates. Profiling measurement overhead on already measured circuits is a concrete next experiment before a new acquisition trial.
