@@ -5,7 +5,8 @@ import subprocess
 import numpy as np
 from sklearn.ensemble import ExtraTreesRegressor
 
-from acquisition_trial import metrics, predict, read, git, ROOT, REVISION
+from acquisition_trial import metrics, predict, read, ROOT, REVISION
+from retrieve import git
 
 BATCH_REVISION = '85eab74e'
 
