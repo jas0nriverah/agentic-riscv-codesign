@@ -399,3 +399,16 @@ The largest QOI overprediction targets use one LUT4 **and 61 carry cells**. Thei
 The archive audit verifies freeze and archive hashes, recounts both resources from every netlist and cross-checks synthesis metrics. Eight of 51 QOI circuits use more carry cells than LUT4s. Five circuits fit a measured 32-LUT budget but exceed a 32-cell lower bound. The disagreement predictor rejects all five at cap32, so these LUT-target false rejections cannot simply be described as bad physical-capacity decisions. Its existing cap64 false acceptance remains a violation of the resource lower bound as well.
 
 The historical LUT4 metrics remain valid for their declared target. Future hardware-feasibility models need separate carry and LUT estimates, followed by packing/placement validation. Improving LUT MAPE alone could remove a useful rejection without establishing physical fit. The evidence controller should retrieve resource type and mapping provenance with each label and reject proposals that silently substitute LUT4 for total area. This audit adds no training or synthesis jobs. Run `.venv/bin/python research/agent/qoi_resources.py` to reproduce [all 51 resource vectors](qoi-resources.json). Source RTL sampling does not prove post-mapping equivalence, which remains a separate verification requirement.
+
+### First separate carry predictor
+
+Seven historical training-data cohorts retain carry labels and cached features, providing 256 distinct circuits. Validation directories and QOI labels are excluded from fitting, and the script checks exact-formula separation from QOI. A single 300-tree ExtraTrees regressor uses the existing 217 features and fixed parameters. The constant comparator predicts the training-label median. This is a retrospective diagnostic on the already consumed 51-circuit QOI panel.
+
+| Carry estimator | MAE (carry cells) | Worst underestimate | Comparison-subset MAE |
+| --- | ---: | ---: | ---: |
+| Training median | 26.4314 | 21.0000 | 16.5000 |
+| ExtraTrees | 6.8843 | 35.6767 | 26.4821 |
+
+The overall gain hides a worse underprediction tail and worse comparison-subset accuracy. None of the 256 training formulas contains a comparison operator. This supports targeted comparison coverage as the next intervention, with independent validation required afterward. The original 1,665-row LUT training table lacks carry labels in that table; this prototype does not imply those labels are unavailable in every historical artifact. It does not replace the deployed LUT model or establish physical-budget safety. QOI resource labels were authenticated against archived netlists by the preceding audit; historical training labels here are read from retained JSON and have not been independently re-audited by this script.
+
+Run `.venv/bin/python research/agent/carry_baseline.py` for the fixed one-fit experiment. [Source cohorts, every prediction and metrics](carry-baseline.json). Feature extraction can reuse its local cache, and the experiment performs no new target synthesis.
