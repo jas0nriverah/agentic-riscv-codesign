@@ -20,7 +20,7 @@ def answer(question,candidate,*,depth=40,limit=6,retrieval="hybrid"):
     review=packet(candidate,LEGACY_CUTOFF)
     revision=review['revision']
     linked=linked_reports(review) if review.get('evidence') else dict(reports=[],missing_reports=[])
-    retrieval_meta=dict(mode=retrieval)
+    retrieval_meta=dict(mode=retrieval,include_nested=True)
     report_context=dict(reports=[],added_characters=0)
     if retrieval=='neural':
         from neural_context import rerank
@@ -31,7 +31,7 @@ def answer(question,candidate,*,depth=40,limit=6,retrieval="hybrid"):
         report_context=expand(hits,revision)
         for i,report in enumerate(report_context['reports']):report['id']=f'L{i+1}'
     else:
-        hits=FusedIndex(revision,depth=depth).search(question,k=limit)
+        hits=FusedIndex(revision,depth=depth,include_nested=True).search(question,k=limit)
     context=[]
     for i,hit in enumerate(hits):
         context.append(dict(id=f'C{i+1}',revision=revision,path=hit['path'],line=hit['line'],heading=hit['heading'],
