@@ -1,0 +1,2746 @@
+{
+  "scope": "Structural support only: integer constants masked, operators/input identity/order retained. Same shape does not imply similar hardware cost, semantic equivalence, adequate training or good accuracy. Existing applications and measurements are consumed.",
+  "normalization": "Also report constant-masked structure after commutative child sorting and global in0/in1 renaming; no reassociation or hardware-cost equivalence claimed.",
+  "source_sha256": {
+    "results/feature-comparison/rows.json": "ad6e25c9e26288c23d7c64409aa5165d10c2cbbc597c7306f48c63e54ade29e2",
+    "research/agent/packed-baseline/outcome.json": "ae33186280f474a9e9809abe9abac6fe5487372f70fb6ac1b8b03efd22193b6c",
+    "research/agent/comparator-coverage/training.json": "bd1f2efeddf8fe211133da37f3077fd012786d7dfe727976a9fe288709c517d3",
+    "research/agent/comparator-refinement/training.json": "e09ef9676d88cfdd32ec95b787942b88c2f1a571ce4d9ea19f72536984d9c4ff",
+    "research/agent/application-operation-audit/outcome.json": "09826c54b163153943d8eb7a9f3f170e522ca8d6e3696a02dc401d45925ace11",
+    "research/agent/shift-expert-validation/consumed-replay.json": "627fededa050da45c8cd31148e4167a09717628634a95f7b52593bbf2079cfc3"
+  },
+  "panels": {
+    "qoi": {
+      "pool_size": 70,
+      "unsupported_baseline": 32,
+      "unsupported_refined": 32,
+      "unsupported_after_normalization": 31,
+      "unsupported_refined_after_normalization": 30,
+      "consumed_measured": 51,
+      "rows": [
+        {
+          "formula": "add(add(slli(in0,1),in0),in1)",
+          "shape": "add(add(slli(in0,#),in0),in1)",
+          "normalized_shape": "add(add(in0,slli(in0,#)),in1)",
+          "training_counts": {
+            "baseline1937": 1,
+            "refined1969": 1
+          },
+          "normalized_training_counts": {
+            "baseline1937": 1,
+            "refined1969": 1
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "add(addi(in0,16),in1)",
+          "shape": "add(addi(in0,#),in1)",
+          "normalized_shape": "add(addi(in0,#),in1)",
+          "training_counts": {
+            "baseline1937": 22,
+            "refined1969": 22
+          },
+          "normalized_training_counts": {
+            "baseline1937": 29,
+            "refined1969": 29
+          },
+          "consumed_measurement": {
+            "measured": 95,
+            "predicted": 95.0,
+            "absolute_error": 0.0
+          }
+        },
+        {
+          "formula": "add(addi(slli(in0,2),16),in1)",
+          "shape": "add(addi(slli(in0,#),#),in1)",
+          "normalized_shape": "add(addi(slli(in0,#),#),in1)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 89,
+            "predicted": 85.18,
+            "absolute_error": 3.819999999999993
+          }
+        },
+        {
+          "formula": "add(andi(in0,3),addi(in1,-2))",
+          "shape": "add(andi(in0,#),addi(in1,#))",
+          "normalized_shape": "add(addi(in0,#),andi(in1,#))",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 66,
+            "predicted": 62.61,
+            "absolute_error": 3.3900000000000006
+          }
+        },
+        {
+          "formula": "add(andi(in0,3),in1)",
+          "shape": "add(andi(in0,#),in1)",
+          "normalized_shape": "add(andi(in0,#),in1)",
+          "training_counts": {
+            "baseline1937": 3,
+            "refined1969": 3
+          },
+          "normalized_training_counts": {
+            "baseline1937": 5,
+            "refined1969": 5
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "add(in0,add(slli(in1,2),in1))",
+          "shape": "add(in0,add(slli(in1,#),in1))",
+          "normalized_shape": "add(add(in0,slli(in0,#)),in1)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 1,
+            "refined1969": 1
+          },
+          "consumed_measurement": {
+            "measured": 96,
+            "predicted": 94.61,
+            "absolute_error": 1.3900000000000006
+          }
+        },
+        {
+          "formula": "add(in0,addi(in1,-2))",
+          "shape": "add(in0,addi(in1,#))",
+          "normalized_shape": "add(addi(in0,#),in1)",
+          "training_counts": {
+            "baseline1937": 7,
+            "refined1969": 7
+          },
+          "normalized_training_counts": {
+            "baseline1937": 29,
+            "refined1969": 29
+          },
+          "consumed_measurement": {
+            "measured": 95,
+            "predicted": 95.0,
+            "absolute_error": 0.0
+          }
+        },
+        {
+          "formula": "add(in0,addi(in1,-8))",
+          "shape": "add(in0,addi(in1,#))",
+          "normalized_shape": "add(addi(in0,#),in1)",
+          "training_counts": {
+            "baseline1937": 7,
+            "refined1969": 7
+          },
+          "normalized_training_counts": {
+            "baseline1937": 29,
+            "refined1969": 29
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "add(in0,andi(in1,15))",
+          "shape": "add(in0,andi(in1,#))",
+          "normalized_shape": "add(andi(in0,#),in1)",
+          "training_counts": {
+            "baseline1937": 2,
+            "refined1969": 2
+          },
+          "normalized_training_counts": {
+            "baseline1937": 5,
+            "refined1969": 5
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "add(in0,srai(in1,4))",
+          "shape": "add(in0,srai(in1,#))",
+          "normalized_shape": "add(in0,srai(in1,#))",
+          "training_counts": {
+            "baseline1937": 2,
+            "refined1969": 2
+          },
+          "normalized_training_counts": {
+            "baseline1937": 6,
+            "refined1969": 6
+          },
+          "consumed_measurement": {
+            "measured": 34,
+            "predicted": 34.236666666666665,
+            "absolute_error": 0.23666666666666458
+          }
+        },
+        {
+          "formula": "add(in0,sub(slli(in1,3),in1))",
+          "shape": "add(in0,sub(slli(in1,#),in1))",
+          "normalized_shape": "add(in0,sub(slli(in1,#),in1))",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 96,
+            "predicted": 94.56666666666666,
+            "absolute_error": 1.4333333333333371
+          }
+        },
+        {
+          "formula": "add(slli(in0,1),in0)",
+          "shape": "add(slli(in0,#),in0)",
+          "normalized_shape": "add(in0,slli(in0,#))",
+          "training_counts": {
+            "baseline1937": 3,
+            "refined1969": 3
+          },
+          "normalized_training_counts": {
+            "baseline1937": 3,
+            "refined1969": 3
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "add(slli(in0,2),in0)",
+          "shape": "add(slli(in0,#),in0)",
+          "normalized_shape": "add(in0,slli(in0,#))",
+          "training_counts": {
+            "baseline1937": 3,
+            "refined1969": 3
+          },
+          "normalized_training_counts": {
+            "baseline1937": 3,
+            "refined1969": 3
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "addi(add(in0,in1),0)",
+          "shape": "addi(add(in0,in1),#)",
+          "normalized_shape": "addi(add(in0,in1),#)",
+          "training_counts": {
+            "baseline1937": 9,
+            "refined1969": 9
+          },
+          "normalized_training_counts": {
+            "baseline1937": 9,
+            "refined1969": 9
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "addi(add(in0,in1),8)",
+          "shape": "addi(add(in0,in1),#)",
+          "normalized_shape": "addi(add(in0,in1),#)",
+          "training_counts": {
+            "baseline1937": 9,
+            "refined1969": 9
+          },
+          "normalized_training_counts": {
+            "baseline1937": 9,
+            "refined1969": 9
+          },
+          "consumed_measurement": {
+            "measured": 95,
+            "predicted": 95.0,
+            "absolute_error": 0.0
+          }
+        },
+        {
+          "formula": "addi(addi(in0,1),0)",
+          "shape": "addi(addi(in0,#),#)",
+          "normalized_shape": "addi(addi(in0,#),#)",
+          "training_counts": {
+            "baseline1937": 8,
+            "refined1969": 8
+          },
+          "normalized_training_counts": {
+            "baseline1937": 8,
+            "refined1969": 8
+          },
+          "consumed_measurement": {
+            "measured": 35,
+            "predicted": 34.29666666666667,
+            "absolute_error": 0.7033333333333331
+          }
+        },
+        {
+          "formula": "addi(andi(in0,63),-32)",
+          "shape": "addi(andi(in0,#),#)",
+          "normalized_shape": "addi(andi(in0,#),#)",
+          "training_counts": {
+            "baseline1937": 4,
+            "refined1969": 4
+          },
+          "normalized_training_counts": {
+            "baseline1937": 4,
+            "refined1969": 4
+          },
+          "consumed_measurement": {
+            "measured": 3,
+            "predicted": 3.0,
+            "absolute_error": 0.0
+          }
+        },
+        {
+          "formula": "addi(lui(-16711680),-1)",
+          "shape": "addi(lui(#),#)",
+          "normalized_shape": "addi(lui(#),#)",
+          "training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "normalized_training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "consumed_measurement": {
+            "measured": 2,
+            "predicted": 1.96875,
+            "absolute_error": 0.03125
+          }
+        },
+        {
+          "formula": "addi(lui(-1903128576),1690)",
+          "shape": "addi(lui(#),#)",
+          "normalized_shape": "addi(lui(#),#)",
+          "training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "normalized_training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "consumed_measurement": {
+            "measured": 2,
+            "predicted": 1.96875,
+            "absolute_error": 0.03125
+          }
+        },
+        {
+          "formula": "addi(lui(-65536),255)",
+          "shape": "addi(lui(#),#)",
+          "normalized_shape": "addi(lui(#),#)",
+          "training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "normalized_training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "consumed_measurement": {
+            "measured": 2,
+            "predicted": 1.96875,
+            "absolute_error": 0.03125
+          }
+        },
+        {
+          "formula": "addi(lui(16777216),-1)",
+          "shape": "addi(lui(#),#)",
+          "normalized_shape": "addi(lui(#),#)",
+          "training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "normalized_training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "consumed_measurement": {
+            "measured": 2,
+            "predicted": 1.96875,
+            "absolute_error": 0.03125
+          }
+        },
+        {
+          "formula": "addi(lui(399998976),1024)",
+          "shape": "addi(lui(#),#)",
+          "normalized_shape": "addi(lui(#),#)",
+          "training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "normalized_training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "consumed_measurement": {
+            "measured": 2,
+            "predicted": 1.96875,
+            "absolute_error": 0.03125
+          }
+        },
+        {
+          "formula": "addi(lui(73728),-1716)",
+          "shape": "addi(lui(#),#)",
+          "normalized_shape": "addi(lui(#),#)",
+          "training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "normalized_training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "consumed_measurement": {
+            "measured": 2,
+            "predicted": 1.96875,
+            "absolute_error": 0.03125
+          }
+        },
+        {
+          "formula": "addi(slli(in0,2),16)",
+          "shape": "addi(slli(in0,#),#)",
+          "normalized_shape": "addi(slli(in0,#),#)",
+          "training_counts": {
+            "baseline1937": 7,
+            "refined1969": 7
+          },
+          "normalized_training_counts": {
+            "baseline1937": 7,
+            "refined1969": 7
+          },
+          "consumed_measurement": {
+            "measured": 31,
+            "predicted": 31.0,
+            "absolute_error": 0.0
+          }
+        },
+        {
+          "formula": "and(in0,addi(in1,255))",
+          "shape": "and(in0,addi(in1,#))",
+          "normalized_shape": "and(addi(in0,#),in1)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 35,
+            "predicted": 38.123333333333335,
+            "absolute_error": 3.123333333333335
+          }
+        },
+        {
+          "formula": "and(in0,addi(lui(-65536),255))",
+          "shape": "and(in0,addi(lui(#),#))",
+          "normalized_shape": "and(addi(lui(#),#),in0)",
+          "training_counts": {
+            "baseline1937": 3,
+            "refined1969": 3
+          },
+          "normalized_training_counts": {
+            "baseline1937": 3,
+            "refined1969": 3
+          },
+          "consumed_measurement": {
+            "measured": 2,
+            "predicted": 1.6033333333333333,
+            "absolute_error": 0.3966666666666667
+          }
+        },
+        {
+          "formula": "and(or(in0,in1),addi(lui(-65536),255))",
+          "shape": "and(or(in0,in1),addi(lui(#),#))",
+          "normalized_shape": "and(addi(lui(#),#),or(in0,in1))",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 26,
+            "predicted": 26.0,
+            "absolute_error": 0.0
+          }
+        },
+        {
+          "formula": "andi(add(in0,addi(in1,-2)),255)",
+          "shape": "andi(add(in0,addi(in1,#)),#)",
+          "normalized_shape": "andi(add(addi(in0,#),in1),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 23,
+            "predicted": 21.55666666666667,
+            "absolute_error": 1.4433333333333316
+          }
+        },
+        {
+          "formula": "andi(add(in0,andi(in1,15)),255)",
+          "shape": "andi(add(in0,andi(in1,#)),#)",
+          "normalized_shape": "andi(add(andi(in0,#),in1),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 10,
+            "predicted": 12.016666666666667,
+            "absolute_error": 2.0166666666666675
+          }
+        },
+        {
+          "formula": "andi(add(in0,in1),255)",
+          "shape": "andi(add(in0,in1),#)",
+          "normalized_shape": "andi(add(in0,in1),#)",
+          "training_counts": {
+            "baseline1937": 5,
+            "refined1969": 5
+          },
+          "normalized_training_counts": {
+            "baseline1937": 5,
+            "refined1969": 5
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "andi(add(in0,in1),63)",
+          "shape": "andi(add(in0,in1),#)",
+          "normalized_shape": "andi(add(in0,in1),#)",
+          "training_counts": {
+            "baseline1937": 5,
+            "refined1969": 5
+          },
+          "normalized_training_counts": {
+            "baseline1937": 5,
+            "refined1969": 5
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "andi(add(in0,srai(in1,4)),255)",
+          "shape": "andi(add(in0,srai(in1,#)),#)",
+          "normalized_shape": "andi(add(in0,srai(in1,#)),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 10,
+            "predicted": 10.0,
+            "absolute_error": 0.0
+          }
+        },
+        {
+          "formula": "andi(addi(add(in0,in1),8),255)",
+          "shape": "andi(addi(add(in0,in1),#),#)",
+          "normalized_shape": "andi(addi(add(in0,in1),#),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 23,
+            "predicted": 19.756666666666668,
+            "absolute_error": 3.2433333333333323
+          }
+        },
+        {
+          "formula": "andi(addi(in0,-3),255)",
+          "shape": "andi(addi(in0,#),#)",
+          "normalized_shape": "andi(addi(in0,#),#)",
+          "training_counts": {
+            "baseline1937": 13,
+            "refined1969": 13
+          },
+          "normalized_training_counts": {
+            "baseline1937": 13,
+            "refined1969": 13
+          },
+          "consumed_measurement": {
+            "measured": 11,
+            "predicted": 11.03,
+            "absolute_error": 0.02999999999999936
+          }
+        },
+        {
+          "formula": "andi(addi(in0,2),255)",
+          "shape": "andi(addi(in0,#),#)",
+          "normalized_shape": "andi(addi(in0,#),#)",
+          "training_counts": {
+            "baseline1937": 13,
+            "refined1969": 13
+          },
+          "normalized_training_counts": {
+            "baseline1937": 13,
+            "refined1969": 13
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "andi(addi(in0,32),255)",
+          "shape": "andi(addi(in0,#),#)",
+          "normalized_shape": "andi(addi(in0,#),#)",
+          "training_counts": {
+            "baseline1937": 13,
+            "refined1969": 13
+          },
+          "normalized_training_counts": {
+            "baseline1937": 13,
+            "refined1969": 13
+          },
+          "consumed_measurement": {
+            "measured": 6,
+            "predicted": 5.84,
+            "absolute_error": 0.16000000000000014
+          }
+        },
+        {
+          "formula": "andi(addi(in0,8),255)",
+          "shape": "andi(addi(in0,#),#)",
+          "normalized_shape": "andi(addi(in0,#),#)",
+          "training_counts": {
+            "baseline1937": 13,
+            "refined1969": 13
+          },
+          "normalized_training_counts": {
+            "baseline1937": 13,
+            "refined1969": 13
+          },
+          "consumed_measurement": {
+            "measured": 8,
+            "predicted": 7.663333333333333,
+            "absolute_error": 0.3366666666666669
+          }
+        },
+        {
+          "formula": "andi(srai(in0,2),3)",
+          "shape": "andi(srai(in0,#),#)",
+          "normalized_shape": "andi(srai(in0,#),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 2,
+            "predicted": 2.0,
+            "absolute_error": 0.0
+          }
+        },
+        {
+          "formula": "andi(srai(in0,4),3)",
+          "shape": "andi(srai(in0,#),#)",
+          "normalized_shape": "andi(srai(in0,#),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 2,
+            "predicted": 2.0,
+            "absolute_error": 0.0
+          }
+        },
+        {
+          "formula": "or(and(in0,addi(lui(-65536),255)),in1)",
+          "shape": "or(and(in0,addi(lui(#),#)),in1)",
+          "normalized_shape": "or(and(addi(lui(#),#),in0),in1)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 26,
+            "predicted": 26.0,
+            "absolute_error": 0.0
+          }
+        },
+        {
+          "formula": "or(andi(in0,-256),in1)",
+          "shape": "or(andi(in0,#),in1)",
+          "normalized_shape": "or(andi(in0,#),in1)",
+          "training_counts": {
+            "baseline1937": 1,
+            "refined1969": 1
+          },
+          "normalized_training_counts": {
+            "baseline1937": 3,
+            "refined1969": 3
+          },
+          "consumed_measurement": {
+            "measured": 26,
+            "predicted": 26.0,
+            "absolute_error": 0.0
+          }
+        },
+        {
+          "formula": "or(in0,ori(in1,64))",
+          "shape": "or(in0,ori(in1,#))",
+          "normalized_shape": "or(in0,ori(in1,#))",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 33,
+            "predicted": 33.0,
+            "absolute_error": 0.0
+          }
+        },
+        {
+          "formula": "or(in0,slli(in1,16))",
+          "shape": "or(in0,slli(in1,#))",
+          "normalized_shape": "or(in0,slli(in1,#))",
+          "training_counts": {
+            "baseline1937": 8,
+            "refined1969": 8
+          },
+          "normalized_training_counts": {
+            "baseline1937": 21,
+            "refined1969": 21
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "or(in0,slli(in1,8))",
+          "shape": "or(in0,slli(in1,#))",
+          "normalized_shape": "or(in0,slli(in1,#))",
+          "training_counts": {
+            "baseline1937": 8,
+            "refined1969": 8
+          },
+          "normalized_training_counts": {
+            "baseline1937": 21,
+            "refined1969": 21
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "or(in0,sltiu(in1,1))",
+          "shape": "or(in0,sltiu(in1,#))",
+          "normalized_shape": "or(in0,sltiu(in1,#))",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "or(in0,sltiu(sltiu(in1,2),1))",
+          "shape": "or(in0,sltiu(sltiu(in1,#),#))",
+          "normalized_shape": "or(in0,sltiu(sltiu(in1,#),#))",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 33,
+            "predicted": 31.753333333333334,
+            "absolute_error": 1.2466666666666661
+          }
+        },
+        {
+          "formula": "or(slli(in0,24),in1)",
+          "shape": "or(slli(in0,#),in1)",
+          "normalized_shape": "or(in0,slli(in1,#))",
+          "training_counts": {
+            "baseline1937": 13,
+            "refined1969": 13
+          },
+          "normalized_training_counts": {
+            "baseline1937": 21,
+            "refined1969": 21
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "or(slli(in0,24),slli(in1,16))",
+          "shape": "or(slli(in0,#),slli(in1,#))",
+          "normalized_shape": "or(slli(in0,#),slli(in1,#))",
+          "training_counts": {
+            "baseline1937": 1,
+            "refined1969": 1
+          },
+          "normalized_training_counts": {
+            "baseline1937": 1,
+            "refined1969": 1
+          },
+          "consumed_measurement": {
+            "measured": 10,
+            "predicted": 10.0,
+            "absolute_error": 0.0
+          }
+        },
+        {
+          "formula": "or(slli(in0,4),in1)",
+          "shape": "or(slli(in0,#),in1)",
+          "normalized_shape": "or(in0,slli(in1,#))",
+          "training_counts": {
+            "baseline1937": 13,
+            "refined1969": 13
+          },
+          "normalized_training_counts": {
+            "baseline1937": 21,
+            "refined1969": 21
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "or(sltiu(in0,1),in1)",
+          "shape": "or(sltiu(in0,#),in1)",
+          "normalized_shape": "or(in0,sltiu(in1,#))",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "or(sltiu(in0,1),sltiu(in1,1))",
+          "shape": "or(sltiu(in0,#),sltiu(in1,#))",
+          "normalized_shape": "or(sltiu(in0,#),sltiu(in1,#))",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "or(sltiu(in0,1),sltiu(sltiu(in1,2),1))",
+          "shape": "or(sltiu(in0,#),sltiu(sltiu(in1,#),#))",
+          "normalized_shape": "or(sltiu(in0,#),sltiu(sltiu(in1,#),#))",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 66,
+            "predicted": 54.776666666666664,
+            "absolute_error": 11.223333333333336
+          }
+        },
+        {
+          "formula": "or(sltiu(sltiu(addi(in0,-3),2),1),in1)",
+          "shape": "or(sltiu(sltiu(addi(in0,#),#),#),in1)",
+          "normalized_shape": "or(in0,sltiu(sltiu(addi(in1,#),#),#))",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 8
+          },
+          "consumed_measurement": {
+            "measured": 65,
+            "predicted": 66.23833333333333,
+            "absolute_error": 1.2383333333333297
+          }
+        },
+        {
+          "formula": "or(sltiu(sltiu(in0,2),1),in1)",
+          "shape": "or(sltiu(sltiu(in0,#),#),in1)",
+          "normalized_shape": "or(in0,sltiu(sltiu(in1,#),#))",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 33,
+            "predicted": 31.753333333333334,
+            "absolute_error": 1.2466666666666661
+          }
+        },
+        {
+          "formula": "or(sltiu(sltiu(in0,2),1),sltiu(in1,1))",
+          "shape": "or(sltiu(sltiu(in0,#),#),sltiu(in1,#))",
+          "normalized_shape": "or(sltiu(in0,#),sltiu(sltiu(in1,#),#))",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 66,
+            "predicted": 54.843333333333334,
+            "absolute_error": 11.156666666666666
+          }
+        },
+        {
+          "formula": "ori(addi(in0,-1),-64)",
+          "shape": "ori(addi(in0,#),#)",
+          "normalized_shape": "ori(addi(in0,#),#)",
+          "training_counts": {
+            "baseline1937": 1,
+            "refined1969": 1
+          },
+          "normalized_training_counts": {
+            "baseline1937": 1,
+            "refined1969": 1
+          },
+          "consumed_measurement": {
+            "measured": 9,
+            "predicted": 9.403333333333334,
+            "absolute_error": 0.4033333333333342
+          }
+        },
+        {
+          "formula": "ori(or(in0,in1),64)",
+          "shape": "ori(or(in0,in1),#)",
+          "normalized_shape": "ori(or(in0,in1),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 33,
+            "predicted": 33.0,
+            "absolute_error": 0.0
+          }
+        },
+        {
+          "formula": "ori(or(slli(in0,4),in1),64)",
+          "shape": "ori(or(slli(in0,#),in1),#)",
+          "normalized_shape": "ori(or(in0,slli(in1,#)),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 29,
+            "predicted": 29.033333333333335,
+            "absolute_error": 0.03333333333333499
+          }
+        },
+        {
+          "formula": "slli(add(in0,in1),2)",
+          "shape": "slli(add(in0,in1),#)",
+          "normalized_shape": "slli(add(in0,in1),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "slli(add(slli(in0,1),in0),2)",
+          "shape": "slli(add(slli(in0,#),in0),#)",
+          "normalized_shape": "slli(add(in0,slli(in0,#)),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "slli(andi(add(in0,in1),63),2)",
+          "shape": "slli(andi(add(in0,in1),#),#)",
+          "normalized_shape": "slli(andi(add(in0,in1),#),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 8,
+            "predicted": 8.883333333333333,
+            "absolute_error": 0.8833333333333329
+          }
+        },
+        {
+          "formula": "slli(andi(in0,63),2)",
+          "shape": "slli(andi(in0,#),#)",
+          "normalized_shape": "slli(andi(in0,#),#)",
+          "training_counts": {
+            "baseline1937": 4,
+            "refined1969": 4
+          },
+          "normalized_training_counts": {
+            "baseline1937": 4,
+            "refined1969": 4
+          },
+          "consumed_measurement": {
+            "measured": 2,
+            "predicted": 2.0,
+            "absolute_error": 0.0
+          }
+        },
+        {
+          "formula": "sltiu(addi(in0,-3),2)",
+          "shape": "sltiu(addi(in0,#),#)",
+          "normalized_shape": "sltiu(addi(in0,#),#)",
+          "training_counts": {
+            "baseline1937": 7,
+            "refined1969": 7
+          },
+          "normalized_training_counts": {
+            "baseline1937": 7,
+            "refined1969": 7
+          },
+          "consumed_measurement": {
+            "measured": 65,
+            "predicted": 67.71,
+            "absolute_error": 2.7099999999999937
+          }
+        },
+        {
+          "formula": "sltiu(sltiu(addi(in0,-3),2),1)",
+          "shape": "sltiu(sltiu(addi(in0,#),#),#)",
+          "normalized_shape": "sltiu(sltiu(addi(in0,#),#),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 65,
+            "predicted": 67.77333333333333,
+            "absolute_error": 2.7733333333333263
+          }
+        },
+        {
+          "formula": "sltiu(sltiu(in0,2),1)",
+          "shape": "sltiu(sltiu(in0,#),#)",
+          "normalized_shape": "sltiu(sltiu(in0,#),#)",
+          "training_counts": {
+            "baseline1937": 2,
+            "refined1969": 2
+          },
+          "normalized_training_counts": {
+            "baseline1937": 2,
+            "refined1969": 2
+          },
+          "consumed_measurement": {
+            "measured": 33,
+            "predicted": 33.24666666666667,
+            "absolute_error": 0.2466666666666697
+          }
+        },
+        {
+          "formula": "sub(in0,srli(in1,16))",
+          "shape": "sub(in0,srli(in1,#))",
+          "normalized_shape": "sub(in0,srli(in1,#))",
+          "training_counts": {
+            "baseline1937": 1,
+            "refined1969": 1
+          },
+          "normalized_training_counts": {
+            "baseline1937": 1,
+            "refined1969": 1
+          },
+          "consumed_measurement": {
+            "measured": 50,
+            "predicted": 53.09,
+            "absolute_error": 3.0900000000000034
+          }
+        },
+        {
+          "formula": "sub(slli(add(in0,in1),2),in1)",
+          "shape": "sub(slli(add(in0,in1),#),in1)",
+          "normalized_shape": "sub(slli(add(in0,in1),#),in0)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 95,
+            "predicted": 67.42666666666666,
+            "absolute_error": 27.573333333333338
+          }
+        },
+        {
+          "formula": "sub(slli(add(slli(in0,1),in0),2),in0)",
+          "shape": "sub(slli(add(slli(in0,#),in0),#),in0)",
+          "normalized_shape": "sub(slli(add(in0,slli(in0,#)),#),in0)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 92,
+            "predicted": 92.05333333333333,
+            "absolute_error": 0.05333333333332746
+          }
+        },
+        {
+          "formula": "sub(slli(in0,2),in1)",
+          "shape": "sub(slli(in0,#),in1)",
+          "normalized_shape": "sub(slli(in0,#),in1)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 65,
+            "predicted": 63.84,
+            "absolute_error": 1.1599999999999966
+          }
+        },
+        {
+          "formula": "sub(slli(in0,3),in0)",
+          "shape": "sub(slli(in0,#),in0)",
+          "normalized_shape": "sub(slli(in0,#),in0)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 65,
+            "predicted": 62.77333333333333,
+            "absolute_error": 2.2266666666666666
+          }
+        }
+      ]
+    },
+    "jsmn": {
+      "pool_size": 22,
+      "unsupported_baseline": 8,
+      "unsupported_refined": 8,
+      "unsupported_after_normalization": 8,
+      "unsupported_refined_after_normalization": 8,
+      "consumed_measured": 16,
+      "rows": [
+        {
+          "formula": "add(addi(in0,-16),in1)",
+          "shape": "add(addi(in0,#),in1)",
+          "normalized_shape": "add(addi(in0,#),in1)",
+          "training_counts": {
+            "baseline1937": 22,
+            "refined1969": 22
+          },
+          "normalized_training_counts": {
+            "baseline1937": 29,
+            "refined1969": 29
+          },
+          "consumed_measurement": {
+            "measured": 95,
+            "predicted": 95.0,
+            "absolute_error": 0.0
+          }
+        },
+        {
+          "formula": "add(addi(in0,-16),slli(in1,4))",
+          "shape": "add(addi(in0,#),slli(in1,#))",
+          "normalized_shape": "add(addi(in0,#),slli(in1,#))",
+          "training_counts": {
+            "baseline1937": 2,
+            "refined1969": 2
+          },
+          "normalized_training_counts": {
+            "baseline1937": 2,
+            "refined1969": 2
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "add(in0,slli(in1,4))",
+          "shape": "add(in0,slli(in1,#))",
+          "normalized_shape": "add(in0,slli(in1,#))",
+          "training_counts": {
+            "baseline1937": 17,
+            "refined1969": 17
+          },
+          "normalized_training_counts": {
+            "baseline1937": 24,
+            "refined1969": 24
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "addi(andi(in0,-33),-65)",
+          "shape": "addi(andi(in0,#),#)",
+          "normalized_shape": "addi(andi(in0,#),#)",
+          "training_counts": {
+            "baseline1937": 4,
+            "refined1969": 4
+          },
+          "normalized_training_counts": {
+            "baseline1937": 4,
+            "refined1969": 4
+          },
+          "consumed_measurement": {
+            "measured": 36,
+            "predicted": 34.126666666666665,
+            "absolute_error": 1.8733333333333348
+          }
+        },
+        {
+          "formula": "addi(lui(21233664),1089)",
+          "shape": "addi(lui(#),#)",
+          "normalized_shape": "addi(lui(#),#)",
+          "training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "normalized_training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "consumed_measurement": {
+            "measured": 2,
+            "predicted": 1.96875,
+            "absolute_error": 0.03125
+          }
+        },
+        {
+          "formula": "addi(lui(67112960),1)",
+          "shape": "addi(lui(#),#)",
+          "normalized_shape": "addi(lui(#),#)",
+          "training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "normalized_training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "consumed_measurement": {
+            "measured": 2,
+            "predicted": 1.96875,
+            "absolute_error": 0.03125
+          }
+        },
+        {
+          "formula": "addi(lui(8388608),19)",
+          "shape": "addi(lui(#),#)",
+          "normalized_shape": "addi(lui(#),#)",
+          "training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "normalized_training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "consumed_measurement": {
+            "measured": 2,
+            "predicted": 1.96875,
+            "absolute_error": 0.03125
+          }
+        },
+        {
+          "formula": "addi(sltu(0,addi(in0,-123)),1)",
+          "shape": "addi(sltu(#,addi(in0,#)),#)",
+          "normalized_shape": "addi(sltu(#,addi(in0,#)),#)",
+          "training_counts": {
+            "baseline1937": 1,
+            "refined1969": 1
+          },
+          "normalized_training_counts": {
+            "baseline1937": 1,
+            "refined1969": 1
+          },
+          "consumed_measurement": {
+            "measured": 68,
+            "predicted": 65.67333333333333,
+            "absolute_error": 2.326666666666668
+          }
+        },
+        {
+          "formula": "addi(sltu(0,in0),1)",
+          "shape": "addi(sltu(#,in0),#)",
+          "normalized_shape": "addi(sltu(#,in0),#)",
+          "training_counts": {
+            "baseline1937": 2,
+            "refined1969": 2
+          },
+          "normalized_training_counts": {
+            "baseline1937": 2,
+            "refined1969": 2
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "and(sll(addi(0,1),addi(in0,-92)),in1)",
+          "shape": "and(sll(addi(#,#),addi(in0,#)),in1)",
+          "normalized_shape": "and(in0,sll(addi(#,#),addi(in1,#)))",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 45,
+            "predicted": 46.605,
+            "absolute_error": 1.6049999999999969
+          }
+        },
+        {
+          "formula": "andi(addi(in0,-9),255)",
+          "shape": "andi(addi(in0,#),#)",
+          "normalized_shape": "andi(addi(in0,#),#)",
+          "training_counts": {
+            "baseline1937": 13,
+            "refined1969": 13
+          },
+          "normalized_training_counts": {
+            "baseline1937": 13,
+            "refined1969": 13
+          },
+          "consumed_measurement": {
+            "measured": 11,
+            "predicted": 11.243333333333334,
+            "absolute_error": 0.24333333333333407
+          }
+        },
+        {
+          "formula": "andi(srl(addi(in0,19),in1),1)",
+          "shape": "andi(srl(addi(in0,#),in1),#)",
+          "normalized_shape": "andi(srl(addi(in0,#),in1),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 60,
+            "predicted": 55.42,
+            "absolute_error": 4.579999999999998
+          }
+        },
+        {
+          "formula": "andi(srl(addi(lui(8388608),19),in0),1)",
+          "shape": "andi(srl(addi(lui(#),#),in0),#)",
+          "normalized_shape": "andi(srl(addi(lui(#),#),in0),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 4,
+            "predicted": 5.62,
+            "absolute_error": 1.62
+          }
+        },
+        {
+          "formula": "andi(srl(in0,addi(in1,-32)),1)",
+          "shape": "andi(srl(in0,addi(in1,#)),#)",
+          "normalized_shape": "andi(srl(in0,addi(in1,#)),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 30,
+            "predicted": 27.72,
+            "absolute_error": 2.280000000000001
+          }
+        },
+        {
+          "formula": "andi(srl(in0,in1),1)",
+          "shape": "andi(srl(in0,in1),#)",
+          "normalized_shape": "andi(srl(in0,in1),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "sll(addi(0,1),addi(in0,-92))",
+          "shape": "sll(addi(#,#),addi(in0,#))",
+          "normalized_shape": "sll(addi(#,#),addi(in0,#))",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 41,
+            "predicted": 40.02166666666667,
+            "absolute_error": 0.9783333333333317
+          }
+        },
+        {
+          "formula": "sll(addi(0,1),in0)",
+          "shape": "sll(addi(#,#),in0)",
+          "normalized_shape": "sll(addi(#,#),in0)",
+          "training_counts": {
+            "baseline1937": 1,
+            "refined1969": 1
+          },
+          "normalized_training_counts": {
+            "baseline1937": 1,
+            "refined1969": 1
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "sll(in0,addi(in1,-92))",
+          "shape": "sll(in0,addi(in1,#))",
+          "normalized_shape": "sll(in0,addi(in1,#))",
+          "training_counts": {
+            "baseline1937": 4,
+            "refined1969": 4
+          },
+          "normalized_training_counts": {
+            "baseline1937": 4,
+            "refined1969": 4
+          },
+          "consumed_measurement": {
+            "measured": 179,
+            "predicted": 160.65333333333334,
+            "absolute_error": 18.346666666666664
+          }
+        },
+        {
+          "formula": "sltu(0,addi(in0,-123))",
+          "shape": "sltu(#,addi(in0,#))",
+          "normalized_shape": "sltu(#,addi(in0,#))",
+          "training_counts": {
+            "baseline1937": 4,
+            "refined1969": 4
+          },
+          "normalized_training_counts": {
+            "baseline1937": 4,
+            "refined1969": 4
+          },
+          "consumed_measurement": {
+            "measured": 67,
+            "predicted": 65.92333333333333,
+            "absolute_error": 1.076666666666668
+          }
+        },
+        {
+          "formula": "srl(addi(in0,19),in1)",
+          "shape": "srl(addi(in0,#),in1)",
+          "normalized_shape": "srl(addi(in0,#),in1)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 196,
+            "predicted": 196.0,
+            "absolute_error": 0.0
+          }
+        },
+        {
+          "formula": "srl(addi(lui(8388608),19),in0)",
+          "shape": "srl(addi(lui(#),#),in0)",
+          "normalized_shape": "srl(addi(lui(#),#),in0)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": {
+            "measured": 34,
+            "predicted": 33.55,
+            "absolute_error": 0.45000000000000284
+          }
+        },
+        {
+          "formula": "srl(in0,addi(in1,-32))",
+          "shape": "srl(in0,addi(in1,#))",
+          "normalized_shape": "srl(in0,addi(in1,#))",
+          "training_counts": {
+            "baseline1937": 2,
+            "refined1969": 2
+          },
+          "normalized_training_counts": {
+            "baseline1937": 2,
+            "refined1969": 2
+          },
+          "consumed_measurement": null
+        }
+      ]
+    },
+    "heatshrink": {
+      "pool_size": 24,
+      "unsupported_baseline": 11,
+      "unsupported_refined": 11,
+      "unsupported_after_normalization": 11,
+      "unsupported_refined_after_normalization": 11,
+      "consumed_measured": 0,
+      "rows": [
+        {
+          "formula": "add(in0,addi(in1,13))",
+          "shape": "add(in0,addi(in1,#))",
+          "normalized_shape": "add(addi(in0,#),in1)",
+          "training_counts": {
+            "baseline1937": 7,
+            "refined1969": 7
+          },
+          "normalized_training_counts": {
+            "baseline1937": 29,
+            "refined1969": 29
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "add(in0,andi(in1,255))",
+          "shape": "add(in0,andi(in1,#))",
+          "normalized_shape": "add(andi(in0,#),in1)",
+          "training_counts": {
+            "baseline1937": 2,
+            "refined1969": 2
+          },
+          "normalized_training_counts": {
+            "baseline1937": 5,
+            "refined1969": 5
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "add(slli(in0,2),in1)",
+          "shape": "add(slli(in0,#),in1)",
+          "normalized_shape": "add(in0,slli(in1,#))",
+          "training_counts": {
+            "baseline1937": 7,
+            "refined1969": 7
+          },
+          "normalized_training_counts": {
+            "baseline1937": 24,
+            "refined1969": 24
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "addi(lui(65536),-1)",
+          "shape": "addi(lui(#),#)",
+          "normalized_shape": "addi(lui(#),#)",
+          "training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "normalized_training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "addi(lui(65536),1676)",
+          "shape": "addi(lui(#),#)",
+          "normalized_shape": "addi(lui(#),#)",
+          "training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "normalized_training_counts": {
+            "baseline1937": 69,
+            "refined1969": 69
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "addi(or(in0,in1),1)",
+          "shape": "addi(or(in0,in1),#)",
+          "normalized_shape": "addi(or(in0,in1),#)",
+          "training_counts": {
+            "baseline1937": 1,
+            "refined1969": 1
+          },
+          "normalized_training_counts": {
+            "baseline1937": 1,
+            "refined1969": 1
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "and(addi(0,128),in0)",
+          "shape": "and(addi(#,#),in0)",
+          "normalized_shape": "and(addi(#,#),in0)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "and(addi(in0,0),in1)",
+          "shape": "and(addi(in0,#),in1)",
+          "normalized_shape": "and(addi(in0,#),in1)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "andi(sub(in0,in1),255)",
+          "shape": "andi(sub(in0,in1),#)",
+          "normalized_shape": "andi(sub(in0,in1),#)",
+          "training_counts": {
+            "baseline1937": 3,
+            "refined1969": 3
+          },
+          "normalized_training_counts": {
+            "baseline1937": 3,
+            "refined1969": 3
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "or(sltiu(in0,1),in1)",
+          "shape": "or(sltiu(in0,#),in1)",
+          "normalized_shape": "or(in0,sltiu(in1,#))",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "slli(add(in0,in1),16)",
+          "shape": "slli(add(in0,in1),#)",
+          "normalized_shape": "slli(add(in0,in1),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "slli(addi(0,1),31)",
+          "shape": "slli(addi(#,#),#)",
+          "normalized_shape": "slli(addi(#,#),#)",
+          "training_counts": {
+            "baseline1937": 3,
+            "refined1969": 3
+          },
+          "normalized_training_counts": {
+            "baseline1937": 3,
+            "refined1969": 3
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "slli(addi(in0,1),16)",
+          "shape": "slli(addi(in0,#),#)",
+          "normalized_shape": "slli(addi(in0,#),#)",
+          "training_counts": {
+            "baseline1937": 10,
+            "refined1969": 10
+          },
+          "normalized_training_counts": {
+            "baseline1937": 10,
+            "refined1969": 10
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "slli(ori(in0,1),16)",
+          "shape": "slli(ori(in0,#),#)",
+          "normalized_shape": "slli(ori(in0,#),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "slli(slli(in0,1),16)",
+          "shape": "slli(slli(in0,#),#)",
+          "normalized_shape": "slli(slli(in0,#),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "slli(sub(in0,in1),16)",
+          "shape": "slli(sub(in0,in1),#)",
+          "normalized_shape": "slli(sub(in0,in1),#)",
+          "training_counts": {
+            "baseline1937": 2,
+            "refined1969": 2
+          },
+          "normalized_training_counts": {
+            "baseline1937": 2,
+            "refined1969": 2
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "sltiu(sub(in0,in1),1)",
+          "shape": "sltiu(sub(in0,in1),#)",
+          "normalized_shape": "sltiu(sub(in0,in1),#)",
+          "training_counts": {
+            "baseline1937": 1,
+            "refined1969": 1
+          },
+          "normalized_training_counts": {
+            "baseline1937": 1,
+            "refined1969": 1
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "srai(slli(in0,24),24)",
+          "shape": "srai(slli(in0,#),#)",
+          "normalized_shape": "srai(slli(in0,#),#)",
+          "training_counts": {
+            "baseline1937": 3,
+            "refined1969": 3
+          },
+          "normalized_training_counts": {
+            "baseline1937": 3,
+            "refined1969": 3
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "srli(slli(add(in0,in1),16),16)",
+          "shape": "srli(slli(add(in0,in1),#),#)",
+          "normalized_shape": "srli(slli(add(in0,in1),#),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "srli(slli(addi(in0,1),16),16)",
+          "shape": "srli(slli(addi(in0,#),#),#)",
+          "normalized_shape": "srli(slli(addi(in0,#),#),#)",
+          "training_counts": {
+            "baseline1937": 3,
+            "refined1969": 3
+          },
+          "normalized_training_counts": {
+            "baseline1937": 3,
+            "refined1969": 3
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "srli(slli(in0,16),16)",
+          "shape": "srli(slli(in0,#),#)",
+          "normalized_shape": "srli(slli(in0,#),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "srli(slli(ori(in0,1),16),16)",
+          "shape": "srli(slli(ori(in0,#),#),#)",
+          "normalized_shape": "srli(slli(ori(in0,#),#),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "srli(slli(slli(in0,1),16),16)",
+          "shape": "srli(slli(slli(in0,#),#),#)",
+          "normalized_shape": "srli(slli(slli(in0,#),#),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": null
+        },
+        {
+          "formula": "srli(slli(sub(in0,in1),16),16)",
+          "shape": "srli(slli(sub(in0,in1),#),#)",
+          "normalized_shape": "srli(slli(sub(in0,in1),#),#)",
+          "training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "normalized_training_counts": {
+            "baseline1937": 0,
+            "refined1969": 0
+          },
+          "consumed_measurement": null
+        }
+      ]
+    }
+  },
+  "unsupported_shapes": [
+    {
+      "shape": "slli(add(in0,in1),#)",
+      "applications": [
+        "heatshrink",
+        "qoi"
+      ],
+      "formulas": [
+        "slli(add(in0,in1),16)",
+        "slli(add(in0,in1),2)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "or(sltiu(in0,#),in1)",
+      "applications": [
+        "heatshrink",
+        "qoi"
+      ],
+      "formulas": [
+        "or(sltiu(in0,1),in1)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "andi(srai(in0,#),#)",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "andi(srai(in0,2),3)",
+        "andi(srai(in0,4),3)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "add(addi(slli(in0,#),#),in1)",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "add(addi(slli(in0,2),16),in1)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "add(andi(in0,#),addi(in1,#))",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "add(andi(in0,3),addi(in1,-2))"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "add(in0,sub(slli(in1,#),in1))",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "add(in0,sub(slli(in1,3),in1))"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "and(addi(#,#),in0)",
+      "applications": [
+        "heatshrink"
+      ],
+      "formulas": [
+        "and(addi(0,128),in0)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "and(addi(in0,#),in1)",
+      "applications": [
+        "heatshrink"
+      ],
+      "formulas": [
+        "and(addi(in0,0),in1)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "and(in0,addi(in1,#))",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "and(in0,addi(in1,255))"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "and(or(in0,in1),addi(lui(#),#))",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "and(or(in0,in1),addi(lui(-65536),255))"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "and(sll(addi(#,#),addi(in0,#)),in1)",
+      "applications": [
+        "jsmn"
+      ],
+      "formulas": [
+        "and(sll(addi(0,1),addi(in0,-92)),in1)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "andi(add(in0,addi(in1,#)),#)",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "andi(add(in0,addi(in1,-2)),255)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "andi(add(in0,andi(in1,#)),#)",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "andi(add(in0,andi(in1,15)),255)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "andi(add(in0,srai(in1,#)),#)",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "andi(add(in0,srai(in1,4)),255)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "andi(addi(add(in0,in1),#),#)",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "andi(addi(add(in0,in1),8),255)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "andi(srl(addi(in0,#),in1),#)",
+      "applications": [
+        "jsmn"
+      ],
+      "formulas": [
+        "andi(srl(addi(in0,19),in1),1)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "andi(srl(addi(lui(#),#),in0),#)",
+      "applications": [
+        "jsmn"
+      ],
+      "formulas": [
+        "andi(srl(addi(lui(8388608),19),in0),1)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "andi(srl(in0,addi(in1,#)),#)",
+      "applications": [
+        "jsmn"
+      ],
+      "formulas": [
+        "andi(srl(in0,addi(in1,-32)),1)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "andi(srl(in0,in1),#)",
+      "applications": [
+        "jsmn"
+      ],
+      "formulas": [
+        "andi(srl(in0,in1),1)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "or(and(in0,addi(lui(#),#)),in1)",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "or(and(in0,addi(lui(-65536),255)),in1)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "or(in0,ori(in1,#))",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "or(in0,ori(in1,64))"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "or(in0,sltiu(in1,#))",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "or(in0,sltiu(in1,1))"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "or(in0,sltiu(sltiu(in1,#),#))",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "or(in0,sltiu(sltiu(in1,2),1))"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "or(sltiu(in0,#),sltiu(in1,#))",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "or(sltiu(in0,1),sltiu(in1,1))"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "or(sltiu(in0,#),sltiu(sltiu(in1,#),#))",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "or(sltiu(in0,1),sltiu(sltiu(in1,2),1))"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "or(sltiu(sltiu(addi(in0,#),#),#),in1)",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "or(sltiu(sltiu(addi(in0,-3),2),1),in1)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 8
+      }
+    },
+    {
+      "shape": "or(sltiu(sltiu(in0,#),#),in1)",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "or(sltiu(sltiu(in0,2),1),in1)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "or(sltiu(sltiu(in0,#),#),sltiu(in1,#))",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "or(sltiu(sltiu(in0,2),1),sltiu(in1,1))"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "ori(or(in0,in1),#)",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "ori(or(in0,in1),64)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "ori(or(slli(in0,#),in1),#)",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "ori(or(slli(in0,4),in1),64)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "sll(addi(#,#),addi(in0,#))",
+      "applications": [
+        "jsmn"
+      ],
+      "formulas": [
+        "sll(addi(0,1),addi(in0,-92))"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "slli(add(slli(in0,#),in0),#)",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "slli(add(slli(in0,1),in0),2)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "slli(andi(add(in0,in1),#),#)",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "slli(andi(add(in0,in1),63),2)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "slli(ori(in0,#),#)",
+      "applications": [
+        "heatshrink"
+      ],
+      "formulas": [
+        "slli(ori(in0,1),16)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "slli(slli(in0,#),#)",
+      "applications": [
+        "heatshrink"
+      ],
+      "formulas": [
+        "slli(slli(in0,1),16)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "sltiu(sltiu(addi(in0,#),#),#)",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "sltiu(sltiu(addi(in0,-3),2),1)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "srl(addi(in0,#),in1)",
+      "applications": [
+        "jsmn"
+      ],
+      "formulas": [
+        "srl(addi(in0,19),in1)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "srl(addi(lui(#),#),in0)",
+      "applications": [
+        "jsmn"
+      ],
+      "formulas": [
+        "srl(addi(lui(8388608),19),in0)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "srli(slli(add(in0,in1),#),#)",
+      "applications": [
+        "heatshrink"
+      ],
+      "formulas": [
+        "srli(slli(add(in0,in1),16),16)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "srli(slli(in0,#),#)",
+      "applications": [
+        "heatshrink"
+      ],
+      "formulas": [
+        "srli(slli(in0,16),16)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "srli(slli(ori(in0,#),#),#)",
+      "applications": [
+        "heatshrink"
+      ],
+      "formulas": [
+        "srli(slli(ori(in0,1),16),16)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "srli(slli(slli(in0,#),#),#)",
+      "applications": [
+        "heatshrink"
+      ],
+      "formulas": [
+        "srli(slli(slli(in0,1),16),16)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "srli(slli(sub(in0,in1),#),#)",
+      "applications": [
+        "heatshrink"
+      ],
+      "formulas": [
+        "srli(slli(sub(in0,in1),16),16)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "sub(slli(add(in0,in1),#),in1)",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "sub(slli(add(in0,in1),2),in1)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "sub(slli(add(slli(in0,#),in0),#),in0)",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "sub(slli(add(slli(in0,1),in0),2),in0)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "sub(slli(in0,#),in0)",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "sub(slli(in0,3),in0)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    },
+    {
+      "shape": "sub(slli(in0,#),in1)",
+      "applications": [
+        "qoi"
+      ],
+      "formulas": [
+        "sub(slli(in0,2),in1)"
+      ],
+      "training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      },
+      "normalized_training_counts": {
+        "baseline1937": 0,
+        "refined1969": 0
+      }
+    }
+  ],
+  "compute": {
+    "fits": 0,
+    "new_labels": 0
+  },
+  "selection": "Rank unsupported shapes by number of applications, then distinct formulas, then lexical shape; no predicted-gain selection"
+}
