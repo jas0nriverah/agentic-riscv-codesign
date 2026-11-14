@@ -10,19 +10,39 @@ QUESTION = 'Should we promote the retrieval model matching multiply operands by 
 CUTOFF = 'a6150371156e4f332bcb820d4dbfd3e3647675fd'
 
 
+# File ownership is explicit because multiple candidates share report headings.
+CANDIDATES = {
+    'width': (('operand width', 'operands by width', 'matched width'), ('width-neighbors.json', 'width-transfer.json')),
+    'size': (('size adjusted', 'cover normalization'), ('size-adjusted-neighbors.json',)),
+    'topology': (('matched topology', 'same operator tree'), ('topology-neighbors.json',)),
+    'raw': (('raw neighbor', 'raw retrieval'), ('circuit-neighbors.json',)),
+}
+
+
+def resolve(question):
+    words = ' ' + ' '.join(re.findall(r'[a-z0-9]+', question.lower())) + ' '
+    matches = [key for key, (aliases, _) in CANDIDATES.items()
+               if any(' ' + alias + ' ' in words for alias in aliases)]
+    return matches[0] if len(matches) == 1 else None
+
+
 def review(question, revision=CUTOFF):
     index = Index(include_tables=True, revision=revision, include_agent=True)
     hits = index.search(question, 'hybrid', k=3)
     proposals = []
-    # Expand only the top-ranked experiment section. A single table cell can
-    # omit both the comparison endpoint and the linked structured receipts.
-    context = []
-    if hits and hits[0]['path'] == 'research/agent/README.md':
-        best = hits[0]
-        context = [p for p in index.passages if p['path'] == best['path']
-                   and p['heading'] == best['heading']]
-    for hit in context:
+    candidate = resolve(question)
+    files = CANDIDATES[candidate][1] if candidate else ()
+    # Retrieve supporting citations by candidate identity within the cutoff.
+    # Semantic hits remain available as context and cannot authorize another
+    # candidate's receipt. Each file must be linked from the report at cutoff.
+    seen = set()
+    for hit in index.passages:
+        if hit['path'] != 'research/agent/README.md':
+            continue
         for filename in re.findall(r'\]\(([\w-]+\.json)\)', hit['text']):
+            if filename not in files or filename in seen:
+                continue
+            seen.add(filename)
             path = str(PurePosixPath(hit['path']).parent / filename)
             record = json.loads(git('show', f'{index.revision}:{path}'))
             if 'panels' in record:
@@ -42,6 +62,11 @@ def review(question, revision=CUTOFF):
             for metric in ('group_macro_mae', 'positive_mape', 'worst_underestimate'):
                 comparisons[metric] = [record[model][metric] for model in ('baseline', 'retrieval')]
             regressions = [key for key, (before, after) in comparisons.items() if after > before]
+            for cap, baseline in record['baseline']['caps'].items():
+                for error, before in baseline.items():
+                    after = record['retrieval']['caps'][cap][error]
+                    if after > before:
+                        regressions.append(f'cap{cap}_{error}')
             changed = record.get('changed_rows')
             if changed is None:
                 changed = record['improved_cases'] + record['worsened_cases'] if 'improved_cases' in record else None
@@ -52,7 +77,7 @@ def review(question, revision=CUTOFF):
                                   report=hit['path'], scope=record['scope'], comparisons=comparisons,
                                   regressions=regressions, changed_rows=changed,
                                   decision='reject' if regressions or changed == 0 else 'requires_fresh_validation'))
-    return dict(question=question, revision=index.revision, retrieved=hits,
+    return dict(question=question, resolved_candidate=candidate, revision=index.revision, retrieved=hits,
                 overall_decision=('insufficient_evidence' if not proposals else
                                   'reject' if any(p['decision']=='reject' for p in proposals)
                                   else 'requires_fresh_validation'),
