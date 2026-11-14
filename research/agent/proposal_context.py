@@ -5,6 +5,11 @@ from review_proposal import CANDIDATES, CUTOFF, review
 
 
 def packet(candidate, revision):
+    if candidate == "carry":
+        from review_carry import review as carry_review, CUTOFF as carry_cutoff
+        result = carry_review(carry_cutoff if revision == CUTOFF else revision)
+        result["task"] = "Propose one bounded follow-up addressing cited regression IDs. Preserve all resource-budget endpoints and subgroup reporting. Declare fresh validation, compute limits and failure conditions. Do not infer physical fit from resource lower bounds."
+        return result
     result = review('Which measured regressions should the next experiment address?',
                     revision, candidate_id=candidate)
     evidence = []
@@ -19,7 +24,7 @@ def packet(candidate, revision):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('candidate', choices=CANDIDATES)
+    parser.add_argument('candidate', choices=[*CANDIDATES, 'carry'])
     parser.add_argument('--revision', default=CUTOFF)
     args = parser.parse_args()
     print(json.dumps(packet(args.candidate, args.revision), indent=2))
