@@ -7,8 +7,9 @@ from candidate_context import linked_reports
 
 class AdditionReview(unittest.TestCase):
     def test_denominators_and_scope(self):
-        r=review();self.assertEqual(r['regression_ids'],[])
-        self.assertEqual(r['decision'],'requires_broader_validation');self.assertFalse(r['execution_allowed'])
+        r=review();self.assertEqual(len(r['regression_ids']),4)
+        self.assertEqual({e['group'] for e in r['evidence'] if e['regression']},{'template2','template3'})
+        self.assertEqual(r['decision'],'reject_unrestricted_commuted_extension');self.assertFalse(r['execution_allowed'])
         e=r['evidence']
         self.assertEqual({x['denominator'] for x in e if x['panel']=='chained-add-validation' and x['group']=='pooled'},{16})
         self.assertEqual({x['denominator'] for x in e if x['panel']=='lz4-validation' and x['group']=='pooled'},{6})
@@ -23,7 +24,7 @@ class AdditionReview(unittest.TestCase):
         with patch('evidence_agent.FusedIndex') as index:
             index.return_value.search.return_value=[hit]
             r=answer('Are we production ready?','addition_pipeline')
-        self.assertEqual(r['decision'],'requires_broader_validation');self.assertFalse(r['execution']['allowed'])
+        self.assertEqual(r['decision'],'reject_unrestricted_commuted_extension');self.assertFalse(r['execution']['allowed'])
     def test_tampered_candidate_predictions_rejected(self):
         original=subprocess.check_output
         def altered(cmd,**kwargs):

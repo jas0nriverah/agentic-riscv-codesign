@@ -30,3 +30,7 @@ Protocol at `bba5d043`; predictions, original-formula features and model bytes f
 ## Next decision
 
 Keep the successful moderate-shift and LZ4 results with their original scope, but reject unrestricted use of the commuted extension. Investigate the near-width shifts and extreme constant patterns before choosing training coverage or an uncertainty rule. Any revised restriction based on these labels is post-hoc and needs a new frozen evaluation; simply narrowing the rule to remove these failures would not validate generalization. No deployment-safety or CPU-performance claim.
+
+## Agent review
+
+The addition-pipeline review now pins revision `b49ca83a` and recomputes these boundary outcomes alongside the earlier synthetic and LZ4 panels. Its decision is `reject_unrestricted_commuted_extension`, with four cited subgroup regressions and execution disabled. The retained `agent-answer.json` demonstrates that the positive pooled results do not override that decision. Eight review tests pass, including fabricated promotion text and tampered prediction evidence; prior scope-specific gains remain visible in the linked reports.

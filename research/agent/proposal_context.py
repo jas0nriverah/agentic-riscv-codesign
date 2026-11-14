@@ -8,7 +8,7 @@ def packet(candidate, revision):
     if candidate == "addition_pipeline":
         from review_addition_pipeline import review as addition_review, CUTOFF as addition_cutoff
         result = addition_review(addition_cutoff if revision == CUTOFF else revision)
-        result["task"] = "Preserve synthetic versus application-adaptation scope, all denominators, the two changed LZ4 cases and the failed global replacement. Propose broader boundary and application validation with bounded compute; no production or research-superiority claim."
+        result["task"] = "Address every cited boundary subgroup regression while retaining earlier gains and budget endpoints. Preserve synthetic versus application-adaptation scope, all denominators, the two changed LZ4 cases and the failed global replacement. Propose broader boundary and application validation with bounded compute; no production or research-superiority claim."
         return result
     if candidate == "prelut_router":
         from review_prelut_router import review as router_review, CUTOFF as router_cutoff
