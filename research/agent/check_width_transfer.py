@@ -1,4 +1,5 @@
 """Replay the fixed width-matching rule on three previously published panels."""
+import argparse
 import json
 import subprocess
 from io import BytesIO
@@ -14,7 +15,7 @@ def read(path):
     return json.loads(git('show', f'{REVISION}:{path}'))
 
 
-def main():
+def main(upward_only=False):
     folder = 'results/feature-comparison'
     columns = read(f'{folder}/columns.json')
     train_rows = read(f'{folder}/rows.json')
@@ -50,6 +51,8 @@ def main():
             point = .8*base[i] + .2*np.median(adjusted)
             for cap in (32, 64, 128):
                 point = min(point, cap) if base[i] <= cap else max(point, np.nextafter(float(cap), np.inf))
+            if upward_only:
+                point = max(base[i], point)
             pred[i] = point
             if point != base[i]:
                 changed.append(i)
@@ -63,4 +66,6 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--upward-only', action='store_true')
+    main(parser.parse_args().upward_only)

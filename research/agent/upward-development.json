@@ -1,0 +1,236 @@
+{
+  "revision": "b6cd37c727781e58a264d3c24a3d8d8e2a9f91b0",
+  "scope": "Consumed grouped development folds",
+  "cases": 1665,
+  "groups": 522,
+  "columns": 336,
+  "baseline": {
+    "group_macro_mae": 10.567757807896554,
+    "mae": 5.051953953953954,
+    "positive_mape": 24.321375840562247,
+    "worst_underestimate": 190.4000000000001,
+    "caps": {
+      "32": {
+        "false_accept": 20,
+        "false_reject": 90
+      },
+      "64": {
+        "false_accept": 18,
+        "false_reject": 39
+      },
+      "128": {
+        "false_accept": 10,
+        "false_reject": 7
+      }
+    }
+  },
+  "retrieval": {
+    "group_macro_mae": 10.530554434538594,
+    "mae": 5.011812878778656,
+    "positive_mape": 24.32803722458,
+    "worst_underestimate": 187.15999999999985,
+    "caps": {
+      "32": {
+        "false_accept": 20,
+        "false_reject": 90
+      },
+      "64": {
+        "false_accept": 18,
+        "false_reject": 39
+      },
+      "128": {
+        "false_accept": 10,
+        "false_reject": 7
+      }
+    }
+  },
+  "size_column": "original_greedy_lut4_cover",
+  "worst_cases": [
+    {
+      "formula": "add(srli(mul(in0,in1),8),addi(in0,-227))",
+      "group": 221,
+      "actual": 1380.0,
+      "base": 1379.9333333333334,
+      "adjusted": 1403.120063341251,
+      "cover": 2559.0,
+      "neighbors": [
+        {
+          "formula": "addi(srai(mul(in0,in1),1),7)",
+          "actual": 1334.0,
+          "cover": 2435.0
+        },
+        {
+          "formula": "srli(addi(srai(mul(in0,in1),1),7),3)",
+          "actual": 1331.0,
+          "cover": 2432.0
+        },
+        {
+          "formula": "add(in0,srli(mul(addi(in1,1),in1),1))",
+          "actual": 1476.0,
+          "cover": 2525.0
+        },
+        {
+          "formula": "add(srli(mul(addi(in0,1),in0),1),in1)",
+          "actual": 1476.0,
+          "cover": 2525.0
+        },
+        {
+          "formula": "addi(srai(mul(addi(in0,1),in0),1),7)",
+          "actual": 1477.0,
+          "cover": 2423.0
+        }
+      ],
+      "added_absolute_error": 23.05339667458429
+    },
+    {
+      "formula": "srli(add(mul(in0,in0),in0),1)",
+      "group": 1148,
+      "actual": 1118.0,
+      "base": 1158.0483333333334,
+      "adjusted": 1178.0706382474839,
+      "cover": 2183.0,
+      "neighbors": [
+        {
+          "formula": "add(in0,srli(add(mul(in1,in1),in1),1))",
+          "actual": 1161.0,
+          "cover": 2368.0
+        },
+        {
+          "formula": "addi(mul(srai(in0,16),in1),128)",
+          "actual": 973.0,
+          "cover": 1688.0
+        },
+        {
+          "formula": "srai(addi(mul(srai(in0,16),in1),128),8)",
+          "actual": 968.0,
+          "cover": 1672.0
+        },
+        {
+          "formula": "addi(mul(srai(slli(in0,16),16),in1),128)",
+          "actual": 973.0,
+          "cover": 1688.0
+        },
+        {
+          "formula": "addi(mul(in0,in1),4)",
+          "actual": 1306.0,
+          "cover": 2357.0
+        }
+      ],
+      "added_absolute_error": 20.02230491415048
+    },
+    {
+      "formula": "srai(mulh(addi(in0,-257),andi(in1,2147483649)),31)",
+      "group": 1043,
+      "actual": 123.0,
+      "base": 130.94,
+      "adjusted": 149.70932546706,
+      "cover": 379.0,
+      "neighbors": [
+        {
+          "formula": "srai(mulh(in0,in1),9)",
+          "actual": 3012.0,
+          "cover": 5084.0
+        },
+        {
+          "formula": "xor(srli(mulh(xori(in0,65535),xori(in1,1431655765)),16),andi(in0,4061412076))",
+          "actual": 3008.0,
+          "cover": 5084.0
+        },
+        {
+          "formula": "xori(mulh(xori(in1,1023),andi(in0,4042322160)),13)",
+          "actual": 1723.0,
+          "cover": 3185.0
+        },
+        {
+          "formula": "xor(srai(mulh(xori(in0,63),srai(in1,24)),3),andi(in0,3228571542))",
+          "actual": 609.0,
+          "cover": 1020.0
+        },
+        {
+          "formula": "xori(mulh(addi(in0,63),srai(in1,24)),7)",
+          "actual": 645.0,
+          "cover": 1132.0
+        }
+      ],
+      "added_absolute_error": 18.769325467060014
+    },
+    {
+      "formula": "srli(add(mul(in0,in0),in1),1)",
+      "group": 1148,
+      "actual": 1117.0,
+      "base": 1166.0933333333332,
+      "adjusted": 1184.5066382474836,
+      "cover": 2183.0,
+      "neighbors": [
+        {
+          "formula": "add(in0,srli(add(mul(in1,in1),in1),1))",
+          "actual": 1161.0,
+          "cover": 2368.0
+        },
+        {
+          "formula": "addi(mul(srai(in0,16),in1),128)",
+          "actual": 973.0,
+          "cover": 1688.0
+        },
+        {
+          "formula": "srai(addi(mul(srai(in0,16),in1),128),8)",
+          "actual": 968.0,
+          "cover": 1672.0
+        },
+        {
+          "formula": "addi(mul(srai(slli(in0,16),16),in1),128)",
+          "actual": 973.0,
+          "cover": 1688.0
+        },
+        {
+          "formula": "addi(mul(in0,in1),4)",
+          "actual": 1306.0,
+          "cover": 2357.0
+        }
+      ],
+      "added_absolute_error": 18.41330491415033
+    },
+    {
+      "formula": "xori(mulh(xori(in1,1023),andi(in0,4042322160)),13)",
+      "group": 1550,
+      "actual": 1723.0,
+      "base": 1731.53,
+      "adjusted": 1747.9724554280674,
+      "cover": 3185.0,
+      "neighbors": [
+        {
+          "formula": "addi(mulh(addi(in0,-33),andi(in1,4042322160)),7)",
+          "actual": 1807.0,
+          "cover": 3360.0
+        },
+        {
+          "formula": "srai(mulh(xori(in1,7),srai(in0,1)),1)",
+          "actual": 2950.0,
+          "cover": 4945.0
+        },
+        {
+          "formula": "xor(srli(mulh(xori(in0,65535),xori(in1,1431655765)),16),andi(in0,4061412076))",
+          "actual": 3008.0,
+          "cover": 5084.0
+        },
+        {
+          "formula": "xori(mulh(addi(in0,63),srai(in1,24)),7)",
+          "actual": 645.0,
+          "cover": 1132.0
+        },
+        {
+          "formula": "xor(andi(mulh(addi(in0,65535),srai(in1,24)),3),andi(in0,385809887))",
+          "actual": 568.0,
+          "cover": 1034.0
+        }
+      ],
+      "added_absolute_error": 16.442455428067433
+    }
+  ],
+  "improved_cases": 21,
+  "worsened_cases": 15,
+  "changed_rows": 36,
+  "single_multiply_rows": 186,
+  "eligible_rows": 76,
+  "eligible_groups": 60
+}

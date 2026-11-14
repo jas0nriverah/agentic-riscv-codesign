@@ -26,7 +26,7 @@ def operand_key(formula):
     return f'{operation}/{widths[0]}/{widths[1]}'
 
 
-def compare(size_adjusted=False, match_topology=False, match_width=False):
+def compare(size_adjusted=False, match_topology=False, match_width=False, upward_only=False):
     folder = 'results/feature-comparison'
     points = json.loads(git('show', f'{REVISION}:{folder}/predictions.json'))
     data = subprocess.check_output(['git', 'show', f'{REVISION}:{folder}/inputs.npz'], cwd=ROOT)
@@ -73,6 +73,8 @@ def compare(size_adjusted=False, match_topology=False, match_width=False):
             proposed = np.where(base[test] <= cap, np.minimum(proposed, cap),
                                 np.maximum(proposed, np.nextafter(float(cap), np.inf)))
         proposed = np.where(eligible, proposed, base[test])
+        if upward_only:
+            proposed = np.maximum(proposed, base[test])
         pred[test] = proposed
         if size_adjusted:
             for pos, i in enumerate(np.flatnonzero(test)):
@@ -113,5 +115,6 @@ if __name__ == '__main__':
     parser.add_argument('--size-adjusted', action='store_true')
     parser.add_argument('--matched-topology', action='store_true', help='Use size adjustment and require five matching operator trees')
     parser.add_argument('--matched-width', action='store_true', help='Match one multiply by opcode and interpreted operand widths')
+    parser.add_argument('--upward-only', action='store_true', help='Evaluate the frozen one-sided width correction')
     args = parser.parse_args()
-    print(json.dumps(compare(args.size_adjusted or args.matched_topology or args.matched_width, args.matched_topology, args.matched_width), indent=2))
+    print(json.dumps(compare(args.size_adjusted or args.matched_topology or args.matched_width or args.upward_only, args.matched_topology, args.matched_width or args.upward_only, args.upward_only), indent=2))
