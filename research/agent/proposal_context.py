@@ -5,6 +5,11 @@ from review_proposal import CANDIDATES, CUTOFF, review
 
 
 def packet(candidate, revision):
+    if candidate == "model_followups":
+        from review_model_followups import review as followup_review, CUTOFF as followup_cutoff
+        result = followup_review(followup_cutoff if revision == CUTOFF else revision)
+        result["task"] = "Use the failed experiments as constraints on the next hypothesis. Address every cited regression, retain paired-seed controls, distinguish tests from model gates, and keep fresh labels separate. No promotion, cherry-picking or execution authority."
+        return result
     if candidate == "budget_policy":
         from review_budget_policy import review as budget_review, CUTOFF as budget_cutoff
         result = budget_review(budget_cutoff if revision == CUTOFF else revision)
@@ -64,7 +69,7 @@ def packet(candidate, revision):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('candidate', choices=[*CANDIDATES, 'budget_policy', 'carry', 'packed_expansion', 'arithmetic_coverage', 'shift_expert', 'comparator_coverage', 'reverse_regime', 'prelut_router', 'addition_pipeline'])
+    parser.add_argument('candidate', choices=[*CANDIDATES, 'model_followups', 'budget_policy', 'carry', 'packed_expansion', 'arithmetic_coverage', 'shift_expert', 'comparator_coverage', 'reverse_regime', 'prelut_router', 'addition_pipeline'])
     parser.add_argument('--revision', default=CUTOFF)
     args = parser.parse_args()
     print(json.dumps(packet(args.candidate, args.revision), indent=2))
