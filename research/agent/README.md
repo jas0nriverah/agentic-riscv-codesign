@@ -551,3 +551,17 @@ Compare two fixed combinations of the existing LUT/carry surrogate and the direc
 Every arm has zero false rejections at the tested caps and zero cap128 false accepts. Equal averaging improves mean error and budget counts relative to the surrogate but increases worst overprediction. Upward-only correction protects against new false acceptances relative to the surrogate by construction, yet worsens mean error and can create false rejections on other data. Neither is promoted. The equal-average candidate needs frozen predictions on a new circuit panel, including comparison, arithmetic and low-resource wiring cases, before any independent improvement claim.
 
 [All paired predictions, mistake transitions and source hashes](packed-correction.json), [replay script](packed_correction.py). This diagnostic performs no new fits, target synthesis or packing. It does not repair the target-model training imbalance or certify physical feasibility.
+
+### Fresh packed-target validation of equal averaging
+
+The equal-average rule was frozen before measuring 16 exact-new formulas across four templates: unsigned-comparison OR, shifted add/subtract, add with arithmetic right shift, and immediate AND masks. The reference LUT/carry models and direct packed forest use the unchanged fitting records and parameters. Test netlists were synthesized and packed with the same tool binary and HX8K/CT256 settings as the archived training labels.
+
+| Packed-cell estimator | MAE | Worst underestimate | Worst overestimate | Budget mistakes |
+| --- | ---: | ---: | ---: | --- |
+| LUT/carry reference | 10.2331 | 25.3233 | 2.0600 | 1 false accept at cap32 |
+| Direct packed forest | 14.9190 | 5.1267 | 27.5433 | 4 false rejects at cap128 |
+| Equal average | 7.3485 | 8.5200 | 12.7583 | 0 at caps32/64/128 |
+
+Equal averaging improves overall MAE by 28.19% and removes the reference's observed budget mistake, but fails subgroup preservation. Add-with-arithmetic-shift MAE rises from 1.9208 to 12.1817 cells, and immediate-mask MAE rises from 2.0333 to 6.0521. Comparison OR and shifted arithmetic improve. The direct forest exhibits larger overprediction on the low-resource groups. These failures are retained and prevent promotion under the current subgroup criterion.
+
+All 5,696 sampled RTL comparisons passed. Packed counts independently match the nextpnr utilization logs. Compute used three fixed single-thread fits, 16 target syntheses and 16 packing jobs, with one feature worker. The panel is intentionally constructed synthetic evidence, with some related arithmetic templates from prior work. It does not establish independent application performance or statistical risk certification. [Frozen paired predictions](packed-validation/packed-freeze.json), [measured results](packed-validation/outcome.json), [artifact hashes](packed-validation/manifest.json), [synthesis evidence](packed-validation/test-evidence.zip), [packing evidence](packed-validation/packing-evidence.zip). The deployed model remains unchanged.
