@@ -15,7 +15,7 @@ def answer(question,candidate,*,depth=40,limit=6,retrieval="hybrid"):
     if not isinstance(question,str) or not question.strip(): raise ValueError('Nonempty question required')
     if type(depth) is not int or not 1<=depth<=40: raise ValueError('Depth must be 1..40')
     if type(limit) is not int or not 1<=limit<=6: raise ValueError('Context limit must be 1..6')
-    if retrieval not in ('hybrid','neural'):raise ValueError('Unknown retrieval mode')
+    if retrieval not in ('hybrid','hybrid_reports','neural'):raise ValueError('Unknown retrieval mode')
     if retrieval=='neural' and (depth!=40 or limit!=6):raise ValueError('Validated neural mode requires depth40 and limit6')
     review=packet(candidate,LEGACY_CUTOFF)
     revision=review['revision']
@@ -32,6 +32,10 @@ def answer(question,candidate,*,depth=40,limit=6,retrieval="hybrid"):
         for i,report in enumerate(report_context['reports']):report['id']=f'L{i+1}'
     else:
         hits=FusedIndex(revision,depth=depth,include_nested=True).search(question,k=limit)
+        if retrieval=='hybrid_reports':
+            from expand_experiment_sources import expand
+            report_context=expand(hits,revision)
+            for i,report in enumerate(report_context['reports']):report['id']=f'L{i+1}'
     context=[]
     for i,hit in enumerate(hits):
         context.append(dict(id=f'C{i+1}',revision=revision,path=hit['path'],line=hit['line'],heading=hit['heading'],
