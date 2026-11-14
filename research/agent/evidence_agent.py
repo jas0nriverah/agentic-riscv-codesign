@@ -6,6 +6,7 @@ from pathlib import Path
 from proposal_context import packet
 from review_proposal import CUTOFF as LEGACY_CUTOFF
 from fused_retrieval import FusedIndex
+from candidate_context import linked_reports
 
 CANDIDATES={'arithmetic_coverage','carry','packed_expansion','width','size','topology','raw'}
 
@@ -16,6 +17,7 @@ def answer(question,candidate,*,depth=40,limit=6):
     if type(limit) is not int or not 1<=limit<=6: raise ValueError('Context limit must be 1..6')
     review=packet(candidate,LEGACY_CUTOFF)
     revision=review['revision']
+    linked=linked_reports(review) if review.get('evidence') else dict(reports=[],missing_reports=[])
     hits=FusedIndex(revision,depth=depth).search(question,k=limit)
     context=[]
     for i,hit in enumerate(hits):
@@ -24,7 +26,7 @@ def answer(question,candidate,*,depth=40,limit=6):
                             authority='retrieved_context_only',component_ranks=hit['component_ranks']))
     return dict(question=question,candidate=candidate,revision=revision,
                 decision=review.get('decision','requires_explicit_review'),
-                review=review,context=context,
+                review=review,context=context,linked_context=linked,
                 execution=dict(allowed=False,reason='Read-only evidence retrieval and review; no generated proposal is executed'),
                 limitations=['Retrieval is fallible and context may be irrelevant.','A deterministic review decision is not a statistical safety certification.','Candidate identity is explicit; natural-language intent routing is unverified.'])
 

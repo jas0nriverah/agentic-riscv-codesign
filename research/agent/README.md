@@ -775,3 +775,10 @@ All 5,696 sampled RTL checks passed, and packed counts match their logs. Two fix
 `evidence_agent.py --candidate arithmetic_coverage` now binds its decision to a pinned review of both arithmetic panels. It recomputes all errors and budget endpoints, verifies freeze/training identities, and rejects global replacement for changed-composition subgroup and overprediction regressions. The bounded analysis runner also exposes `review_arithmetic`; it performs no fitting or synthesis. Six review, context-boundary and runner checks pass.
 
 [Live agent check](arithmetic-agent-check.json) correctly rejects promotion and disables execution, but its six retrieved context passages miss the latest arithmetic experiment section. This is a retained retrieval failure, not evidence of successful topic retrieval. The next retrieval improvement should bind explicit candidate identity to its experiment sources while preserving broad contextual search and measuring relevance separately from decision correctness.
+
+
+### Candidate-linked context
+
+The evidence agent now includes revision-pinned reports linked from the candidate review's actual evidence sources, separately from semantic search results. [The repeated arithmetic query](arithmetic-linked-check.json) receives both the parameter and changed-composition reports with no truncation, and still rejects global replacement. This resolves the prior report omission through explicit identity lookup, not improved semantic ranking. Context cannot alter the deterministic decision or enable execution.
+
+The lookup allows at most four reports of 12,000 characters each, records full-document and excerpt hashes, shows truncation and missing reports explicitly, and rejects sources outside the results/research paths. Seven tests cover real paired-report retrieval, missing sources, path/output bounds, decision boundaries and the arithmetic review. The original semantic retrieval miss remains retained in `arithmetic-agent-check.json`; natural-language candidate identification and broader paraphrase retrieval remain unproven.
