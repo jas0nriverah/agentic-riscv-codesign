@@ -73,3 +73,16 @@ Run `.venv/bin/python research/agent/boundary_proposal.py` to compile the first 
 Table retrieval is optional. On the original eight development questions, adding table rows reduced hybrid hit@3 from 7/8 to 6/8 and MRR@3 from 0.750 to 0.500. For the targeted profile question it retrieved the relevant table row first. Use `retrieve.py --tables --evaluate` to reproduce the aggregate result.
 
 Repeating the previous phase sizes and extrapolating 16 completed fresh-label worker durations to 55 labels gives 378 worker-seconds using the median or 533 using the mean. Both exceed the 300-second limit. These are planning scenarios from the first general cases. Missing later templates could change the estimates. Profiling measurement overhead on already measured circuits is a concrete next experiment before a new acquisition trial.
+
+## Measurement cost audit
+
+The archive contains both Yosys end-of-script times for every completed label. Reconcile these against elapsed worker time with `.venv/bin/python research/agent/profile_measurement.py`. The replay authenticates each archive against the pinned Git manifest. The residual includes all time outside the two rounded tool-reported intervals. It has no independent attribution to individual operations.
+
+| Completed labels | Worker seconds | Generic Yosys | iCE40 Yosys | Residual |
+| --- | ---: | ---: | ---: | ---: |
+| Training, 32 | 43.64 | 3.68 | 16.30 | 23.66 |
+| Fresh, first 16 | 102.60 | 6.75 | 24.65 | 71.20 |
+
+Eliminating the entire fresh-label residual would put the earlier mean forecast at 287.96 worker-seconds, with just 12.04 seconds below the cap. This optimistic scenario assumes that the missing circuits have comparable synthesis costs. Partial savings alone could still exceed the budget. [Per-circuit timings](measurement-profile.json)
+
+A serial warm-process replay of the first and last completed fresh circuits reproduced their RTL hashes, synthesis tool versions, generic cell types and depth, and mapped cell types. The synthesis calls took 0.66 and 0.86 seconds on this host. The original protocol validation and point-freeze checks together took 0.045 seconds in the replay. This measurement gives little reason to remove those checks. A matched cold-worker versus persistent-worker comparison across template families is needed to identify how much time can reliably be saved. Run `.venv/bin/python research/agent/time_known_labels.py` on the recorded native toolchain to repeat the diagnostic. [Component timings](known-label-profile.json)
