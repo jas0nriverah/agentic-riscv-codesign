@@ -1,0 +1,81 @@
+{
+  "train": [
+    "or(in0,sltiu(sltiu(addi(in1,3114),2),1))",
+    "or(in0,sltiu(sltiu(addi(in1,3110),2),1))",
+    "or(in0,sltiu(sltiu(addi(in1,3113),2),1))",
+    "or(in0,sltiu(sltiu(addi(in1,3101),2),1))",
+    "xor(in0,sltiu(sltiu(addi(in1,3134),2),1))",
+    "xor(in0,sltiu(sltiu(addi(in1,3111),2),1))",
+    "xor(in0,sltiu(sltiu(addi(in1,3119),2),1))",
+    "xor(in0,sltiu(sltiu(addi(in1,3107),2),1))",
+    "or(in1,sltiu(sltiu(addi(in0,3111),3),1))",
+    "or(in1,sltiu(sltiu(addi(in0,3100),3),1))",
+    "or(in1,sltiu(sltiu(addi(in0,3073),3),1))",
+    "or(in1,sltiu(sltiu(addi(in0,3126),3),1))",
+    "and(in0,sltiu(sltiu(addi(in1,3122),3),1))",
+    "and(in0,sltiu(sltiu(addi(in1,3087),3),1))",
+    "and(in0,sltiu(sltiu(addi(in1,3092),3),1))",
+    "and(in0,sltiu(sltiu(addi(in1,3108),3),1))"
+  ],
+  "test": [
+    "or(in0,sltiu(sltiu(addi(in1,3096),2),1))",
+    "or(in0,sltiu(sltiu(addi(in1,3127),2),1))",
+    "or(in0,sltiu(sltiu(addi(in1,3103),2),1))",
+    "or(in0,sltiu(sltiu(addi(in1,3075),2),1))",
+    "xor(in0,sltiu(sltiu(addi(in1,3110),2),1))",
+    "xor(in0,sltiu(sltiu(addi(in1,3074),2),1))",
+    "xor(in0,sltiu(sltiu(addi(in1,3116),2),1))",
+    "xor(in0,sltiu(sltiu(addi(in1,3082),2),1))",
+    "or(in1,sltiu(sltiu(addi(in0,3130),3),1))",
+    "or(in1,sltiu(sltiu(addi(in0,3101),3),1))",
+    "or(in1,sltiu(sltiu(addi(in0,3131),3),1))",
+    "or(in1,sltiu(sltiu(addi(in0,3098),3),1))",
+    "and(in0,sltiu(sltiu(addi(in1,3129),3),1))",
+    "and(in0,sltiu(sltiu(addi(in1,3114),3),1))",
+    "and(in0,sltiu(sltiu(addi(in1,3126),3),1))",
+    "and(in0,sltiu(sltiu(addi(in1,3128),3),1))"
+  ],
+  "patterns": [
+    "or(in0,sltiu(sltiu(addi(in1,{}),2),1))",
+    "xor(in0,sltiu(sltiu(addi(in1,{}),2),1))",
+    "or(in1,sltiu(sltiu(addi(in0,{}),3),1))",
+    "and(in0,sltiu(sltiu(addi(in1,{}),3),1))"
+  ],
+  "diagnosis": [
+    {
+      "formula": "or(in0,sltiu(sltiu(addi(in1,2050),2),1))",
+      "measured": 65,
+      "predicted": 62.166666666666664,
+      "expert_applies": false
+    },
+    {
+      "formula": "or(in0,sltiu(sltiu(addi(in1,2051),2),1))",
+      "measured": 65,
+      "predicted": 63.83,
+      "expert_applies": false
+    },
+    {
+      "formula": "or(in0,sltiu(sltiu(addi(in1,2053),2),1))",
+      "measured": 65,
+      "predicted": 63.92666666666667,
+      "expert_applies": false
+    }
+  ],
+  "source_revision": "56493b6bb4d7f30ea6e5c228477d0ac1380886e9",
+  "source_sha256": {
+    "packed-freeze.json": "8012536e7abcf061c0f144180b2c03dbaccbd2ec6148661a5cc93043769d87a3",
+    "outcome.json": "51e0105a2dc5b6e0e52c6f39aad4d595046b54b441c8553a658a2327c1f85d48"
+  },
+  "compute": {
+    "fits": 2,
+    "training_synthesis": 16,
+    "validation_synthesis": 16,
+    "workers": 1,
+    "trees": 300
+  },
+  "models": "Control1937 vs augmented1953, fixed217 features and ExtraTrees parameters; preserve shift expert as separate candidate",
+  "selection": "Four prescribed structures, first8 unseen constants per structure by SHA256; first4 training, last4 reserved",
+  "gate": "Require pooled and each subgroup MAE and all cap32/64/128 false accept/reject counts no worse; replay consumed panels and retain regressions. Freeze predictions before validation measurements.",
+  "scope": "Related synthetic template validation, not independent application or risk certification. No margin tuning on consumed false acceptances.",
+  "literature": "https://arxiv.org/abs/2208.02814: risk control is a separate calibrated procedure; this coverage experiment does not establish such a guarantee."
+}
