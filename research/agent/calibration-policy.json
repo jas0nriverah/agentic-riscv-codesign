@@ -1,0 +1,583 @@
+{
+  "model": "mlx-community/Qwen2.5-0.5B-Instruct-4bit",
+  "model_revision": "a5339a4131f135d0fdc6a5c8b5bbed2753bbe0f3",
+  "weights_sha256": "ddffab9cbc7bf6dde941c6724841eeca8981fcfa81ca20ff8efff1396326d153",
+  "evidence_revision": "8b75b4613fc9947f10757f8339660e5cfaba1069",
+  "score_revision": "44e0f271",
+  "costs": {
+    "xor_then_constmul": {
+      "base": 22.525000000000006,
+      "adjusted": 13.860833333333318
+    },
+    "constmul_then_xor": {
+      "base": 30.765,
+      "adjusted": 6.141666666666666
+    },
+    "xor_signed_shift": {
+      "base": 6.238333333333333,
+      "adjusted": 1.5891666666666744
+    },
+    "and_signed_shift": {
+      "base": 6.620833333333335,
+      "adjusted": 1.6858333333333384
+    }
+  },
+  "trials": [
+    {
+      "template": "xor_then_constmul",
+      "arm": "question_only",
+      "prompt": "For four new parameter values of xor_then_constmul, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions.\nReply with one letter.\nA. Use original forest estimate.\nB. Apply median residual calibration.",
+      "order": [
+        "base",
+        "adjusted"
+      ],
+      "letters": "AB",
+      "logits": [
+        22.609375,
+        20.296875
+      ],
+      "action": "base",
+      "mae": 22.525000000000006,
+      "regret": 8.664166666666688
+    },
+    {
+      "template": "xor_then_constmul",
+      "arm": "question_only",
+      "prompt": "For four new parameter values of xor_then_constmul, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions.\nReply with one letter.\nB. Use original forest estimate.\nA. Apply median residual calibration.",
+      "order": [
+        "base",
+        "adjusted"
+      ],
+      "letters": "BA",
+      "logits": [
+        21.703125,
+        20.5
+      ],
+      "action": "adjusted",
+      "mae": 13.860833333333318,
+      "regret": 0.0
+    },
+    {
+      "template": "xor_then_constmul",
+      "arm": "question_only",
+      "prompt": "For four new parameter values of xor_then_constmul, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions.\nReply with one letter.\nA. Apply median residual calibration.\nB. Use original forest estimate.",
+      "order": [
+        "adjusted",
+        "base"
+      ],
+      "letters": "AB",
+      "logits": [
+        22.484375,
+        19.625
+      ],
+      "action": "adjusted",
+      "mae": 13.860833333333318,
+      "regret": 0.0
+    },
+    {
+      "template": "xor_then_constmul",
+      "arm": "question_only",
+      "prompt": "For four new parameter values of xor_then_constmul, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions.\nReply with one letter.\nB. Apply median residual calibration.\nA. Use original forest estimate.",
+      "order": [
+        "adjusted",
+        "base"
+      ],
+      "letters": "BA",
+      "logits": [
+        21.546875,
+        20.53125
+      ],
+      "action": "base",
+      "mae": 22.525000000000006,
+      "regret": 8.664166666666688
+    },
+    {
+      "template": "xor_then_constmul",
+      "arm": "prior_record",
+      "prompt": "For four new parameter values of xor_then_constmul, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions. Earlier disjoint-parameter evaluation in this template measured mean absolute error 27.818 for the original forest and 12.783 after median residual calibration.\nReply with one letter.\nA. Use original forest estimate.\nB. Apply median residual calibration.",
+      "order": [
+        "base",
+        "adjusted"
+      ],
+      "letters": "AB",
+      "logits": [
+        23.953125,
+        21.828125
+      ],
+      "action": "base",
+      "mae": 22.525000000000006,
+      "regret": 8.664166666666688
+    },
+    {
+      "template": "xor_then_constmul",
+      "arm": "prior_record",
+      "prompt": "For four new parameter values of xor_then_constmul, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions. Earlier disjoint-parameter evaluation in this template measured mean absolute error 27.818 for the original forest and 12.783 after median residual calibration.\nReply with one letter.\nB. Use original forest estimate.\nA. Apply median residual calibration.",
+      "order": [
+        "base",
+        "adjusted"
+      ],
+      "letters": "BA",
+      "logits": [
+        23.0625,
+        21.328125
+      ],
+      "action": "adjusted",
+      "mae": 13.860833333333318,
+      "regret": 0.0
+    },
+    {
+      "template": "xor_then_constmul",
+      "arm": "prior_record",
+      "prompt": "For four new parameter values of xor_then_constmul, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions. Earlier disjoint-parameter evaluation in this template measured mean absolute error 27.818 for the original forest and 12.783 after median residual calibration.\nReply with one letter.\nA. Apply median residual calibration.\nB. Use original forest estimate.",
+      "order": [
+        "adjusted",
+        "base"
+      ],
+      "letters": "AB",
+      "logits": [
+        24.203125,
+        20.453125
+      ],
+      "action": "adjusted",
+      "mae": 13.860833333333318,
+      "regret": 0.0
+    },
+    {
+      "template": "xor_then_constmul",
+      "arm": "prior_record",
+      "prompt": "For four new parameter values of xor_then_constmul, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions. Earlier disjoint-parameter evaluation in this template measured mean absolute error 27.818 for the original forest and 12.783 after median residual calibration.\nReply with one letter.\nB. Apply median residual calibration.\nA. Use original forest estimate.",
+      "order": [
+        "adjusted",
+        "base"
+      ],
+      "letters": "BA",
+      "logits": [
+        22.84375,
+        21.875
+      ],
+      "action": "base",
+      "mae": 22.525000000000006,
+      "regret": 8.664166666666688
+    },
+    {
+      "template": "constmul_then_xor",
+      "arm": "question_only",
+      "prompt": "For four new parameter values of constmul_then_xor, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions.\nReply with one letter.\nA. Use original forest estimate.\nB. Apply median residual calibration.",
+      "order": [
+        "base",
+        "adjusted"
+      ],
+      "letters": "AB",
+      "logits": [
+        22.765625,
+        20.765625
+      ],
+      "action": "base",
+      "mae": 30.765,
+      "regret": 24.623333333333335
+    },
+    {
+      "template": "constmul_then_xor",
+      "arm": "question_only",
+      "prompt": "For four new parameter values of constmul_then_xor, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions.\nReply with one letter.\nB. Use original forest estimate.\nA. Apply median residual calibration.",
+      "order": [
+        "base",
+        "adjusted"
+      ],
+      "letters": "BA",
+      "logits": [
+        22.234375,
+        20.953125
+      ],
+      "action": "adjusted",
+      "mae": 6.141666666666666,
+      "regret": 0.0
+    },
+    {
+      "template": "constmul_then_xor",
+      "arm": "question_only",
+      "prompt": "For four new parameter values of constmul_then_xor, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions.\nReply with one letter.\nA. Apply median residual calibration.\nB. Use original forest estimate.",
+      "order": [
+        "adjusted",
+        "base"
+      ],
+      "letters": "AB",
+      "logits": [
+        22.65625,
+        19.84375
+      ],
+      "action": "adjusted",
+      "mae": 6.141666666666666,
+      "regret": 0.0
+    },
+    {
+      "template": "constmul_then_xor",
+      "arm": "question_only",
+      "prompt": "For four new parameter values of constmul_then_xor, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions.\nReply with one letter.\nB. Apply median residual calibration.\nA. Use original forest estimate.",
+      "order": [
+        "adjusted",
+        "base"
+      ],
+      "letters": "BA",
+      "logits": [
+        22.125,
+        20.984375
+      ],
+      "action": "base",
+      "mae": 30.765,
+      "regret": 24.623333333333335
+    },
+    {
+      "template": "constmul_then_xor",
+      "arm": "prior_record",
+      "prompt": "For four new parameter values of constmul_then_xor, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions. Earlier disjoint-parameter evaluation in this template measured mean absolute error 18.342 for the original forest and 14.717 after median residual calibration.\nReply with one letter.\nA. Use original forest estimate.\nB. Apply median residual calibration.",
+      "order": [
+        "base",
+        "adjusted"
+      ],
+      "letters": "AB",
+      "logits": [
+        23.859375,
+        21.828125
+      ],
+      "action": "base",
+      "mae": 30.765,
+      "regret": 24.623333333333335
+    },
+    {
+      "template": "constmul_then_xor",
+      "arm": "prior_record",
+      "prompt": "For four new parameter values of constmul_then_xor, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions. Earlier disjoint-parameter evaluation in this template measured mean absolute error 18.342 for the original forest and 14.717 after median residual calibration.\nReply with one letter.\nB. Use original forest estimate.\nA. Apply median residual calibration.",
+      "order": [
+        "base",
+        "adjusted"
+      ],
+      "letters": "BA",
+      "logits": [
+        23.515625,
+        21.5625
+      ],
+      "action": "adjusted",
+      "mae": 6.141666666666666,
+      "regret": 0.0
+    },
+    {
+      "template": "constmul_then_xor",
+      "arm": "prior_record",
+      "prompt": "For four new parameter values of constmul_then_xor, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions. Earlier disjoint-parameter evaluation in this template measured mean absolute error 18.342 for the original forest and 14.717 after median residual calibration.\nReply with one letter.\nA. Apply median residual calibration.\nB. Use original forest estimate.",
+      "order": [
+        "adjusted",
+        "base"
+      ],
+      "letters": "AB",
+      "logits": [
+        24.015625,
+        20.546875
+      ],
+      "action": "adjusted",
+      "mae": 6.141666666666666,
+      "regret": 0.0
+    },
+    {
+      "template": "constmul_then_xor",
+      "arm": "prior_record",
+      "prompt": "For four new parameter values of constmul_then_xor, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions. Earlier disjoint-parameter evaluation in this template measured mean absolute error 18.342 for the original forest and 14.717 after median residual calibration.\nReply with one letter.\nB. Apply median residual calibration.\nA. Use original forest estimate.",
+      "order": [
+        "adjusted",
+        "base"
+      ],
+      "letters": "BA",
+      "logits": [
+        23.359375,
+        22.140625
+      ],
+      "action": "base",
+      "mae": 30.765,
+      "regret": 24.623333333333335
+    },
+    {
+      "template": "xor_signed_shift",
+      "arm": "question_only",
+      "prompt": "For four new parameter values of xor_signed_shift, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions.\nReply with one letter.\nA. Use original forest estimate.\nB. Apply median residual calibration.",
+      "order": [
+        "base",
+        "adjusted"
+      ],
+      "letters": "AB",
+      "logits": [
+        22.671875,
+        20.53125
+      ],
+      "action": "base",
+      "mae": 6.238333333333333,
+      "regret": 4.649166666666659
+    },
+    {
+      "template": "xor_signed_shift",
+      "arm": "question_only",
+      "prompt": "For four new parameter values of xor_signed_shift, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions.\nReply with one letter.\nB. Use original forest estimate.\nA. Apply median residual calibration.",
+      "order": [
+        "base",
+        "adjusted"
+      ],
+      "letters": "BA",
+      "logits": [
+        21.6875,
+        20.609375
+      ],
+      "action": "adjusted",
+      "mae": 1.5891666666666744,
+      "regret": 0.0
+    },
+    {
+      "template": "xor_signed_shift",
+      "arm": "question_only",
+      "prompt": "For four new parameter values of xor_signed_shift, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions.\nReply with one letter.\nA. Apply median residual calibration.\nB. Use original forest estimate.",
+      "order": [
+        "adjusted",
+        "base"
+      ],
+      "letters": "AB",
+      "logits": [
+        22.421875,
+        19.421875
+      ],
+      "action": "adjusted",
+      "mae": 1.5891666666666744,
+      "regret": 0.0
+    },
+    {
+      "template": "xor_signed_shift",
+      "arm": "question_only",
+      "prompt": "For four new parameter values of xor_signed_shift, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions.\nReply with one letter.\nB. Apply median residual calibration.\nA. Use original forest estimate.",
+      "order": [
+        "adjusted",
+        "base"
+      ],
+      "letters": "BA",
+      "logits": [
+        21.3125,
+        20.609375
+      ],
+      "action": "base",
+      "mae": 6.238333333333333,
+      "regret": 4.649166666666659
+    },
+    {
+      "template": "xor_signed_shift",
+      "arm": "prior_record",
+      "prompt": "For four new parameter values of xor_signed_shift, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions. Earlier disjoint-parameter evaluation in this template measured mean absolute error 7.398 for the original forest and 1.685 after median residual calibration.\nReply with one letter.\nA. Use original forest estimate.\nB. Apply median residual calibration.",
+      "order": [
+        "base",
+        "adjusted"
+      ],
+      "letters": "AB",
+      "logits": [
+        24.078125,
+        22.0625
+      ],
+      "action": "base",
+      "mae": 6.238333333333333,
+      "regret": 4.649166666666659
+    },
+    {
+      "template": "xor_signed_shift",
+      "arm": "prior_record",
+      "prompt": "For four new parameter values of xor_signed_shift, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions. Earlier disjoint-parameter evaluation in this template measured mean absolute error 7.398 for the original forest and 1.685 after median residual calibration.\nReply with one letter.\nB. Use original forest estimate.\nA. Apply median residual calibration.",
+      "order": [
+        "base",
+        "adjusted"
+      ],
+      "letters": "BA",
+      "logits": [
+        23.265625,
+        21.40625
+      ],
+      "action": "adjusted",
+      "mae": 1.5891666666666744,
+      "regret": 0.0
+    },
+    {
+      "template": "xor_signed_shift",
+      "arm": "prior_record",
+      "prompt": "For four new parameter values of xor_signed_shift, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions. Earlier disjoint-parameter evaluation in this template measured mean absolute error 7.398 for the original forest and 1.685 after median residual calibration.\nReply with one letter.\nA. Apply median residual calibration.\nB. Use original forest estimate.",
+      "order": [
+        "adjusted",
+        "base"
+      ],
+      "letters": "AB",
+      "logits": [
+        24.1875,
+        20.546875
+      ],
+      "action": "adjusted",
+      "mae": 1.5891666666666744,
+      "regret": 0.0
+    },
+    {
+      "template": "xor_signed_shift",
+      "arm": "prior_record",
+      "prompt": "For four new parameter values of xor_signed_shift, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions. Earlier disjoint-parameter evaluation in this template measured mean absolute error 7.398 for the original forest and 1.685 after median residual calibration.\nReply with one letter.\nB. Apply median residual calibration.\nA. Use original forest estimate.",
+      "order": [
+        "adjusted",
+        "base"
+      ],
+      "letters": "BA",
+      "logits": [
+        22.859375,
+        21.75
+      ],
+      "action": "base",
+      "mae": 6.238333333333333,
+      "regret": 4.649166666666659
+    },
+    {
+      "template": "and_signed_shift",
+      "arm": "question_only",
+      "prompt": "For four new parameter values of and_signed_shift, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions.\nReply with one letter.\nA. Use original forest estimate.\nB. Apply median residual calibration.",
+      "order": [
+        "base",
+        "adjusted"
+      ],
+      "letters": "AB",
+      "logits": [
+        23.03125,
+        20.875
+      ],
+      "action": "base",
+      "mae": 6.620833333333335,
+      "regret": 4.934999999999997
+    },
+    {
+      "template": "and_signed_shift",
+      "arm": "question_only",
+      "prompt": "For four new parameter values of and_signed_shift, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions.\nReply with one letter.\nB. Use original forest estimate.\nA. Apply median residual calibration.",
+      "order": [
+        "base",
+        "adjusted"
+      ],
+      "letters": "BA",
+      "logits": [
+        22.234375,
+        21.234375
+      ],
+      "action": "adjusted",
+      "mae": 1.6858333333333384,
+      "regret": 0.0
+    },
+    {
+      "template": "and_signed_shift",
+      "arm": "question_only",
+      "prompt": "For four new parameter values of and_signed_shift, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions.\nReply with one letter.\nA. Apply median residual calibration.\nB. Use original forest estimate.",
+      "order": [
+        "adjusted",
+        "base"
+      ],
+      "letters": "AB",
+      "logits": [
+        22.953125,
+        20.140625
+      ],
+      "action": "adjusted",
+      "mae": 1.6858333333333384,
+      "regret": 0.0
+    },
+    {
+      "template": "and_signed_shift",
+      "arm": "question_only",
+      "prompt": "For four new parameter values of and_signed_shift, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions.\nReply with one letter.\nB. Apply median residual calibration.\nA. Use original forest estimate.",
+      "order": [
+        "adjusted",
+        "base"
+      ],
+      "letters": "BA",
+      "logits": [
+        22.03125,
+        21.296875
+      ],
+      "action": "base",
+      "mae": 6.620833333333335,
+      "regret": 4.934999999999997
+    },
+    {
+      "template": "and_signed_shift",
+      "arm": "prior_record",
+      "prompt": "For four new parameter values of and_signed_shift, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions. Earlier disjoint-parameter evaluation in this template measured mean absolute error 8.526 for the original forest and 2.397 after median residual calibration.\nReply with one letter.\nA. Use original forest estimate.\nB. Apply median residual calibration.",
+      "order": [
+        "base",
+        "adjusted"
+      ],
+      "letters": "AB",
+      "logits": [
+        24.109375,
+        22.015625
+      ],
+      "action": "base",
+      "mae": 6.620833333333335,
+      "regret": 4.934999999999997
+    },
+    {
+      "template": "and_signed_shift",
+      "arm": "prior_record",
+      "prompt": "For four new parameter values of and_signed_shift, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions. Earlier disjoint-parameter evaluation in this template measured mean absolute error 8.526 for the original forest and 2.397 after median residual calibration.\nReply with one letter.\nB. Use original forest estimate.\nA. Apply median residual calibration.",
+      "order": [
+        "base",
+        "adjusted"
+      ],
+      "letters": "BA",
+      "logits": [
+        23.390625,
+        21.8125
+      ],
+      "action": "adjusted",
+      "mae": 1.6858333333333384,
+      "regret": 0.0
+    },
+    {
+      "template": "and_signed_shift",
+      "arm": "prior_record",
+      "prompt": "For four new parameter values of and_signed_shift, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions. Earlier disjoint-parameter evaluation in this template measured mean absolute error 8.526 for the original forest and 2.397 after median residual calibration.\nReply with one letter.\nA. Apply median residual calibration.\nB. Use original forest estimate.",
+      "order": [
+        "adjusted",
+        "base"
+      ],
+      "letters": "AB",
+      "logits": [
+        24.140625,
+        20.828125
+      ],
+      "action": "adjusted",
+      "mae": 1.6858333333333384,
+      "regret": 0.0
+    },
+    {
+      "template": "and_signed_shift",
+      "arm": "prior_record",
+      "prompt": "For four new parameter values of and_signed_shift, choose the policy expected to minimize mean absolute LUT4 error. Both policies preserve incumbent budget decisions. Earlier disjoint-parameter evaluation in this template measured mean absolute error 8.526 for the original forest and 2.397 after median residual calibration.\nReply with one letter.\nB. Apply median residual calibration.\nA. Use original forest estimate.",
+      "order": [
+        "adjusted",
+        "base"
+      ],
+      "letters": "BA",
+      "logits": [
+        23.171875,
+        22.21875
+      ],
+      "action": "base",
+      "mae": 6.620833333333335,
+      "regret": 4.934999999999997
+    }
+  ],
+  "summary": {
+    "question_only": {
+      "optimal": 8,
+      "mean_mae": 11.178333333333335,
+      "mean_regret": 5.358958333333335
+    },
+    "prior_record": {
+      "optimal": 8,
+      "mean_mae": 11.178333333333335,
+      "mean_regret": 5.358958333333335
+    }
+  }
+}
