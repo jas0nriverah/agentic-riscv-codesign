@@ -276,3 +276,15 @@ This small prospective test measures transfer across parameters within three kno
 A frozen retrospective split alternates the eight archived parameters in each arithmetic-stress template between calibration and scoring. Swap the halves so every row receives one prediction from the other four labels. Each split fits a template median residual and keeps each original budget decision. This tests recalibration within four additional templates using 32 previously measured cases. It requires four labels for each template in each direction.
 
 All four template mean errors fell. Pooled MAE decreased from 15.521 to 7.895 LUT4 and positive MAPE from 13.42% to 4.78%. Worst underprediction rose from 2.827 to 28.695 LUT4. The two half-sample offsets differed by more than 11 LUT4 in both constant-multiply templates, compared with less than 2 LUT4 in both signed-shift templates. These descriptive differences motivate testing whether variation in calibration residuals predicts the risk of applying a correction. Their predictive value requires new inputs and a rule fixed before measurement. [Calibration IDs, individual predictions and per-template metrics](residual-support.json)
+
+### Prospective test of calibration stability
+
+For each of the four arithmetic templates, compute the median residual from eight historical labels. Apply it only if the median offsets from the alternating halves differ by at most 4 LUT4. The threshold was an engineering choice informed by the prior retrospective diagnostic. We froze the rule and all three estimators before measuring 16 new exact formulas. This checks new parameter settings within familiar templates. The gate applied corrections on the two shift templates and abstained on both multiply templates.
+
+| Estimator | MAE, LUT4 | Positive MAPE | Worst underprediction, LUT4 |
+| --- | ---: | ---: | ---: |
+| Base | 16.54 | 9.96% | 0.00 |
+| Unconditional calibration | 5.82 | 2.98% | 23.28 |
+| Stability-gated calibration | 14.14 | 5.65% | 1.68 |
+
+All three estimators retained the same four false rejections at cap64 and zero false acceptances across the declared caps. The gate substantially reduced the tail regression of unconditional calibration, while giving up much of its average gain. Worst underprediction still exceeded the base result, so the experiment does not justify replacing the default. All 5,696 RTL comparisons passed and every area label was recounted from its netlist. [Frozen inputs and predictions](calibration-gate-pilot/freeze.json), [metrics](calibration-gate-pilot/outcome.json) and [measurement evidence](calibration-gate-pilot/evidence.zip).
