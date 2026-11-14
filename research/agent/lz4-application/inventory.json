@@ -1,0 +1,117 @@
+{
+  "source_revision": "ebb370ca83af193212df4dcbadcc5d87bc0de2f0",
+  "source_url": "https://github.com/lz4/lz4/tree/ebb370ca83af193212df4dcbadcc5d87bc0de2f0",
+  "source_sha256": {
+    "lz4.c": "9396f7de527bc8435de9c7569fb7998e56545a84b4f3c2d808c0235c01774539",
+    "lz4.h": "26b82efc53d1570f3b54eef02e9c4764c1ad374ff03cac04e2ced5ea4d4c552f",
+    "LICENSE": "8b58c446121a109ccf32edc094bba3010a3d85e4ee3702950db55e4d3e87736c",
+    "wrapper.c": "cc6647a195f624c60c05ece489f06005b15d0eda2e2bc9e32ab6bc28d6e6e747"
+  },
+  "flags": [
+    "-march=rv32im",
+    "-mabi=ilp32",
+    "-O2",
+    "-ffreestanding",
+    "-fno-builtin",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "/Users/jasonrivera/Documents/Codex/2026-10-11/can-this-run-offline/work/agentic-riscv-codesign/research/agent/lz4-application/wrapper.c",
+    "-nostdlib",
+    "-Wl,--gc-sections",
+    "-Wl,-e,LZ4_decompress_safe",
+    "-Wl,--defsym,isaforge_memcpy=0x200000",
+    "-Wl,--defsym,isaforge_memmove=0x200004",
+    "-Wl,--defsym,isaforge_memset=0x200008",
+    "-o",
+    "/Users/jasonrivera/Documents/Codex/2026-10-11/can-this-run-offline/work/agentic-riscv-codesign/generated/lz4-application/lz4.elf"
+  ],
+  "compiler": "15.2.0",
+  "elf_sha256": "b1244e7ff94acde9f75da81c336504b98a2989e1efc179685923487a9cdf3e90",
+  "pool": [
+    {
+      "formula": "add(addi(in0,1260),in1)",
+      "functions": [
+        "LZ4_decompress_safe"
+      ],
+      "normalized_new": true
+    },
+    {
+      "formula": "add(addi(in0,1292),in1)",
+      "functions": [
+        "LZ4_decompress_safe"
+      ],
+      "normalized_new": true
+    },
+    {
+      "formula": "add(addi(lui(65536),1260),in0)",
+      "functions": [
+        "LZ4_decompress_safe"
+      ],
+      "normalized_new": true
+    },
+    {
+      "formula": "add(addi(lui(65536),1292),in0)",
+      "functions": [
+        "LZ4_decompress_safe"
+      ],
+      "normalized_new": true
+    },
+    {
+      "formula": "addi(lui(65536),1260)",
+      "functions": [
+        "LZ4_decompress_safe"
+      ],
+      "normalized_new": true
+    },
+    {
+      "formula": "addi(lui(65536),1292)",
+      "functions": [
+        "LZ4_decompress_safe"
+      ],
+      "normalized_new": true
+    },
+    {
+      "formula": "addi(sub(in0,in1),-1)",
+      "functions": [
+        "LZ4_decompress_safe"
+      ],
+      "normalized_new": false
+    },
+    {
+      "formula": "or(slli(in0,8),in1)",
+      "functions": [
+        "LZ4_decompress_safe"
+      ],
+      "normalized_new": false
+    },
+    {
+      "formula": "sub(0,sltu(0,in0))",
+      "functions": [
+        "LZ4_decompress_safe"
+      ],
+      "normalized_new": false
+    }
+  ],
+  "pool_count": 9,
+  "novel_count": 6,
+  "covered_pool_count": 0,
+  "covered_novel_count": 0,
+  "sample": [
+    "add(addi(lui(65536),1292),in0)",
+    "add(addi(in0,1260),in1)",
+    "add(addi(lui(65536),1260),in0)",
+    "add(addi(in0,1292),in1)",
+    "addi(lui(65536),1292)",
+    "addi(lui(65536),1260)"
+  ],
+  "selection": "First up to8 normalized-new targeted-domain formulas by SHA256; fill remaining slots up to16 with first non-domain novel formulas by SHA256. No prediction/label selection. Stratified sample is not prevalence-weighted application error.",
+  "history_sha256": "6ae06a8b3ef52c8583f7493106fafb87fd0aada4f1c6271691cc33f6288ec336",
+  "history_revision": "0d5837bcd5f65dd00375c7e166f83c6c6a81c01a",
+  "scope": "Static RV32IM/O2 extraction, four distinct instruction limit, uniform instruction counts. Reachable decoder linked with section garbage collection. ELF disassembled only, never executed; three dummy memory-function addresses. No decoder correctness, runtime-frequency or processor-speedup claim.",
+  "next_budget": {
+    "full_pool_partial_synthesis_limit": 64,
+    "sample_target_labels": 6,
+    "fits": 0,
+    "workers": 1
+  }
+}
