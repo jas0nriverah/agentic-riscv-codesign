@@ -748,3 +748,8 @@ The rule was then frozen before synthesizing and packing 16 exact-new formulas a
 The maximum improves comparison and shifted-arithmetic subgroup means and preserves the masked-XOR mean. Arithmetic-shift subtraction worsens from 4.7958 to 5.0833 cells, and worst overprediction rises from 6.6933 to 6.9300. No new false rejections appear in this batch, but the subgroup regression and remaining budget failures prevent a global promotion. The mathematical false-acceptance property is relative to a fallible control, not an absolute safety guarantee.
 
 All 5,696 sampled RTL checks passed, and packed counts match their logs. Two fixed fits, 16 syntheses and 16 pack-only jobs used one worker. The new formulas are related synthetic compositions, not a fresh application workload. [Frozen predictions](maximum-validation/packed-freeze.json), [results](maximum-validation/outcome.json), [artifact hashes](maximum-validation/manifest.json), [synthesis evidence](maximum-validation/test-evidence.zip), [packing evidence](maximum-validation/packing-evidence.zip).
+
+
+### Packed-target feature ablation
+
+[Controlled 217 versus 336 feature comparison](packed-features.md): expanding inputs improves two interpolation panels but worsens three others and increases cap64 false acceptances on the latest panel from 1 to 3. Two fixed fits, identical 1,937 training circuits, exact selected-feature replay. No promotion or independent-validation claim.
