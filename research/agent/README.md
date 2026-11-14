@@ -846,3 +846,8 @@ On the consumed eight-query caveat test, [the replay](report-expansion-results.j
 ### Variable-shift equivalence rules out a superficial fix
 
 [Four-variant diagnosis](shift-equivalence/README.md) proves offsets −92/4/36/−28 equivalent, measures 179 packed cells for all, and finds all 217 selected features identical. Rewriting the shift offset cannot fix the shared application miss. The next check is historical-label consistency and missing offset coverage, not canonicalization. Four measurements and 1,424 sampled RTL checks; no model fits.
+
+
+### Historical shift labels reproduce exactly
+
+[Four-example label replay](shift-label-replay/README.md) reproduces 163/163/160/161 packed cells exactly. The missed modulo4 circuit genuinely has more mapped logic (176 versus 158–160 LUT4), supporting a coverage investigation rather than a global label correction. Four target measurements and 1,424 sampled RTL checks; no model fits or claimed accuracy gain.
