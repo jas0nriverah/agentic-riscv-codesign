@@ -2,6 +2,7 @@
 import argparse
 from hashlib import sha256
 import json
+import subprocess
 from pathlib import Path
 import comparator_refinement as trial
 from comparator_expert import route,applies
@@ -32,6 +33,8 @@ def prepare():
         forms.extend(selected)
     plan=json.loads((SOURCE/'plan.json').read_text())
     plan.update(test=forms,patterns=patterns,scope='Fresh related composition validation of fixed structural router; not independent application evidence',budget=dict(fits=2,training_labels=0,validation_labels=16,workers=1),expert_sha256=sha256((trial.HERE/'comparator_expert.py').read_bytes()).hexdigest(),eligible=[applies(f) for f in forms],selection='First4 normalized-new formulas by SHA256 per declared group; no predictions or labels')
+    plan['history_revision']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=trial.ROOT,text=True).strip()
+    plan['history_sha256']=sha256('\n'.join(sorted(history)).encode()).hexdigest()
     trial.OUT.mkdir(exist_ok=True);trial.save('plan.json',plan)
     for name in ('train.json',):
         with (trial.OUT/name).open('xb') as f:f.write((SOURCE/name).read_bytes())
