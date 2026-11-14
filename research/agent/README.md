@@ -732,3 +732,19 @@ Add all 272 targeted packed-training rows to the original 1,665 rows, yielding 1
 Targeted data substantially improves all three synthetic panels. On QOI, however, mean error increases and two new cap32 false acceptances appear. The cap64 false-accept count falls from six to five. On changed compositions, three cap64 false rejections and four cap128 false acceptances remain unchanged. Underprediction tails improve across all panels, which does not eliminate the pointwise budget regressions. The union therefore fails the no-worse-budget criterion and is not promoted.
 
 The report records both new QOI mistakes by formula and retains every paired prediction, source hash and subgroup score. This is a controlled data-addition comparison rather than the previous comparison of separate training populations. It uses two fixed fits and cached/pre-target feature extraction, with no new target synthesis or packing. [All results and new failures](packed-union.json), [replay script](packed_union.py).
+
+### Paired maximum: retrospective gains and prospective tradeoff
+
+Taking the larger prediction from the full-population and union packed models cannot add false acceptances or worsen underprediction relative to the full-population model. It can increase false rejections and overprediction. A post-hoc replay improved MAE across all four consumed panels, including QOI 1.6690 to 1.5303, with no newly observed budget errors. [Retrospective paired diagnostic](packed-maximum.json).
+
+The rule was then frozen before synthesizing and packing 16 exact-new formulas across nested comparison OR, shifted subtract/add, subtraction of arithmetic shift and masked XOR. Both model training populations and hyperparameters were unchanged.
+
+| Estimator | Packed-cell MAE | Worst underestimate | Cap64 false accepts / rejects | Cap128 false accepts |
+| --- | ---: | ---: | ---: | ---: |
+| Full-population control | 11.6358 | 35.8767 | 4 / 3 | 4 |
+| Union | 7.9825 | 26.4567 | 1 / 3 | 4 |
+| Paired maximum | 7.9858 | 26.4567 | 1 / 3 | 4 |
+
+The maximum improves comparison and shifted-arithmetic subgroup means and preserves the masked-XOR mean. Arithmetic-shift subtraction worsens from 4.7958 to 5.0833 cells, and worst overprediction rises from 6.6933 to 6.9300. No new false rejections appear in this batch, but the subgroup regression and remaining budget failures prevent a global promotion. The mathematical false-acceptance property is relative to a fallible control, not an absolute safety guarantee.
+
+All 5,696 sampled RTL checks passed, and packed counts match their logs. Two fixed fits, 16 syntheses and 16 pack-only jobs used one worker. The new formulas are related synthetic compositions, not a fresh application workload. [Frozen predictions](maximum-validation/packed-freeze.json), [results](maximum-validation/outcome.json), [artifact hashes](maximum-validation/manifest.json), [synthesis evidence](maximum-validation/test-evidence.zip), [packing evidence](maximum-validation/packing-evidence.zip).
