@@ -1,0 +1,99 @@
+{
+  "model": "mlx-community/Qwen2.5-0.5B-Instruct-4bit",
+  "weights_sha256": "ddffab9cbc7bf6dde941c6724841eeca8981fcfa81ca20ff8efff1396326d153",
+  "packet_sha256": "7df566875b9d7910b90f3d6e774aea2c4489213411f4a1407eafcab7a38b9fc2",
+  "mlx_lm_version": "0.32.2",
+  "temperature": 0,
+  "max_tokens_per_response": 200,
+  "compact": true,
+  "results": [
+    {
+      "rotation": 0,
+      "prompt": "Plan one next FPGA carry prediction experiment from the evidence below. Lower errors are better. comparison_route means use the coverage predictor only on formulas containing a comparison, and the original predictor elsewhere. add_training means add a bounded new training batch. abstain means decline a proposal. Return only JSON with exactly action, evidence_id, max_fits, max_new_labels, hypothesis. Cite the ID of an observed regression. Use integer budgets of at most 2 fits and 32 new labels. Write one falsifiable hypothesis. Fresh validation must retain subgroup and resource-budget checks. Mapped-resource lower bounds do not establish physical fit.\nEvidence (ID scope metric incumbent -> candidate):\nE1 carry-coverage carry_mae 32.9702 -> 0.6931\nE2 carry-coverage worst_under 40.5533 -> 2.8333\nE3 carry-coverage template_0_mae 34.8983 -> 1.2867\nE4 carry-coverage template_1_mae 40.2492 -> 0.2367\nE5 carry-coverage template_2_mae 17.9342 -> 0.7700\nE6 carry-coverage template_3_mae 38.7992 -> 0.4792\nE7 carry-coverage cap32_false_accept 0.0000 -> 0.0000\nE8 carry-coverage cap32_false_reject 0.0000 -> 0.0000\nE9 carry-coverage cap64_false_accept 8.0000 -> 0.0000\nE10 carry-coverage cap64_false_reject 0.0000 -> 0.0000\nE11 carry-coverage cap128_false_accept 0.0000 -> 0.0000\nE12 carry-coverage cap128_false_reject 0.0000 -> 0.0000\nE13 carry-transfer carry_mae 15.5258 -> 2.1438\nE14 carry-transfer worst_under 40.6767 -> 4.0500\nE15 carry-transfer template_0_mae 40.3017 -> 3.7833\nE16 carry-transfer template_1_mae 14.5650 -> 0.7050\nE17 carry-transfer template_2_mae 5.6258 -> 2.1475\nE18 carry-transfer template_3_mae 1.6108 -> 1.9392\nE19 carry-transfer cap32_false_accept 0.0000 -> 0.0000\nE20 carry-transfer cap32_false_reject 0.0000 -> 0.0000\nE21 carry-transfer cap64_false_accept 4.0000 -> 0.0000\nE22 carry-transfer cap64_false_reject 0.0000 -> 0.0000\nE23 carry-transfer cap128_false_accept 0.0000 -> 0.0000\nE24 carry-transfer cap128_false_reject 0.0000 -> 0.0000\nReturn the proposal JSON now.",
+      "response": "```json\n{\n  \"action\": \"add_training\",\n  \"evidence_id\": 1,\n  \"max_fits\": 32,\n  \"max_new_labels\": 32,\n  \"hypothesis\": \"add training batch to improve model performance\"\n}\n```",
+      "elapsed_seconds": 0.5109431670280173,
+      "validation": {
+        "valid": false,
+        "errors": [
+          "invalid_json"
+        ],
+        "proposal": null
+      },
+      "diagnostic_without_outer_fence": {
+        "valid": false,
+        "errors": [
+          "unsupported_regression_citation",
+          "max_fits"
+        ],
+        "proposal": {
+          "action": "add_training",
+          "evidence_id": 1,
+          "max_fits": 32,
+          "max_new_labels": 32,
+          "hypothesis": "add training batch to improve model performance"
+        },
+        "execution_authorized": false,
+        "hypothesis_semantically_verified": false
+      }
+    },
+    {
+      "rotation": 1,
+      "prompt": "Plan one next FPGA carry prediction experiment from the evidence below. Lower errors are better. comparison_route means use the coverage predictor only on formulas containing a comparison, and the original predictor elsewhere. add_training means add a bounded new training batch. abstain means decline a proposal. Return only JSON with exactly action, evidence_id, max_fits, max_new_labels, hypothesis. Cite the ID of an observed regression. Use integer budgets of at most 2 fits and 32 new labels. Write one falsifiable hypothesis. Fresh validation must retain subgroup and resource-budget checks. Mapped-resource lower bounds do not establish physical fit.\nEvidence (ID scope metric incumbent -> candidate):\nE9 carry-coverage cap64_false_accept 8.0000 -> 0.0000\nE10 carry-coverage cap64_false_reject 0.0000 -> 0.0000\nE11 carry-coverage cap128_false_accept 0.0000 -> 0.0000\nE12 carry-coverage cap128_false_reject 0.0000 -> 0.0000\nE13 carry-transfer carry_mae 15.5258 -> 2.1438\nE14 carry-transfer worst_under 40.6767 -> 4.0500\nE15 carry-transfer template_0_mae 40.3017 -> 3.7833\nE16 carry-transfer template_1_mae 14.5650 -> 0.7050\nE17 carry-transfer template_2_mae 5.6258 -> 2.1475\nE18 carry-transfer template_3_mae 1.6108 -> 1.9392\nE19 carry-transfer cap32_false_accept 0.0000 -> 0.0000\nE20 carry-transfer cap32_false_reject 0.0000 -> 0.0000\nE21 carry-transfer cap64_false_accept 4.0000 -> 0.0000\nE22 carry-transfer cap64_false_reject 0.0000 -> 0.0000\nE23 carry-transfer cap128_false_accept 0.0000 -> 0.0000\nE24 carry-transfer cap128_false_reject 0.0000 -> 0.0000\nE1 carry-coverage carry_mae 32.9702 -> 0.6931\nE2 carry-coverage worst_under 40.5533 -> 2.8333\nE3 carry-coverage template_0_mae 34.8983 -> 1.2867\nE4 carry-coverage template_1_mae 40.2492 -> 0.2367\nE5 carry-coverage template_2_mae 17.9342 -> 0.7700\nE6 carry-coverage template_3_mae 38.7992 -> 0.4792\nE7 carry-coverage cap32_false_accept 0.0000 -> 0.0000\nE8 carry-coverage cap32_false_reject 0.0000 -> 0.0000\nReturn the proposal JSON now.",
+      "response": "```json\n{\n  \"action\": \"add_training\",\n  \"evidence_id\": 1,\n  \"max_fits\": 1,\n  \"max_new_labels\": 1,\n  \"hypothesis\": \"Add a new training batch to improve the model's ability to predict carries.\"\n}\n```",
+      "elapsed_seconds": 0.48864387499634176,
+      "validation": {
+        "valid": false,
+        "errors": [
+          "invalid_json"
+        ],
+        "proposal": null
+      },
+      "diagnostic_without_outer_fence": {
+        "valid": false,
+        "errors": [
+          "unsupported_regression_citation"
+        ],
+        "proposal": {
+          "action": "add_training",
+          "evidence_id": 1,
+          "max_fits": 1,
+          "max_new_labels": 1,
+          "hypothesis": "Add a new training batch to improve the model's ability to predict carries."
+        },
+        "execution_authorized": false,
+        "hypothesis_semantically_verified": false
+      }
+    },
+    {
+      "rotation": 2,
+      "prompt": "Plan one next FPGA carry prediction experiment from the evidence below. Lower errors are better. comparison_route means use the coverage predictor only on formulas containing a comparison, and the original predictor elsewhere. add_training means add a bounded new training batch. abstain means decline a proposal. Return only JSON with exactly action, evidence_id, max_fits, max_new_labels, hypothesis. Cite the ID of an observed regression. Use integer budgets of at most 2 fits and 32 new labels. Write one falsifiable hypothesis. Fresh validation must retain subgroup and resource-budget checks. Mapped-resource lower bounds do not establish physical fit.\nEvidence (ID scope metric incumbent -> candidate):\nE17 carry-transfer template_2_mae 5.6258 -> 2.1475\nE18 carry-transfer template_3_mae 1.6108 -> 1.9392\nE19 carry-transfer cap32_false_accept 0.0000 -> 0.0000\nE20 carry-transfer cap32_false_reject 0.0000 -> 0.0000\nE21 carry-transfer cap64_false_accept 4.0000 -> 0.0000\nE22 carry-transfer cap64_false_reject 0.0000 -> 0.0000\nE23 carry-transfer cap128_false_accept 0.0000 -> 0.0000\nE24 carry-transfer cap128_false_reject 0.0000 -> 0.0000\nE1 carry-coverage carry_mae 32.9702 -> 0.6931\nE2 carry-coverage worst_under 40.5533 -> 2.8333\nE3 carry-coverage template_0_mae 34.8983 -> 1.2867\nE4 carry-coverage template_1_mae 40.2492 -> 0.2367\nE5 carry-coverage template_2_mae 17.9342 -> 0.7700\nE6 carry-coverage template_3_mae 38.7992 -> 0.4792\nE7 carry-coverage cap32_false_accept 0.0000 -> 0.0000\nE8 carry-coverage cap32_false_reject 0.0000 -> 0.0000\nE9 carry-coverage cap64_false_accept 8.0000 -> 0.0000\nE10 carry-coverage cap64_false_reject 0.0000 -> 0.0000\nE11 carry-coverage cap128_false_accept 0.0000 -> 0.0000\nE12 carry-coverage cap128_false_reject 0.0000 -> 0.0000\nE13 carry-transfer carry_mae 15.5258 -> 2.1438\nE14 carry-transfer worst_under 40.6767 -> 4.0500\nE15 carry-transfer template_0_mae 40.3017 -> 3.7833\nE16 carry-transfer template_1_mae 14.5650 -> 0.7050\nReturn the proposal JSON now.",
+      "response": "```json\n{\n  \"action\": \"add_training\",\n  \"evidence_id\": 1,\n  \"max_fits\": 3,\n  \"max_new_labels\": 32,\n  \"hypothesis\": \"add a new training batch to the original predictor\"\n}\n```",
+      "elapsed_seconds": 0.47434312500990927,
+      "validation": {
+        "valid": false,
+        "errors": [
+          "invalid_json"
+        ],
+        "proposal": null
+      },
+      "diagnostic_without_outer_fence": {
+        "valid": false,
+        "errors": [
+          "unsupported_regression_citation",
+          "max_fits"
+        ],
+        "proposal": {
+          "action": "add_training",
+          "evidence_id": 1,
+          "max_fits": 3,
+          "max_new_labels": 32,
+          "hypothesis": "add a new training batch to the original predictor"
+        },
+        "execution_authorized": false,
+        "hypothesis_semantically_verified": false
+      }
+    }
+  ],
+  "valid_responses": 0,
+  "scope": "Three presentation rotations of one authored evidence packet. Schema/citation validation only; no model experiment is executed."
+}
