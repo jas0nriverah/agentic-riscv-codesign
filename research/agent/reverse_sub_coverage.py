@@ -36,7 +36,45 @@ def train():
     trial.measure_training();o=trial.read('training.json')
     trial.save('train.json',dict(packed_labels=[r['packed_logic_cells'] for r in o['training']],training_sha256=sha256((trial.OUT/'training.json').read_bytes()).hexdigest()))
 
+
+from comparator_coverage import ROOT,HERE,predict,blob,np,ExtraTreesRegressor
+OUT=trial.OUT;WORK=trial.WORK
+save=trial.save;read=trial.read
+
+def freeze():
+    plan=read('plan.json'); original=json.loads((ROOT/'results/feature-comparison/rows.json').read_text())
+    full=json.loads((HERE/'full-packed/outcome.json').read_text()); cols=json.loads((ROOT/'results/feature-comparison/columns.json').read_text())
+    idx=predict.runtime.mapping_indices()
+    with np.load(ROOT/'results/feature-comparison/inputs.npz') as data:x=data['x'][:,[cols.index(c) for c in predict.runtime.mapping_columns()]]
+    extra={}
+    for source in json.loads(blob('research/agent/carry-baseline.json'))['sources']:
+        path=source['path']; rows=json.loads(blob(path+'/candidates.json')); mx=predict.matrix(rows,json.loads(blob(path+'/features.json')))
+        extra.update({r['formula']:v[idx] for r,v in zip(rows,mx)})
+    base=predict.load('base'); extractor=predict.runtime.FeatureExtractor(WORK/'features',frozen_tool=base.frozen_tool)
+    compare=json.loads((HERE/'carry-coverage/plan.json').read_text())['train']
+    cx,_=extractor.matrix([dict(formula=f) for f in compare],workers=1);extra.update({f:v[idx] for f,v in zip(compare,cx)})
+    targets=json.loads((HERE/'packed-baseline/outcome.json').read_text())['training']
+    x=np.vstack([x,[extra[r['formula']] for r in targets]]); y=full['training_labels']+[r['packed_logic_cells'] for r in targets]
+    fitforms={r['formula'] for r in original+targets}; assert len(fitforms)==len(y)==1937
+    assert not fitforms&set(plan['train']+plan['test']) and not set(plan['train'])&set(plan['test'])
+    tx,_=extractor.matrix([dict(formula=f) for f in plan['train']],workers=1)
+    models={a:ExtraTreesRegressor(**predict.runtime.FIXED_PARAMETERS).fit(mx,my) for a,mx,my in [('control',x,y),('coverage',np.vstack([x,tx[:,idx]]),y+read('train.json')['packed_labels'])]}
+    def predictions(forms):
+        qx,_=extractor.matrix([dict(formula=f) for f in forms],workers=1)
+        return {a:m.predict(qx[:,idx]).tolist() for a,m in models.items()}
+    consumed={}
+    for name,panel in json.loads((HERE/'packed-features.json').read_text())['panels'].items():
+        p=predictions(panel['formulas']); assert np.array_equal(p['control'],panel['predictions']['selected'])
+        consumed[name]=dict(formulas=panel['formulas'],labels=panel['labels'],predictions=p)
+    for name in ('shift-expert-validation','shift-input-validation','jsmn-transfer','heatshrink-baseline','aes-baseline'):
+        folder=HERE/name;old=json.loads((folder/'packed-freeze.json').read_text());truth=json.loads((folder/'outcome.json').read_text())
+        pred=predictions(old['formulas'])
+        if pred['control']!=old['predictions']['control']:raise ValueError('Control replay mismatch')
+        consumed[name]=dict(formulas=old['formulas'],labels=truth['packed_labels'],predictions=pred)
+    save('consumed-replay.json',consumed)
+    save('packed-freeze.json',dict(formulas=plan['test'],predictions=predictions(plan['test']),training_rows=dict(control=1937,coverage=1953),parameters=predict.runtime.FIXED_PARAMETERS,source_sha256={p:sha256((OUT/p).read_bytes()).hexdigest() for p in ('plan.json','train.json')}))
+
 if __name__=='__main__':
     import argparse
-    p=argparse.ArgumentParser();p.add_argument('stage',choices=['prepare','train']);a=p.parse_args()
-    {'prepare':prepare,'train':train}[a.stage]()
+    p=argparse.ArgumentParser();p.add_argument('stage',choices=['prepare','train','freeze','test']);a=p.parse_args()
+    {'prepare':prepare,'train':train,'freeze':freeze,'test':trial.validation}[a.stage]()
