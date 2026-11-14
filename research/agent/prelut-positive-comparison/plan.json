@@ -1,0 +1,23 @@
+{
+  "sources": {
+    "prelut-development-corpus/outcome.json": "348e2c747e0026f80e014408217578b148130f488d60f4fbceab389a6d781e80",
+    "prelut-compact-comparison/outcome.json": "33bfe8a05f149db5ea10cc134f3bd3af5ab1e729ac4b1c0db76f75072469b42b",
+    "prelut_compact_comparison.py": "29629eaf33f80a6b0507528787589b9a58334a5d574824d2eb6ab27755be1ae1"
+  },
+  "implementation_sha256": "7696288050e8ee1e4514e09b393cc579c5aa37ca6bdb38ecf42caf73787a0029",
+  "parameters": {
+    "alpha": 1.0,
+    "fit_intercept": true,
+    "solver": "lbfgs",
+    "positive": true,
+    "tol": 1e-08,
+    "max_iter": 10000
+  },
+  "scaling": "StandardScaler fit inside each training fold",
+  "features": "first8 cell-count descriptors",
+  "prediction": "clip at zero, no rounding; secondary arm routes any out-of-training-range coordinate to unchanged forest",
+  "fits": 8,
+  "workers": 1,
+  "new_labels": 0,
+  "scope": "Consumed development comparison, not independent validation; no tuning. Unchanged stored count-forest predictions are reference."
+}
