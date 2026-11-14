@@ -5,6 +5,11 @@ from review_proposal import CANDIDATES, CUTOFF, review
 
 
 def packet(candidate, revision):
+    if candidate == "comparator_coverage":
+        from review_comparator import review as comparator_review, CUTOFF as comparator_cutoff
+        result = comparator_review(comparator_cutoff if revision == CUTOFF else revision)
+        result["task"] = "Address the transformed-input subgroup regression and new cap64 false rejection. Cite both comparator panels; do not present the initial66% gain as general transfer. Require unchanged controls, prediction-before-label fresh validation, all subgroup and budget endpoints, bounded compute and application applicability. Retain consumed-panel regressions."
+        return result
     if candidate == "shift_expert":
         from review_shift_expert import review as shift_review, CUTOFF as shift_cutoff
         result = shift_review(shift_cutoff if revision == CUTOFF else revision)
@@ -39,7 +44,7 @@ def packet(candidate, revision):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('candidate', choices=[*CANDIDATES, 'carry', 'packed_expansion', 'arithmetic_coverage', 'shift_expert'])
+    parser.add_argument('candidate', choices=[*CANDIDATES, 'carry', 'packed_expansion', 'arithmetic_coverage', 'shift_expert', 'comparator_coverage'])
     parser.add_argument('--revision', default=CUTOFF)
     args = parser.parse_args()
     print(json.dumps(packet(args.candidate, args.revision), indent=2))
