@@ -1,0 +1,551 @@
+{
+  "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+  "model_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "model_sha256": "5d3e70fd0c9ff14b9b5169a51e957b7a9c74897afd0a35ce4bd318150c1d4d4a",
+  "candidate_sha256": "aaff8b06c31330617d3c7d38b716e72fe9ebf43f7ff20038c32ca044c837be67",
+  "corpus_revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+  "onnxruntime": "1.32.0",
+  "tokenizers": "0.23.3",
+  "elapsed_seconds": 7.294161540979985,
+  "pairs": 240,
+  "cpu_threads": 2,
+  "max_tokens": 512,
+  "summary": {
+    "hits_at_6": 5,
+    "mrr_at_6": 0.5277777777777778,
+    "candidate_recall": 1.0
+  },
+  "cases": [
+    {
+      "query": "Would rewriting the negative barrel-shift offset as a small positive constant fix the parser area prediction?",
+      "headings": [],
+      "paths": [
+        "research/agent/shift-equivalence/README.md"
+      ],
+      "candidate_has_target": true,
+      "rank": 2,
+      "hits": [
+        {
+          "path": "research/agent/README.md",
+          "line": 848,
+          "heading": "Variable-shift equivalence rules out a superficial fix",
+          "text": "[Four-variant diagnosis](shift-equivalence/README.md) proves offsets \u221292/4/36/\u221228 equivalent, measures 179 packed cells for all, and finds all 217 selected features identical. Rewriting the shift offset cannot fix the shared application miss. The next check is historical-label consistency and missing offset coverage, not canonicalization. Four measurements and 1,424 sampled RTL checks; no model fits.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.03278688524590164,
+          "component_ranks": {
+            "paragraph": 1,
+            "section": 1
+          },
+          "rerank_logit": -0.9984393119812012
+        },
+        {
+          "path": "research/agent/shift-equivalence/README.md",
+          "line": 3,
+          "heading": "Variable-shift miss: equivalence and feature diagnosis",
+          "text": "The new jsmn application's largest shared underprediction is `sll(in0,addi(in1,-92))`: 179 measured packed cells versus 160.6533 from the original control. The original/targeted fitting population has only four exact left-shift-with-offset shapes: offsets \u22121, \u221211, \u22128 and 2, labeled 163, 163, 160 and 161 cells respectively. Arithmetic right shift with offset3 has 162 cells; logical right shifts at \u221232 and 0 have 158.\nA four-circuit diagnostic checks offsets **\u221292, 4, 36, \u221228**, which share the same low five bits. Z3 4.15.4 proves the two-input 32-bit expressions equivalent to the \u221292 expression (unsatisfiable output inequality, 5-second solver limit). All four freshly synthesized/packed variants measure **179 cells**, reproducing the original application label. All 1,424 sampled source-RTL checks pass. These are equivalent variants of consumed evidence, not four independent validation examples.\n**All 217 selected features are already identical across these variants.** Consequently the deterministic forest receives the same vector and cannot change its prediction merely by rewriting \u221292 as 4. Canonicalizing this offset would not repair this miss. The evidence instead supports investigating missing coverage for this low-five-bit offset and checking historical-label consistency before adding data. It does not establish that every semantically equivalent RTL expression has identical mapped cost.\n[Symbolic checks and formulas](plan.json), [measured outcomes](outcome.json), [feature-invariance result](features.json). Four single-worker target syntheses/pack jobs, existing feature extraction, no model fits. Archived logs and netlists agree with the four packed labels. No inference/runtime changes or model promotion.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.031754032258064516,
+          "component_ranks": {
+            "paragraph": 4,
+            "section": 2
+          },
+          "rerank_logit": -4.702316761016846
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 282,
+          "heading": "Prospective test of calibration stability",
+          "text": "For each of the four arithmetic templates, compute the median residual from eight historical labels. Apply it only if the median offsets from the alternating halves differ by at most 4 LUT4. The threshold was an engineering choice informed by the prior retrospective diagnostic. We froze the rule and all three estimators before measuring 16 new exact formulas. This checks new parameter settings within familiar templates. The gate applied corrections on the two shift templates and abstained on both multiply templates.\n| Estimator | MAE, LUT4 | Positive MAPE | Worst underprediction, LUT4 |\n| Base | 16.54 | 9.96% | 0.00 |\n| Estimator | MAE, LUT4 | Positive MAPE | Worst underprediction, LUT4 |\n| Unconditional calibration | 5.82 | 2.98% | 23.28 |\n| Estimator | MAE, LUT4 | Positive MAPE | Worst underprediction, LUT4 |\n| Stability-gated calibration | 14.14 | 5.65% | 1.68 |\nAll three estimators retained the same four false rejections at cap64 and zero false acceptances across the declared caps. The gate substantially reduced the tail regression of unconditional calibration, while giving up much of its average gain. Worst underprediction still exceeded the base result, so the experiment does not justify replacing the default. All 5,696 RTL comparisons passed and every area label was recounted from its netlist. [Frozen inputs and predictions](calibration-gate-pilot/freeze.json), [metrics](calibration-gate-pilot/outcome.json) and [measurement evidence](calibration-gate-pilot/evidence.zip).",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.023647238837112255,
+          "component_ranks": {
+            "paragraph": 31,
+            "section": 19
+          },
+          "rerank_logit": -4.867589950561523
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 276,
+          "heading": "Four additional arithmetic calibration templates",
+          "text": "A frozen retrospective split alternates the eight archived parameters in each arithmetic-stress template between calibration and scoring. Swap the halves so every row receives one prediction from the other four labels. Each split fits a template median residual and keeps each original budget decision. This tests recalibration within four additional templates using 32 previously measured cases. It requires four labels for each template in each direction.\nAll four template mean errors fell. Pooled MAE decreased from 15.521 to 7.895 LUT4 and positive MAPE from 13.42% to 4.78%. Worst underprediction rose from 2.827 to 28.695 LUT4. The two half-sample offsets differed by more than 11 LUT4 in both constant-multiply templates, compared with less than 2 LUT4 in both signed-shift templates. These descriptive differences motivate testing whether variation in calibration residuals predicts the risk of applying a correction. Their predictive value requires new inputs and a rule fixed before measurement. [Calibration IDs, individual predictions and per-template metrics](residual-support.json)",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.02456928838951311,
+          "component_ranks": {
+            "paragraph": 29,
+            "section": 15
+          },
+          "rerank_logit": -6.178220748901367
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 268,
+          "heading": "Prospective within-template residual transfer",
+          "text": "Use the first pilot's four synthesis labels per template to estimate each template's median signed residual (measured minus predicted LUT4). Apply that constant to new parameter values for the same template and clip back to the base model's budget-decision interval. Freeze predictions on 24 new exact formulas and choose the four closest to any budget in each template using only the base estimates. Measure the resulting 12 formulas. The original model weights are reused throughout.\nOn all 12 selected circuits the base MAE was 6.578 LUT4, versus 0.555 after correction. Positive-target MAPE fell from 5.984% to 0.918%, and worst underprediction from 17.373 to 1.497 LUT4. All three template means improved, with most absolute benefit in the first template. Both policies made zero budget mistakes. The intervention mechanically preserves base decisions and cannot fix an inherited misclassification. Predictions and selection preceded fresh labels, all 4,272 RTL comparisons passed, and all mapped LUT4 counts matched independent netlist recounts.\nThis small prospective test measures transfer across parameters within three known templates. It uses pilot labels unavailable to the base model and a sampling rule biased toward predicted boundaries. It provides no estimate for new application families. [Frozen pool and fitted offsets](template-pilot/freeze.json), [paired results](template-pilot/outcome.json), [measurement evidence](template-pilot/evidence.zip).",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.025448143405889884,
+          "component_ranks": {
+            "paragraph": 28,
+            "section": 11
+          },
+          "rerank_logit": -6.875639915466309
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 843,
+          "heading": "New JSON-parser application does not reproduce synthetic gains",
+          "text": "[Pinned jsmn transfer](jsmn-transfer/README.md): original control MAE 2.2171, coverage 2.3561, active 2.2432, random 2.2440 packed cells across 16 exact-new computations. All tested budget counts are zero and disagreement policies never defer, yet the shared variable-shift miss is about 18 cells. All predictions preceded labels; 5,696 sampled RTL checks passed. One static application sample does not establish broad transfer, and neither acquisition model is promoted.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.027912386121341344,
+          "component_ranks": {
+            "paragraph": 17,
+            "section": 7
+          },
+          "rerank_logit": -6.91489315032959
+        }
+      ]
+    },
+    {
+      "query": "Does enumerating all low-five-bit offsets establish a universal hardware cost rule or a fresh test set?",
+      "headings": [],
+      "paths": [
+        "research/agent/shift-offset-map/README.md"
+      ],
+      "candidate_has_target": true,
+      "rank": 6,
+      "hits": [
+        {
+          "path": "research/agent/shift-equivalence/README.md",
+          "line": 3,
+          "heading": "Variable-shift miss: equivalence and feature diagnosis",
+          "text": "The new jsmn application's largest shared underprediction is `sll(in0,addi(in1,-92))`: 179 measured packed cells versus 160.6533 from the original control. The original/targeted fitting population has only four exact left-shift-with-offset shapes: offsets \u22121, \u221211, \u22128 and 2, labeled 163, 163, 160 and 161 cells respectively. Arithmetic right shift with offset3 has 162 cells; logical right shifts at \u221232 and 0 have 158.\nA four-circuit diagnostic checks offsets **\u221292, 4, 36, \u221228**, which share the same low five bits. Z3 4.15.4 proves the two-input 32-bit expressions equivalent to the \u221292 expression (unsatisfiable output inequality, 5-second solver limit). All four freshly synthesized/packed variants measure **179 cells**, reproducing the original application label. All 1,424 sampled source-RTL checks pass. These are equivalent variants of consumed evidence, not four independent validation examples.\n**All 217 selected features are already identical across these variants.** Consequently the deterministic forest receives the same vector and cannot change its prediction merely by rewriting \u221292 as 4. Canonicalizing this offset would not repair this miss. The evidence instead supports investigating missing coverage for this low-five-bit offset and checking historical-label consistency before adding data. It does not establish that every semantically equivalent RTL expression has identical mapped cost.\n[Symbolic checks and formulas](plan.json), [measured outcomes](outcome.json), [feature-invariance result](features.json). Four single-worker target syntheses/pack jobs, existing feature extraction, no model fits. Archived logs and netlists agree with the four packed labels. No inference/runtime changes or model promotion.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.03278688524590164,
+          "component_ranks": {
+            "paragraph": 1,
+            "section": 1
+          },
+          "rerank_logit": -1.5348137617111206
+        },
+        {
+          "path": "research/agent/shift-label-replay/README.md",
+          "line": 3,
+          "heading": "Historical variable-shift labels reproduce",
+          "text": "Remeasure the four original/targeted training formulas matching `sll(in0,addi(in1,k))` with the current synthesis/packing pipeline. Every packed label reproduces exactly.\n| Offset | Stored packed cells | Fresh packed cells | Fresh LUT4 | Fresh carry cells |\n| \u22121 | 163 | 163 | 160 | 3 |\n| Offset | Stored packed cells | Fresh packed cells | Fresh LUT4 | Fresh carry cells |\n| \u221211 | 163 | 163 | 160 | 3 |\n| Offset | Stored packed cells | Fresh packed cells | Fresh LUT4 | Fresh carry cells |\n| \u22128 | 160 | 160 | 158 | 0 |\n| Offset | Stored packed cells | Fresh packed cells | Fresh LUT4 | Fresh carry cells |\n| 2 | 161 | 161 | 158 | 2 |\nThe separately checked offset4-equivalent application circuit uses **176 LUT4 + 1 carry**, packing to 179 cells. The cost gap therefore appears in mapped logic, not merely an inconsistent packed-cell conversion. This evidence rules out drift for these four historical labels, not for the entire dataset. The earlier feature check also showed that equivalent offsets already have identical selected features, so canonicalization cannot fix the shared prediction error.\nA global additive correction would distort examples whose current labels are already correct. The next bounded experiment should cover low-five-bit offset classes and distinguish mapped-cost variation from generalization across operand compositions. All existing examples and the jsmn circuit are consumed development evidence; fresh validation must avoid claiming equivalent modulo32 variants as independent tests.\nFour one-worker target syntheses and pack jobs, 1,424 sampled RTL comparisons, no fitting. Counts agree with archived packed netlists and utilization logs. [Expected labels](plan.json), [replay outcomes](outcome.json). This is a measurement-consistency audit, not a model accuracy improvement or a complete formal synthesis-equivalence proof.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.03225806451612903,
+          "component_ranks": {
+            "paragraph": 2,
+            "section": 2
+          },
+          "rerank_logit": -3.2184481620788574
+        },
+        {
+          "path": "results/boundary-abstention/README.md",
+          "line": 59,
+          "heading": "Actionable limitation and reproducibility",
+          "text": "[Supplemental diagnostics](supplemental-diagnostics.json) trace exact formulas, predictions and decision provenance. A guard only around **new** learned overrides cannot address errors inherited from an earlier median layer. The [unexecuted next hypothesis](next-experiment-hypothesis.json) proposes auditing the entire lowering pipeline, testing legacy corroboration/release fallback, and sound known-bit carry propagation with bounded new training for narrow sign placement. It is not implemented, selected or claimed to pass; no cap-margin tweak is proposed.\nThe single rule, all cohorts/selection and every gate were frozen before features or labels. All 128 feature jobs and 46 original RTL labels complete without retries, replacements or failures; **98,808 sampled/boundary comparisons** pass. Native extraction, verification and synthesis takes **86.19 seconds**, peak two workers, with **zero fits**. The independent final audit passes integrity while preserving scientific ineligibility and all prior artifacts.\nMAPE averages percentage error only over positive targets; zeros remain in MAE, cap and tail metrics. All fresh targets here are positive. Validation: **516 tests and 40 subtests pass**. Finite identity/normalization/composition screens cover 10,410 historical formulas/aliases, without proving exhaustive semantic novelty. This remains targeted, uncalibrated isolated-iCE40 evidence, without universal hardware safety, timing, power or CPU guarantees.\n[Protocol](protocol.json) \u00b7 [Formula-only support](support-cells.json) \u00b7 [Selection](../boundary-abstention-validation/selection.json) \u00b7 [Development metrics](development-metrics.json) \u00b7 [Separate fresh metrics](fresh-metrics.json) \u00b7 [Independent audit](audit.json).",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.014492753623188406,
+          "component_ranks": {
+            "section": 9
+          },
+          "rerank_logit": -4.083108901977539
+        },
+        {
+          "path": "research/agent/shift-coverage/README.md",
+          "line": 3,
+          "heading": "Shift-class coverage transfer",
+          "text": "Add 28 measured offset residues to the original 1,937 fitting rows; exclude the four residue classes already represented by same-shape training examples. Keep the original 217 features, 300-tree ExtraTrees parameters and one worker. Compare against an exact-replay control, with 1,965 candidate fitting rows.\n| Fresh changed-composition test | Control MAE | Coverage MAE |\n| All16 circuits | 14.4077 | 7.4671 |\n| Fresh changed-composition test | Control MAE | Coverage MAE |\n| Left shift of XOR input | 22.8442 | 20.9946 |\n| Fresh changed-composition test | Control MAE | Coverage MAE |\n| Left shift of added inputs | 7.3883 | 7.5150 |\n| Fresh changed-composition test | Control MAE | Coverage MAE |\n| Logical right shift | 18.3225 | 0.1867 |\n| Fresh changed-composition test | Control MAE | Coverage MAE |\n| Arithmetic right shift | 9.0758 | 1.1721 |\nWorst underprediction falls 22.9667\u219221.2483; neither arm overpredicts this fresh panel. **Reject promotion:** the second subgroup worsens, and consumed `maximum-validation` cap64 false acceptances rise from one to two. Both fresh arms have zero errors at caps32/64/128, but all measured targets are 172\u2013203 cells, so this is not a near-budget stress test.\nConsumed-panel aggregate MAE improves throughout, including jsmn 2.2171\u21921.0479. That jsmn improvement is **not independent application transfer**: its previously missed offset\u221292 circuit is semantically equivalent to the newly fitted residue4. The improved fresh right-shift results are more informative than re-scoring that consumed circuit, but still cover four related synthetic templates.\nFresh selection excludes recorded direct-shift/addi-count expressions after modulo32 normalization, as well as exact formulas. This does not prove absence of every possible semantic equivalence. Plan commit `110763b5`; predictions and fitting-source hashes commit `beb88d9e` before evaluation measurement. Two fits, 16 fresh target syntheses/pack jobs plus feature extraction, and 5,696 sampled RTL checks. The 32-class training map is reused without new labels. Original control predictions exactly replay prior panels; [archive-backed audit](audit.json) retains the rejection.\nRun `shift_coverage.py prepare`, `freeze`, `test` in a clean checkout without completed outputs, committing predictions before test measurement. No production model changed. Next work must preserve near-budget comparison behavior while adding shift coverage; this fresh panel is now consumed development evidence.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.023037203760095326,
+          "component_ranks": {
+            "paragraph": 31,
+            "section": 23
+          },
+          "rerank_logit": -6.78478479385376
+        },
+        {
+          "path": "results/control-sharing-coverage/README.md",
+          "line": 9,
+          "heading": "Frozen intervention and retained evidence",
+          "text": "The 32 inputs comprise 16 both-input AND-control and 16 shared-AND data/post-add/outer contrasts, with full/narrow widths and low/wide masks. Before freezing, two unmeasured challenge families with 16 hardware-family overlaps were revised; training 32/fixed 48 stayed byte-identical. All rejected drafts and the stronger low-bit/input-renaming family review are retained. Final joint 32+96 novelty passes against 11,288 historical formulas/aliases.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.015873015873015872,
+          "component_ranks": {
+            "paragraph": 3
+          },
+          "rerank_logit": -6.842425346374512
+        },
+        {
+          "path": "research/agent/shift-offset-map/README.md",
+          "line": 3,
+          "heading": "Full shift-offset cost map",
+          "text": "Measure `sll(in0,addi(in1,k))` for every residue k=0\u202631 under the same toolchain. This is a complete diagnostic for one expression shape, not independent application evaluation.\n| Offset class | Packed cells |\n| Odd | 163 |\n| Offset class | Packed cells |\n| 2 modulo4 | 161 |\n| Offset class | Packed cells |\n| 4 modulo8 | 179 |\n| Offset class | Packed cells |\n| 8 or24 | 160 |\n| Offset class | Packed cells |\n| 0 | 159 |\n| Offset class | Packed cells |\n| 16 | 169 |\nThe fitted examples for this exact shape cover residues31,21,24,2 and miss the high-cost 4-modulo8 class containing jsmn's \u221292 offset. All 32 residues have distinct selected 217-feature vectors. Thus feature collisions do not force the shared error; this supports testing targeted coverage, not a claim that the current forest will learn the pattern automatically. The cost map is specific to this fixed synthesis/packing flow, not a general hardware law.\nAll 32 circuits passed 11,392 sampled RTL comparisons. Netlist and utilization-log packed counts agree. Thirty-two single-worker target syntheses/pack jobs plus feature extraction; zero model fits. The original four historical labels were separately reproduced, and four equivalent representatives of residue4 were separately checked. [Raw measurements](outcome.json), [feature/provenance audit](audit.json), [PDF figure](mapping-cost.pdf). `render_shift_map.py` regenerates the figure from the recorded labels.\nAll 32 classes are now consumed development measurements. A next coverage model may train on them, but cannot call another representative of the same class independent validation. It should be tested on new operand compositions or a new application source while retaining the existing application and hardware-budget regressions as descriptive checks. No model promotion or accuracy improvement is claimed by this diagnostic.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.031024531024531024,
+          "component_ranks": {
+            "paragraph": 6,
+            "section": 3
+          },
+          "rerank_logit": -6.869312286376953
+        }
+      ]
+    },
+    {
+      "query": "Why was the arithmetic model turned down despite improved average error and fewer cap128 mistakes?",
+      "headings": [],
+      "paths": [
+        "research/agent/arithmetic-transfer/README.md"
+      ],
+      "candidate_has_target": true,
+      "rank": 1,
+      "hits": [
+        {
+          "path": "research/agent/arithmetic-transfer/README.md",
+          "line": 3,
+          "heading": "Arithmetic composition transfer",
+          "text": "The unchanged coverage model improves mean error on 16 new changed-composition circuits, but **fails the prespecified subgroup gate**.\n| Fresh panel | Control | Added arithmetic coverage |\n| MAE, packed cells | 8.7192 | 5.3875 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Worst underprediction | 27.7400 | 14.5800 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Worst overprediction | 0.3533 | 6.6033 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Cap128 false acceptances | 2 | 1 |\n| Fresh panel | Control | Added arithmetic coverage |\n| Cap32 / cap64 false acceptances | 0 / 0 | 0 / 0 |\n| Fresh panel | Control | Added arithmetic coverage |\n| False rejections, all caps | 0 | 0 |\n| Changed composition | Control MAE | Coverage MAE |\n| Shifted add followed by add | 1.5108 | 3.4892 |\n| Changed composition | Control MAE | Coverage MAE |\n| Shifted subtract followed by subtract | 23.9367 | 13.7967 |\n| Changed composition | Control MAE | Coverage MAE |\n| Shifted add minus XOR | 7.6700 | 2.5592 |\n| Changed composition | Control MAE | Coverage MAE |\n| Offset input minus arithmetic shift | 1.7592 | 1.7050 |\nThe first subgroup regresses and worst overprediction increases. Retain the negative result; no production promotion. This is broader than the preceding parameter-only panel, but still related synthetic arithmetic, not an independent application benchmark. The remaining cap128 false acceptance also prevents treating predicted area as verified feasibility.\nTraining is unchanged: control 1,937 rows, coverage 1,953 rows, selected 217 features, fixed 300-tree ExtraTrees. Two fits, one worker, 16 new target syntheses/packing jobs; synthesis-backed feature extraction is additional. Both models exactly replay all earlier consumed-panel predictions. Plan commit `ce58cd5b`; paired prediction freeze `8631ce00`, before labels. All circuits pass 5,696 sampled RTL checks. Archived netlist cell counts and pack logs agree with all labels. Target remains isolated iCE40 packed cells, not placed/routed CPU resources.\nReproduce stages with `research/agent/arithmetic_transfer.py prepare`, `freeze`, then `test` in a clean checkout without completed outputs. Commit predictions before acquiring evaluation labels. Audit without training or native jobs:\n[Machine-readable audit](audit.json) independently recomputes errors and budget counts, checks source hashes and archived packing counts, and records the rejection reason. Next work should address the shifted-add/add regression while preserving the other gains; selecting a remedy on this panel consumes it for development and requires another frozen fresh evaluation.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.028373015873015873,
+          "component_ranks": {
+            "paragraph": 3,
+            "section": 20
+          },
+          "rerank_logit": 2.0607080459594727
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 738,
+          "heading": "Paired maximum: retrospective gains and prospective tradeoff",
+          "text": "Taking the larger prediction from the full-population and union packed models cannot add false acceptances or worsen underprediction relative to the full-population model. It can increase false rejections and overprediction. A post-hoc replay improved MAE across all four consumed panels, including QOI 1.6690 to 1.5303, with no newly observed budget errors. [Retrospective paired diagnostic](packed-maximum.json).\nThe rule was then frozen before synthesizing and packing 16 exact-new formulas across nested comparison OR, shifted subtract/add, subtraction of arithmetic shift and masked XOR. Both model training populations and hyperparameters were unchanged.\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 false accepts / rejects | Cap128 false accepts |\n| Full-population control | 11.6358 | 35.8767 | 4 / 3 | 4 |\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 false accepts / rejects | Cap128 false accepts |\n| Union | 7.9825 | 26.4567 | 1 / 3 | 4 |\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 false accepts / rejects | Cap128 false accepts |\n| Paired maximum | 7.9858 | 26.4567 | 1 / 3 | 4 |\nThe maximum improves comparison and shifted-arithmetic subgroup means and preserves the masked-XOR mean. Arithmetic-shift subtraction worsens from 4.7958 to 5.0833 cells, and worst overprediction rises from 6.6933 to 6.9300. No new false rejections appear in this batch, but the subgroup regression and remaining budget failures prevent a global promotion. The mathematical false-acceptance property is relative to a fallible control, not an absolute safety guarantee.\nAll 5,696 sampled RTL checks passed, and packed counts match their logs. Two fixed fits, 16 syntheses and 16 pack-only jobs used one worker. The new formulas are related synthetic compositions, not a fresh application workload. [Frozen predictions](maximum-validation/packed-freeze.json), [results](maximum-validation/outcome.json), [artifact hashes](maximum-validation/manifest.json), [synthesis evidence](maximum-validation/test-evidence.zip), [packing evidence](maximum-validation/packing-evidence.zip).",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.029906956136464335,
+          "component_ranks": {
+            "paragraph": 14,
+            "section": 1
+          },
+          "rerank_logit": 0.46473410725593567
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 542,
+          "heading": "Packed-model correction diagnostic",
+          "text": "Compare two fixed combinations of the existing LUT/carry surrogate and the direct packed forest on consumed QOI labels. Equal averaging gives each predictor half weight. Upward-only correction takes their maximum. Neither rule was calibrated on a separate set, so this is post-hoc development analysis.\n| Packed-cell estimator | MAE | Worst underestimate | Worst overestimate | Cap32 / cap64 false accepts |\n| LUT/carry surrogate | 5.2418 | 35.2733 | 3.3933 | 7 / 9 |\n| Packed-cell estimator | MAE | Worst underestimate | Worst overestimate | Cap32 / cap64 false accepts |\n| Direct packed forest | 7.2639 | 21.8300 | 26.6800 | 3 / 5 |\n| Packed-cell estimator | MAE | Worst underestimate | Worst overestimate | Cap32 / cap64 false accepts |\n| Equal average | 4.5378 | 21.6733 | 12.3333 | 6 / 5 |\n| Packed-cell estimator | MAE | Worst underestimate | Worst overestimate | Cap32 / cap64 false accepts |\n| Upward-only correction | 6.8203 | 21.5167 | 26.6800 | 3 / 5 |\nEvery arm has zero false rejections at the tested caps and zero cap128 false accepts. Equal averaging improves mean error and budget counts relative to the surrogate but increases worst overprediction. Upward-only correction protects against new false acceptances relative to the surrogate by construction, yet worsens mean error and can create false rejections on other data. Neither is promoted. The equal-average candidate needs frozen predictions on a new circuit panel, including comparison, arithmetic and low-resource wiring cases, before any independent improvement claim.\n[All paired predictions, mistake transitions and source hashes](packed-correction.json), [replay script](packed_correction.py). This diagnostic performs no new fits, target synthesis or packing. It does not repair the target-model training imbalance or certify physical feasibility.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.03177805800756621,
+          "component_ranks": {
+            "paragraph": 1,
+            "section": 5
+          },
+          "rerank_logit": 0.022004693746566772
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 557,
+          "heading": "Fresh packed-target validation of equal averaging",
+          "text": "The equal-average rule was frozen before measuring 16 exact-new formulas across four templates: unsigned-comparison OR, shifted add/subtract, add with arithmetic right shift, and immediate AND masks. The reference LUT/carry models and direct packed forest use the unchanged fitting records and parameters. Test netlists were synthesized and packed with the same tool binary and HX8K/CT256 settings as the archived training labels.\n| Packed-cell estimator | MAE | Worst underestimate | Worst overestimate | Budget mistakes |\n| LUT/carry reference | 10.2331 | 25.3233 | 2.0600 | 1 false accept at cap32 |\n| Packed-cell estimator | MAE | Worst underestimate | Worst overestimate | Budget mistakes |\n| Direct packed forest | 14.9190 | 5.1267 | 27.5433 | 4 false rejects at cap128 |\n| Packed-cell estimator | MAE | Worst underestimate | Worst overestimate | Budget mistakes |\n| Equal average | 7.3485 | 8.5200 | 12.7583 | 0 at caps32/64/128 |\nEqual averaging improves overall MAE by 28.19% and removes the reference's observed budget mistake, but fails subgroup preservation. Add-with-arithmetic-shift MAE rises from 1.9208 to 12.1817 cells, and immediate-mask MAE rises from 2.0333 to 6.0521. Comparison OR and shifted arithmetic improve. The direct forest exhibits larger overprediction on the low-resource groups. These failures are retained and prevent promotion under the current subgroup criterion.\nAll 5,696 sampled RTL comparisons passed. Packed counts independently match the nextpnr utilization logs. Compute used three fixed single-thread fits, 16 target syntheses and 16 packing jobs, with one feature worker. The panel is intentionally constructed synthetic evidence, with some related arithmetic templates from prior work. It does not establish independent application performance or statistical risk certification. [Frozen paired predictions](packed-validation/packed-freeze.json), [measured results](packed-validation/outcome.json), [artifact hashes](packed-validation/manifest.json), [synthesis evidence](packed-validation/test-evidence.zip), [packing evidence](packed-validation/packing-evidence.zip). The deployed model remains unchanged.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.030158730158730156,
+          "component_ranks": {
+            "paragraph": 10,
+            "section": 3
+          },
+          "rerank_logit": -0.15484946966171265
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 765,
+          "heading": "Measured arithmetic coverage",
+          "text": "[Targeted packed-arithmetic experiment](arithmetic-packed/README.md): 16 added training circuits lower fresh 16-circuit MAE 13.574\u21922.132 packed cells; cap128 false acceptances 3\u21920, with all fresh subgroups improving. Consumed-panel aggregate error improves throughout, but three subgroup regressions and remaining application budget mistakes prevent promotion. Predictions were committed before fresh labels; 11,392 sampled RTL checks passed.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.015625,
+          "component_ranks": {
+            "section": 4
+          },
+          "rerank_logit": -0.26265883445739746
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 587,
+          "heading": "Changed compositions expose packed-model negative transfer",
+          "text": "Keep all 288 packed training circuits fixed and test 16 exact-new formulas from four changed compositions: XOR of comparisons, shifted subtraction feeding addition, subtraction of an arithmetic shift, and XOR with an immediate mask. All five estimators' predictions were committed before synthesis and packing. This changes operator composition while retaining related formula structures and parameter ranges.\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 / cap128 false accepts |\n| LUT/carry reference | 12.9827 | 36.2867 | 1 / 4 |\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 / cap128 false accepts |\n| Original packed forest | 7.0694 | 8.5467 | 1 / 0 |\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 / cap128 false accepts |\n| Original equal average | 9.5048 | 22.4167 | 1 / 4 |\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 / cap128 false accepts |\n| Expanded packed forest | 10.8490 | 19.3767 | 1 / 4 |\n| Estimator | Packed-cell MAE | Worst underestimate | Cap64 / cap128 false accepts |\n| Expanded equal average | 11.3562 | 27.8317 | 1 / 4 |\nExpanded training improves comparison-XOR and masked-XOR error relative to the original packed forest, but worsens the two arithmetic compositions. Most importantly, it introduces four cap128 false acceptances that the original packed forest avoided. All arms have zero false rejections and zero cap32 false accepts. The expanded forest must not replace the original globally. The near-zero preceding result reflected covered-template behavior and did not predict structural transfer. The original packed forest also remains imperfect, including its cap64 failure and a masked-XOR subgroup regression versus the reference.\nAll 5,696 sampled RTL comparisons passed and packed counts match utilization logs. Four fixed single-thread fits, 16 syntheses and 16 packing jobs were used. [Frozen predictions](packed-structural/packed-freeze.json), [outcomes](packed-structural/outcome.json), [new budget failures by formula](packed-structural/regressions.json), [hashes](packed-structural/manifest.json), [synthesis evidence](packed-structural/test-evidence.zip), [packing evidence](packed-structural/packing-evidence.zip). This negative transfer result is retained as a required regression panel for subsequent model development; using it for development consumes its independent-test role.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.03225806451612903,
+          "component_ranks": {
+            "paragraph": 2,
+            "section": 2
+          },
+          "rerank_logit": -1.0207626819610596
+        }
+      ]
+    },
+    {
+      "query": "Can our decoder workload serve as evidence that the specialist reduces inference error in deployed software?",
+      "headings": [],
+      "paths": [
+        "research/agent/heatshrink-transfer/README.md"
+      ],
+      "candidate_has_target": true,
+      "rank": 1,
+      "hits": [
+        {
+          "path": "research/agent/heatshrink-transfer/README.md",
+          "line": 3,
+          "heading": "New-application applicability: heatshrink decoder",
+          "text": "The unchanged shift expert covers **0 of 24** static RV32 decoder computations. All **13 normalized-new** computations are also outside its scope. This workload therefore cannot demonstrate an expert accuracy gain: routing would preserve the baseline mechanically.\n| Check | Result |\n| Extracted unique computations | 24 |\n| Check | Result |\n| New after recorded shift-count normalization | 13 |\n| Check | Result |\n| Expert-eligible computations | 0 |\n| Check | Result |\n| Fits / synthesis jobs | 0 / 0 |\nSource: [heatshrink](https://github.com/atomicobject/heatshrink/tree/7d419e1fa4830d0b919b9b6a91fe2fb786cf3280), an embedded compression library, retained under its ISC license. Decoder compiled with GCC15.2, RV32IM, O2 and static allocation. The ELF was disassembled, never executed; memcpy/memset have dummy link addresses. Candidate visits are uniform, not measured hotness. Exact flags, hashes, all formulas and source-function names are in `applicability.json`; `build-evidence.zip` retains the ELF.\nSelection used source computations and SHA256 ordering, with no predictions or labels. Normalization excludes known direct shift-count modulo32 duplicates; it is not a general semantic-independence proof.\n**Decision:** retain the negative applicability result and do not spend synthesis compute to claim expert improvement here. The next application evaluation must report coverage of the complete extracted pool alongside accuracy. Broader structural coverage requires a separate frozen candidate and independent validation; this audit does not justify expanding the router or production promotion.\nReplay compilation/extraction: `.venv/bin/python research/agent/heatshrink_applicability.py` (requires the recorded cross-compiler; existing evidence is protected against overwrite). No CPU speedup or application correctness claim.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.029910714285714284,
+          "component_ranks": {
+            "paragraph": 10,
+            "section": 4
+          },
+          "rerank_logit": -4.4397873878479
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 375,
+          "heading": "Prospective application-derived QOI circuit test",
+          "text": "The next workload used QOI encode/decode at upstream commit ffb2d2cb74a1de60819b21b939f7209aa53e91c1, compiled with xPack GCC 15.2.0 for RV32IM at O2. The extractor assigned one artificial visit per instruction to enumerate static candidates. These counts do not measure workload frequency. Allocator and memset symbols were linked to fixed dummy addresses for disassembly. The ELF is an extraction artifact and was never executed as an application. The source and MIT notice are retained with the experiment.\nExtraction yielded 70 distinct formulas. An exact-string historical filter left 51, and the predeclared SHA256 ordering selected 16 before inference or label access. Using the original 1,665 fitting rows, each acquisition arm added 16 labels from the prior application panel. Both forests applied the already defined upward-only cap-preserving policy. Predictions and selection were committed before measuring QOI labels.\nOn the 16 circuits, MAE was 1.010625 LUT4 for base, 1.006875 for disagreement acquisition and 1.037292 for random. The disagreement model changed only two estimates, by 0.01 and 0.05 LUT4, both in the correct direction. Positive-target MAPE uses 11 circuits, with five zero-area targets retained in MAE. Every policy kept one false rejection at cap32 and zero false accepts. All 5,696 sampled RTL comparisons passed. This is a small prospective area-transfer signal on statically extracted application formulas. Functional CPU integration, dynamic coverage and unseen structural-family generalization are untested. [Freeze and build provenance](qoi-pilot/freeze.json), [outcomes](qoi-pilot/outcome.json), [raw netlists and ELF](qoi-pilot/evidence.zip), [upstream source](https://github.com/phoboslab/qoi/tree/ffb2d2cb74a1de60819b21b939f7209aa53e91c1).",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.025849212924606464,
+          "component_ranks": {
+            "paragraph": 11,
+            "section": 25
+          },
+          "rerank_logit": -5.753735542297363
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 148,
+          "heading": "Controller replay and planner feedback",
+          "text": "Run `.venv/bin/python research/agent/replay_iteration.py` to reproduce the upward-correction iteration from the frozen proposal. The command regenerates its evidence packet, resolves the cited IDs, reruns development and transfer inference, checks both outputs against the committed measurements and applies the declared advancement criteria. The underlying inference replays assert pointwise budget-decision preservation. The controller checks the aggregate development cap counts as well. Its JSON feedback names the failing metric and gives both measured values. This adapter supports the upward-correction experiment. The recorded rejection can serve as input to a subsequent planner. [Decision and feedback](iteration-feedback.json)",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.02904040404040404,
+          "component_ranks": {
+            "paragraph": 6,
+            "section": 12
+          },
+          "rerank_logit": -6.199084758758545
+        },
+        {
+          "path": "results/selection-validation/README.md",
+          "line": 35,
+          "heading": "Decision and next experiment",
+          "text": "The repeated-seed development gain is real within that development procedure, but it is insufficient evidence for deployment. On this panel, masked variable shifts have the largest template MAE (28.46 LUT4 for217;31.76 for selected128), followed by constant-product mixtures. Those weaknesses motivate training-coverage and representation diagnosis rather than another search over subset sizes.\nKeep both candidates frozen. The next model revision should use an explicitly separated development set and a new untouched evaluation cohort; these 40 circuits are now consumed evidence. Fix the accuracy and per-cap decision criteria before training. Do not tune a threshold on these labels and call it independent validation. Promotion requires passing both the stability and fresh-validation criteria; neither condition is relaxed after seeing results.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.024127906976744187,
+          "component_ranks": {
+            "paragraph": 26,
+            "section": 20
+          },
+          "rerank_logit": -7.669559478759766
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 172,
+          "heading": "Constrained action selection",
+          "text": "The controller supplied the previously verified failing metric and its two values to the local language model. Three single-token labels represented two bounded repairs and abstention. Each action occupied each label once in three cyclic orders. Before inference we fixed a majority rule and a three-way-split fallback to abstention. The model ranked C first on all three presentations. Each action won once, so the controller stopped before predictor evaluation. A subsequent action-descriptions-only control also chose C each time. Order, letter and final list position are confounded in this probe. One task cannot establish whether evidence improves planning across experiments.\nRun `HF_HUB_OFFLINE=1 python research/agent/choose_repair.py /path/to/checkpoint` in the MLX environment. Add `--omit-feedback` for the control. The records preserve prompts, token logits, action orders, votes and the final decision. [With feedback](repair-choice.json) and [without feedback](repair-choice-control.json).",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.02431476569407604,
+          "component_ranks": {
+            "paragraph": 18,
+            "section": 27
+          },
+          "rerank_logit": -7.92387056350708
+        },
+        {
+          "path": "results/guarded-revision/README.md",
+          "line": 65,
+          "heading": "Run and replay",
+          "text": "The inference command loads frozen forests and returns the selected prediction, comparator points, routes and invariant checks. The audit is read-only by default. Neither command fits models or launches native measurement. This is an explicit experimental option; original model files and the default CLI remain preserved.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.0125,
+          "component_ranks": {
+            "paragraph": 20
+          },
+          "rerank_logit": -8.36824893951416
+        }
+      ]
+    },
+    {
+      "query": "How did the comparator forest behave when the full-width OR operand itself contained an addition?",
+      "headings": [],
+      "paths": [
+        "research/agent/comparator-transfer/README.md"
+      ],
+      "candidate_has_target": true,
+      "rank": null,
+      "hits": [
+        {
+          "path": "results/signed-refinement/README.md",
+          "line": 22,
+          "heading": "Targeted repair",
+          "text": "The previous model underestimated two complex signed shifts, while another structural class overshot some signed-add/Boolean targets. We added **32 measured training circuits**, producing a **1,793-row forest** with the unchanged 217 features, 300 trees and fixed seed.\nThe new forest handles only original formulas matching either of these predeclared structures:\n- An `sra` with an input-bearing shift operand and both `addi` and `xori` in its data operand subtree.\n- An input-controlled `sra`, plus addition, XOR and AND/OR, with no subtraction or multiplication anywhere in the original formula.\nOther cases retain the previous predictor exactly. Only six rows across the seven consumed panels fall within this refinement scope. The same final cap guard remains: `min(max(base, scoped), nextcap(base))`. It preserves baseline cap decisions and cannot worsen underprediction relative to base. Maximum underprediction versus the **previous model** is also checked empirically on every retained panel and the fresh cohort.\nTwo policies and a deterministic development-only selection order were frozen before new labels. The primary policy passed and was selected before fresh labels. The fallback remains reported; no decision was changed after examining the fresh test. This is a composite of four saved forests and explicit AST rules, not a single end-to-end learned router.\n| Consumed target | Previous MAE | Refined MAE |\n| Research panel, 192 circuits | 31.6287 | **31.4271** |\n| Consumed target | Previous MAE | Refined MAE |\n| Signed-add/Boolean subgroup, 4 circuits | 12.5521 | **2.9383** |\nThe research score also beats the earlier guard's 31.6017. The four-case MAPE falls 10.0055% \u2192 2.1953%. All seven retained panels pass the stricter incremental MAE, MAPE and tail criteria; previous arithmetic-stress and signed-dual repairs are preserved. These are consumed development results, not additional independent tests.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.028381642512077296,
+          "component_ranks": {
+            "paragraph": 9,
+            "section": 12
+          },
+          "rerank_logit": -3.3630480766296387
+        },
+        {
+          "path": "results/boundary-abstention/README.md",
+          "line": 9,
+          "heading": "Frozen zero-fit rule",
+          "text": "The fixed 1,857-row / 217-feature forest and all earlier predictors remain unchanged. From training **formulas only**, each learning-eligible root-XOR/add/direct-signed-shift chain receives a joint cell: conservative data unknown span **<=16 versus >16 (wide)**, and presence of a shared nonleaf subtree between that same data operand and post-add operand. Width and sharing must come from the **same chain**. Wide includes spans 17\u201331, not necessarily 32 unknown bits.\nTraining support contains narrow/unshared 8, narrow/shared 4 and wide/unshared 20 eligible chains; wide/shared has none. Four additional older chains are outside learning scope. A new learned override is permitted only if **every eligible chain** has a supported cell; any unsupported chain falls back to `previous_structural`. This is an input-coverage heuristic, not calibrated risk. Labels, IDs and error lookup never determine inference.\nThe mixed-chain test prevents a narrow/unshared chain and wide/shared chain from masquerading as supported narrow/shared through aggregate min/max features. All **15 retained panels,938 metric rows /922 circuit records**, pass development gates against release, previous structural and learned 217. All 30 required repairs and the safe 122 correction remain; the prior 159 false acceptance is rejected. These are consumed results.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.02668564312399929,
+          "component_ranks": {
+            "paragraph": 17,
+            "section": 13
+          },
+          "rerank_logit": -4.053037643432617
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 108,
+          "heading": "Matching multiply operands by width",
+          "text": "A single multiply provides a compact retrieval key from its opcode and the two interpreted operand widths. The widths come from the existing known-bit analyzer. The key treats operand order as significant for mixed signed/unsigned multiplication. Other operations surrounding the multiply may differ. Five training neighbors, cover normalization, blend weight and cap clipping carry over from the previous comparison.\nOf 186 single-multiply development rows, 76 had sufficient training support and changed prediction across 60 groups. Accuracy improved on 49 rows and regressed on 27. Group-macro MAE fell from 10.568 to 10.172 LUT4, while worst underprediction rose from 190.40 to 213.48 LUT4. Budget decisions matched at all three caps by construction. [Development comparison](width-neighbors.json)\n| Published panel | Changed predictions | Pooled MAE, base \u2192 width |\n| Research baselines | 16/192 | 32.161 \u2192 32.702 |\n| Published panel | Changed predictions | Pooled MAE, base \u2192 width |\n| Application transfer | 2/327 | 0.8330 \u2192 0.8279 |\n| Published panel | Changed predictions | Pooled MAE, base \u2192 width |\n| Arithmetic stress | 0/32 | 15.521 \u2192 15.521 |\nThe transfer replay aligns the 336 cached columns by name because the panel and development exports order them differently. The application statistic above weights unique circuits equally. The published family-weighted endpoint has a different interpretation. These historical panels provide retrospective checks. The development tail regression and the research-panel MAE regression preclude promotion. [Transfer replay](width-transfer.json)\nRun `.venv/bin/python research/agent/circuit_neighbors.py --matched-width` and `.venv/bin/python research/agent/check_width_transfer.py` to reproduce both evaluations.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.026050420168067225,
+          "component_ranks": {
+            "paragraph": 10,
+            "section": 25
+          },
+          "rerank_logit": -4.148219108581543
+        },
+        {
+          "path": "results/boundary-refinement/README.md",
+          "line": 9,
+          "heading": "One frozen hypothesis",
+          "text": "The previous unrestricted median rule created two false acceptances. This experiment freezes one development-informed dataflow gate: the **original root is `xor`; either operand is `add`; either operand of that same `add` is a direct compound, input-controlled `sra`**. That same shift's data subtree must contain both `addi` and `xori`. Both commutative operand positions are tested. No constants, IDs, labels or normalized formulas determine routing.\nWithin this gate, use the unchanged 300-tree median adjudication: if signed accepts a fixed cap32/64/128, release rejects it, and the even-tree median accepts it, clamp to the smallest qualifying cap. Otherwise retain release. Outside the gate, retain release exactly. The median averages the two central tree predictions; it is not a strict-majority vote or calibrated uncertainty.\nAll **11 consumed panels, 841 circuits**, pass no-loss release MAE/MAPE/FA/tail gates and signed FR gates, with every named subgroup preserved. The original 125-LUT rejection and all eight later false rejections remain corrected; both previously introduced false acceptances remain correctly rejected. The consumed conditional18 MAE improves **11.1085 \u2192 10.6887**, MAPE **12.7221% \u2192 12.3851%**. This is development evidence, not a new independent positive result.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.015384615384615385,
+          "component_ranks": {
+            "section": 5
+          },
+          "rerank_logit": -5.095856666564941
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 708,
+          "heading": "Full original training population for packed-cell prediction",
+          "text": "Pack all 1,665 recovered original fitting netlists with the unchanged HX8K/CT256 configuration and train one fixed 300-tree forest using the original 217 aligned features. Each packed count matches its utilization log. No new synthesis is required. Exact test-formula overlap with the original fitting population is checked and absent for the scored panels. All evaluations below reuse consumed panels and are retrospective.\n| Panel | 272-row packed MAE | Full 1,665-row packed MAE |\n| QOI, 51 circuits | 7.2639 | 1.6690 |\n| Panel | 272-row packed MAE | Full 1,665-row packed MAE |\n| Initial packed validation, 16 | 14.9190 | 12.4327 |\n| Panel | 272-row packed MAE | Full 1,665-row packed MAE |\n| Parameter follow-up, 16 | 14.0587 | 12.4663 |\n| Panel | 272-row packed MAE | Full 1,665-row packed MAE |\n| Changed compositions, 16 | 7.0694 | 15.9444 |\nThe broader fitting population strongly improves QOI average accuracy but is not a global improvement. QOI cap32 false accepts fall from three to zero, while cap64 false accepts rise from five to six and worst underprediction rises from 21.83 to 31.72 cells. On changed compositions, the full model introduces three cap64 false rejections and four cap128 false acceptances, although it repairs the original packed model's one cap64 false acceptance. Worst underprediction rises from 8.55 to 33.38 cells. On each of the two related parameter panels it removes four false rejections but worsens underprediction tails.\nThe training sets are different populations, not nested additions: the 272-row comparator contains targeted historical training plus comparison coverage, while the full model uses the original LUT fitting population. This ablation establishes the value and limits of recovering that population, not a causal claim that adding rows alone caused each effect. No model is promoted. All packed labels and netlists remain available for a future controlled union or coverage experiment. [Predictions and training targets](full-packed/outcome.json), [subgroup errors](full-packed/subgroup-errors.json), [packing evidence](full-packed/evidence.zip), [replay script](full_packed.py). Compute used 1,665 single-worker pack-only jobs and one model fit, with no place-and-route or timing claim.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.023537414965986395,
+          "component_ranks": {
+            "paragraph": 38,
+            "section": 15
+          },
+          "rerank_logit": -5.7222700119018555
+        },
+        {
+          "path": "results/budget-release/README.md",
+          "line": 29,
+          "heading": "Frozen policy and development selection",
+          "text": "One fixed 300-tree, 217-feature forest is fitted on **1,825 training rows**, adding 32 new measured rows to the previous 1,793. It uses the existing settings and seed. Consumed evaluation rows are never fitted.\nTwo policies, their order and all gates were frozen before new labels. The primary releases the cap clip on the previous compound-or-addBoolean original-AST route. The fallback releases only the compound route: an input-controlled `sra` whose data subtree contains both `addi` and `xori`. On that route, `p=max(signed_incumbent,new_raw)`; elsewhere it preserves the signed incumbent exactly. Predictions can only rise. This prevents new false acceptances mechanically, while false rejections require separate empirical checks.\nThe primary fails development gates, including new false rejections. The compound-only fallback passes every accuracy, separate cap-FA/cap-FR and maximum-underprediction gate across all **eight consumed panels, 743 circuits**, preserving prior named repairs. It was selected and all 40 fresh predictions were frozen before fresh labels. The fresh gate then rejects it. The broader primary also fails fresh gates and cannot replace it.\n| Consumed four-case compound regression | MAE | Positive-target MAPE |\n| Previous guarded 1,761-row policy | 26.0050 | 15.6803% |\n| Consumed four-case compound regression | MAE | Positive-target MAPE |\n| Signed 1,793-row incumbent | 26.4408 | 15.7757% |\n| Consumed four-case compound regression | MAE | Positive-target MAPE |\n| Cached 1,793-row uncapping diagnostic | 16.5033 | 10.5177% |\n| Consumed four-case compound regression | MAE | Positive-target MAPE |\n| New compound release | 13.3417 | 8.8227% |\nThis repairs the previously reported subgroup regression against the actual earlier comparator. On the consumed fourth-fresh40 panel, FA128 falls **9 \u2192 5**, with no new false rejections; the fresh failure is additional evidence.\nA zero-fit uncapping ablation was frozen as a diagnostic and was never eligible for selection. On the fresh compound16, it has MAE **19.3604**, MAPE **10.5627%**, and FA128/FR128 **0/0**; the new forest improves accuracy further but adds the one rejection. The overall ablation uses the broader primary route, whereas the selected fallback uses only compound; their full-cohort difference cannot be attributed solely to additional training. No new alternative is selected after seeing this result. A future, separately preregistered experiment could study boundary-aware decision calibration or adjudication; it is not implemented or evaluated on this fresh cohort.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.014492753623188406,
+          "component_ranks": {
+            "section": 9
+          },
+          "rerank_logit": -6.575680732727051
+        }
+      ]
+    },
+    {
+      "query": "Which caveats keep the shared-input shift results from establishing a generally safe resource estimator?",
+      "headings": [],
+      "paths": [
+        "research/agent/shift-input-validation/README.md"
+      ],
+      "candidate_has_target": true,
+      "rank": 2,
+      "hits": [
+        {
+          "path": "research/agent/shift-expert-validation/README.md",
+          "line": 3,
+          "heading": "Scoped direct-input shift expert",
+          "text": "Use the shift-coverage model only for a root `sll`/`srl`/`sra` whose data operand is a direct input and whose count is a direct input plus an integer constant. Preserve the original control elsewhere. This is an explicit structural rule selected after earlier failures, not a learned router or a correctness guarantee.\n| Fresh16-circuit panel | Original | Global coverage | Scoped expert |\n| MAE, packed cells | 4.5635 | 4.4965 | 4.3802 |\n| Fresh16-circuit panel | Original | Global coverage | Scoped expert |\n| Worst underprediction | 16.1733 | 16.0000 | 16.0000 |\n| Fresh16-circuit panel | Original | Global coverage | Scoped expert |\n| Worst overprediction | 1.8667 | 1.3333 | 1.3333 |\n| Fresh16-circuit panel | Original | Global coverage | Scoped expert |\n| Cap64 false acceptances | 3 | 3 | 3 |\n| Fresh16-circuit panel | Original | Global coverage | Scoped expert |\n| Other cap32/64/128 error counts | 0 | 0 | 0 |\nThe expert passes this fresh panel's no-worse-subgroup/error-count gate. Logical-right-shift MAE improves8.9733\u21928.4992 and arithmetic-right-shift0.9350\u21920.6758. Added-input shifts and near-cap comparison circuits exactly retain the original predictions, avoiding the global coverage model's regressions. Preservation is mechanical, not a learned gain. **Three false acceptances remain**; passing a nonregression gate does not mean safe automatic feasibility.\nOn the five earlier non-jsmn panels, no formula meets the applicability rule, so every prediction is unchanged. One consumed jsmn formula changes, reducing its aggregate MAE2.2171\u21921.0704; that formula is equivalent to new training data and is not independent transfer. The predicate permits both input names, but this fresh panel tests data=`in0`, count=`in1` only; shared-input and swapped-input behavior remain unvalidated.\nPlan/rule commit `cae1795d`; paired predictions commit `cd578088` before labels. Two fixed fits (1,937 and1,965 rows), one worker,16 target measurements plus feature extraction, and5,696 sampled RTL comparisons. Known direct-shift count-offset equivalents are excluded during fresh selection. [Audit](audit.json) verifies frozen-source hashes, packed archives, metrics and the routed gate. [Consumed replay](consumed-routing.json) retains eligibility and budget counts. Two tests cover applicability boundaries and exact preservation outside them.\nNo production promotion. This is a small related synthetic panel, and the expert leaves the original unsafe decisions intact. Next validation needs a new application containing eligible structures, alongside a measurement policy for remaining budget risk. Run `shift_expert_validation.py prepare`, `freeze`, `test` in a clean checkout without completed outputs; freeze predictions before labels.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.03252247488101534,
+          "component_ranks": {
+            "paragraph": 2,
+            "section": 1
+          },
+          "rerank_logit": -1.1394485235214233
+        },
+        {
+          "path": "research/agent/shift-input-validation/README.md",
+          "line": 3,
+          "heading": "Existing shift expert: swapped and shared inputs",
+          "text": "The unchanged expert improves all four fresh operand-sharing groups, with no observed budget-count regression.\n| Fresh group | Control MAE | Scoped expert MAE |\n| Swapped-input logical right shift | 9.8375 | 4.8442 |\n| Fresh group | Control MAE | Scoped expert MAE |\n| Swapped-input arithmetic right shift | 2.8642 | 0.8763 |\n| Fresh group | Control MAE | Scoped expert MAE |\n| Shared-input logical left shift | 7.3421 | 6.0287 |\n| Fresh group | Control MAE | Scoped expert MAE |\n| Shared-input arithmetic right shift | 5.6404 | 5.2075 |\n| Fresh group | Control MAE | Scoped expert MAE |\n| All16 circuits | 6.4210 | 4.2392 |\nWorst underprediction falls18.3533\u219215.9933; worst overprediction1.8667\u21921.2733. All cap32/64/128 false-accept/reject counts are zero. All16 satisfy the expert predicate, so routing equals the coverage forest on this panel; it is not a separate learned gain. This panel extends observed behavior to swapped/shared inputs previously admitted but untested by the rule. It does not exhaust all such circuits or certify hardware feasibility.\nThe expert now passes two fresh related synthetic panels under unchanged parameters. No production promotion: independent new-application validation remains, and the prior mixed panel's three preserved cap64 false acceptances are unresolved. The measured target remains isolated packed cells, not routed CPU area, timing or speedup.\nPlan commit `41731876`; frozen paired predictions commit `b8d4abe1` before labels. Two fixed fits, one worker,16 target synthesis/packing jobs plus feature extraction;5,696 sampled RTL comparisons pass. The expert code hash and routed outputs are verified, and the complete consumed replay matches the preceding experiment exactly. [Archive-backed audit](audit.json) verifies metrics, packed counts and source hashes. Known direct-shift/addi-count modulo32 equivalents are excluded; other semantic duplicates are not exhaustively ruled out.\nReproduce `shift_input_validation.py prepare`, `freeze`, `test` in a clean checkout without completed outputs, preserving prediction-before-label order. The next evaluation should freeze this same expert on a new application source without selecting examples using predicted improvement.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.03252247488101534,
+          "component_ranks": {
+            "paragraph": 1,
+            "section": 2
+          },
+          "rerank_logit": -2.76363468170166
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 868,
+          "heading": "Scoped shift expert passes one fresh nonregression panel",
+          "text": "[Direct-input shift expert](shift-expert-validation/README.md): fresh MAE4.564\u21924.380 with both eligible groups improving and other groups exactly preserved. Budget errors do not increase, but three cap64 false acceptances remain. No production promotion; swapped/shared-input applicability remains unvalidated. Two fits,16 measurements,5,696 sampled RTL checks and two routing tests.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.031746031746031744,
+          "component_ranks": {
+            "paragraph": 3,
+            "section": 3
+          },
+          "rerank_logit": -2.9910335540771484
+        },
+        {
+          "path": "research/agent/shift-equivalence/README.md",
+          "line": 3,
+          "heading": "Variable-shift miss: equivalence and feature diagnosis",
+          "text": "The new jsmn application's largest shared underprediction is `sll(in0,addi(in1,-92))`: 179 measured packed cells versus 160.6533 from the original control. The original/targeted fitting population has only four exact left-shift-with-offset shapes: offsets \u22121, \u221211, \u22128 and 2, labeled 163, 163, 160 and 161 cells respectively. Arithmetic right shift with offset3 has 162 cells; logical right shifts at \u221232 and 0 have 158.\nA four-circuit diagnostic checks offsets **\u221292, 4, 36, \u221228**, which share the same low five bits. Z3 4.15.4 proves the two-input 32-bit expressions equivalent to the \u221292 expression (unsatisfiable output inequality, 5-second solver limit). All four freshly synthesized/packed variants measure **179 cells**, reproducing the original application label. All 1,424 sampled source-RTL checks pass. These are equivalent variants of consumed evidence, not four independent validation examples.\n**All 217 selected features are already identical across these variants.** Consequently the deterministic forest receives the same vector and cannot change its prediction merely by rewriting \u221292 as 4. Canonicalizing this offset would not repair this miss. The evidence instead supports investigating missing coverage for this low-five-bit offset and checking historical-label consistency before adding data. It does not establish that every semantically equivalent RTL expression has identical mapped cost.\n[Symbolic checks and formulas](plan.json), [measured outcomes](outcome.json), [feature-invariance result](features.json). Four single-worker target syntheses/pack jobs, existing feature extraction, no model fits. Archived logs and netlists agree with the four packed labels. No inference/runtime changes or model promotion.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.02862400327131466,
+          "component_ranks": {
+            "paragraph": 13,
+            "section": 7
+          },
+          "rerank_logit": -4.237961292266846
+        },
+        {
+          "path": "results/boundary-abstention/README.md",
+          "line": 9,
+          "heading": "Frozen zero-fit rule",
+          "text": "The fixed 1,857-row / 217-feature forest and all earlier predictors remain unchanged. From training **formulas only**, each learning-eligible root-XOR/add/direct-signed-shift chain receives a joint cell: conservative data unknown span **<=16 versus >16 (wide)**, and presence of a shared nonleaf subtree between that same data operand and post-add operand. Width and sharing must come from the **same chain**. Wide includes spans 17\u201331, not necessarily 32 unknown bits.\nTraining support contains narrow/unshared 8, narrow/shared 4 and wide/unshared 20 eligible chains; wide/shared has none. Four additional older chains are outside learning scope. A new learned override is permitted only if **every eligible chain** has a supported cell; any unsupported chain falls back to `previous_structural`. This is an input-coverage heuristic, not calibrated risk. Labels, IDs and error lookup never determine inference.\nThe mixed-chain test prevents a narrow/unshared chain and wide/shared chain from masquerading as supported narrow/shared through aggregate min/max features. All **15 retained panels,938 metric rows /922 circuit records**, pass development gates against release, previous structural and learned 217. All 30 required repairs and the safe 122 correction remain; the prior 159 false acceptance is rejected. These are consumed results.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.02474946856969329,
+          "component_ranks": {
+            "paragraph": 14,
+            "section": 29
+          },
+          "rerank_logit": -4.530540466308594
+        },
+        {
+          "path": "research/agent/README.md",
+          "line": 873,
+          "heading": "Shift expert extends to fresh swapped/shared inputs",
+          "text": "[Unchanged expert validation](shift-input-validation/README.md) lowers fresh MAE6.421\u21924.239 packed cells; all four groups and both error tails improve, with zero observed cap errors. Expert identity, routing and prior predictions reproduce exactly. This is a second passing synthetic panel, not independent application validation or resolution of earlier budget mistakes. Two fits and5,696 sampled RTL checks.",
+          "revision": "ea0f39b5b826fc7877dd060466bf28304c9d088e",
+          "score": 0.03125,
+          "component_ranks": {
+            "paragraph": 4,
+            "section": 4
+          },
+          "rerank_logit": -4.570239067077637
+        }
+      ]
+    }
+  ],
+  "candidate_depth": 40,
+  "candidate_limit": 40,
+  "scope": "Retrospective authored-query reranking of the declared fixed candidate pool. No hardware model changes."
+}
