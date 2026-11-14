@@ -841,3 +841,8 @@ On the consumed eight-query caveat test, [the replay](report-expansion-results.j
 ### New JSON-parser application does not reproduce synthetic gains
 
 [Pinned jsmn transfer](jsmn-transfer/README.md): original control MAE 2.2171, coverage 2.3561, active 2.2432, random 2.2440 packed cells across 16 exact-new computations. All tested budget counts are zero and disagreement policies never defer, yet the shared variable-shift miss is about 18 cells. All predictions preceded labels; 5,696 sampled RTL checks passed. One static application sample does not establish broad transfer, and neither acquisition model is promoted.
+
+
+### Variable-shift equivalence rules out a superficial fix
+
+[Four-variant diagnosis](shift-equivalence/README.md) proves offsets −92/4/36/−28 equivalent, measures 179 packed cells for all, and finds all 217 selected features identical. Rewriting the shift offset cannot fix the shared application miss. The next check is historical-label consistency and missing offset coverage, not canonicalization. Four measurements and 1,424 sampled RTL checks; no model fits.
