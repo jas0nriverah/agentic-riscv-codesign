@@ -1,0 +1,56 @@
+{
+  "train": [
+    "or(in0,sltiu(sltiu(addi(in1,3114),2),1))",
+    "or(in0,sltiu(sltiu(addi(in1,3110),2),1))",
+    "or(in0,sltiu(sltiu(addi(in1,3113),2),1))",
+    "or(in0,sltiu(sltiu(addi(in1,3101),2),1))",
+    "xor(in0,sltiu(sltiu(addi(in1,3134),2),1))",
+    "xor(in0,sltiu(sltiu(addi(in1,3111),2),1))",
+    "xor(in0,sltiu(sltiu(addi(in1,3119),2),1))",
+    "xor(in0,sltiu(sltiu(addi(in1,3107),2),1))",
+    "or(in1,sltiu(sltiu(addi(in0,3111),3),1))",
+    "or(in1,sltiu(sltiu(addi(in0,3100),3),1))",
+    "or(in1,sltiu(sltiu(addi(in0,3073),3),1))",
+    "or(in1,sltiu(sltiu(addi(in0,3126),3),1))",
+    "and(in0,sltiu(sltiu(addi(in1,3122),3),1))",
+    "and(in0,sltiu(sltiu(addi(in1,3087),3),1))",
+    "and(in0,sltiu(sltiu(addi(in1,3092),3),1))",
+    "and(in0,sltiu(sltiu(addi(in1,3108),3),1))"
+  ],
+  "test": [
+    "or(in0,sltiu(sltiu(addi(in1,4105),5),1))",
+    "or(in0,sltiu(sltiu(addi(in1,4159),5),1))",
+    "or(in0,sltiu(sltiu(addi(in1,4138),5),1))",
+    "or(in0,sltiu(sltiu(addi(in1,4107),5),1))",
+    "xor(in0,sltiu(sltiu(addi(in1,4152),7),1))",
+    "xor(in0,sltiu(sltiu(addi(in1,4098),7),1))",
+    "xor(in0,sltiu(sltiu(addi(in1,4117),7),1))",
+    "xor(in0,sltiu(sltiu(addi(in1,4116),7),1))",
+    "or(addi(in0,7),sltiu(sltiu(addi(in1,4103),3),1))",
+    "or(addi(in0,7),sltiu(sltiu(addi(in1,4148),3),1))",
+    "or(addi(in0,7),sltiu(sltiu(addi(in1,4159),3),1))",
+    "or(addi(in0,7),sltiu(sltiu(addi(in1,4140),3),1))",
+    "and(in0,sltiu(sltiu(xori(in1,4153),3),1))",
+    "and(in0,sltiu(sltiu(xori(in1,4105),3),1))",
+    "and(in0,sltiu(sltiu(xori(in1,4131),3),1))",
+    "and(in0,sltiu(sltiu(xori(in1,4125),3),1))"
+  ],
+  "patterns": [
+    "or(in0,sltiu(sltiu(addi(in1,{}),5),1))",
+    "xor(in0,sltiu(sltiu(addi(in1,{}),7),1))",
+    "or(addi(in0,7),sltiu(sltiu(addi(in1,{}),3),1))",
+    "and(in0,sltiu(sltiu(xori(in1,{}),3),1))"
+  ],
+  "source_revision": "7bb2a88cd5823924b2c1c6977d832594e6ef684c",
+  "training_sha256": "bd1f2efeddf8fe211133da37f3077fd012786d7dfe727976a9fe288709c517d3",
+  "implementation_sha256": "212eafe710c8bd51f2bf218274cac0cf500742673e5dc62e82815d95b75cad93",
+  "compute": {
+    "fits": 2,
+    "workers": 1,
+    "validation_synthesis": 16,
+    "new_training_synthesis": 0
+  },
+  "selection": "SHA256 order over prescribed new constants; no predictions or labels used",
+  "scope": "Changed thresholds and input operations, synthetic non-IID compositions, not independent application validation",
+  "gate": "No pooled or subgroup MAE or cap32/64/128 false-accept/reject regression; report tails and consumed regressions. No retraining changes or tuning."
+}
