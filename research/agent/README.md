@@ -836,3 +836,8 @@ On the consumed eight-query caveat test, [the replay](report-expansion-results.j
 ### Budget disagreement triggers measurement, not acceptance
 
 [A selective-measurement diagnostic](budget-disagreement.md) traces new failures to measured 65-cell circuits crossing cap64. Deferring any incumbent/candidate budget disagreement would request measurements for 3/131 active or 7/131 random records and remove the newly introduced automatic mistakes. Shared cap32/cap64 errors remain. Counts, acceptance denominators and source hashes are retained; four policy tests pass. This is retrospective abstention, not improved model accuracy or a safety certification.
+
+
+### New JSON-parser application does not reproduce synthetic gains
+
+[Pinned jsmn transfer](jsmn-transfer/README.md): original control MAE 2.2171, coverage 2.3561, active 2.2432, random 2.2440 packed cells across 16 exact-new computations. All tested budget counts are zero and disagreement policies never defer, yet the shared variable-shift miss is about 18 cells. All predictions preceded labels; 5,696 sampled RTL checks passed. One static application sample does not establish broad transfer, and neither acquisition model is promoted.
