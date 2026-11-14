@@ -10,13 +10,15 @@ from candidate_context import linked_reports
 
 CANDIDATES={'model_followups','budget_policy','addition_pipeline','prelut_router','reverse_regime','comparator_coverage','shift_expert','arithmetic_coverage','carry','packed_expansion','width','size','topology','raw'}
 
-def answer(question,candidate,*,depth=40,limit=6,retrieval="hybrid"):
+def answer(question,candidate,*,depth=40,limit=6,retrieval="hybrid",compact_review=False):
     if candidate not in CANDIDATES: raise ValueError('Explicit known candidate identity required')
     if not isinstance(question,str) or not question.strip(): raise ValueError('Nonempty question required')
     if type(depth) is not int or not 1<=depth<=40: raise ValueError('Depth must be 1..40')
     if type(limit) is not int or not 1<=limit<=6: raise ValueError('Context limit must be 1..6')
     if retrieval not in ('hybrid','hybrid_reports','neural'):raise ValueError('Unknown retrieval mode')
     if retrieval=='neural' and (depth!=40 or limit!=6):raise ValueError('Validated neural mode requires depth40 and limit6')
+    if type(compact_review) is not bool:raise ValueError('compact_review must be boolean')
+    if compact_review and candidate!='model_followups':raise ValueError('Compact review currently requires model_followups')
     review=packet(candidate,LEGACY_CUTOFF)
     revision=review['revision']
     linked=linked_reports(review) if review.get('evidence') else dict(reports=[],missing_reports=[])
@@ -36,6 +38,9 @@ def answer(question,candidate,*,depth=40,limit=6,retrieval="hybrid"):
             from expand_experiment_sources import expand
             report_context=expand(hits,revision)
             for i,report in enumerate(report_context['reports']):report['id']=f'L{i+1}'
+    if compact_review:
+        from compact_model_review import compact
+        review=compact(review)
     context=[]
     for i,hit in enumerate(hits):
         context.append(dict(id=f'C{i+1}',revision=revision,path=hit['path'],line=hit['line'],heading=hit['heading'],
@@ -52,5 +57,6 @@ if __name__=='__main__':
     parser.add_argument('question'); parser.add_argument('--candidate',required=True,choices=sorted(CANDIDATES))
     parser.add_argument('--depth',type=int,default=40); parser.add_argument('--limit',type=int,default=6)
     parser.add_argument('--retrieval',choices=['hybrid','hybrid_reports','neural'],default='hybrid')
+    parser.add_argument('--compact-review',action='store_true',help='Keep every regression; summarize omitted nonregressions (model_followups only)')
     args=parser.parse_args()
-    print(json.dumps(answer(args.question,args.candidate,depth=args.depth,limit=args.limit,retrieval=args.retrieval),indent=2))
+    print(json.dumps(answer(args.question,args.candidate,depth=args.depth,limit=args.limit,retrieval=args.retrieval,compact_review=args.compact_review),indent=2))
