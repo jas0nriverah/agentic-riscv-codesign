@@ -146,3 +146,11 @@ On development, 36 predictions changed. Group-macro MAE moved from 10.568 to 10.
 ### Controller replay and planner feedback
 
 Run `.venv/bin/python research/agent/replay_iteration.py` to reproduce the upward-correction iteration from the frozen proposal. The command regenerates its evidence packet, resolves the cited IDs, reruns development and transfer inference, checks both outputs against the committed measurements and applies the declared advancement criteria. The underlying inference replays assert pointwise budget-decision preservation. The controller checks the aggregate development cap counts as well. Its JSON feedback names the failing metric and gives both measured values. This adapter supports the upward-correction experiment. The recorded rejection can serve as input to a subsequent planner. [Decision and feedback](iteration-feedback.json)
+
+### Local language-model planner
+
+The first autonomous generation trial used MLX LM with a 4-bit Qwen2.5 0.5B Instruct checkpoint in an isolated Python environment on Apple Silicon. The generator consumed the previous controller feedback and offered two executable intervention choices plus abstention. A single greedy completion had a 150-token ceiling. The generator and validation rules were committed before inference. Model weights live outside the repository. [Checkpoint revision](https://huggingface.co/mlx-community/Qwen2.5-0.5B-Instruct-4bit/tree/a5339a4131f135d0fdc6a5c8b5bbed2753bbe0f3)
+
+The model chose the unanimity intervention but attributed failure to `base_estimate`. The measured failure was `research-baselines/pooled_mae`. The controller rejected the proposal before execution. The raw hypothesis also failed to specify an expected measurable effect of unanimity. The automated validator checks the citation and output fields. Hypothesis quality requires a further evaluation. This trial shows that a syntactically valid response can misstate evidence even when the exact metric appears in the prompt. [First completion and provenance](local-proposal.json)
+
+With the checkpoint downloaded at the recorded revision and the recorded MLX LM version installed, run `HF_HUB_OFFLINE=1 python research/agent/generate_iteration.py /path/to/checkpoint`. The checkpoint occupies about 284 MiB. The default ISAForge environment and startup flow have no MLX dependency.
