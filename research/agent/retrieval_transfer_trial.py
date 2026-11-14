@@ -17,12 +17,12 @@ PATTERNS = [
 ]
 
 
-def freeze():
+def freeze(out=OUT, work=WORK, prior_gate=None):
     history=set(read('results/control-sharing-coverage-data/historical-formulas.json'))
     for path in ('control-sharing-coverage-data/candidates','control-sharing-coverage-validation/pool-candidates',
                  'feature-comparison/rows','arithmetic-stress/candidates','research-baselines/candidates','application-transfer/candidates'):
         history.update(r['formula'] for r in read('results/'+path+'.json'))
-    for pilot in OUT.parent.glob('*/freeze.json'):
+    for pilot in out.parent.glob('*/freeze.json'):
         history.update(json.loads(pilot.read_text()).get('formulas',[]))
     history.update(r['formula'] for r in json.loads((OUT.parent/'envelope-audit/outcome.json').read_text())['results'])
     formulas=[]
@@ -34,14 +34,19 @@ def freeze():
         formulas.extend(fresh)
     model=predict.load('base')
     rows=[dict(formula=f) for f in formulas]
-    x,_=predict.runtime.FeatureExtractor(WORK/'features',frozen_tool=model.frozen_tool).matrix(rows,workers=1)
+    x,_=predict.runtime.FeatureExtractor(work/'features',frozen_tool=model.frozen_tool).matrix(rows,workers=1)
     base=[r['predicted_lut4'] for r in model.predict_features(rows,x)]
     matches=[infer(f,b) for f,b in zip(formulas,base,strict=True)]
-    OUT.mkdir(exist_ok=True)
-    with (OUT/'freeze.json').open('x') as stream:
+    extra = {}
+    if prior_gate is not None:
+        allowed, evidence = prior_gate
+        extra = dict(allowed=allowed, prior_evidence=evidence,
+                     guarded=[p if allowed[i//4] else base[i] for i,(_,p) in enumerate(matches)])
+    out.mkdir(exist_ok=True)
+    with (out/'freeze.json').open('x') as stream:
         json.dump(dict(formulas=formulas,base=base,sources=[s for s,_ in matches],
                        retrieved=[p for _,p in matches],tool=model.frozen_tool,
-                       history_size=len(history)),stream,indent=2)
+                       history_size=len(history),**extra),stream,indent=2)
         stream.write('\n')
 
 
