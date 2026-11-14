@@ -9,7 +9,7 @@ from resource_evidence import blob
 
 HERE=Path(__file__).resolve().parent
 
-def run():
+def run(test_formulas=None):
     original=json.loads((ROOT/'results/feature-comparison/rows.json').read_text())
     full=json.loads((HERE/'full-packed/outcome.json').read_text())
     cols=json.loads((ROOT/'results/feature-comparison/columns.json').read_text())
@@ -31,6 +31,12 @@ def run():
         else: added.append(row)
     ax=np.vstack([x,np.array([extra_features[r['formula']] for r in added])]); ay=full['training_labels']+[r['packed_logic_cells'] for r in added]
     models={name:ExtraTreesRegressor(**predict.runtime.FIXED_PARAMETERS).fit(mx,my) for name,mx,my in [('control',x,full['training_labels']),('union',ax,ay)]}
+    if test_formulas is not None:
+        assert not set(test_formulas)&(set(forms)|{r['formula'] for r in added})
+        qx,_=extractor.matrix([dict(formula=f) for f in test_formulas],workers=1)
+        predictions={k:m.predict(qx[:,idx]).tolist() for k,m in models.items()}
+        predictions['maximum']=np.maximum(predictions['control'],predictions['union']).tolist()
+        return dict(formulas=test_formulas,predictions=predictions,training_rows=len(ay))
     panels={}
     for name,previous in full['panels'].items():
         test=previous['formulas']; assert not set(test)&(set(forms)|{r['formula'] for r in added})
