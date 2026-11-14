@@ -648,3 +648,16 @@ Evaluate [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-Min
 MiniLM ranks its two paraphrase matches first but does not improve their count over section retrieval. It misses the designated structural-regression, near-zero-template, label-lifecycle and risk-calibration sections on that set. It also loses two original-set sections. A general pretrained encoder therefore does not establish reliable retrieval for this specialized experimental evidence. The default retriever stays unchanged; identity-bound structured evidence remains required for promotion decisions.
 
 The evaluation runs offline after downloading the public model, using CPU ONNX Runtime with two threads and batches of eight. Inference over the corpus and queries took roughly 3.5 seconds on the local machine. Dependencies were installed only in the isolated proposal environment, leaving the hardware-model environment unchanged. [All rankings, versions, model/corpus hashes and truncation count](neural-retrieval-results.json), [evaluation script](neural_retrieval_eval.py). Export `retrieve.corpus(True, revision='77491c46', include_agent=True)` with its resolved revision to JSON under keys `passages` and `revision`; pass that file and the local model directory to the script. The model directory contains the pinned ONNX artifact, tokenizer files and `revision.txt`. No hardware model fitting, synthesis, paid inference or remote data upload was performed.
+
+### Cross-encoder reranking separates ranking and candidate failures
+
+Use [MS MARCO MiniLM-L6-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2) at revision `233902d25c440f23af6f7d6e94d2946bac0bee0a` to jointly score each query/passage pair. The fixed fusion candidate pool contains at most 20 unique sections drawn from the two component top-ten lists. This model's relevance logits reorder the candidates without injecting annotated target sections. The experiment retains the same consumed authored queries and corpus revision.
+
+| Set | Fusion Hit@3 | Reranked Hit@3 | Reranked MRR@3 | Candidate recall |
+| --- | ---: | ---: | ---: | ---: |
+| Original eight | 7/8 | 8/8 | 0.8125 | 8/8 |
+| Paraphrase six | 2/6 | 2/6 | 0.3333 | 4/6 |
+
+Reranking improves the original set but does not increase paraphrase recall. Of four paraphrase misses, two designated sections are absent from the candidate pool and two remain below the top three after reranking. These are distinct failure modes. The successful paraphrase identities also change; the aggregate tie is not proof of unchanged behavior. No default is changed and no independently validated retrieval improvement is claimed.
+
+Local CPU inference scored 216 pairs in about 6.2 seconds with two threads, batches of eight and a 512-token pair limit. The pinned model and tokenizer were downloaded publicly, with inference offline and no project-data upload. [All scores, candidate availability and versions](rerank-results.json), [reranker](rerank_evidence.py). Export candidates using `.venv/bin/python research/agent/build_rerank_candidates.py > generated/rerank-candidates.json`, then run the reranker in the isolated ONNX proposal environment. The report retains model and candidate-content hashes. This completes an actual neural-reranking comparison while leaving broader RAG reliability unresolved.
