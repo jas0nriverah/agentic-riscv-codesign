@@ -5,6 +5,11 @@ from review_proposal import CANDIDATES, CUTOFF, review
 
 
 def packet(candidate, revision):
+    if candidate == "prelut_router":
+        from review_prelut_router import review as router_review, CUTOFF as router_cutoff
+        result = router_review(router_cutoff if revision == CUTOFF else revision)
+        result["task"] = "Address the cited common-case regressions without hiding coverage or measurement costs. Keep abstentions unresolved, distinguish training expansion from independent application transfer, and retain the original xxHash failure. Propose a bounded fresh evaluation; no promotion or execution authority."
+        return result
     if candidate == "reverse_regime":
         from review_reverse_regime import review as regime_review, CUTOFF as regime_cutoff
         result = regime_review(regime_cutoff if revision == CUTOFF else revision)
@@ -49,7 +54,7 @@ def packet(candidate, revision):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('candidate', choices=[*CANDIDATES, 'carry', 'packed_expansion', 'arithmetic_coverage', 'shift_expert', 'comparator_coverage', 'reverse_regime'])
+    parser.add_argument('candidate', choices=[*CANDIDATES, 'carry', 'packed_expansion', 'arithmetic_coverage', 'shift_expert', 'comparator_coverage', 'reverse_regime', 'prelut_router'])
     parser.add_argument('--revision', default=CUTOFF)
     args = parser.parse_args()
     print(json.dumps(packet(args.candidate, args.revision), indent=2))

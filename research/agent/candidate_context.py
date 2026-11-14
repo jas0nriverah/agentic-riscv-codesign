@@ -10,7 +10,7 @@ def linked_reports(review, limit=4, max_chars=12000):
     revision=review['revision']
     available=set(git('ls-tree','-r','--name-only',revision,'research/agent','results').splitlines())
     reports=[]; seen=set(); missing=[]
-    for evidence in review.get('evidence',[]):
+    for evidence in [*review.get('evidence',[]), *({'source':path} for path in review.get('related_sources',[]))]:
         source=evidence.get('source')
         if not isinstance(source,str):continue
         path=PurePosixPath(source)
