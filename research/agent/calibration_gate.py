@@ -61,15 +61,17 @@ def freeze():
                             history_size=len(history),tool=model.frozen_tool))
 
 
-def measure():
-    raw=(OUT/'freeze.json').read_bytes()
+def measure(out=None, work=None, estimators=('base','adjusted','gated'), seed=20261115):
+    out = OUT if out is None else out
+    work = WORK if work is None else work
+    raw=(out/'freeze.json').read_bytes()
     d=json.loads(raw)
     start=monotonic()
-    proof=verify_rtl_batch(d['formulas'],WORK/'proof',random_vectors=256,seed=20261115,timeout=30)
+    proof=verify_rtl_batch(d['formulas'],work/'proof',random_vectors=256,seed=seed,timeout=30)
     assert proof['verified']
     labels=[]
     for i,formula in enumerate(d['formulas']):
-        folder=WORK/'labels'/str(i)
+        folder=work/'labels'/str(i)
         result=run_synthesis(formula,folder,timeout=15)
         cells=json.loads((folder/'ice40-netlist.json').read_text())['modules']['candidate']['cells']
         count=Counter(c['type'] for c in cells.values())['SB_LUT4']
@@ -77,7 +79,7 @@ def measure():
         labels.append(count)
     y=np.asarray(labels)
     scores={}
-    for name in ('base','adjusted','gated'):
+    for name in estimators:
         p=np.asarray(d[name])
         for cap in CAPS: assert np.array_equal(p<=cap,np.asarray(d['base'])<=cap)
         err=abs(y-p)
@@ -86,12 +88,15 @@ def measure():
                           worst_under=float(max(0,np.max(y-p))),
                           false_accept=((p[:,None]<=CAPS)&(y[:,None]>CAPS)).sum(axis=0).tolist(),
                           false_reject=((p[:,None]>CAPS)&(y[:,None]<=CAPS)).sum(axis=0).tolist())
-    with ZipFile(OUT/'evidence.zip','x',ZIP_DEFLATED) as archive:
-        for path in sorted((WORK/'labels').glob('*/*'))+sorted((WORK/'proof').iterdir()):
-            if path.is_file(): archive.write(path,path.relative_to(WORK))
-    save('outcome.json',dict(labels=labels,metrics=scores,rtl_checks=proof['total_comparisons'],
+    with ZipFile(out/'evidence.zip','x',ZIP_DEFLATED) as archive:
+        for path in sorted((work/'labels').glob('*/*'))+sorted((work/'proof').iterdir()):
+            if path.is_file(): archive.write(path,path.relative_to(work))
+    outcome=dict(labels=labels,metrics=scores,rtl_checks=proof['total_comparisons'],
          elapsed_measurement_seconds=monotonic()-start,freeze_sha256=hashlib.sha256(raw).hexdigest(),
-         evidence_sha256=hashlib.sha256((OUT/'evidence.zip').read_bytes()).hexdigest()))
+         evidence_sha256=hashlib.sha256((out/'evidence.zip').read_bytes()).hexdigest())
+    with (out/'outcome.json').open('x') as stream:
+        json.dump(outcome,stream,indent=2,allow_nan=False)
+        stream.write('\n')
 
 
 if __name__=='__main__':
