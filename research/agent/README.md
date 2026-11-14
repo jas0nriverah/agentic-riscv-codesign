@@ -465,3 +465,17 @@ The cached Qwen2.5 0.5B four-bit model received the carry review packet in three
 No proposal was executed. The validator checks exact schema, allowed actions, regression citation, integer compute caps and nonempty hypothesis. It explicitly does not certify hypothesis semantics or authorize execution. Its contract test covers incorrect citations, excessive budgets, invalid types and malformed responses. This is a tiny authored development comparison with a sequential prompt revision, not an independent estimate of general planner quality. The available local model is not reliable enough for autonomous experiment planning under this interface. Structured deterministic control remains necessary; a stronger planner or constrained generation requires a separate evaluation.
 
 Run `carry_planner.py <local-model-directory>` in the isolated MLX environment, optionally with `--compact`. [Full-packet responses](carry-planner.json), [compact responses](carry-planner-compact.json), [validator and generator](carry_planner.py). Six local generations used at most 1,200 output tokens and launched no synthesis or fitting jobs. Model-weight and evidence-packet hashes are retained with both reports.
+
+### Prospective comparison routing preserves arithmetic controls
+
+After the local planner failed validation, a deterministic engineering intervention routed formulas containing `slt`, `slti`, `sltu` or `sltiu` to the coverage carry model and retained the control model elsewhere. The AST rule is independent of target labels. It was chosen after the previous subgroup regression, then frozen before measuring 16 further exact-new parameters across the same four transfer templates. This follow-up tests parameter generalization within those templates.
+
+| Carry estimator | MAE | Worst underestimate | Cap64 false accepts / rejects |
+| --- | ---: | ---: | ---: |
+| Control | 15.3677 | 40.5467 | 4 / 1 |
+| Coverage everywhere | 1.9981 | 3.9433 | 0 / 1 |
+| Comparison routing | 2.8473 | 6.2400 | 0 / 1 |
+
+Routing improved both comparison groups and exactly preserved both arithmetic groups relative to control. The coverage-everywhere arm again worsened XOR/add error, from 1.5000 to 2.0483. Routing avoids that regression but gives up a gain on shift/subtract and has higher average and tail errors than unrestricted coverage. Every arm retains one false rejection at cap64. Other tested caps have zero errors. All budget metrics concern the mapped-resource lower bound, with the same base LUT estimate across arms.
+
+All 5,696 sampled RTL comparisons passed. Two fixed forest fits and 16 target syntheses completed with one worker. The routing contract test checks preservation, nested comparison detection and input-length rejection. No deployed model was changed. Broader application transfer, other comparison structures, packed capacity and timing remain open. [Frozen ablation](carry-routed/freeze.json), [results](carry-routed/outcome.json), [artifact hashes](carry-routed/manifest.json), [raw evidence](carry-routed/test-evidence.zip), [router](carry_router.py).
