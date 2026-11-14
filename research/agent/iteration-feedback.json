@@ -1,0 +1,85 @@
+{
+  "proposal_commit": "8c5a356f4c92be03404a40ce844181c8926c7238",
+  "results_commit": "40e68db61def141d34a06e486982e8643fa3cda8",
+  "evidence_revision": "a6150371156e4f332bcb820d4dbfd3e3647675fd",
+  "cited_evidence": {
+    "development_mean_gain": "E1",
+    "development_tail_regression": "E3",
+    "synthetic_transfer_regression": "E4"
+  },
+  "development_rows": 1665,
+  "changed_rows": 36,
+  "decision": "reject",
+  "gates": [
+    {
+      "name": "group_macro_mae",
+      "actual": 10.530554434538594,
+      "reference": 10.567757807896554,
+      "passed": true
+    },
+    {
+      "name": "worst_underestimate",
+      "actual": 187.15999999999985,
+      "reference": 190.4000000000001,
+      "passed": true
+    },
+    {
+      "name": "development_cap_counts",
+      "actual": {
+        "32": {
+          "false_accept": 20,
+          "false_reject": 90
+        },
+        "64": {
+          "false_accept": 18,
+          "false_reject": 39
+        },
+        "128": {
+          "false_accept": 10,
+          "false_reject": 7
+        }
+      },
+      "reference": {
+        "32": {
+          "false_accept": 20,
+          "false_reject": 90
+        },
+        "64": {
+          "false_accept": 18,
+          "false_reject": 39
+        },
+        "128": {
+          "false_accept": 10,
+          "false_reject": 7
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "research-baselines/pooled_mae",
+      "actual": 32.36766347938403,
+      "reference": 32.160946180555555,
+      "passed": false
+    },
+    {
+      "name": "application-transfer/pooled_mae",
+      "actual": 0.8278648660839145,
+      "reference": 0.832986748216106,
+      "passed": true
+    },
+    {
+      "name": "arithmetic-stress/pooled_mae",
+      "actual": 15.521145833333334,
+      "reference": 15.521145833333334,
+      "passed": true
+    }
+  ],
+  "feedback": [
+    {
+      "name": "research-baselines/pooled_mae",
+      "actual": 32.36766347938403,
+      "reference": 32.160946180555555,
+      "passed": false
+    }
+  ]
+}
