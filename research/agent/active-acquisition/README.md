@@ -1,0 +1,11 @@
+# Label-free acquisition for arithmetic coverage
+
+The previous coverage examples concentrated left shifts at 1–8, while the latest regression panel uses 10–16 and changes composition. These changes are confounded; the observed failure does not prove shift range alone caused it. The next acquisition pool explicitly spans four compositions and four shift intervals across 1–31.
+
+Two unchanged control/coverage forests score 64 exact-new pool formulas. Select one maximum absolute-disagreement example per structure/shift interval, breaking ties by formula. This allocates 16 labels without consulting target labels. Reserve 16 separate formulas before selection, excluded from acquisition. A seeded stratified-random control selects the same number of examples from the same strata. Both sets are frozen before measurements; shared selections need only one measurement.
+
+This is a heuristic inspired by query-by-committee and batch diversity, not a reproduction of a published algorithm or calibrated uncertainty. [Kee et al.](https://doi.org/10.1016/j.ins.2018.05.014) investigate diversity/density alongside committee uncertainty; [Munjal et al.](https://arxiv.org/abs/2002.09564) show that active-learning gains over random baselines can be inconsistent. Those studies do not establish effectiveness for our FPGA regression task. A matched random control is therefore required before attributing gains to the acquisition score.
+
+No target labels have been collected for this pool or its reserved validation. Two fixed forest fits and synthesis-backed feature extraction produced the acquisition scores; no paid compute. `selection.json` retains all selected formulas and paired predictions. `random-control.json` records the fixed random seed, overlap and future measurement budget. The reserved panel is related synthetic arithmetic, not independent application transfer. A single random seed will provide a bounded pilot comparison only.
+
+Reproduce stages with `active_acquisition.py prepare`, `predict`, `select`, and `random` in a clean checkout without completed files. Next: measure the union of acquired training formulas, fit equal-budget active/random variants, freeze both on reserved validation before measuring it, and retain aggregate, subgroup, tail and budget-error endpoints. Existing consumed panels remain descriptive regression checks.

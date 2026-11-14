@@ -2,6 +2,7 @@
 import argparse
 from hashlib import sha256
 import json
+import random
 import arithmetic_packed as trial
 SOURCE=trial.HERE/'arithmetic-packed'
 trial.OUT=trial.HERE/'active-acquisition';trial.WORK=trial.ROOT/'generated/active-acquisition'
@@ -46,6 +47,15 @@ def select():
     assert not {r['formula'] for r in selected}&{r['formula'] for r in plan['reserved_validation']}
     trial.save('selection.json',dict(selected=selected,freeze_sha256=sha256((trial.OUT/'packed-freeze.json').read_bytes()).hexdigest(),scope='Label-free fixed heuristic; disagreement is not calibrated uncertainty; acquisition advantage requires a matched random-selection comparator'))
 
+def random_control():
+    plan=trial.read('plan.json');groups={}
+    for r in plan['pool']:groups.setdefault((r['pattern'],(r['shift']-1)//8),[]).append(r)
+    rng=random.Random(20261114)
+    rows=[rng.choice(sorted(g,key=lambda r:r['formula'])) for _,g in sorted(groups.items())]
+    selected=trial.read('selection.json')['selected']
+    unique={r['formula'] for r in rows+selected}
+    trial.save('random-control.json',dict(seed=20261114,selected=rows,overlap_with_disagreement=len(rows)+len(selected)-len(unique),unique_acquisition_measurements=len(unique),reserved_validation_measurements=16,scope='Single matched stratified-random control, not repeated-seed evidence; fixed before target labels'))
+
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('stage',choices=['prepare','predict','select']);s=p.parse_args().stage
-    {'prepare':prepare,'predict':trial.freeze,'select':select}[s]()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('stage',choices=['prepare','predict','select','random']);s=p.parse_args().stage
+    {'prepare':prepare,'predict':trial.freeze,'select':select,'random':random_control}[s]()
