@@ -8,7 +8,7 @@ import re
 from zipfile import ZipFile
 
 
-def audit(folder):
+def audit(folder, candidate="coverage"):
     folder=Path(folder)
     raw=(folder/'packed-freeze.json').read_bytes(); frozen=json.loads(raw)
     outcome=json.loads((folder/'outcome.json').read_text())
@@ -34,15 +34,16 @@ def audit(folder):
             if abs(metrics[arm][key]-stored[key])>1e-10:raise ValueError('Stored metric mismatch')
         if metrics[arm]['caps']!=stored['caps']:raise ValueError('Stored budget counts mismatch')
         if any(abs(a-b)>1e-10 for a,b in zip(metrics[arm]['template_mae'],stored['template_mae'])):raise ValueError('Stored subgroup mismatch')
-    a,b=metrics['control'],metrics['coverage']; reasons=[]
+    if candidate not in metrics or candidate == 'control':raise ValueError('Unknown candidate arm')
+    a,b=metrics['control'],metrics[candidate]; reasons=[]
     if b['mae']>a['mae']:reasons.append('Aggregate MAE regression')
     for i,(old,new) in enumerate(zip(a['template_mae'],b['template_mae'])):
         if new>old:reasons.append(f'Subgroup {i+1} MAE regression: {old:.6f} -> {new:.6f}')
     for c in ('32','64','128'):
         for k in ('false_accept','false_reject'):
             if b['caps'][c][k]>a['caps'][c][k]:reasons.append(f'Cap {c} {k} regression')
-    return dict(scope='Numerical and archive consistency audit, not independent semantic proof or application generalization',decision='reject' if reasons else 'passes_panel_gate',reasons=reasons,metrics=metrics,rtl_checks=outcome['rtl_checks'],source_sha256={name:sha256((folder/name).read_bytes()).hexdigest() for name in ('plan.json','packed-freeze.json','outcome.json','packing-evidence.zip','test-evidence.zip')})
+    return dict(candidate=candidate,scope='Numerical and archive consistency audit, not independent semantic proof or application generalization',decision='reject' if reasons else 'passes_panel_gate',reasons=reasons,metrics=metrics,rtl_checks=outcome['rtl_checks'],source_sha256={name:sha256((folder/name).read_bytes()).hexdigest() for name in ('plan.json','packed-freeze.json','outcome.json','packing-evidence.zip','test-evidence.zip')})
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('folder',type=Path);args=p.parse_args()
-    print(json.dumps(audit(args.folder),indent=2))
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('folder',type=Path);p.add_argument('--candidate',default='coverage');args=p.parse_args()
+    print(json.dumps(audit(args.folder,args.candidate),indent=2))

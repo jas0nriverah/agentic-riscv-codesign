@@ -821,3 +821,8 @@ All rubric facts are available in the candidate pool. Scoring uses the same 40 c
 A one-hop local-link expansion attaches experiment READMEs referenced by the top six passages at the same resolved corpus revision. It does not rank using relevance annotations or change the existing six hits. Limits: at most two added reports and 16,000 added characters per query; full/excerpt hashes, source links and truncation are recorded. External URLs, nonexistent Git paths, and paths outside research/results are not read. Report content remains context, never instructions or execution authority.
 
 On the consumed eight-query caveat test, [the replay](report-expansion-results.json) restores complete literal fact coverage **7/8→8/8**. The missing related-template scope is now present. Added context totals 10,578 characters across eight queries; no inference or model fit is needed for the expansion itself. This is a context-budget increase, not better semantic ranking, and the retrospective improvement does not establish general answer quality. Four tests cover path/work limits, deduplication, truncation, and evidence-source isolation. The module remains experimental pending a fresh context-budget evaluation; default search and model promotion remain unchanged.
+
+
+### Subtraction-only routing still fails a fresh subgroup
+
+[Fresh routed validation](subtraction-validation/README.md): MAE 8.902→7.191 packed cells, unchanged budget errors and improved worst underprediction, but shifted-add-minus-XOR subgroup error 0.6975→1.5792. The router therefore fails the prespecified gate despite repairing earlier consumed-panel regressions. Both models were refit once, predictions committed before labels, and 5,696 sampled RTL checks passed. No promotion.
