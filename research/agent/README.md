@@ -694,3 +694,11 @@ Results retain stdout, stderr and an atomically written receipt under `generated
 The actual packed-correction action reproduced the recorded analysis exactly; its second request used the verified cache. Two tests cover cache reuse, tampering, a live competing lock and invalid action/time limits. [Validation receipt](analysis-runner-validation.json), [implementation](analysis_runner.py). Run `.venv/bin/python research/agent/analysis_runner.py packed_correction`.
 
 This is a bounded execution layer for existing analyses, not an autonomous training/synthesis scheduler. It cannot execute arbitrary planner text, buy compute or promote models. The broader research agent still needs trustworthy proposal generation, richer independent evaluation and experiment scheduling before end-to-end autonomy is established.
+
+### Recover the full original training population for packed targets
+
+A local archive search recovered retained synthesis artifacts for all 1,665 original LUT-model fitting formulas. For each formula, the mapped netlist LUT count matches both the frozen training label and saved metrics; the carry count matches metrics; and the retained RTL hashes to the recorded source identity. All records report the same Yosys version string. The recovery does not establish a new RTL/netlist equivalence proof or independently verify the historical executable binary from its version string.
+
+The 4,995 files—metrics, mapped netlists and source RTL for every fitting row—are now in a 38.5 MB compressed archive with row-order identity and per-member SHA256 hashes. Every archived member was reread and verified. The model's original feature matrix can therefore be paired with newly packed labels for the same 1,665 fitting rows, instead of relying only on the narrower 272/288-circuit packed training set. This removes an avoidable training-population mismatch from the next model comparison.
+
+No target synthesis, packing or model fit was launched in this recovery. Existing evaluation labels were not added to the original fitting population. [Recovery manifest](recovered-training/manifest.json), [retained evidence](recovered-training/evidence.zip), [recovery script](recover_training_netlists.py). The recovery script needs local historical generated artifacts; downstream experiments can use the committed archive directly and verify its hashes.
