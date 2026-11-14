@@ -581,3 +581,19 @@ The previous 16-circuit packed validation batch is explicitly consumed as develo
 The expanded direct model improves all four template means relative to the reference, to 0.0342, 0.0358, 0.2883 and 0 cells. It has zero false acceptances or rejections at caps32/64/128. All other arms also have zero errors except the original direct forest's four cap128 false rejections. Thus this panel demonstrates accuracy recovery without new budget errors, but offers little boundary-risk discrimination. Closely related constants can have identical packed costs, limiting what near-zero error establishes.
 
 All 5,696 sampled RTL comparisons passed and packed counts match utilization logs. Four fits, 16 syntheses and 16 packing jobs completed with one worker. The expansion-plan's four-fit bound supersedes the generic three-fit description inherited in plan.json. No model is promoted. A subsequent test must change circuit composition and include application-derived cases before generalizing the coverage gain. [Frozen predictions and consumed-training provenance](packed-expansion/packed-freeze.json), [results](packed-expansion/outcome.json), [hashes](packed-expansion/manifest.json), [synthesis evidence](packed-expansion/test-evidence.zip), [packing evidence](packed-expansion/packing-evidence.zip).
+
+### Changed compositions expose packed-model negative transfer
+
+Keep all 288 packed training circuits fixed and test 16 exact-new formulas from four changed compositions: XOR of comparisons, shifted subtraction feeding addition, subtraction of an arithmetic shift, and XOR with an immediate mask. All five estimators' predictions were committed before synthesis and packing. This changes operator composition while retaining related formula structures and parameter ranges.
+
+| Estimator | Packed-cell MAE | Worst underestimate | Cap64 / cap128 false accepts |
+| --- | ---: | ---: | ---: |
+| LUT/carry reference | 12.9827 | 36.2867 | 1 / 4 |
+| Original packed forest | 7.0694 | 8.5467 | 1 / 0 |
+| Original equal average | 9.5048 | 22.4167 | 1 / 4 |
+| Expanded packed forest | 10.8490 | 19.3767 | 1 / 4 |
+| Expanded equal average | 11.3562 | 27.8317 | 1 / 4 |
+
+Expanded training improves comparison-XOR and masked-XOR error relative to the original packed forest, but worsens the two arithmetic compositions. Most importantly, it introduces four cap128 false acceptances that the original packed forest avoided. All arms have zero false rejections and zero cap32 false accepts. The expanded forest must not replace the original globally. The near-zero preceding result reflected covered-template behavior and did not predict structural transfer. The original packed forest also remains imperfect, including its cap64 failure and a masked-XOR subgroup regression versus the reference.
+
+All 5,696 sampled RTL comparisons passed and packed counts match utilization logs. Four fixed single-thread fits, 16 syntheses and 16 packing jobs were used. [Frozen predictions](packed-structural/packed-freeze.json), [outcomes](packed-structural/outcome.json), [new budget failures by formula](packed-structural/regressions.json), [hashes](packed-structural/manifest.json), [synthesis evidence](packed-structural/test-evidence.zip), [packing evidence](packed-structural/packing-evidence.zip). This negative transfer result is retained as a required regression panel for subsequent model development; using it for development consumes its independent-test role.
