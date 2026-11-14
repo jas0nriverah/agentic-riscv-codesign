@@ -8,7 +8,7 @@ def packet(candidate, revision):
     if candidate == "shift_expert":
         from review_shift_expert import review as shift_review, CUTOFF as shift_cutoff
         result = shift_review(shift_cutoff if revision == CUTOFF else revision)
-        result["task"] = "Freeze this unchanged expert on a new application source selected without looking at predicted gains. Report applicability, automatic budget errors and measurement costs. Do not count consumed jsmn evidence as independent or synthetic nonregression as production approval."
+        result["task"] = "Freeze this unchanged expert on a new application source selected without looking at predicted gains. Heatshrink covers zero of24 extracted computations: retain this failure. Report complete-pool applicability before choosing any accuracy sample, automatic budget errors and measurement costs. Do not count consumed jsmn evidence as independent or synthetic nonregression as production approval."
         return result
     if candidate == "arithmetic_coverage":
         from review_arithmetic import review as arithmetic_review, CUTOFF as arithmetic_cutoff
