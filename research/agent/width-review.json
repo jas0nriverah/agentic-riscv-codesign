@@ -1,0 +1,122 @@
+{
+  "question": "Should we promote the retrieval model matching multiply operands by width?",
+  "revision": "a6150371156e4f332bcb820d4dbfd3e3647675fd",
+  "retrieved": [
+    {
+      "path": "research/agent/README.md",
+      "line": 115,
+      "heading": "Matching multiply operands by width",
+      "text": "| Published panel | Changed predictions | Pooled MAE, base \u2192 width |\n| Application transfer | 2/327 | 0.8330 \u2192 0.8279 |",
+      "revision": "a6150371156e4f332bcb820d4dbfd3e3647675fd",
+      "score": 0.6770998423623726
+    },
+    {
+      "path": "research/agent/README.md",
+      "line": 104,
+      "heading": "Structural size and retrieval support",
+      "text": "Replay the comparisons with `.venv/bin/python research/agent/circuit_neighbors.py --size-adjusted` and `--matched-topology`. Both are retrospective development comparisons. The topology rule was chosen after inspecting size-adjusted errors.",
+      "revision": "a6150371156e4f332bcb820d4dbfd3e3647675fd",
+      "score": 0.2742254568831266
+    },
+    {
+      "path": "results/signed-refinement/README.md",
+      "line": 24,
+      "heading": "Targeted repair",
+      "text": "The new forest handles only original formulas matching either of these predeclared structures:",
+      "revision": "a6150371156e4f332bcb820d4dbfd3e3647675fd",
+      "score": 0.21244312065425403
+    }
+  ],
+  "overall_decision": "reject",
+  "status": "candidate_evidence_found",
+  "reviews": [
+    {
+      "section": "Matching multiply operands by width",
+      "passage_line": 110,
+      "source": "research/agent/width-neighbors.json",
+      "report": "research/agent/README.md",
+      "scope": "Consumed grouped development folds",
+      "comparisons": {
+        "group_macro_mae": [
+          10.567757807896554,
+          10.17158791558105
+        ],
+        "positive_mape": [
+          24.321375840562247,
+          24.318898175572667
+        ],
+        "worst_underestimate": [
+          190.4000000000001,
+          213.4818778029212
+        ]
+      },
+      "regressions": [
+        "worst_underestimate"
+      ],
+      "changed_rows": 76,
+      "decision": "reject"
+    },
+    {
+      "section": "Matching multiply operands by width",
+      "passage_line": 118,
+      "source": "research/agent/width-transfer.json",
+      "report": "research/agent/README.md",
+      "scope": "research-baselines",
+      "comparisons": {
+        "pooled_mae": [
+          32.160946180555555,
+          32.70234829237051
+        ],
+        "worst_underestimate": [
+          94.82999999999993,
+          94.37987408061144
+        ]
+      },
+      "regressions": [
+        "pooled_mae"
+      ],
+      "changed_rows": 16,
+      "decision": "reject"
+    },
+    {
+      "section": "Matching multiply operands by width",
+      "passage_line": 118,
+      "source": "research/agent/width-transfer.json",
+      "report": "research/agent/README.md",
+      "scope": "application-transfer",
+      "comparisons": {
+        "pooled_mae": [
+          0.832986748216106,
+          0.8278648660839145
+        ],
+        "worst_underestimate": [
+          17.11666666666666,
+          17.11666666666666
+        ]
+      },
+      "regressions": [],
+      "changed_rows": 2,
+      "decision": "requires_fresh_validation"
+    },
+    {
+      "section": "Matching multiply operands by width",
+      "passage_line": 118,
+      "source": "research/agent/width-transfer.json",
+      "report": "research/agent/README.md",
+      "scope": "arithmetic-stress",
+      "comparisons": {
+        "pooled_mae": [
+          15.521145833333334,
+          15.521145833333334
+        ],
+        "worst_underestimate": [
+          2.826666666666654,
+          2.826666666666654
+        ]
+      },
+      "regressions": [],
+      "changed_rows": 0,
+      "decision": "requires_fresh_validation"
+    }
+  ]
+}

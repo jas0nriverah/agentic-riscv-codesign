@@ -118,3 +118,9 @@ Of 186 single-multiply development rows, 76 had sufficient training support and 
 The transfer replay aligns the 336 cached columns by name because the panel and development exports order them differently. The application statistic above weights unique circuits equally. The published family-weighted endpoint has a different interpretation. These historical panels provide retrospective checks. The development tail regression and the research-panel MAE regression preclude promotion. [Transfer replay](width-transfer.json)
 
 Run `.venv/bin/python research/agent/circuit_neighbors.py --matched-width` and `.venv/bin/python research/agent/check_width_transfer.py` to reproduce both evaluations.
+
+### Reading new evidence at a Git cutoff
+
+Run `.venv/bin/python research/agent/review_proposal.py` to replay the width-candidate review. At the pre-experiment revision, the same question returns insufficient candidate evidence. At the post-experiment revision, hybrid retrieval ranks the width study first. The highest-scoring passage describes the two improved application predictions. Reading that passage alone misses the adverse outcomes. The reviewer expands the winning section, follows its structured numerical receipts and reports each before/after comparison with a source and line. It rejects the candidate for the development underprediction regression and synthetic-panel MAE regression. The [review record](width-review.json) includes the original hits and all four scope-specific verdicts.
+
+This deterministic reviewer handles the experimental neighbor comparison schemas. The query was authored after the trial. A topically related section could be selected for an unfamiliar candidate, so the next evaluation should include ambiguous names, named alternatives and absent candidates with independent relevance judgments. The original eight-query retrieval benchmark continues to use its historical corpus.

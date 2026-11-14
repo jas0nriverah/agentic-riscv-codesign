@@ -17,14 +17,17 @@ def git(*args):
     return subprocess.check_output(['git', *args], cwd=ROOT, text=True)
 
 
-def corpus(include_tables=False):
-    names = git('ls-tree', '-r', '--name-only', REVISION, 'results').splitlines()
+def corpus(include_tables=False, revision=REVISION, include_agent=False):
+    names = git('ls-tree', '-r', '--name-only', revision, 'results').splitlines()
+    agent_report = 'research/agent/README.md'
+    if include_agent:
+        names.extend(git('ls-tree', '-r', '--name-only', revision, agent_report).splitlines())
     passages = []
     for name in names:
         path = Path(name)
-        if len(path.parts) != 3 or path.name != 'README.md':
+        if name != agent_report and (len(path.parts) != 3 or path.name != 'README.md'):
             continue
-        lines = git('show', f'{REVISION}:{name}').splitlines()
+        lines = git('show', f'{revision}:{name}').splitlines()
         heading = ''
         table_header = ''
         for number, line in enumerate(lines, 1):
@@ -44,8 +47,9 @@ def corpus(include_tables=False):
 
 
 class Index:
-    def __init__(self, include_tables=False):
-        self.passages = corpus(include_tables)
+    def __init__(self, include_tables=False, revision=REVISION, include_agent=False):
+        self.revision = git('rev-parse', '--verify', revision + '^{commit}').strip()
+        self.passages = corpus(include_tables, self.revision, include_agent)
         self.vectorizer = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)
         docs = [f"{p['heading']} {p['text']}" for p in self.passages]
         self.words = self.vectorizer.fit_transform(docs)
@@ -63,10 +67,11 @@ class Index:
         hits = []
         for i in np.argsort(-scores, kind='stable'):
             passage = self.passages[i]
-            if scores[i] <= 0 or passage['path'] in sources:
+            source = (passage['path'], passage['heading'] if passage['path'].startswith('research/agent/') else '')
+            if scores[i] <= 0 or source in sources:
                 continue
-            sources.add(passage['path'])
-            hits.append(dict(**passage, revision=REVISION, score=float(scores[i])))
+            sources.add(source)
+            hits.append(dict(**passage, revision=self.revision, score=float(scores[i])))
             if len(hits) == k:
                 break
         return hits
