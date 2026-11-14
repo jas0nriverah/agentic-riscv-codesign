@@ -6,7 +6,7 @@ class FeaturesTest(unittest.TestCase):
     def test_commutation(self):
         self.assertEqual(features('add(slli(in1,3),addi(in0,-1))'),features('add(addi(in0,-1),slli(in1,3))'))
     def test_modular_constant(self):
-        self.assertEqual(features('add(in0,addi(in1,0))'),features('add(in0,addi(in1,4294967296))'))
+        self.assertEqual(features('add(in0,addi(in1,-1))'),features('add(in0,addi(in1,4294967295))'))
         self.assertEqual(features('add(in0,addi(in1,0))'),[1,0,32,0,0])
     def test_domain(self):
         self.assertEqual(features('add(in0,addi(in0,1))'),[0]*5)
