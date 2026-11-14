@@ -5,6 +5,11 @@ from review_proposal import CANDIDATES, CUTOFF, review
 
 
 def packet(candidate, revision):
+    if candidate == "reverse_regime":
+        from review_reverse_regime import review as regime_review, CUTOFF as regime_cutoff
+        result = regime_review(regime_cutoff if revision == CUTOFF else revision)
+        result["task"] = "Address all failures against both the coverage forest and prior expert, including the new cap32 false acceptance. Diagnose mapping and packing before proposing another threshold. Training fit is not validation; both old panels are consumed. Require bounded compute, frozen predictions before new labels, and every subgroup, tail and budget endpoint."
+        return result
     if candidate == "comparator_coverage":
         from review_comparator import review as comparator_review, CUTOFF as comparator_cutoff
         result = comparator_review(comparator_cutoff if revision == CUTOFF else revision)
@@ -44,7 +49,7 @@ def packet(candidate, revision):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('candidate', choices=[*CANDIDATES, 'carry', 'packed_expansion', 'arithmetic_coverage', 'shift_expert', 'comparator_coverage'])
+    parser.add_argument('candidate', choices=[*CANDIDATES, 'carry', 'packed_expansion', 'arithmetic_coverage', 'shift_expert', 'comparator_coverage', 'reverse_regime'])
     parser.add_argument('--revision', default=CUTOFF)
     args = parser.parse_args()
     print(json.dumps(packet(args.candidate, args.revision), indent=2))

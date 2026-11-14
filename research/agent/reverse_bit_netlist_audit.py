@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 SOURCE = HERE / 'reverse-bit-validation'
 
 
-def audit(source=SOURCE):
+def audit(source=SOURCE, candidate="bit_model"):
     freeze = json.loads((source / 'packed-freeze.json').read_text())
     outcome = json.loads((source / 'outcome.json').read_text())
     rows = []
@@ -22,7 +22,7 @@ def audit(source=SOURCE):
             if len(cells) != outcome['packed_labels'][i]:
                 raise ValueError(f'Packed label mismatch at {i}')
             carry = sum(int(c['parameters'].get('CARRY_ENABLE', '0'), 2) != 0 for c in cells)
-            prediction = freeze['predictions']['bit_model'][i]
+            prediction = freeze['predictions'][candidate][i]
             rows.append(dict(index=i, formula=formula, mapped_cell_types=dict(sorted(counts.items())),
                              packed_logic_cells=len(cells), packed_carry_enabled=carry,
                              packed_noncarry=len(cells)-carry,
