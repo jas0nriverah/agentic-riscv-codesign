@@ -1,0 +1,249 @@
+"""Replay both declared iterations. Rank a new program with pre-build inputs only."""
+
+import argparse
+import csv
+from dataclasses import replace
+import json
+import math
+from pathlib import Path
+from statistics import median
+import subprocess
+
+import replay_hardware_shortlist as archive
+from hw.engine.cycle_cost import estimated_cycles_saved
+
+OUT = archive.ROOT / "results/pace-cycle-selection"
+MODEL_REV = "b64716a2b94b332fdbced677869620bb949c073d"
+MODEL = "results/2026-10-13-prospective/models/development-evaluation.json"
+POLICIES = ("frequency", "area_merit", "cycle_tiebreak", "integrated_cycle")
+
+
+def model_points():
+    report = json.loads(subprocess.check_output(["git", "show", f"{MODEL_REV}:{MODEL}"], cwd=archive.ROOT))
+    assert report["method"] == "exploratory benchmark holdout with identical-formula exclusion"
+    points = {}
+    for fold in report["folds"]:
+        p = fold["held_out_benchmark"]
+        for r in fold["predictions"]["resource_ridge"]:
+            identity = archive.candidate_id(p, r["formula"])
+            assert r["candidate_id"] == identity and r["benchmark"] == p and identity not in points
+            assert r["model"] == "resource_ridge" and r["target"] == report["target"]
+            value = float(r["predicted_lut4"])
+            assert math.isfinite(value) and value >= 0
+            points[identity] = value
+    assert len(points) == report["training_row_count"]
+    return points
+
+
+def singleton_id(formula):
+    return archive.digest(json.dumps([formula]).encode())[:12]
+
+
+def overhead_fold(program, excluded, sweep, isolated):
+    """Exclude target identities before reading any integrated label. Return one pair per core."""
+    forbidden_builds = {singleton_id(f) for f in excluded}
+    pairs = {}
+    for r in sweep:
+        f = r["formula"]
+        core = Path(r["build"]).name
+        if r["program"] == program or f in excluded or core in forbidden_builds:
+            continue
+        if f not in isolated or r["status"] != "ok":
+            continue
+        assert core == singleton_id(f)
+        if any(r[k] != "True" for k in ("verified", "micro_ok", "stock_unchanged")):
+            continue
+        delta = int(r["lut_delta"])
+        pair = dict(build=core, formula=f, integrated_lut4_delta=delta, isolated_measured_lut4=isolated[f])
+        if core in pairs and pair != pairs[core]:
+            raise ValueError("Conflicting calibration labels for the same build")
+        pairs[core] = pair
+    offset = (
+        median(r["integrated_lut4_delta"] - r["isolated_measured_lut4"] for r in pairs.values())
+        if pairs
+        else None
+    )
+    return offset, list(pairs.values())
+
+
+def isolated_training_labels():
+    return {r["formula"]: int(r["ice40_lut4_count"]) for r in archive.historic("synthesis-metrics")}
+
+
+def corrected(pool, points, offset):
+    return [
+        replace(
+            c,
+            integrated_prediction=max(0, points[c.identity] + offset)
+            if offset is not None and c.identity in points
+            else None,
+        )
+        for c in pool
+    ]
+
+
+def write_json(path, value):
+    path.write_text(json.dumps(value, indent=1, allow_nan=False) + "\n")
+
+
+def replay(dest):
+    inventory = archive.public_inventory()
+    pools = archive.shortlist(inventory)
+    sweep = archive.rows(archive.RESULTS / "sweep-top10-placeable.csv")
+    lookup = {(r["program"], r["formula"]): r for r in sweep}
+    base = {r["benchmark"]: r for r in archive.rows(archive.ROOT / "hw/results/baseline.csv")}
+    points = model_points()
+    known = {c.identity for c in inventory if c.isolated_prediction is not None}
+    assert points.keys() == known
+    isolated = isolated_training_labels()
+    folds, scores, decisions = {}, [], []
+    for p, pool in pools.items():
+        excluded = {c.formula for c in inventory if c.program == p}
+        offset, support = overhead_fold(p, excluded, sweep, isolated)
+        folds[p] = dict(
+            median_offset=offset,
+            training_cores=support,
+            excluded_program=p,
+            excluded_inventory_formulas=len(excluded),
+        )
+        pool = corrected(pool, points, offset)
+
+        def measure(c):
+            return archive.open_build(c, lookup[p, c.formula], base)
+
+        trials = [
+            dict(program=p, cap=cap, allowance=n, **archive.trial(pool, policy, cap, n, measure))
+            for cap in archive.CAPS
+            for n in (1, 3)
+            for policy in POLICIES
+        ]
+        outcomes = [measure(c) for c in pool]
+        for c, o in zip(pool, outcomes):
+            scores.append(
+                dict(
+                    program=p,
+                    formula=c.formula,
+                    candidate_id=c.identity,
+                    build=o["build"],
+                    size=c.size,
+                    placeable_saved=c.saved,
+                    executed_sites=c.executed_sites,
+                    estimated_cycles_saved=estimated_cycles_saved(c.formula, c.size, c.saved),
+                    actual_cycles_saved=o["baseline_cycles"] - o["cycles"] if o["verified"] else None,
+                    original_isolated_point=c.isolated_prediction,
+                    resource_isolated_point=points.get(c.identity),
+                    integrated_point=c.integrated_prediction,
+                    measured_delta=o.get("lut_delta"),
+                )
+            )
+        for t in trials:
+            oracle = archive.best(outcomes, t["cap"])
+            t["oracle_speedup"] = oracle["speedup"] if oracle else 1.0
+            t["gap"] = round(t["oracle_speedup"] - t["speedup"], 4)
+            decisions.append(t)
+    dest.mkdir(parents=True, exist_ok=True)
+    write_json(dest / "folds.json", folds)
+    write_json(dest / "points.json", scores)
+    write_json(dest / "decisions.json", dict(configuration=archive.CONFIG, decisions=decisions))
+
+
+def public_points(path, program, pool):
+    result = {}
+    for r in json.loads(path.read_text()):
+        if r["benchmark"] != program:
+            continue
+        k = archive.candidate_id(program, r["formula"])
+        value = r["predicted_lut4"]
+        if (
+            k != r["candidate_id"]
+            or k in result
+            or r["target"] != "isolated iCE40 mapped SB_LUT4 count"
+            or not math.isfinite(value)
+            or value < 0
+        ):
+            raise ValueError(f"Invalid prediction for {k}")
+        result[k] = value
+    if result.keys() - {c.identity for c in pool}:
+        raise ValueError("Foreign candidate in program predictions")
+    return result
+
+
+def rank(args):
+    inventory = []
+    for r in archive.rows(args.placement):
+        if r["program"] != args.program:
+            continue
+        f = r["formula"]
+        inventory.append(
+            archive.Candidate(
+                args.program,
+                f,
+                archive.candidate_id(args.program, f),
+                int(r["rank"]),
+                int(r["placeable_sites_executed"]),
+                int(r["placeable_saved"]),
+                None,
+                int(r["size"]),
+            )
+        )
+    if len(inventory) != len({c.identity for c in inventory}) or not inventory:
+        raise ValueError("Expected a nonempty placement inventory with distinct identities")
+    original = public_points(args.original_points, args.program, inventory)
+    resource = public_points(args.resource_points, args.program, inventory)
+    sweep = archive.rows(archive.RESULTS / "sweep-top10-placeable.csv")
+    offset, support = overhead_fold(
+        args.program, {c.formula for c in inventory}, sweep, isolated_training_labels()
+    )
+    pool = archive.shortlist([replace(c, isolated_prediction=original.get(c.identity)) for c in inventory])[
+        args.program
+    ]
+    pool = corrected(pool, resource, offset)
+    ordered = {
+        policy: [
+            dict(
+                candidate_id=c.identity,
+                formula=c.formula,
+                size=c.size,
+                saved=c.saved,
+                estimated_cycles_saved=estimated_cycles_saved(c.formula, c.size, c.saved),
+                original_point=c.isolated_prediction,
+                integrated_point=c.integrated_prediction,
+            )
+            for c in archive.ranking(pool, policy, args.cap)[: args.builds]
+        ]
+        for policy in POLICIES
+    }
+    write_json(
+        args.output,
+        dict(
+            program=args.program,
+            config=archive.CONFIG,
+            cap=args.cap,
+            allowance=args.builds,
+            median_offset=offset,
+            calibration_builds=[r["build"] for r in support],
+            policies=ordered,
+        ),
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="mode", required=True)
+    rep = sub.add_parser("replay")
+    rep.add_argument("--output", type=Path, default=OUT)
+    live = sub.add_parser("rank")
+    live.add_argument("--placement", type=Path, required=True)
+    live.add_argument("--program", required=True)
+    live.add_argument("--original-points", type=Path, required=True)
+    live.add_argument("--resource-points", type=Path, required=True)
+    live.add_argument("--cap", type=int, required=True)
+    live.add_argument("--builds", type=int, choices=(1, 2, 3), required=True)
+    live.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if args.mode == "replay":
+        replay(args.output)
+    else:
+        if args.cap < 0:
+            parser.error("cap must be nonnegative")
+        rank(args)

@@ -22,7 +22,7 @@ hw-measure:
 # --- shared by every build: main's compile of each program's C sources, stopped at assembly,
 # and the finder's sites per program (checked against its own saved and places)
 
-EN_C = benchmarks/embench-hooks.c $(EMBENCH)/support/main.c $(EMBENCH)/support/beebsc.c $(EMBENCH)/src/$(SRC_$(1))
+EN_C = benchmarks/embench-hooks.c $(EMBENCH)/support/main.c $(EMBENCH)/support/beebsc.c $(addprefix $(EMBENCH)/src/,$(SRC_$(1)))
 EN_S = $(foreach f,$(call EN_C,$(1)),$(EN)/asm/$(1)/$(basename $(notdir $(f))).s)
 
 $(EN)/asm/%/done: $(HW_SETUP) | $(EMBENCH)/.git
@@ -32,7 +32,7 @@ $(EN)/asm/%/done: $(HW_SETUP) | $(EMBENCH)/.git
 
 $(EN)/finder/%.json: generated/traces/%.jsonl generated/programs/%.elf generated/candidates/%.json hw/engine/finder.py
 	mkdir -p $(dir $@)
-	python3 hw/engine/finder.py $(word 1,$^) $(word 2,$^) $(word 3,$^) $@ --prefix $(RISCV_PREFIX)
+	python3 hw/engine/finder.py $(word 1,$^) $(word 2,$^) $(word 3,$^) $@ --prefix $(RISCV_PREFIX) --max-size $(CANDIDATE_MAX_SIZE)
 
 # placeability pre-check: the rewriter alone, no hardware, for every candidate of every program
 .PHONY: hw-placeability
@@ -88,7 +88,7 @@ $(EN_B)/micro/%.elf: $(EN_B)/manifest.json
 
 $(EN_B)/sim/Vcore_top: $(EN_B)/manifest.json $(HW)/rtl/picorv32.v $(HW)/rtl/core_top.v $(HW)/sim/core_sim.cpp
 	mkdir -p $(EN_B)/sim
-	$(VERILATOR) --cc --exe --build -j 4 -O3 -Wno-fatal --top-module core_top -GFUSED=2 -CFLAGS -std=c++17 \
+	$(VERILATOR) --cc --exe --build -j $(HW_SIM_JOBS) -O3 -Wno-fatal --top-module core_top -GFUSED=2 -CFLAGS -std=c++17 \
 	  --Mdir $(EN_B)/sim $$(cat $(EN_B)/rtl/files.txt) $(HW)/sim/core_sim.cpp -o Vcore_top > $(EN_B)/sim/build.log 2>&1 \
 	  || { tail -20 $(EN_B)/sim/build.log; exit 1; }
 
@@ -128,11 +128,11 @@ $(EN_B)/critical_paths.csv: $(DR_CRIT_SCRIPTS) $(HW_SEEDS:%=$(EN_B)/route/seed%/
 
 # --- every check, the reconciliation and the measurement rows
 
-$(EN_B)/results.json: hw/engine/report.py $(HW)/results/baseline.csv $(EN_B)/critical_paths.csv \
+$(EN_B)/results.json: hw/engine/report.py $(HW_BASELINE) $(EN_B)/critical_paths.csv \
                       $(EN_MICRO:%=$(EN_B)/runs/micro/%.json) \
                       $(PROGRAMS:%=$(EN_B)/runs/fused/%.json) $(PROGRAMS:%=$(EN_B)/runs/stock/%.json) \
                       $(PROGRAMS:%=$(EN_B)/programs/%-marked.bin) $(PROGRAMS:%=$(EN)/finder/%.json)
-	RISCV_PREFIX=$(RISCV_PREFIX) python3 hw/engine/report.py --build $(EN_B) --programs $(PROGRAMS) \
+	RISCV_PREFIX=$(RISCV_PREFIX) python3 hw/engine/report.py --baseline $(HW_BASELINE) --build $(EN_B) --programs $(PROGRAMS) \
 	  --seeds $(HW_SEEDS) --out $@
 endif
 

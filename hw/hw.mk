@@ -12,6 +12,7 @@ HW          := hw
 HW_OUT      := generated/hw
 HW_SEEDS    := 1 2 3 4 5 6 7 8 9 10
 HW_FREQ_MHZ := 12
+HW_SIM_JOBS ?= 4
 HW_MAX_CYCLES := 4000000000
 
 # the same sources and flags as main's Spike build, with the PicoRV32 startup
@@ -22,7 +23,9 @@ HW_SETUP    := $(HW)/sw/startup.S benchmarks/embench-hooks.c \
 # keeps the ELFs that the .bin files are made from
 .SECONDARY: $(PROGRAMS:%=$(HW_OUT)/programs/%.elf) $(PROGRAMS:%=generated/programs/%.elf)
 
-hw-baseline: $(HW)/results/baseline.csv
+HW_BASELINE ?= $(HW)/results/baseline.csv
+
+hw-baseline: $(HW_BASELINE)
 
 # clones Embench on a clean checkout
 $(EMBENCH)/support/main.c $(EMBENCH)/support/beebsc.c: | $(EMBENCH)/.git
@@ -32,14 +35,14 @@ $(EMBENCH)/.git:
 
 $(HW_OUT)/programs/%.elf: $(HW_SETUP) src/spike-setup/memory-layout.ld
 	mkdir -p $(HW_OUT)/programs
-	$(CC) $(CFLAGS) -I $(EMBENCH)/support $(LDFLAGS) $(HW_SETUP) $(EMBENCH)/src/$(SRC_$*) -lm -o $@
+	$(CC) $(CFLAGS) -I $(EMBENCH)/support $(LDFLAGS) $(HW_SETUP) $(addprefix $(EMBENCH)/src/,$(SRC_$*)) -lm -o $@
 
 %.bin: %.elf
 	$(OBJCOPY) -O binary $< $@
 
 # Apple clang defaults to C++98 and the OSS CAD Suite Verilator needs at least C++14
 $(HW_OUT)/sim/Vcore_top: $(HW)/rtl/picorv32.v $(HW)/rtl/core_top.v $(HW)/sim/core_sim.cpp
-	$(VERILATOR) --cc --exe --build -j 4 -O3 -Wno-fatal --top-module core_top -CFLAGS -std=c++17 \
+	$(VERILATOR) --cc --exe --build -j $(HW_SIM_JOBS) -O3 -Wno-fatal --top-module core_top -CFLAGS -std=c++17 \
 	  --Mdir $(HW_OUT)/sim $^ -o Vcore_top
 
 # reads the window and tohost addresses from the ELF so the program is unchanged
@@ -88,7 +91,7 @@ hw-fastmul-probe: $(PROGRAMS:%=$(HW_OUT)/programs/%.bin) $(HW)/results/baseline.
 	RISCV_PREFIX=$(RISCV_PREFIX) python3 $(HW)/scripts/fastmul_probe.py --programs $(PROGRAMS) --seeds $(HW_SEEDS) \
 	  --freq $(HW_FREQ_MHZ) --max-cycles $(HW_MAX_CYCLES) --out $(HW)/results/fastmul-probe
 
-$(HW)/results/baseline.csv: $(HW)/scripts/baseline.py hw-sim hw-route \
+$(HW_BASELINE): $(HW)/scripts/baseline.py hw-sim hw-route \
                             $(PROGRAMS:%=generated/traces/%.jsonl) \
                             $(PROGRAMS:%=generated/programs/%.bin) $(PROGRAMS:%=$(HW_OUT)/programs/%.bin)
 	python3 $< --programs $(PROGRAMS) --seeds $(HW_SEEDS) --out $@

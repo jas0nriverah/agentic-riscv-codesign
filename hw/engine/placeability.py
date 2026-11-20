@@ -42,7 +42,8 @@ def sourceFiles(program):
     folder = f"{EN}/asm/{program}"
     fixed = [f"{folder}/{n}.s" for n in ("embench-hooks", "main", "beebsc")]
     own = [f for f in sorted(glob.glob(f"{folder}/*.s")) if f not in fixed]
-    assert len(own) == 1, own
+    if not own:
+        raise ValueError(f"No compiled program assembly in {folder}")
     return fixed + own
 
 

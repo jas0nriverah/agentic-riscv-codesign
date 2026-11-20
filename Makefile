@@ -34,6 +34,7 @@ coverage-check:
 
 # Workload extraction and hardware integration from main.
 # uses riscv64-unknown-elf- when it is installed and xPack's riscv-none-elf- otherwise
+CANDIDATE_MAX_SIZE ?= 5
 RISCV_PREFIX ?= $(if $(shell command -v riscv64-unknown-elf-gcc),riscv64-unknown-elf-,riscv-none-elf-)
 CC          := $(RISCV_PREFIX)gcc
 SPIKE       := spike
@@ -50,6 +51,7 @@ PROGRAMS    := aha-mont64 crc32 edn huffbench matmult-int nettle-aes nettle-sha2
 
 SRC_aha-mont64    := aha-mont64/mont64.c
 SRC_crc32         := crc32/crc_32.c
+SRC_qrduino       := qrduino/qrencode.c qrduino/qrframe.c qrduino/qrtest.c
 SRC_edn           := edn/libedn.c
 SRC_huffbench     := huffbench/libhuffbench.c
 SRC_matmult-int   := matmult-int/matmult-int.c
@@ -64,7 +66,7 @@ all: $(PROGRAMS:%=generated/programs/%.elf)
 
 generated/programs/%.elf: $(SETUP) src/spike-setup/memory-layout.ld
 	mkdir -p generated/programs
-	$(CC) $(CFLAGS) -I $(EMBENCH)/support $(LDFLAGS) $(SETUP) $(EMBENCH)/src/$(SRC_$*) -lm -o $@
+	$(CC) $(CFLAGS) -I $(EMBENCH)/support $(LDFLAGS) $(SETUP) $(addprefix $(EMBENCH)/src/,$(SRC_$*)) -lm -o $@
 
 run: all
 	for p in $(PROGRAMS); do $(SPIKE) $(SPIKE_FLAGS) generated/programs/$$p.elf; echo "$$p: exit $$?"; done
@@ -77,7 +79,7 @@ trace: $(PROGRAMS:%=generated/traces/%.jsonl)
 
 generated/candidates/%.json: generated/traces/%.jsonl generated/programs/%.elf src/candidates.py
 	mkdir -p generated/candidates
-	python3 src/candidates.py $< generated/programs/$*.elf $@
+	python3 src/candidates.py $< generated/programs/$*.elf $@ --max-size $(CANDIDATE_MAX_SIZE) --objdump $(RISCV_PREFIX)objdump
 
 candidates: $(PROGRAMS:%=generated/candidates/%.json)
 

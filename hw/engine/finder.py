@@ -1,46 +1,24 @@
 import argparse
 import json
 import os
-import subprocess
 import sys
-from collections import Counter
 
 # main's candidate finder and decoder, imported unmodified, so each site is exactly one it counted
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
 import candidates as finder  # noqa: E402
-from tracing import decode  # noqa: E402
 
 
-def readProgram(elf, prefix):
-    # finder.readProgram with the configured objdump instead of riscv64-unknown-elf-objdump
-    text = subprocess.run([prefix + "objdump", "-d", elf], capture_output=True, text=True, check=True).stdout
-    program = {}
-    for line in text.splitlines():
-        parts = line.split()
-        if len(parts) >= 2 and parts[0].endswith(":") and len(parts[1]) == 8:
-            pc = int(parts[0][:-1], 16)
-            op, rd, rs1, rs2, imm = decode(int(parts[1], 16))
-            program[pc] = {"op": op, "rd": rd, "rs1": rs1, "rs2": rs2, "imm": imm}
-    return program
-
-
-def sites(trace, elf, prefix):
-    # every (formula, instruction set) the finder accepted, with how often its block ran
-    runs, starts, previous = Counter(), set(), None
-    for line in open(trace):
-        pc = int(json.loads(line)["pc"], 16)
-        runs[pc] += 1
-        if previous is None or pc != previous + 4:
-            starts.add(pc)
-        previous = pc
-    program = readProgram(elf, prefix)
+def sites(trace, elf, prefix, max_size=5):
+    # Use the same decoder, trace window and block boundaries as extraction.
+    runs, starts = finder.readTrace(trace)
+    program = finder.readProgram(elf, objdump=prefix + "objdump")
     out = {}
     for block in finder.findBlocks(program, starts):
         if runs[block[0]] == 0:
             continue
         sources = finder.findSources(block, program)
         lastWrites = finder.findLastWrites(block, program)
-        for candidate in finder.findPotentialCandidates(block, program, finder.findArrows(block, program)):
+        for candidate in finder.findPotentialCandidates(block, program, finder.findArrows(block, program), max_size):
             if finder.followsRules(candidate, block, program, sources, lastWrites):
                 formula = finder.describe(candidate, block, program, sources)
                 out.setdefault(formula, []).append({"pcs": sorted(block[i] for i in candidate),
@@ -55,8 +33,9 @@ def main():
     parser.add_argument("candidates")
     parser.add_argument("out")
     parser.add_argument("--prefix", default="riscv-none-elf-")
+    parser.add_argument("--max-size", type=int, default=5)
     args = parser.parse_args()
-    found, runs = sites(args.trace, args.elf, args.prefix)
+    found, runs = sites(args.trace, args.elf, args.prefix, args.max_size)
 
     # the sites must add up to exactly what the finder reported, or they aren't its sites
     reported = {c["formula"]: c for c in json.load(open(args.candidates))}

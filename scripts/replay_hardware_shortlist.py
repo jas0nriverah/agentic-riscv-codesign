@@ -14,6 +14,7 @@ from typing import Optional
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from hw.engine.cycle_cost import estimated_cycles_saved
 from hw.isaforge.features import candidate_id, parse_formula
 from hw.isaforge.rtl import generate_rtl
 
@@ -68,6 +69,8 @@ class Candidate:
     executed_sites: int
     saved: int
     isolated_prediction: Optional[float]
+    size: int = 0
+    integrated_prediction: Optional[float] = None
 
 
 def public_inventory():
@@ -78,7 +81,7 @@ def public_inventory():
         assert parse_formula(f).canonical() == f
         identity = candidate_id(p, f)
         c = Candidate(p, f, identity, int(r["rank"]), int(r["placeable_sites_executed"]),
-                      int(r["placeable_saved"]), points.get(identity))
+                      int(r["placeable_saved"]), points.get(identity), int(r["size"]))
         assert (c.executed_sites > 0) == (c.saved > 0)
         inventory.append(c)
     assert len({c.identity for c in inventory}) == len(inventory)
@@ -95,12 +98,11 @@ def shortlist(inventory):
 
 def ranking(pool, policy, cap):
     def priority(c):
-        # Use the isolated prediction as a proxy for an integrated allowance.
-        # Missing predictions keep the original placement-aware merit priority.
-        if policy == "area_merit" and c.isolated_prediction is not None and c.isolated_prediction > cap:
-            return (1, c.isolated_prediction - cap, -c.saved, c.formula)
-        return (0, 0, -c.saved, c.formula)
-    if policy not in ("frequency", "area_merit"):
+        area = c.integrated_prediction if policy == "integrated_cycle" else c.isolated_prediction
+        overshoot = max(0, area - cap) if area is not None and policy != "frequency" else 0
+        cycles = estimated_cycles_saved(c.formula, c.size, c.saved) if policy in ("cycle_tiebreak", "integrated_cycle") else 0
+        return (overshoot, -c.saved, -cycles, c.formula)
+    if policy not in ("frequency", "area_merit", "cycle_tiebreak", "integrated_cycle"):
         raise ValueError(policy)
     return sorted(pool, key=priority)
 

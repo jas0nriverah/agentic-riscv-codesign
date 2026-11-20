@@ -12,7 +12,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 from baseline import countLuts, differentWords, readFmax  # noqa: E402
 from isaforge.features import candidate_id  # noqa: E402
 
-BASE_LUTS = 2439
 PREFIX = os.environ.get("RISCV_PREFIX", "riscv-none-elf-")
 
 
@@ -109,6 +108,7 @@ def reconcile(program, build, manifest, sizes, problems):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--baseline", default="hw/results/baseline.csv")
     parser.add_argument("--build", required=True)
     parser.add_argument("--programs", nargs="+", required=True)
     parser.add_argument("--seeds", nargs="+", required=True)
@@ -117,7 +117,7 @@ def main():
     build, problems = args.build, []
     manifest = load(f"{build}/manifest.json")
     sizes = {s["formula"]: s["size"] for s in manifest["slots"]}
-    with open("hw/results/baseline.csv") as f:
+    with open(args.baseline) as f:
         base = {r["benchmark"]: r for r in csv.DictReader(f)}
 
     micro = microtests(build, manifest, problems)
@@ -131,7 +131,11 @@ def main():
     onArc = [r["seed"] for r in crit if r["unit_on_arc"] == "True"]
     if sorted(r["seed"] for r in crit) != sorted(args.seeds):
         problems.append(f"critical-path table covers {[r['seed'] for r in crit]}")
-    basePeriod = 1000 / float(base["crc32"]["fmax_mhz"])
+    core_stats = {(int(base[p]["luts"]), float(base[p]["fmax_mhz"])) for p in args.programs}
+    if len(core_stats) != 1:
+        raise ValueError("Stock baseline rows must describe the same routed core")
+    base_luts, base_fmax = core_stats.pop()
+    basePeriod = 1000 / base_fmax
     routedPeriod = 1000 / fmax
     # PROVISIONAL rule (hw/README.md, "Measurement protocol"): never credit a faster clock, always take a slower one
     period = max(basePeriod, routedPeriod)
@@ -174,7 +178,7 @@ def main():
 
     result = {"provisional": True, "id": manifest["id"], "slots": manifest["slots"],
               "priority": manifest["priority"], "microtest": micro,
-              "luts": {"baseline": BASE_LUTS, "engine": luts, "delta": luts - BASE_LUTS},
+              "luts": {"baseline": base_luts, "engine": luts, "delta": luts - base_luts},
               "fmax_mhz": {"per_seed": {s: round(v, 2) for s, v in perSeed.items()}, "median": round(fmax, 2),
                            "min": round(min(perSeed.values()), 2), "max": round(max(perSeed.values()), 2)},
               "critical_path": {"unit_on_arc_seeds": onArc, "rows": crit},
@@ -197,7 +201,7 @@ def main():
     for p, v in programs.items():
         print(f"{p}: instret saved {v['instret_saved']} (predicted {v['instret_saved_predicted']}), "
               f"cycles saved {v['cycles_saved']}")
-    print(f"LUT4 {luts} ({luts - BASE_LUTS:+d}), Fmax median {fmax:.2f}, unit on arc in seeds {onArc or 'none'}")
+    print(f"LUT4 {luts} ({luts - base_luts:+d}), Fmax median {fmax:.2f}, unit on arc in seeds {onArc or 'none'}")
     if problems:
         sys.exit("ENGINE CHECK FAILED\n" + "\n".join(problems))
 
