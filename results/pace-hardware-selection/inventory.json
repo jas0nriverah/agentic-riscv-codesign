@@ -1,0 +1,289 @@
+{
+ "configuration": "PicoRV32 ENABLE_MUL=1 ENABLE_DIV=1 FAST_MUL=0",
+ "programs": {
+  "aha-mont64": {
+   "entries": 20,
+   "zero": 2,
+   "executed_sites": 51,
+   "shortlist": 10
+  },
+  "crc32": {
+   "entries": 17,
+   "zero": 3,
+   "executed_sites": 14,
+   "shortlist": 10
+  },
+  "edn": {
+   "entries": 24,
+   "zero": 7,
+   "executed_sites": 45,
+   "shortlist": 10
+  },
+  "huffbench": {
+   "entries": 20,
+   "zero": 4,
+   "executed_sites": 27,
+   "shortlist": 10
+  },
+  "matmult-int": {
+   "entries": 1,
+   "zero": 1,
+   "executed_sites": 0,
+   "shortlist": 0
+  },
+  "nettle-aes": {
+   "entries": 52,
+   "zero": 5,
+   "executed_sites": 250,
+   "shortlist": 10
+  },
+  "nettle-sha256": {
+   "entries": 67,
+   "zero": 10,
+   "executed_sites": 844,
+   "shortlist": 10
+  },
+  "wikisort": {
+   "entries": 147,
+   "zero": 103,
+   "executed_sites": 50,
+   "shortlist": 10
+  }
+ },
+ "inventory_entries": 348,
+ "zero_executed_entries": 135,
+ "inventory_executed_site_memberships": 1281,
+ "shortlist_entries": 70,
+ "shortlist_executed_site_memberships": 446,
+ "inventory_prediction_matches": 339,
+ "distinct_formulas": 309,
+ "inventory_shared": {
+  "add(addi(in0,4),in1)": [
+   "nettle-sha256",
+   "wikisort"
+  ],
+  "add(in0,slli(andi(in1,255),2))": [
+   "crc32",
+   "nettle-aes"
+  ],
+  "add(in0,slli(in1,1))": [
+   "aha-mont64",
+   "wikisort"
+  ],
+  "add(in0,slli(in1,2))": [
+   "crc32",
+   "huffbench",
+   "nettle-aes",
+   "nettle-sha256"
+  ],
+  "add(in0,slli(in1,3))": [
+   "huffbench",
+   "nettle-aes",
+   "wikisort"
+  ],
+  "add(in0,slli(in1,8))": [
+   "nettle-aes",
+   "nettle-sha256"
+  ],
+  "add(mul(in0,addi(lui(1103515648),-403)),in1)": [
+   "crc32",
+   "wikisort"
+  ],
+  "add(slli(in0,2),in1)": [
+   "huffbench",
+   "nettle-sha256",
+   "wikisort"
+  ],
+  "add(srli(in0,31),in0)": [
+   "huffbench",
+   "wikisort"
+  ],
+  "add(srli(in0,31),in1)": [
+   "aha-mont64",
+   "wikisort"
+  ],
+  "add(srli(in0,31),slli(in1,1))": [
+   "aha-mont64",
+   "wikisort"
+  ],
+  "addi(lui(1103515648),-403)": [
+   "crc32",
+   "wikisort"
+  ],
+  "addi(lui(12288),57)": [
+   "crc32",
+   "wikisort"
+  ],
+  "andi(sub(addi(in0,-1),in1),-4)": [
+   "nettle-sha256",
+   "wikisort"
+  ],
+  "andi(sub(in0,in1),-4)": [
+   "nettle-sha256",
+   "wikisort"
+  ],
+  "andi(xor(in0,in1),3)": [
+   "nettle-sha256",
+   "wikisort"
+  ],
+  "mul(in0,addi(in1,-403))": [
+   "crc32",
+   "wikisort"
+  ],
+  "mul(in0,addi(lui(1103515648),-403))": [
+   "crc32",
+   "wikisort"
+  ],
+  "or(in0,slli(in1,16))": [
+   "nettle-aes",
+   "wikisort"
+  ],
+  "or(in0,slli(in1,3))": [
+   "nettle-sha256",
+   "wikisort"
+  ],
+  "or(slli(in0,16),in1)": [
+   "nettle-aes",
+   "wikisort"
+  ],
+  "or(slli(in0,24),in1)": [
+   "nettle-aes",
+   "nettle-sha256"
+  ],
+  "or(slli(in0,9),in1)": [
+   "nettle-sha256",
+   "wikisort"
+  ],
+  "or(sltu(0,in0),in1)": [
+   "aha-mont64",
+   "wikisort"
+  ],
+  "slli(add(in0,in1),1)": [
+   "crc32",
+   "nettle-aes",
+   "wikisort"
+  ],
+  "slli(add(mul(in0,addi(lui(1103515648),-403)),in1),1)": [
+   "crc32",
+   "wikisort"
+  ],
+  "slli(andi(in0,255),2)": [
+   "crc32",
+   "nettle-aes"
+  ],
+  "sltu(0,or(in0,in1))": [
+   "aha-mont64",
+   "wikisort"
+  ],
+  "srai(add(in0,in1),1)": [
+   "huffbench",
+   "wikisort"
+  ],
+  "srai(add(srli(in0,31),in0),1)": [
+   "huffbench",
+   "wikisort"
+  ],
+  "srli(slli(add(in0,in1),1),1)": [
+   "crc32",
+   "wikisort"
+  ],
+  "srli(slli(in0,1),1)": [
+   "crc32",
+   "wikisort"
+  ],
+  "srli(slli(in0,16),16)": [
+   "edn",
+   "wikisort"
+  ],
+  "sub(addi(in0,-1),in1)": [
+   "nettle-sha256",
+   "wikisort"
+  ]
+ },
+ "shortlist_shared": {
+  "add(in0,slli(andi(in1,255),2))": [
+   "crc32",
+   "nettle-aes"
+  ],
+  "add(in0,slli(in1,2))": [
+   "crc32",
+   "huffbench",
+   "nettle-aes"
+  ],
+  "addi(lui(1103515648),-403)": [
+   "crc32",
+   "wikisort"
+  ],
+  "addi(lui(12288),57)": [
+   "crc32",
+   "wikisort"
+  ],
+  "mul(in0,addi(in1,-403))": [
+   "crc32",
+   "wikisort"
+  ],
+  "mul(in0,addi(lui(1103515648),-403))": [
+   "crc32",
+   "wikisort"
+  ],
+  "slli(add(in0,in1),1)": [
+   "crc32",
+   "wikisort"
+  ],
+  "srli(slli(add(in0,in1),1),1)": [
+   "crc32",
+   "wikisort"
+  ],
+  "srli(slli(in0,1),1)": [
+   "crc32",
+   "wikisort"
+  ]
+ },
+ "distinct_builds": 60,
+ "verified_rows": 70,
+ "cycle_improvements_raw": 70,
+ "cycle_improvements_csv": 68,
+ "cycle_improvements_reversed": 24,
+ "multiply_formulas": [
+  "add(in0,mulhu(in1,in1))",
+  "add(mul(in0,addi(lui(1103515648),-403)),in1)",
+  "mul(in0,addi(in1,-403))",
+  "mul(in0,addi(lui(1103515648),-403))",
+  "mul(in0,srai(in1,16))",
+  "mul(in0,srai(slli(in1,16),16))",
+  "mul(srai(in0,16),in1)",
+  "mul(srai(slli(in0,16),16),in1)",
+  "slli(add(mul(in0,addi(lui(1103515648),-403)),in1),1)",
+  "srai(mul(in0,in1),16)"
+ ],
+ "explicit_and_mask_and_product": 0,
+ "joined_prediction_rows": 69,
+ "joined_prediction_builds": 59,
+ "prediction_source_revision": "225b9d9fa5f0114a120e5e23bb08566cc181d994",
+ "area_screen": {
+  "100": {
+   "false_accept": 2,
+   "false_reject": 0,
+   "actual_fit": 63,
+   "known": 69
+  },
+  "250": {
+   "false_accept": 2,
+   "false_reject": 0,
+   "actual_fit": 65,
+   "known": 69
+  },
+  "500": {
+   "false_accept": 2,
+   "false_reject": 0,
+   "actual_fit": 65,
+   "known": 69
+  },
+  "750": {
+   "false_accept": 0,
+   "false_reject": 0,
+   "actual_fit": 67,
+   "known": 69
+  }
+ }
+}

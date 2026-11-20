@@ -1,0 +1,123 @@
+{
+  "status": "Frozen replication specification; no native measurements. The exact participants are identified by the immutable allowlist. Placement and the resulting ordered requests await the requested revision and tools.",
+  "program": "qrduino",
+  "family": "QR encoder",
+  "embench_revision": "0466a18e4f6b47e19598d7c6ba72916d54b68f65",
+  "program_tree_git_oid": "44de4fb14a211fda81c80447da27fa627460d028",
+  "scope": "All 19 pinned Embench programs were used in earlier area studies. QR encoding was outside the 8-program hardware replay and was part of the historical five-program final policy evaluation. Family independence cannot be claimed.",
+  "source_file_sha256": {
+    "benchmarks/embench/src/qrduino/qrencode.c": "05d2147e1809578fcdce4ebd6105a555e59dc8c9b5c5b2f4d7a239ea8d9bf5b8",
+    "benchmarks/embench/src/qrduino/qrframe.c": "3d3400ff94ba165d0cf2945a364527f55291fa144511e0a94f317fdc58992f15",
+    "benchmarks/embench/src/qrduino/qrtest.c": "6b09aa24d48344494f75187cb3854b891dcbd537a3cbede182d85457a62acabc"
+  },
+  "historical_spike_elf_sha256": "938585b940249fe1e281b1138082998cb4b95009b26ddf75971ca8077d29f542",
+  "historical_spike_trace_sha256": "1c7bcc8a5dd8b7a60955b9e60d9875595870d216554c27c129da85a8062c8fb7",
+  "historical_spike_instret_delta": 2774781,
+  "historical_spike_trace_instructions": 2774780,
+  "input_git_revision": "b64716a2b94b332fdbced677869620bb949c073d",
+  "candidate_path": "results/2026-10-13-prospective/final/candidates/qrduino.json",
+  "candidate_file_sha256": "1d490a0c133c287b1581a63bdda14bcbaafc6ab3a065d2ffd544568a414935cd",
+  "prediction_path": "results/2026-10-13-prospective/final/inference/v1.json",
+  "prediction_file_sha256": "f4f766091bd75b4a1eb5b45191aff5418b27ca115604cc15d0e82b131a69356d",
+  "candidate_count": 124,
+  "candidate_id_list_sha256": "65c4c95ccec6c0c39a091ebc5566eaf356ea0896888048702931fcdfdd414100",
+  "candidate_id_definition": "All entries in candidate_path in archived order, SHA256 compact JSON [qrduino, canonical formula].",
+  "selection": "Use the frozen inventory only. Rewriter plus stock trace supplies executed sites and placeable_saved. Take the first ten with executed sites in frozen finder order. Record their identities, sites and both ordered requests before any new hardware outcome is opened. Check the recomputed trace and candidate inventory against the pins and report discrepancies.",
+  "policies": {
+    "frequency": "Descending placeable_saved.",
+    "area_merit": "Use the v1 frozen isolated-LUT prediction from the original 301-formula model. Predicted fit or unknown first by descending placeable_saved; overshoots follow in ascending overshoot then descending placeable_saved."
+  },
+  "tie_break": "Ascending canonical formula, fixed orders, no updates.",
+  "primary_integrated_cap_lut4": 250,
+  "cap_source": "Previously declared hardware experiment hw/engine/results/frequency-budget-lut250.request.json.",
+  "builds_per_policy": 3,
+  "max_unique_candidates": 6,
+  "shared_picks": "One single-slot physical build per distinct formula; credit its result to both policies at their own attempt index. Every over-cap, failed or timed-out attempt counts. Record processor fallback at 1.0x and zero LUT4.",
+  "smoke": {
+    "formula": "add(in0,slli(in1,2))",
+    "isolated_rtl_sha256": "a2f10fd51fbe40d63e1a73e312aec626948965d45b8436c9632d55ad8e675b51",
+    "isolated_expected_SB_LUT4": 30,
+    "reference_vectors_u32": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        2,
+        9
+      ],
+      [
+        4294967295,
+        1,
+        3
+      ],
+      [
+        2147483648,
+        536870912,
+        0
+      ],
+      [
+        17,
+        4294967295,
+        13
+      ]
+    ],
+    "archive_tool": "Yosys 0.69+post (git sha1 143eb14f9cc55d6f8927e68523b0c9d2166ed02c, Release, AppleClang clang++ 21.0.0.21000334)",
+    "archive_mapping": "Yosys synth_ice40 defaults; no DSP; no place-and-route",
+    "receipt": "results/2026-10-13/synthesis-metrics.json at b64716a2b94b332fdbced677869620bb949c073d",
+    "pace_native_semantics": null,
+    "pace_native_luts": null
+  },
+  "baseline_and_candidates": {
+    "picorv32": "ef203c2b0a3fb793280f5114941416c425c5b461",
+    "configuration": "ENABLE_MUL=1 ENABLE_DIV=1 FAST_MUL=0 TWO_STAGE_SHIFT=1 BARREL_SHIFTER=0 dual-port regs, no IRQ or C",
+    "stock": "FUSED=0 ENABLE_PCPI=0",
+    "custom": "FUSED=2 one slot funct7=2 funct3=0, ENABLE_PCPI=1",
+    "target": "Yosys synth_ice40 defaults, no DSP, HX8K-CT256, 12 MHz",
+    "pcf": "hw/synth/core_top.pcf",
+    "pcf_sha256": "d4a9b07d12829cb980e5bcc58a7077941c0fbbae95c2d8f06d8ba4b720f490be",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "nextpnr_threads": 1,
+    "timing": "baseline cycles / candidate cycles * min(1, median candidate MHz / median matched stock MHz). Integrated cost = engine SB_LUT4 minus matched PACE stock SB_LUT4.",
+    "cycles": "Verilator start-store to stop-store; verification at tohost=1, stock image on modified CPU unchanged. Verify marked image, site arithmetic, slot semantic microtests and illegal-encoding traps. Report Spike retired count separately.",
+    "flags": [
+      "-march=rv32im",
+      "-mabi=ilp32",
+      "-O2",
+      "-std=gnu17",
+      "-DCPU_MHZ=1",
+      "-DWARMUP_HEAT=1"
+    ],
+    "spike_flags": [
+      "--isa=rv32im_zicntr",
+      "-m16"
+    ],
+    "baseline_parity": "Check an archived stock program plus QR; compare archived stock cycles, LUTs and ten-seed clocks under identical flags and constraints. Record any mismatch before a claim."
+  },
+  "execution": {
+    "allocation": "authorized ICE CPU only",
+    "wall_limit": "06:00:00 maximum Slurm job (existing session or future explicitly bounded job)",
+    "per_build_timeout_seconds": 1800,
+    "max_concurrent_native_workers": 2,
+    "concurrency": "Count compiler and router subprocess workers toward 2; cap Verilator build -j and run up to 2 single-thread routes only within remaining slots.",
+    "scratch": "Use a private temporary dir under accessible job-local scratch or node-local /tmp; copy receipts, timing, failed logs and partial seed reports into the PACE result directory before job expiry.",
+    "accounting": "Record Slurm submit, start, end, per-worker start/end and CPU time, queue delay and elapsed wall separately. Stop pending on insufficient time for all ten seeds."
+  },
+  "gate": "Requested branch/roadmap and verified ancestry, available binary identities, matching native smoke and stock baseline, plus a working qrduino engine adapter (the archive engine hardcodes eight programs).",
+  "pace_baseline": null,
+  "pace_candidate_builds": [],
+  "pace_failures": []
+}
