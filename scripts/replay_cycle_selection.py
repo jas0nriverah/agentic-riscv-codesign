@@ -9,6 +9,7 @@ from pathlib import Path
 from statistics import median
 
 import replay_hardware_shortlist as archive
+from constant_multiply_probe import ProbeCache, screen
 
 from hw.engine.cycle_cost import estimated_cycles_saved
 
@@ -152,6 +153,46 @@ def replay(dest):
     write_json(dest / "decisions.json", {"configuration": archive.CONFIG, "decisions": decisions})
 
 
+def replay_screen(dest, probe):
+    inventory = archive.public_inventory()
+    points = model_points()
+    sweep = archive.rows(archive.RESULTS / "sweep-top10-placeable.csv")
+    lookup = {(r["program"], r["formula"]): r for r in sweep}
+    base = {r["benchmark"]: r for r in archive.rows(archive.ROOT / "hw/results/baseline.csv")}
+    isolated = isolated_training_labels()
+    decisions = []
+
+    def measure(c):
+        return archive.open_build(c, lookup[c.program, c.formula], base)
+
+    for program, pool in archive.shortlist(inventory).items():
+        offset, _ = overhead_fold(
+            program, {c.formula for c in inventory if c.program == program}, sweep, isolated
+        )
+        public = corrected(pool, points, offset)
+        for cap in archive.CAPS:
+            for builds in (1, 3):
+                screened, receipts = screen(public, cap, builds, offset, probe)
+                before = archive.trial(public, "integrated_cycle", cap, builds, measure)
+                after = archive.trial(screened, "integrated_cycle", cap, builds, measure)
+                after["policy"] = "targeted_mapping"
+                decisions.append(
+                    {
+                        "program": program,
+                        "cap": cap,
+                        "build_allowance": builds,
+                        "median_overhead": offset,
+                        "probes": {
+                            f: {k: r.get(k) for k in ("status", "isolated_lut4", "elapsed_seconds")}
+                            for f, r in receipts.items()
+                        },
+                        "before": before,
+                        "after": after,
+                    }
+                )
+    write_json(dest, {"configuration": archive.CONFIG, "decisions": decisions})
+
+
 def public_points(path, program, pool):
     result = {}
     for r in json.loads(path.read_text()):
@@ -203,8 +244,9 @@ def rank(args):
         args.program
     ]
     pool = corrected(pool, resource, offset)
-    ordered = {
-        policy: [
+
+    def picks(candidates, policy):
+        return [
             {
                 "candidate_id": c.identity,
                 "formula": c.formula,
@@ -214,10 +256,29 @@ def rank(args):
                 "original_point": c.isolated_prediction,
                 "integrated_point": c.integrated_prediction,
             }
-            for c in archive.ranking(pool, policy, args.cap)[: args.builds]
+            for c in archive.ranking(candidates, policy, args.cap)[: args.builds]
         ]
-        for policy in POLICIES
-    }
+
+    ordered = {policy: picks(pool, policy) for policy in POLICIES}
+    extra = {}
+    if getattr(args, "probe_cache", None) is not None:
+        screened, receipts = screen(
+            pool, args.cap, args.builds, offset, ProbeCache(args.probe_cache, args.yosys)
+        )
+        ordered["targeted_mapping"] = picks(screened, "integrated_cycle")
+        extra["isolated_mapping_probes"] = receipts
+    stock_cycles = getattr(args, "stock_cycles", None)
+    if stock_cycles is not None:
+        if stock_cycles <= 0:
+            raise ValueError("Stock cycles must be positive")
+        extra["stock_cycles"] = stock_cycles
+        for candidates in ordered.values():
+            for entry in candidates:
+                saved = entry["estimated_cycles_saved"]
+                # S = (B / (B - saved)) * min(1, F_candidate / F_stock).
+                entry["break_even_clock_drop_fraction"] = (
+                    saved / stock_cycles if 0 <= saved < stock_cycles else None
+                )
     write_json(
         args.output,
         {
@@ -228,6 +289,7 @@ def rank(args):
             "median_offset": offset,
             "calibration_builds": [r["build"] for r in support],
             "policies": ordered,
+            **extra,
         },
     )
 
@@ -245,9 +307,24 @@ if __name__ == "__main__":
     live.add_argument("--cap", type=int, required=True)
     live.add_argument("--builds", type=int, choices=(1, 2, 3), required=True)
     live.add_argument("--output", type=Path, required=True)
+    live.add_argument(
+        "--stock-cycles", type=int, help="Matched stock cycle count for the pre-build clock tolerance"
+    )
+    screened = sub.add_parser("screen-replay")
+    screened.add_argument("--output", type=Path, required=True)
+    screened.add_argument("--probe-cache", type=Path, required=True)
+    live.add_argument("--probe-cache", type=Path, help="Enable the targeted mapping policy")
+    for command in (screened, live):
+        command.add_argument(
+            "--yosys", type=Path, help="Pinned OSS CAD Suite launcher. Omit for receipt-only replay."
+        )
     args = parser.parse_args()
+    if getattr(args, "yosys", None) and not args.probe_cache:
+        parser.error("--yosys requires --probe-cache")
     if args.mode == "replay":
         replay(args.output)
+    elif args.mode == "screen-replay":
+        replay_screen(args.output, ProbeCache(args.probe_cache, args.yosys))
     else:
         if args.cap < 0:
             parser.error("cap must be nonnegative")
