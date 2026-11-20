@@ -1,11 +1,12 @@
 import json
-from pathlib import Path
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import replay_cycle_selection as study
+
 from hw.engine.cycle_cost import cycles_per_fusion, estimated_cycles_saved, shift_steps
 
 archive = study.archive
@@ -34,15 +35,15 @@ class CycleSelection(unittest.TestCase):
                 labels = {"small": 1.1, "large": hidden_speedup}
                 calls = []
 
-                def measure(c):
+                def measure(c, calls=calls, labels=labels):
                     calls.append(c.identity)
-                    return dict(
-                        candidate_id=c.identity,
-                        formula=c.formula,
-                        verified=True,
-                        lut_delta=80,
-                        speedup=labels[c.identity],
-                    )
+                    return {
+                        "candidate_id": c.identity,
+                        "formula": c.formula,
+                        "verified": True,
+                        "lut_delta": 80,
+                        "speedup": labels[c.identity],
+                    }
 
                 result = archive.trial(pool, "integrated_cycle", 250, 1, measure)
                 self.assertEqual(calls, ["small"])
@@ -50,16 +51,16 @@ class CycleSelection(unittest.TestCase):
 
     def test_fold_drops_shared_and_target_before_open(self):
         def row(p, f, area):
-            return dict(
-                program=p,
-                formula=f,
-                build=study.singleton_id(f),
-                status="ok",
-                lut_delta=area,
-                verified="True",
-                stock_unchanged="True",
-                micro_ok="True",
-            )
+            return {
+                "program": p,
+                "formula": f,
+                "build": study.singleton_id(f),
+                "status": "ok",
+                "lut_delta": area,
+                "verified": "True",
+                "stock_unchanged": "True",
+                "micro_ok": "True",
+            }
 
         shared, other = "add(in0,in1)", "xor(in0,in1)"
         seen = [

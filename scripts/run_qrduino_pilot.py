@@ -5,20 +5,22 @@ build uses the stock core, simulator, sources and finder products in --work.
 """
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
 import fcntl
 import hashlib
 import json
-from pathlib import Path
 import statistics
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
+from pathlib import Path
 
 import replay_cycle_selection as study
-from replay_hardware_shortlist import ROOT, CONFIG, rows
-from hw.scripts.baseline import readFmax
+from replay_hardware_shortlist import CONFIG, ROOT, rows
+
+from hw.isaforge.rtl import generate_rtl, verify_rtl
+from hw.scripts.baseline import countLuts, readFmax
 
 SPEC = ROOT / "results/pace-hardware-selection/pilot-spec.json"
 P = "qrduino"
@@ -67,7 +69,54 @@ def raw_clocks(folder):
     return {str(i): readFmax(folder / f"seed{i}/report.json")[0] for i in range(1, 11)}
 
 
+def run_smoke(work, out):
+    if (out / "smoke.json").exists():
+        raise FileExistsError("Smoke receipt already exists. Use a fresh output directory for a new run.")
+    spec = load(SPEC)["smoke"]
+    folder = work / "generated/pace-smoke"
+    folder.mkdir(parents=True, exist_ok=True)
+    started = time.monotonic()
+    formula = spec["formula"]
+    path = folder / "candidate.v"
+    path.write_text(generate_rtl(formula))
+    if sha(path) != spec["isolated_rtl_sha256"]:
+        raise ValueError("Isolated RTL hash differs from the frozen smoke")
+    semantic = verify_rtl(formula, folder)
+    subprocess.run(
+        [
+            "yosys",
+            "-Q",
+            "-q",
+            "-l",
+            "smoke-yosys.log",
+            "-p",
+            "read_verilog candidate.v; synth_ice40 -top candidate; write_json candidate.json",
+        ],
+        cwd=folder,
+        check=True,
+        timeout=180,
+    )
+    observed = countLuts(folder / "candidate.json")
+    expected = spec["isolated_expected_SB_LUT4"]
+    freeze_json(
+        out / "smoke.json",
+        {
+            "formula": formula,
+            "expected": expected,
+            "observed": observed,
+            "semantic": semantic,
+            "elapsed_seconds": time.monotonic() - started,
+        },
+    )
+    if not semantic["verified"] or observed != expected:
+        raise ValueError("Semantic or isolated LUT parity failed")
+
+
 def prepare(work, out):
+    if (out / "requests.json").exists():
+        raise FileExistsError(
+            "This pilot already has frozen requests. Use measure or a fresh output directory."
+        )
     spec = load(SPEC)
     if not (out / "smoke.json").is_file():
         raise ValueError("The archived semantic and isolated-area smoke must run first")
@@ -190,24 +239,24 @@ def prepare(work, out):
         stock_trace[k] == qr[k]
         for k in ("trace_instructions", "instret_start", "instret_stop", "unknown_instructions")
     )
-    receipt = dict(
-        config=CONFIG,
-        stock=stock,
-        stock_clock_mhz=clocks,
-        stock_median_mhz=statistics.median(clocks.values()),
-        archive_crc32_clock_mhz=float(orig["fmax_mhz"]),
-        qr_trace=stock_trace,
-        qr_frozen_elf_sha256=qr["elf_sha256"],
-        qr_actual_elf_sha256=sha(work / "generated/programs/qrduino.elf"),
-        qr_local_uncompressed_trace_sha256=sha(work / "generated/traces/qrduino.jsonl"),
-        crc32_local_uncompressed_trace_sha256=sha(work / "generated/traces/crc32.jsonl"),
-        qr_frozen_compressed_trace_sha256=qr["trace_sha256"],
-        historical_format="gzip JSONL with timestamp header",
-        verified_candidate_file_sha256=spec["candidate_file_sha256"],
-        frozen_candidates=len(fresh),
-        stock_flat_images={p: sha(work / f"generated/hw/programs/{p}.bin") for p in stock},
-        compared_source_hashes=expected_sources,
-    )
+    receipt = {
+        "config": CONFIG,
+        "stock": stock,
+        "stock_clock_mhz": clocks,
+        "stock_median_mhz": statistics.median(clocks.values()),
+        "archive_crc32_clock_mhz": float(orig["fmax_mhz"]),
+        "qr_trace": stock_trace,
+        "qr_frozen_elf_sha256": qr["elf_sha256"],
+        "qr_actual_elf_sha256": sha(work / "generated/programs/qrduino.elf"),
+        "qr_local_uncompressed_trace_sha256": sha(work / "generated/traces/qrduino.jsonl"),
+        "crc32_local_uncompressed_trace_sha256": sha(work / "generated/traces/crc32.jsonl"),
+        "qr_frozen_compressed_trace_sha256": qr["trace_sha256"],
+        "historical_format": "gzip JSONL with timestamp header",
+        "verified_candidate_file_sha256": spec["candidate_file_sha256"],
+        "frozen_candidates": len(fresh),
+        "stock_flat_images": {p: sha(work / f"generated/hw/programs/{p}.bin") for p in stock},
+        "compared_source_hashes": expected_sources,
+    }
     study.write_json(out / "stock.json", receipt)
     freeze_json(
         out / "requests.json",
@@ -236,20 +285,20 @@ def build_one(work, out, candidate):
             raise ValueError(f"Existing build does not match frozen request: {receipt}")
         # An interrupted attempt remains charged, even without a terminal report.
         return previous
-    request.write_text(json.dumps([dict(formula=formula, size=candidate["size"], benchmark=P)]))
+    request.write_text(json.dumps([{"formula": formula, "size": candidate["size"], "benchmark": P}]))
     path = f"{ENGINE}/{core}"
     # Claim one opportunity before launching. A restarted driver must retain failures.
-    claim = dict(
-        build=core,
-        formula=formula,
-        candidate_id=candidate["candidate_id"],
-        request_sha256=sha(out / "requests.json"),
-        config=CONFIG,
-        started_utc=datetime.now(timezone.utc).isoformat(),
-        status="interrupted",
-        worker_wall_seconds=None,
-        cpu_seconds=None,
-    )
+    claim = {
+        "build": core,
+        "formula": formula,
+        "candidate_id": candidate["candidate_id"],
+        "request_sha256": sha(out / "requests.json"),
+        "config": CONFIG,
+        "started_utc": datetime.now(UTC).isoformat(),
+        "status": "interrupted",
+        "worker_wall_seconds": None,
+        "cpu_seconds": None,
+    }
     freeze_json(receipt, claim)
     log = work / f"generated/{core}.log"
     cpu = work / f"generated/{core}.cpu"
@@ -289,6 +338,7 @@ def build_one(work, out, candidate):
                     f"{path}/{target}",
                 ],
                 cwd=work,
+                check=False,
                 stdout=stream,
                 stderr=subprocess.STDOUT,
             )
@@ -302,7 +352,7 @@ def build_one(work, out, candidate):
     ]
     result = dict(
         claim,
-        ended_utc=datetime.now(timezone.utc).isoformat(),
+        ended_utc=datetime.now(UTC).isoformat(),
         worker_wall_seconds=time.monotonic() - started,
         cpu_seconds=sum(sum(pair) for pair in worker_cpu),
         exit_codes=codes,
@@ -345,6 +395,11 @@ def measure(work, out):
     picks = {c["candidate_id"]: c for method in ("frequency", "area_merit") for c in orders[method]}
     assert len(picks) <= 6 and all(len(order) <= 3 for order in orders.values())
     stock = load(out / "stock.json")
+    local_stock = {r["benchmark"]: r for r in rows(work / BASE)}
+    if local_stock != stock["stock"] or raw_clocks(work / "generated/hw/route") != stock["stock_clock_mhz"]:
+        raise ValueError("Scratch baseline differs from the prepared stock receipt")
+    if sha(work / f"generated/hw/programs/{P}.bin") != stock["stock_flat_images"][P]:
+        raise ValueError("Scratch stock image differs from the prepared image")
     start = time.monotonic()
     resumed = any((out / f"{study.singleton_id(c['formula'])}.json").exists() for c in picks.values())
     with ThreadPoolExecutor(max_workers=2) as workers:
@@ -357,7 +412,7 @@ def measure(work, out):
         record = []
         for c in order:
             r = observed.get(c["candidate_id"])
-            entry = dict(formula=c["formula"], status=r["status"] if r else "unmeasured")
+            entry = {"formula": c["formula"], "status": r["status"] if r else "unmeasured"}
             if r and r["status"] == "verified":
                 row = r["row"]
                 clock = statistics.median(r["fmax_mhz"].values())
@@ -381,36 +436,36 @@ def measure(work, out):
                     best = max(best, speed)
             entry["best_verified_so_far"] = best
             record.append(entry)
-        decisions[method] = dict(
-            attempts=record,
-            covered=sum(r["status"] != "unmeasured" for r in record),
-            fully_observed=all(r["status"] != "unmeasured" for r in record),
-            best_verified=best,
-        )
+        decisions[method] = {
+            "attempts": record,
+            "covered": sum(r["status"] != "unmeasured" for r in record),
+            "fully_observed": all(r["status"] != "unmeasured" for r in record),
+            "best_verified": best,
+        }
     study.write_json(
         out / "pilot.json",
-        dict(
-            configuration=CONFIG,
-            cap=requests["cap"],
-            program=P,
-            physical_builds=len(picks),
-            max_native_workers=2,
-            queue_seconds=0,
-            makespan_seconds=None if resumed else total,
-            worker_wall_seconds=sum(r["worker_wall_seconds"] for r in runs)
+        {
+            "configuration": CONFIG,
+            "cap": requests["cap"],
+            "program": P,
+            "physical_builds": len(picks),
+            "max_native_workers": 2,
+            "queue_seconds": 0,
+            "makespan_seconds": None if resumed else total,
+            "worker_wall_seconds": sum(r["worker_wall_seconds"] for r in runs)
             if all(r["worker_wall_seconds"] is not None for r in runs)
             else None,
-            worker_cpu_seconds=sum(r["cpu_seconds"] for r in runs)
+            "worker_cpu_seconds": sum(r["cpu_seconds"] for r in runs)
             if all(r["cpu_seconds"] is not None for r in runs)
             else None,
-            policies=decisions,
-        ),
+            "policies": decisions,
+        },
     )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("prepare", "measure"))
+    parser.add_argument("mode", choices=("smoke", "prepare", "measure"))
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -418,7 +473,9 @@ if __name__ == "__main__":
     if work == ROOT or not (work / "hw/engine/engine.mk").is_file():
         parser.error("Use a separate, staged hardware checkout in scratch")
     out.mkdir(exist_ok=True, parents=True)
-    if args.mode == "prepare":
+    if args.mode == "smoke":
+        run_smoke(work, out)
+    elif args.mode == "prepare":
         prepare(work, out)
     else:
         with (work / "generated/qrduino-pilot.lock").open("a") as lock:

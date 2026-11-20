@@ -1,15 +1,15 @@
 """Replay both declared iterations. Rank a new program with pre-build inputs only."""
 
 import argparse
-import csv
-from dataclasses import replace
 import json
 import math
+import subprocess
+from dataclasses import replace
 from pathlib import Path
 from statistics import median
-import subprocess
 
 import replay_hardware_shortlist as archive
+
 from hw.engine.cycle_cost import estimated_cycles_saved
 
 OUT = archive.ROOT / "results/pace-cycle-selection"
@@ -54,7 +54,12 @@ def overhead_fold(program, excluded, sweep, isolated):
         if any(r[k] != "True" for k in ("verified", "micro_ok", "stock_unchanged")):
             continue
         delta = int(r["lut_delta"])
-        pair = dict(build=core, formula=f, integrated_lut4_delta=delta, isolated_measured_lut4=isolated[f])
+        pair = {
+            "build": core,
+            "formula": f,
+            "integrated_lut4_delta": delta,
+            "isolated_measured_lut4": isolated[f],
+        }
         if core in pairs and pair != pairs[core]:
             raise ValueError("Conflicting calibration labels for the same build")
         pairs[core] = pair
@@ -100,16 +105,16 @@ def replay(dest):
     for p, pool in pools.items():
         excluded = {c.formula for c in inventory if c.program == p}
         offset, support = overhead_fold(p, excluded, sweep, isolated)
-        folds[p] = dict(
-            median_offset=offset,
-            training_cores=support,
-            excluded_program=p,
-            excluded_inventory_formulas=len(excluded),
-        )
+        folds[p] = {
+            "median_offset": offset,
+            "training_cores": support,
+            "excluded_program": p,
+            "excluded_inventory_formulas": len(excluded),
+        }
         pool = corrected(pool, points, offset)
 
         def measure(c):
-            return archive.open_build(c, lookup[p, c.formula], base)
+            return archive.open_build(c, lookup[c.program, c.formula], base)
 
         trials = [
             dict(program=p, cap=cap, allowance=n, **archive.trial(pool, policy, cap, n, measure))
@@ -120,21 +125,21 @@ def replay(dest):
         outcomes = [measure(c) for c in pool]
         for c, o in zip(pool, outcomes):
             scores.append(
-                dict(
-                    program=p,
-                    formula=c.formula,
-                    candidate_id=c.identity,
-                    build=o["build"],
-                    size=c.size,
-                    placeable_saved=c.saved,
-                    executed_sites=c.executed_sites,
-                    estimated_cycles_saved=estimated_cycles_saved(c.formula, c.size, c.saved),
-                    actual_cycles_saved=o["baseline_cycles"] - o["cycles"] if o["verified"] else None,
-                    original_isolated_point=c.isolated_prediction,
-                    resource_isolated_point=points.get(c.identity),
-                    integrated_point=c.integrated_prediction,
-                    measured_delta=o.get("lut_delta"),
-                )
+                {
+                    "program": p,
+                    "formula": c.formula,
+                    "candidate_id": c.identity,
+                    "build": o["build"],
+                    "size": c.size,
+                    "placeable_saved": c.saved,
+                    "executed_sites": c.executed_sites,
+                    "estimated_cycles_saved": estimated_cycles_saved(c.formula, c.size, c.saved),
+                    "actual_cycles_saved": o["baseline_cycles"] - o["cycles"] if o["verified"] else None,
+                    "original_isolated_point": c.isolated_prediction,
+                    "resource_isolated_point": points.get(c.identity),
+                    "integrated_point": c.integrated_prediction,
+                    "measured_delta": o.get("lut_delta"),
+                }
             )
         for t in trials:
             oracle = archive.best(outcomes, t["cap"])
@@ -144,7 +149,7 @@ def replay(dest):
     dest.mkdir(parents=True, exist_ok=True)
     write_json(dest / "folds.json", folds)
     write_json(dest / "points.json", scores)
-    write_json(dest / "decisions.json", dict(configuration=archive.CONFIG, decisions=decisions))
+    write_json(dest / "decisions.json", {"configuration": archive.CONFIG, "decisions": decisions})
 
 
 def public_points(path, program, pool):
@@ -200,30 +205,30 @@ def rank(args):
     pool = corrected(pool, resource, offset)
     ordered = {
         policy: [
-            dict(
-                candidate_id=c.identity,
-                formula=c.formula,
-                size=c.size,
-                saved=c.saved,
-                estimated_cycles_saved=estimated_cycles_saved(c.formula, c.size, c.saved),
-                original_point=c.isolated_prediction,
-                integrated_point=c.integrated_prediction,
-            )
+            {
+                "candidate_id": c.identity,
+                "formula": c.formula,
+                "size": c.size,
+                "saved": c.saved,
+                "estimated_cycles_saved": estimated_cycles_saved(c.formula, c.size, c.saved),
+                "original_point": c.isolated_prediction,
+                "integrated_point": c.integrated_prediction,
+            }
             for c in archive.ranking(pool, policy, args.cap)[: args.builds]
         ]
         for policy in POLICIES
     }
     write_json(
         args.output,
-        dict(
-            program=args.program,
-            config=archive.CONFIG,
-            cap=args.cap,
-            allowance=args.builds,
-            median_offset=offset,
-            calibration_builds=[r["build"] for r in support],
-            policies=ordered,
-        ),
+        {
+            "program": args.program,
+            "config": archive.CONFIG,
+            "cap": args.cap,
+            "allowance": args.builds,
+            "median_offset": offset,
+            "calibration_builds": [r["build"] for r in support],
+            "policies": ordered,
+        },
     )
 
 
