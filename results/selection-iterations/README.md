@@ -1,5 +1,7 @@
 # ISAForge selection iterations
 
+The [SHA-256 discovery follow-up](sha256/README.md) recovers the full Sum1 calculation from the stock binary. It ranks first among 21 one-input formulas, with 24 verified placements covering 60,800 executions. The integrated-core comparison is pending.
+
 A software-only change on WikiSort produced the largest new verified improvement. Deleting two redundant stack-pointer adjustments saved 118,758 measured cycles on the stock PicoRV32, yielding **1.01747× at zero added LUT4**. The original custom-instruction shortlist's best was 1.0023× on the original binary. The comparable custom implementation of the two adjustments achieved 0.9857× at +51 LUT4. The stock RTL, verified output and clock are common to the software comparison. This result supports testing a compiler alternative whenever a selected expression reduces to an input. Re-evaluate hardware on the edited binary before claiming any combined speedup. [Source, liveness, original image and measurements](software/README.md)
 
 | Program and integrated cap | Engineering decision | Evidence |
