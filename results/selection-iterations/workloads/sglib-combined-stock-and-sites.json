@@ -1,0 +1,902 @@
+{
+  "program": "sglib-combined",
+  "config": "PicoRV32 ENABLE_MUL=1 ENABLE_DIV=1 FAST_MUL=0, stock FUSED=0",
+  "historical_git_revision": "b64716a2b94b332fdbced677869620bb949c073d",
+  "embench_revision": "0466a18e4f6b47e19598d7c6ba72916d54b68f65",
+  "flags": [
+    "-march=rv32im",
+    "-mabi=ilp32",
+    "-O2",
+    "-std=gnu17",
+    "-DCPU_MHZ=1",
+    "-DWARMUP_HEAT=1"
+  ],
+  "stock": {
+    "error": null,
+    "exit_word": 1,
+    "total_cycles": 10898877,
+    "window_cycles": 10484506,
+    "instret": 2298389
+  },
+  "simulator_sha256": "d2ac5d523a06345680e3fd3c08d8563f132fa45a63ade0494736337428877be8",
+  "sources": {
+    "src/spike-setup/startup.S": "78df2e67776c4534a8ee37480cb030f8ab45a4e935b87e32af218dc920e36e0b",
+    "src/spike-setup/memory-layout.ld": "c48e0ce8c455d3550463c56b1b315e63427591fa61eac79cf7e1926c33bda4c2",
+    "benchmarks/embench-hooks.c": "09b4e9ead297e2f6a9dc16fe62e69d87c2d7f44b2b9ed0ef31b4d96daa82c10a",
+    "benchmarks/embench/support/beebsc.h": "9a9fdef180978ec3caa6531d3c2dc6823bc5387731b568402c6c65442a2d7c6c",
+    "benchmarks/embench/support/support.h": "3c0862b8279c8d01951b2c8a180f04bd996431c2fb63ffb91773e38895f25e53",
+    "benchmarks/embench/support/main.c": "2227468e1743a037a053f2624b68763ee4c0feb16c4b9bfafc4ba55e29daec23",
+    "benchmarks/embench/support/beebsc.c": "4fa588eefa678fa89b16f2b898970cfed162845bd494fa47e619fa636ff5d1e1",
+    "benchmarks/embench/src/sglib-combined/combined.c": "24058cbcc06ac1ed679442ab8fced3782e92eefdb7b82947c4537c13a31d0f1c",
+    "benchmarks/embench/src/sglib-combined/sglib.h": "fb3f51027b228ef863803fe3086dfb9a769a76e6e3016dc0cca826952bb03bd7"
+  },
+  "stock_image_sha256": "065283e419cc6040255d77b2eab443787f6912e6ee046f50156ab9e3674cf8b1",
+  "spike_image_sha256": "7b5fc433ca76947156c8c709df9f8c7ebd8c1fe0594b8fa911f22fd0693f1e0d",
+  "startup_difference_byte_offsets": [
+    8,
+    9,
+    10,
+    11
+  ],
+  "archived_finder_sha256": "4ea81b097598dac91ace7513f6c0b20795a92c8d462872611f8e576c9428c6ac",
+  "trace_occurrence_rows": 39,
+  "archived_spike_trace": {
+    "trace_sha256": "eae07570663ab5e98f686d394a60ccd443059ed355fe43c0ae14d3993e4a79ba",
+    "trace_bytes": 16323767,
+    "instret_delta": 2298389,
+    "trace_instructions": 2298388,
+    "validated": true
+  },
+  "placement_sha256": "894400948a8ca9c4012086ca9c01acdca712f3f3711defb5471d2a4a0c7c0378",
+  "linked_marked_images_byte_equal": 20,
+  "verified_placement_detail": {
+    "add(in0,slli(in1,2))": [
+      {
+        "pcs": [
+          "0x80001c80",
+          "0x80001c84"
+        ],
+        "runs": 2900,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "sglib__rbtree_it_compute_current_elem",
+        "reasons": []
+      },
+      {
+        "pcs": [
+          "0x80001cc4",
+          "0x80001cc8"
+        ],
+        "runs": 5800,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "sglib__rbtree_it_compute_current_elem",
+        "reasons": []
+      },
+      {
+        "pcs": [
+          "0x80001e5c",
+          "0x80001e68"
+        ],
+        "runs": 1479,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "intermediate a0 from line 2448 may be live after the block"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80001e7c",
+          "0x80001e80"
+        ],
+        "runs": 3944,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      },
+      {
+        "pcs": [
+          "0x80001eb8",
+          "0x80001ebc"
+        ],
+        "runs": 1131,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      },
+      {
+        "pcs": [
+          "0x80001ef0",
+          "0x80001ef4"
+        ],
+        "runs": 203,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "intermediate a2 from line 2491 is read by line 2493"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80001ef0",
+          "0x80001ef8"
+        ],
+        "runs": 203,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "intermediate a2 from line 2491 is read by line 2492"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80001f1c",
+          "0x80001f20"
+        ],
+        "runs": 667,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "intermediate a5 from line 2505 is read by line 2507"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80001f1c",
+          "0x80001f24"
+        ],
+        "runs": 667,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "intermediate a5 from line 2505 is read by line 2506"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80001f60",
+          "0x80001f64"
+        ],
+        "runs": 2465,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "intermediate t0 from line 2524 may be live after the block"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80001f68",
+          "0x80001f70"
+        ],
+        "runs": 2465,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      },
+      {
+        "pcs": [
+          "0x80001fd4",
+          "0x80001fd8"
+        ],
+        "runs": 464,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "intermediate a5 from line 2559 is read by line 2561"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80001fd4",
+          "0x80001fdc"
+        ],
+        "runs": 464,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "intermediate a5 from line 2559 is read by line 2560"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80001ffc",
+          "0x80002004"
+        ],
+        "runs": 522,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      },
+      {
+        "pcs": [
+          "0x80002000",
+          "0x80002008"
+        ],
+        "runs": 522,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      },
+      {
+        "pcs": [
+          "0x80002100",
+          "0x80002104"
+        ],
+        "runs": 2900,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      },
+      {
+        "pcs": [
+          "0x80002164",
+          "0x8000216c"
+        ],
+        "runs": 580,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      },
+      {
+        "pcs": [
+          "0x800021e0",
+          "0x800021e4"
+        ],
+        "runs": 2900,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      },
+      {
+        "pcs": [
+          "0x80002224",
+          "0x80002228"
+        ],
+        "runs": 2900,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      },
+      {
+        "pcs": [
+          "0x80002294",
+          "0x80002298"
+        ],
+        "runs": 6699,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      },
+      {
+        "pcs": [
+          "0x800022a0",
+          "0x800022a4"
+        ],
+        "runs": 6699,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      },
+      {
+        "pcs": [
+          "0x80002304",
+          "0x8000230c"
+        ],
+        "runs": 12412,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "intermediate a1 from line 2796 may be live after the block"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80002308",
+          "0x80002310"
+        ],
+        "runs": 12412,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      },
+      {
+        "pcs": [
+          "0x80002328",
+          "0x8000232c"
+        ],
+        "runs": 696,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      },
+      {
+        "pcs": [
+          "0x80002344",
+          "0x80002348"
+        ],
+        "runs": 12006,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      },
+      {
+        "pcs": [
+          "0x80002368",
+          "0x8000236c"
+        ],
+        "runs": 11484,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      }
+    ],
+    "add(slli(srli(mulhu(in0,in1),4),2),srli(mulhu(in0,in1),4))": [
+      {
+        "pcs": [
+          "0x800020e8",
+          "0x800020ec",
+          "0x800020f0",
+          "0x800020f4"
+        ],
+        "runs": 2900,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      }
+    ],
+    "slli(add(slli(srli(in0,4),2),srli(in0,4)),2)": [
+      {
+        "pcs": [
+          "0x800020ec",
+          "0x800020f0",
+          "0x800020f4",
+          "0x800020f8"
+        ],
+        "runs": 2900,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      }
+    ],
+    "sub(in0,slli(add(slli(in1,2),in1),2))": [
+      {
+        "pcs": [
+          "0x800020f0",
+          "0x800020f4",
+          "0x800020f8",
+          "0x800020fc"
+        ],
+        "runs": 2900,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      }
+    ],
+    "add(slli(srli(in0,4),2),srli(in0,4))": [
+      {
+        "pcs": [
+          "0x800020ec",
+          "0x800020f0",
+          "0x800020f4"
+        ],
+        "runs": 2900,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      }
+    ],
+    "slli(add(slli(in0,2),in0),2)": [
+      {
+        "pcs": [
+          "0x800020f0",
+          "0x800020f4",
+          "0x800020f8"
+        ],
+        "runs": 2900,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      }
+    ],
+    "slli(sub(in0,slli(in1,2)),2)": [
+      {
+        "pcs": [
+          "0x800020f8",
+          "0x800020fc",
+          "0x80002100"
+        ],
+        "runs": 2900,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      }
+    ],
+    "sub(srai(in0,4),in1)": [
+      {
+        "pcs": [
+          "0x800021f4",
+          "0x800021f8"
+        ],
+        "runs": 2900,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      },
+      {
+        "pcs": [
+          "0x80002240",
+          "0x80002244"
+        ],
+        "runs": 2900,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      }
+    ],
+    "srai(slli(in0,16),16)": [
+      {
+        "pcs": [
+          "0x80001c5c",
+          "0x80001c60"
+        ],
+        "runs": 2900,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "sglib__rbtree_it_compute_current_elem",
+        "reasons": []
+      },
+      {
+        "pcs": [
+          "0x80001d30",
+          "0x80001d38"
+        ],
+        "runs": 2871,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "sglib__rbtree_it_compute_current_elem",
+        "reasons": []
+      }
+    ],
+    "srai(slli(addi(in0,1),16),16)": [
+      {
+        "pcs": [
+          "0x80001d28",
+          "0x80001d30",
+          "0x80001d38"
+        ],
+        "runs": 2871,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "sglib__rbtree_it_compute_current_elem",
+        "reasons": []
+      }
+    ],
+    "add(slli(in0,2),in0)": [
+      {
+        "pcs": [
+          "0x800020f0",
+          "0x800020f4"
+        ],
+        "runs": 2900,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      }
+    ],
+    "slli(add(in0,in1),2)": [
+      {
+        "pcs": [
+          "0x800020f4",
+          "0x800020f8"
+        ],
+        "runs": 2900,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      }
+    ],
+    "slli(sub(in0,in1),2)": [
+      {
+        "pcs": [
+          "0x800020fc",
+          "0x80002100"
+        ],
+        "runs": 2900,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      }
+    ],
+    "srli(mulhu(in0,in1),4)": [
+      {
+        "pcs": [
+          "0x800020e8",
+          "0x800020ec"
+        ],
+        "runs": 2900,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      }
+    ],
+    "sub(in0,slli(in1,2))": [
+      {
+        "pcs": [
+          "0x800020f8",
+          "0x800020fc"
+        ],
+        "runs": 2900,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      }
+    ],
+    "slli(addi(in0,1),16)": [
+      {
+        "pcs": [
+          "0x80001d28",
+          "0x80001d30"
+        ],
+        "runs": 2871,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "sglib__rbtree_it_compute_current_elem",
+        "reasons": []
+      }
+    ],
+    "add(in0,slli(addi(in1,-1),2))": [
+      {
+        "pcs": [
+          "0x80001f18",
+          "0x80001f1c",
+          "0x80001f20"
+        ],
+        "runs": 667,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "intermediate t6 from line 2504 may be live after the block",
+          "intermediate a5 from line 2505 is read by line 2507"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80001f18",
+          "0x80001f1c",
+          "0x80001f24"
+        ],
+        "runs": 667,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "intermediate t6 from line 2504 may be live after the block",
+          "intermediate a5 from line 2505 is read by line 2506"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80001ff8",
+          "0x80001ffc",
+          "0x80002004"
+        ],
+        "runs": 522,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      }
+    ],
+    "slli(addi(in0,-1),2)": [
+      {
+        "pcs": [
+          "0x80001e58",
+          "0x80001e64"
+        ],
+        "runs": 1479,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "intermediate a3 from line 2447 is read by line 2452"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80001f18",
+          "0x80001f1c"
+        ],
+        "runs": 667,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "intermediate t6 from line 2504 may be live after the block"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80001ff8",
+          "0x80001ffc"
+        ],
+        "runs": 522,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      }
+    ],
+    "addi(lui(680390656),203)": [
+      {
+        "pcs": [
+          "0x80001da8",
+          "0x80001ddc"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "line 2397: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 2412: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80001da8",
+          "0x80001de0"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "line 2398: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 2413: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80001dac",
+          "0x80001de4"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "line 2399: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 2414: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80002024",
+          "0x8000202c"
+        ],
+        "runs": 29,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "line 2581: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 2583: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80002164",
+          "0x80002168"
+        ],
+        "runs": 580,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "line 2676: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 2678: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ]
+      },
+      {
+        "pcs": [
+          "0x800021c0",
+          "0x800021c4"
+        ],
+        "runs": 29,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      },
+      {
+        "pcs": [
+          "0x80002208",
+          "0x8000220c"
+        ],
+        "runs": 29,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      },
+      {
+        "pcs": [
+          "0x80002254",
+          "0x80002258"
+        ],
+        "runs": 29,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "line 2743: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 2744: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ]
+      }
+    ],
+    "addi(lui(65536),1)": [
+      {
+        "pcs": [
+          "0x80001da8",
+          "0x80001ddc"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "line 2397: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 2412: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80001da8",
+          "0x80001de0"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "line 2398: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 2413: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80001dac",
+          "0x80001de4"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "line 2399: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 2414: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80002024",
+          "0x8000202c"
+        ],
+        "runs": 29,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "line 2581: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 2583: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80002164",
+          "0x80002168"
+        ],
+        "runs": 580,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "line 2676: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 2678: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ]
+      },
+      {
+        "pcs": [
+          "0x80002254",
+          "0x80002258"
+        ],
+        "runs": 29,
+        "status": "skipped",
+        "archived_occurrence": false,
+        "function": "benchmark_body",
+        "reasons": [
+          "line 2743: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 2744: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ]
+      },
+      {
+        "pcs": [
+          "0x800023fc",
+          "0x80002400"
+        ],
+        "runs": 29,
+        "status": "fused",
+        "archived_occurrence": true,
+        "function": "benchmark_body",
+        "reasons": []
+      }
+    ]
+  },
+  "count_basis": "Full stock PicoRV32 instruction PC counts after the CSR window matched to marked images",
+  "unmatched_static_legal_sites_have_unknown_runs": false,
+  "stock_observer": {
+    "stock": {
+      "error": null,
+      "exit_word": 1,
+      "total_cycles": 10898877,
+      "window_cycles": 10484506,
+      "instret": 2298389
+    },
+    "roi_pcs_sha256": "308f3fa61e3ea16db79fdfb50206b993074f51da3660631eef2a4f30573877f8",
+    "roi_pcs_bytes": 9193552,
+    "retired_instructions_between_markers": 2298388,
+    "distinct_executed_pcs": 769,
+    "observer_executable_sha256": "a63e177febeef82cb726e6ae08dbba2bbf17f1490d4decab5bfc5b8bcf20c322",
+    "observer_source_sha256": "80c670873ec1f6b85b4c5692ae84c44f48aa46fdf1ed47f60b7c3fb02ae46f80",
+    "stock_link_inputs_sha256": {
+      "Vcore_top__ALL.a": "74dc6a58ee177bf9f93153de2313a2d8d7a386390211ecad22ba6955594cf277",
+      "verilated.o": "7d32b2755d7272c358319ad27255139b787ae71b3bfd32c4ba1354a9275f12b4",
+      "verilated_threads.o": "5a22d70c3648a9fa93864e576c673cf0abc642d990953adc175832c4264725e2"
+    },
+    "reproduced_all_archived_finder_records": true,
+    "retained_trace_file": "sglib-combined-stock-window-pcs.u32.gz",
+    "retained_trace_sha256": "a1effc5482d0c12792b96a5caaa0003cd5bf79f60a521c5228460fdff3d394bd"
+  },
+  "fresh_full_spike_trace_executed": false,
+  "wall_seconds": 9.104279540013522
+}

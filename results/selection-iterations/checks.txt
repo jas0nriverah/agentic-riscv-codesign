@@ -1,0 +1,24 @@
+Local working branch: pace/staged-selection
+Parent: 1f190c892e0d; staged routing protocol: 6c09a76b.
+Host: atl1-1-03-020-34-0.pace.gatech.edu. Existing CPU job 7205838, partition ice-bw-cpu, account ece.
+The separate GPU allocation was unused. No fresh integrated FPGA mapping or routing.
+See the software, workload and native-stop receipts for actual simulator/compiler input hashes.
+Frozen acquisition studies and model weights were not modified; only frozen inference was used for area estimates.
+
+From repository root, in the pinned Python environment:
+python scripts/reproduce.py --check
+Verified all curated input hashes and recomputed three matched result sets.
+
+Use an empty output directory for independent reproduction:
+python scripts/replay_selection_headroom.py replay --output "$work/headroom.json"
+python scripts/replay_staged_routing.py --adaptive-source "$work/headroom.json" --output "$work/staged.json"
+Compared headroom.json and staged.json byte-for-byte with their committed counterparts.
+python -m scripts.report_software_dominance --receipt hw/engine/results/builds/4ceca1e6e8b1.json
+Byte-for-byte match to software/inventory.json.
+python scripts/selection-iterations/workloads/rank_embench_placement.py --program "$program" --output "$work/$program-requests.json" --base-output "$work/$program-points.json"
+Matched both decision and frozen prediction receipts byte-for-byte for picojpeg and sglib-combined.
+
+python -m pytest -q tests/test_staged_routing.py tests/test_selection_headroom.py tests/test_software_dominance.py tests/test_model_evidence_audit.py tests/test_hardware_shortlist_replay.py tests/test_constant_multiply_probe.py tests/test_cycle_selection.py tests/test_qrduino_pilot.py tests/test_tracing.py tests/test_candidates.py scripts/selection-iterations/workloads/test_workload_receipts.py
+67 passed, 8 subtests passed.
+The full workload inventory also reproduced byte-for-byte. Ruff passed on all changed Python files.
+Confirmed local report links resolve. Reproduction wrapper passed bash -n.

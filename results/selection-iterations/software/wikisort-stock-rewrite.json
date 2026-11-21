@@ -1,0 +1,101 @@
+{
+  "configuration": "stock PicoRV32 FUSED=0 ENABLE_MUL=1 ENABLE_DIV=1 FAST_MUL=0",
+  "tool_sha256": {
+    "riscv-none-elf-gcc": "f0aeb21d7c8aeac5dbbccbcdc2b3c80ecff615a1d7f7f3db3b507836b1c1c398",
+    "cc1": "0febdad785ec5379f1731ed0f6c3fc46e926903aa57d179a1afe0d02ac8ccb23",
+    "riscv-none-elf-objcopy": "06b28bc98829a7779ffb3267a92e6aa84d8abe422c1963bbd63d01ea4c4c0763",
+    "riscv-none-elf-objdump": "b67ab572f7c3806067447dfaca085407b53e7ac51cabed4ba9b7127c1b6d8944",
+    "riscv-none-elf-nm": "161c8e5fa3ed259b538048dfcd842a765a078c5286c4269ee74d8bcc746fc965",
+    "stock_simulator": "d2ac5d523a06345680e3fd3c08d8563f132fa45a63ade0494736337428877be8"
+  },
+  "source_sha256": {
+    "hw/rtl/picorv32.v": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+    "hw/rtl/core_top.v": "95da73c72d5e301dd604262892aa99fda46f51062334b45cfa558ad9208b9ea1",
+    "hw/sim/core_sim.cpp": "2694db139349d4132315c960e49b26188a5875dadb6c5a1f33bc8c2f2dac84fc",
+    "Makefile": "62a4027c066f1cf9ddf04e17356bd574251b6bb1e9ed9398f790fbff748f15d8",
+    "startup.S": "895f53ffd80ada31a9b26606d0f1f8076347f3d73432e2a73e2ba11a50ba52dd",
+    "embench-hooks.c": "09b4e9ead297e2f6a9dc16fe62e69d87c2d7f44b2b9ed0ef31b4d96daa82c10a",
+    "memory-layout.ld": "c48e0ce8c455d3550463c56b1b315e63427591fa61eac79cf7e1926c33bda4c2",
+    "libwikisort.c": "9fe2e014b0fc8270264722cb680f010f7ae654dfbdd485b66f61e73fdb961471",
+    "main.c": "2227468e1743a037a053f2624b68763ee4c0feb16c4b9bfafc4ba55e29daec23",
+    "beebsc.c": "4fa588eefa678fa89b16f2b898970cfed162845bd494fa47e619fa636ff5d1e1"
+  },
+  "flags": [
+    "-march=rv32im",
+    "-mabi=ilp32",
+    "-O2",
+    "-std=gnu17",
+    "-DCPU_MHZ=1",
+    "-DWARMUP_HEAT=1",
+    "-I",
+    "<Embench>/support",
+    "-nostartfiles",
+    "-T",
+    "src/spike-setup/memory-layout.ld"
+  ],
+  "archive_build": "4ceca1e6e8b1",
+  "site": {
+    "function": "TestCompare",
+    "formula": "addi(addi(in0,-16),16)",
+    "deleted_assembly_lines": [
+      11,
+      13
+    ],
+    "source_and_destination": "sp",
+    "archived_window_executions": 19793,
+    "original_disassembly": [
+      {
+        "pc": "0x80000214",
+        "word": "ff010113",
+        "instruction": "addi\tsp,sp,-16"
+      },
+      {
+        "pc": "0x80000218",
+        "word": "00c52533",
+        "instruction": "slt\ta0,a0,a2"
+      },
+      {
+        "pc": "0x8000021c",
+        "word": "01010113",
+        "instruction": "addi\tsp,sp,16"
+      },
+      {
+        "pc": "0x80000220",
+        "word": "00008067",
+        "instruction": "ret"
+      }
+    ],
+    "edited_disassembly": [
+      {
+        "pc": "0x80000214",
+        "word": "00c52533",
+        "instruction": "slt\ta0,a0,a2"
+      },
+      {
+        "pc": "0x80000218",
+        "word": "00008067",
+        "instruction": "ret"
+      }
+    ]
+  },
+  "stock_binary_sha256": "bc51fcd91a142f809ef53e12506e0846bd19914275aec823e27680b86cbdbabd",
+  "stock_roundtrip_binary_sha256": "bc51fcd91a142f809ef53e12506e0846bd19914275aec823e27680b86cbdbabd",
+  "edited_binary_sha256": "01896ba6bea67436fdd03ab1c3c40edfd230292c4fb66697f27937f050c35fc1",
+  "stock": {
+    "error": null,
+    "exit_word": 1,
+    "total_cycles": 13876948,
+    "window_cycles": 6916129,
+    "instret": 1182160
+  },
+  "software_only": {
+    "error": null,
+    "exit_word": 1,
+    "total_cycles": 13639432,
+    "window_cycles": 6797371,
+    "instret": 1142574
+  },
+  "instret_saved": 39586,
+  "cycles_saved": 118758,
+  "cycle_speedup": 1.0174711664259608
+}

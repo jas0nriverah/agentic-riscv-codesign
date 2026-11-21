@@ -305,6 +305,17 @@ def rank(args):
         )
         ordered["targeted_mapping"] = picks(screened, "integrated_cycle")
         extra["isolated_mapping_probes"] = receipts
+    if getattr(args, "software_alternatives", False):
+        from isaforge.software_dominance import direct_input
+
+        for candidates in ordered.values():
+            for entry in candidates:
+                projection = direct_input(entry["formula"])
+                if projection is not None:
+                    entry["software_alternative"] = {
+                        "direct_input": projection,
+                        "local_site_check": "Verify placement, intermediate liveness and both register bindings in the assembly.",
+                    }
     stock_cycles = getattr(args, "stock_cycles", None)
     if stock_cycles is not None:
         if stock_cycles <= 0:
@@ -351,6 +362,9 @@ if __name__ == "__main__":
     )
     live.add_argument(
         "--stock-cycles", type=int, help="Matched stock cycle count for the pre-build clock tolerance"
+    )
+    live.add_argument(
+        "--software-alternatives", action="store_true", help="Annotate picks that return a direct input"
     )
     screened = sub.add_parser("screen-replay")
     screened.add_argument("--output", type=Path, required=True)
