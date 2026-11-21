@@ -1,0 +1,9 @@
+# Single transfer stress test
+
+Motivation observed before this fit: the modern 217-column grouped-fold estimate for the CRC32 multiplier is 575.70 isolated LUT4. An add enclosing that same multiply occurs in another fold. Its earlier hardware-selector estimate and the grouped-fold result answer different transfer questions.
+
+Use one prespecified 300-tree fit with the checked-in base parameters, column names, seed and original-graph zero rule. Use only the synthetic portion of the 1,665-row development matrix. Drop every merged training group containing a workload row, even if the group also contains synthetic rows. Exclude groups with any exact evaluation formula, combined normalized identity (where available), or 217-vector match in the historical feature cache for the entire eight-program hardware inventory. This is a deliberately difficult transfer test. Removing workload examples also changes training size and distribution. It cannot identify the cause of a change by itself.
+
+Use existing isolated LUT labels for scoring, plus pre-build features from the archived V6 consumed cache. Compare estimates with frozen original and structural-resource points on the identical covered shortlist. Show the unmatched row. Add the existing per-program held-out median integration overhead and keep original integrated-cycle ordering for the hardware replay. A missing point keeps the existing unknown-area fallback. Compare against the same resource policy without a mapping probe. Score all four caps and one/three builds. The targeted-area replay and its hardware oracle remain separate.
+
+Use one worker on the free CPU allocation. No parameter search, refits, synthetic acquisition labels or new hardware measurements. The output is a diagnostic model, never a replacement release. The archive and CRC32 have already informed the question. A fresh program is still required for a prospective policy claim.
