@@ -214,6 +214,34 @@ def public_points(path, program, pool):
     return result
 
 
+def base_shadow_points(path, program, inventory):
+    """Read the isolated point estimates emitted by scripts/predict.py --model base."""
+    payload = path.read_bytes()
+    receipt = json.loads(payload)
+    rows = receipt["predictions"]
+    if (receipt["model"], receipt["fits"], receipt["calibration_status"]) != ("base", 0, "uncalibrated"):
+        raise ValueError("Expected the frozen base inference receipt")
+    if len(rows) != receipt["candidate_count"]:
+        raise ValueError("Incomplete inference receipt")
+    identities = {c.identity for c in inventory}
+    points = {}
+    for row in rows:
+        if row["benchmark"] != program:
+            continue
+        identity = archive.candidate_id(program, row["formula"])
+        value = row["predicted_lut4"]
+        if (
+            identity != row["candidate_id"] or identity not in identities or identity in points
+            or row["model"] != "mapping_v6" or row["calibration_status"] != "uncalibrated"
+            or type(value) not in (int, float) or not math.isfinite(value) or value < 0
+        ):
+            raise ValueError(f"Invalid base prediction for {identity}")
+        points[identity] = value
+    if rows and not points:
+        raise ValueError(f"No base predictions for {program}")
+    return points, archive.digest(payload)
+
+
 def rank(args):
     inventory = []
     for r in archive.rows(args.placement):
@@ -261,6 +289,16 @@ def rank(args):
 
     ordered = {policy: picks(pool, policy) for policy in POLICIES}
     extra = {}
+    if getattr(args, "base_shadow_predictions", None) is not None:
+        points, fingerprint = base_shadow_points(args.base_shadow_predictions, args.program, inventory)
+        ordered["base217_shadow"] = picks(corrected(pool, points, offset), "integrated_cycle")
+        for choice in ordered["base217_shadow"]:
+            choice["base_isolated_lut4"] = points.get(choice["candidate_id"])
+        extra["base_shadow_input"] = {
+            "receipt_sha256": fingerprint,
+            "shortlist_count": len(pool),
+            "missing_shortlist_predictions": [c.identity for c in pool if c.identity not in points],
+        }
     if getattr(args, "probe_cache", None) is not None:
         screened, receipts = screen(
             pool, args.cap, args.builds, offset, ProbeCache(args.probe_cache, args.yosys)
@@ -307,6 +345,10 @@ if __name__ == "__main__":
     live.add_argument("--cap", type=int, required=True)
     live.add_argument("--builds", type=int, choices=(1, 2, 3), required=True)
     live.add_argument("--output", type=Path, required=True)
+    live.add_argument(
+        "--base-shadow-predictions", type=Path,
+        help="Also rank using the uncalibrated isolated-area receipt from scripts/predict.py --model base",
+    )
     live.add_argument(
         "--stock-cycles", type=int, help="Matched stock cycle count for the pre-build clock tolerance"
     )
