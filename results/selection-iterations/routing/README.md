@@ -44,4 +44,4 @@ On PACE, I exercised the native driver on the original second qrduino candidate,
 
 Completed and stopped native receipts can also be appended verbatim to the adaptive ranker's chronological JSON history. It checks program, cap, candidate ID, incumbent and the supplied stopping bound before advancing. An incomplete candidate remains pending.
 
-This single native stop verifies the control flow. The 18.98 seconds do not establish the elapsed time of an alternative ten-seed run on this allocation. A prospective throughput test should time matched staged and exhaustive runs on the same allocation and report shared preparation, simulator, mapping and router time separately.
+A subsequent matched measurement on the same PACE CPU ran both paths in separate, clean build trees. The gate took 18.76 s versus 157.04 s through ten routes, saving 138.28 s on the original second qrduino request. Both paths retained 1.0239×. [Matched timing, scope and reproduction](paired/README.md)
