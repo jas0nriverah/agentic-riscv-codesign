@@ -18,6 +18,7 @@ from hw.isaforge.features import parse_formula
 # the fused instruction has a legal position. Anything else is logged as skipped, with why.
 R_OPS = {"add", "sub", "and", "or", "xor", "sll", "srl", "sra", "slt", "sltu", "mul", "mulh", "mulhu", "mulhsu"}
 I_OPS = {"addi", "andi", "ori", "xori", "slli", "srli", "srai", "slti", "sltiu"}
+REGISTER_ARITHMETIC = R_OPS | I_OPS | {"lui"}
 
 
 class Mismatch(Exception):
@@ -172,7 +173,36 @@ def hasOpaqueWords(lines, block):
                for line in lines[start:stop])
 
 
-def rewrite(files, manifest, workDir, prefix, flags, scanned=None, *, retained_input_root=False):
+def pureCaptureSpan(block, members, root):
+    # Moving a result ahead of a store, trap, CSR or an unknown operation could
+    # expose different state. Only cross decoded register arithmetic here.
+    # Deleted temporaries can still differ after the root. Keep the same
+    # restriction until their original values are overwritten, including ecall
+    # which can read arguments without explicit RV32 register operands.
+    pending = set()
+    for pos in range(min(members), len(block)):
+        line = block[pos]
+        if (line.relocated or len(line.ops) != 1 or
+                not (isinstance(line, FusedLine) or line.ops[0][0] in REGISTER_ARITHMETIC)):
+            return False
+        pending.difference_update(line.writes())
+        if pos in members and pos != root:
+            pending.update(line.writes())
+        if pos >= root and not pending:
+            return True
+    return False
+
+
+def captureBlock(lines, block):
+    # Labels normally delimit the scanner's blocks. A label on an instruction,
+    # or an assembler directive defining another entry, evades that split.
+    return all(not line.stripped or
+               (line.isInstruction and ":" not in line.stripped and ";" not in line.stripped)
+               for line in lines[block[0].number - 1:block[-1].number])
+
+
+def rewrite(files, manifest, workDir, prefix, flags, scanned=None, *, retained_input_root=False,
+            early_input_capture=False):
     # sites are found on the original code (so every one gets labels and a log entry) and decided
     # in priority order; each fusion is applied to the in-memory block before the next site is checked.
     # `scanned` (path -> lines from asmscan.scan) lets a caller reuse one scan for many formulas
@@ -183,8 +213,11 @@ def rewrite(files, manifest, workDir, prefix, flags, scanned=None, *, retained_i
         functions = functionOf(lines)
         defined |= {f for f in functions.values() if f}
         original = list(blocks(lines))
-        retained_blocks = ([not hasOpaqueWords(lines, block) for block in original]
-                           if retained_input_root else [])
+        transparent_blocks = ([not hasOpaqueWords(lines, block) for block in original]
+                              if retained_input_root or early_input_capture else [])
+        capture_blocks = ([transparent and captureBlock(lines, block)
+                           for transparent, block in zip(transparent_blocks, original)]
+                          if early_input_capture else [])
         current = [list(b) for b in original]
         taken = {}  # original line number -> formula of the fused site that consumed it
         for slot in manifest["slots"]:  # list order is the priority order
@@ -201,8 +234,13 @@ def rewrite(files, manifest, workDir, prefix, flags, scanned=None, *, retained_i
                             "original": [block[m].stripped for m in sorted(members)]}
                     if len(members) != slot["size"]:
                         reasons.append(f"{len(members)} instructions but the candidate has size {slot['size']}")
+                    capture = False
                     if not reasons:
-                        reasons = finderCounts(block, members, inputs, root)
+                        finder_reasons = finderCounts(block, members, inputs, root)
+                        capture = bool(finder_reasons and early_input_capture and capture_blocks[b]
+                                       and pureCaptureSpan(block, members, root))
+                        if not capture:
+                            reasons = finder_reasons
                     clash = sorted({taken[n] for n in site["lines"] if n in taken})
                     if not reasons and clash:
                         reasons.append("overlaps a fused site of " + ", ".join(clash))
@@ -214,9 +252,17 @@ def rewrite(files, manifest, workDir, prefix, flags, scanned=None, *, retained_i
                             now, nowInputs, nowReasons = match(tree, cur, at)
                             if sorted(cur[m].number for m in now) != site["lines"]:
                                 raise Mismatch("members changed")
-                            allow_retained = (retained_input_root and retained_blocks[b] and not nowReasons
-                                              and bindingLines(block, inputs) == bindingLines(cur, nowInputs))
+                            same_bindings = ((retained_input_root or capture)
+                                             and bindingLines(block, inputs) == bindingLines(cur, nowInputs))
+                            allow_retained = (retained_input_root and transparent_blocks[b] and not nowReasons
+                                              and same_bindings)
                             place, reasons = check(cur, now, nowInputs, at, retained_input_root=allow_retained)
+                            if capture and not reasons:
+                                if (nowReasons or not same_bindings or place != min(now)
+                                        or not pureCaptureSpan(cur, now, at)):
+                                    reasons = ["the original operands cannot be captured at the first member"]
+                                else:
+                                    site["early_input_capture"] = True
                         except Mismatch:
                             reasons = ["no longer matches after an earlier fusion in this block"]
                     site["status"] = "skipped" if reasons else "fused"
@@ -271,19 +317,23 @@ def main():
     parser.add_argument("--flags", default="-march=rv32im -mabi=ilp32")
     parser.add_argument("--retained-input-root", action="store_true",
                         help="Allow root placement when removing members preserves all original input bindings")
+    parser.add_argument("--early-input-capture", action="store_true",
+                        help="Place at the first member when a later arithmetic operation overwrites a source")
     parser.add_argument("files", nargs="+")
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)
     manifest = json.load(open(args.manifest))
     retained = args.retained_input_root or manifest.get("retained_input_root", False)
     sites, edits, functions = rewrite(args.files, manifest, args.out, args.prefix, args.flags.split(),
-                                      retained_input_root=retained)
+                                      retained_input_root=retained, early_input_capture=args.early_input_capture)
     for path in args.files:
         write(path, args.out, edits)
     with open(os.path.join(args.out, "sites.json"), "w") as f:
         result = {"priority": manifest["priority"], "functions": functions, "sites": sites}
         if retained:
             result["retained_input_root"] = True
+        if args.early_input_capture:
+            result["early_input_capture"] = True
         json.dump(result, f, indent=1)
     fused = sum(s["status"] == "fused" for s in sites)
     print(f"{args.out}: {fused} fused, {len(sites) - fused} skipped")

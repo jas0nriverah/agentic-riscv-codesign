@@ -19,18 +19,20 @@ def order(candidates, cap, *, bound):
     def priority(row):
         point = row["predicted_integrated_lut4"]
         stats = row["merged" if bound else "original"]
-        return max(0, point - cap), -stats["modeled_cycles_saved"], -stats["retired_saved"], row["formula"]
+        overshoot = max(0, point - cap) if point is not None else 0
+        return overshoot, -stats["modeled_cycles_saved"], -stats["retired_saved"], row["formula"]
     return sorted(candidates, key=priority)
 
 
-def choices(raw, out, cross, embench, yosys, stock_identity):
+def choices(raw, out, cross, embench, yosys, stock_identity, *, program=PROGRAM, application="mont64",
+            early_input_capture=False, site_detail=False):
     from hw.engine.units import plan
 
     require(not any(out.iterdir()), "Expected empty scratch output")
     # Only the previously acquired stock software and its ordered trace enter the site join.
     receipt = json.loads(stock_identity.read_bytes())
     require(set(receipt) == {"program", "stock_flat_sha256", "stock_roi_pcs_sha256", "stock_cpu"}
-            and receipt["program"] == PROGRAM and receipt["stock_cpu"]["exit_word"] == 1
+            and receipt["program"] == program and receipt["stock_cpu"]["exit_word"] == 1
             and receipt["stock_cpu"]["error"] is None, "Expected a stock-only AHA measurement")
     stock = (raw / "stock-pico.bin").read_bytes()
     trace = (raw / "stock.pcs").read_bytes()
@@ -40,14 +42,14 @@ def choices(raw, out, cross, embench, yosys, stock_identity):
     runs = Counter(pc for (pc,) in iter_unpack("<I", trace))
     flags = [*FLAGS, "-I", str(embench / "support")]
     prefix = str(cross / "riscv-none-elf-")
-    files = [str(raw / (name + ".s")) for name in ("embench-hooks", "main", "beebsc", "mont64")]
+    files = [str(raw / (name + ".s")) for name in ("embench-hooks", "main", "beebsc", application)]
     scanned = {f: scan(f, str(out), prefix, flags) for f in files}
     inventory = [ARCHIVE.Candidate(r["program"], r["formula"], ARCHIVE.candidate_id(r["program"], r["formula"]),
                                    int(r["rank"]), int(r["placeable_sites_executed"]), int(r["placeable_saved"]),
                                    None, int(r["size"]))
-                 for r in ARCHIVE.rows(ARCHIVE.RESULTS / "placeability.csv") if r["program"] == PROGRAM]
-    members = ARCHIVE.shortlist(inventory)[PROGRAM]
-    all_targets = sorted((c for c in inventory if c.program == PROGRAM and c.executed_sites),
+                 for r in ARCHIVE.rows(ARCHIVE.RESULTS / "placeability.csv") if r["program"] == program]
+    members = ARCHIVE.shortlist(inventory)[program]
+    all_targets = sorted((c for c in inventory if c.executed_sites),
                          key=lambda c: (c.finder_rank, c.formula))
     physical = {selection.singleton_id(c.formula): c.formula for c in members}
     matcher = FormulaMatcher(physical, yosys=yosys, bindings=REGISTER_BINDINGS)
@@ -58,12 +60,13 @@ def choices(raw, out, cross, embench, yosys, stock_identity):
             if hit.core_id not in seen:
                 targets[hit.core_id].append(dict(formula=target.formula, size=target.size, binding=hit.binding))
                 seen.add(hit.core_id)
-    fold = json.loads((ROOT / "results/pace-cycle-selection/folds.json").read_bytes())[PROGRAM]
+    fold = json.loads((ROOT / "results/pace-cycle-selection/folds.json").read_bytes())[program]
     points = selection.model_points()
     pool = []
-    for candidate in members:
+    for candidate in selection.corrected(members, points, fold["median_offset"]):
         m = plan([{"formula": candidate.formula, "size": candidate.size}], True)
-        sites, edits, _ = rewrite_bound(files, m, targets[m["id"]], str(out), prefix, flags, scanned, yosys=yosys)
+        sites, edits, _ = rewrite_bound(files, m, targets[m["id"]], str(out), prefix, flags, scanned, yosys=yosys,
+                                        early_input_capture=early_input_capture)
         for f in files:
             write(f, str(out), edits)
         marked = [out / (Path(f).stem + ".marked.s") for f in files]
@@ -77,8 +80,14 @@ def choices(raw, out, cross, embench, yosys, stock_identity):
         seen = set()
         cycle_gain = retired = hits = 0
         by_formula = Counter()
+        captured_sites = []
+        overlaps = []
         for s in sites:
             if s["status"] != "fused":
+                if site_detail and any(reason.startswith("overlaps a fused site") for reason in s["reasons"]):
+                    pcs = [addresses[label] for label in s["labels"]]
+                    if runs[pcs[0]] and all(runs[pc] == runs[pcs[0]] for pc in pcs):
+                        overlaps.append({"formula": s["formula"], "pcs": pcs, "executions": runs[pcs[0]]})
                 continue
             pcs = [addresses[label] for label in s["labels"]]
             count = runs[pcs[0]]
@@ -90,17 +99,25 @@ def choices(raw, out, cross, embench, yosys, stock_identity):
             retired += gain
             by_formula[s["formula"]] += count
             hits += count
+            if site_detail and s.get("early_input_capture") and count:
+                captured_sites.append({"formula": s["formula"], "pcs": list(map(hex, pcs)), "executions": count})
         old = {"modeled_cycles_saved": estimated_cycles_saved(candidate.formula, candidate.size, candidate.saved),
                "retired_saved": candidate.saved}
-        if len(targets[m["id"]]) == 1:
+        if len(targets[m["id"]]) == 1 and not early_input_capture:
             require((cycle_gain, retired) == (old["modeled_cycles_saved"], old["retired_saved"]),
                     "Single-target replay differs from frozen input")
         pool.append({"formula": candidate.formula, "build": m["id"],
                      "candidate_id": candidate.identity, "original": old,
-                     "predicted_integrated_lut4": max(0, points[candidate.identity] + fold["median_offset"]),
+                     "predicted_integrated_lut4": candidate.integrated_prediction,
                      "merged": {"modeled_cycles_saved": cycle_gain, "retired_saved": retired, "executions": hits,
                                 "by_logical_formula": dict(by_formula)}})
-    return {"program": PROGRAM, "protocol": "Retrospective prebuild replay on the original AHA firmware. "
+        if site_detail:
+            pool[-1]["capture_sites"] = captured_sites
+            pool[-1]["overlapping_targets"] = [
+                {**o, "pcs": list(map(hex, o["pcs"])), "all_members_already_used": seen.issuperset(o["pcs"])}
+                for o in overlaps]
+    program_label = "AHA" if program == PROGRAM else program
+    return {"program": program, "protocol": f"Retrospective prebuild replay on the original {program_label} firmware. "
             "Target priority uses original finder rank. Predicted over-cap cost, modeled cycles, retired savings, "
             "then formula order the physical singletons. One request builds one physical instruction.",
             "model_source": f"{selection.MODEL_REV}:{selection.MODEL}", "held_out_median_offset": fold["median_offset"],

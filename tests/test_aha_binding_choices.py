@@ -8,6 +8,14 @@ sys.path.insert(0, str(ROOT / "scripts/pace-research"))
 from aha_binding_choices import order
 
 
+def test_missing_isolated_forecast_remains_eligible_at_all_caps():
+    stats = {"modeled_cycles_saved": 10, "retired_saved": 6}
+    rows = [dict(formula="missing", predicted_integrated_lut4=None, merged=stats),
+            dict(formula="expensive", predicted_integrated_lut4=101, merged=stats)]
+    assert [r["formula"] for r in order(rows, 100, bound=True)] == ["missing", "expensive"]
+    assert [r["formula"] for r in order(rows, 250, bound=True)] == ["expensive", "missing"]
+
+
 def test_physical_prefix_is_independent_of_hidden_outcomes():
     archive = ROOT / "results/cpu-node-pace/semantic-reuse"
     decision = json.loads((archive / "aha-choices.json").read_bytes())

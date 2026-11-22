@@ -26,7 +26,7 @@ def _logical_inputs(tree):
 
 
 def rewrite_bound(files, physical_manifest, targets, work_dir, prefix, flags, scanned=None, *,
-                  retained_input_root=False, yosys=None, timeout=5):
+                  retained_input_root=False, early_input_capture=False, yosys=None, timeout=5):
     """Run ordinary placement in target order and bind its sites to physical slot zero."""
     slots = physical_manifest["slots"]
     if len(slots) != 1 or (slots[0]["slot"], slots[0]["funct3"], slots[0]["funct7"]) != (0, 0, 2):
@@ -63,7 +63,7 @@ def rewrite_bound(files, physical_manifest, targets, work_dir, prefix, flags, sc
         raise ValueError("expected at least one logical target")
 
     sites, edits, functions = rewrite(files, {"slots": logical_slots}, work_dir, prefix, flags, scanned,
-                                      retained_input_root=retained_input_root)
+                                      retained_input_root=retained_input_root, early_input_capture=early_input_capture)
     # Bind after logical placement. Every encoded source belongs to the original
     # read set or is x0, so logical placement checks remain conservative.
     for site in sites:
@@ -92,6 +92,7 @@ def main():
     parser.add_argument("--prefix", default="riscv-none-elf-")
     parser.add_argument("--flags", default="-march=rv32im -mabi=ilp32")
     parser.add_argument("--retained-input-root", action="store_true")
+    parser.add_argument("--early-input-capture", action="store_true")
     parser.add_argument("--yosys", type=Path)
     parser.add_argument("--timeout", type=int, default=5)
     parser.add_argument("files", nargs="+")
@@ -103,7 +104,8 @@ def main():
     try:
         sites, edits, functions = rewrite_bound(
             args.files, manifest, targets, args.out, args.prefix, args.flags.split(),
-            retained_input_root=retained, yosys=args.yosys, timeout=args.timeout,
+            retained_input_root=retained, early_input_capture=args.early_input_capture,
+            yosys=args.yosys, timeout=args.timeout,
         )
     except ValueError as error:
         parser.error(str(error))
@@ -116,6 +118,8 @@ def main():
         "functions": functions,
         "sites": sites,
     }
+    if args.early_input_capture:
+        result["early_input_capture"] = True
     (args.out / "sites.json").write_text(json.dumps(result, indent=1) + "\n")
     fused = sum(site["status"] == "fused" for site in sites)
     print(f"{args.out}: {fused} fused, {len(sites) - fused} skipped")

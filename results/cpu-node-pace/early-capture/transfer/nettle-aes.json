@@ -1,0 +1,503 @@
+{
+  "configuration": "PicoRV32 ENABLE_MUL=1 ENABLE_DIV=1 FAST_MUL=0",
+  "program": "nettle-aes",
+  "stock_cpu": {
+    "error": null,
+    "exit_word": 1,
+    "total_cycles": 19035474,
+    "window_cycles": 18773912,
+    "instret": 4083360
+  },
+  "stock_flat_sha256": "dc5bc2789b7135ef0a123e61c05cdb360c66b4308ffa6cfedb8b8ffe64447547",
+  "stock_roi_pcs_sha256": "506997430e88bc39bd562758cac326dc2b60bdd7dc172caac1a8de0cfec51878",
+  "decisions": [
+    {
+      "cap": 100,
+      "current_requests": [
+        "83d544799261",
+        "33d0d47263d0",
+        "235506ca168e"
+      ],
+      "capture_requests": [
+        "83d544799261",
+        "235506ca168e",
+        "33d0d47263d0"
+      ]
+    },
+    {
+      "cap": 250,
+      "current_requests": [
+        "83d544799261",
+        "33d0d47263d0",
+        "235506ca168e"
+      ],
+      "capture_requests": [
+        "83d544799261",
+        "235506ca168e",
+        "33d0d47263d0"
+      ]
+    },
+    {
+      "cap": 500,
+      "current_requests": [
+        "83d544799261",
+        "33d0d47263d0",
+        "235506ca168e"
+      ],
+      "capture_requests": [
+        "83d544799261",
+        "235506ca168e",
+        "33d0d47263d0"
+      ]
+    },
+    {
+      "cap": 750,
+      "current_requests": [
+        "83d544799261",
+        "33d0d47263d0",
+        "235506ca168e"
+      ],
+      "capture_requests": [
+        "83d544799261",
+        "235506ca168e",
+        "33d0d47263d0"
+      ]
+    }
+  ],
+  "candidates": [
+    {
+      "build": "83d544799261",
+      "formula": "add(in0,slli(in1,2))",
+      "forecast_integrated_lut4": 81.33028236312764,
+      "before": {
+        "modeled_cycles_saved": 2109744,
+        "retired_saved": 527436,
+        "executions": 527436,
+        "by_logical_formula": {
+          "add(in0,slli(in1,2))": 527436
+        }
+      },
+      "after": {
+        "modeled_cycles_saved": 2109744,
+        "retired_saved": 527436,
+        "executions": 527436,
+        "by_logical_formula": {
+          "add(in0,slli(in1,2))": 527436
+        }
+      },
+      "capture_sites": []
+    },
+    {
+      "build": "235506ca168e",
+      "formula": "add(in0,slli(andi(in1,255),2))",
+      "forecast_integrated_lut4": 78.18336245529063,
+      "before": {
+        "modeled_cycles_saved": 1022112,
+        "retired_saved": 292032,
+        "executions": 146016,
+        "by_logical_formula": {
+          "add(in0,slli(andi(in1,255),2))": 146016
+        }
+      },
+      "after": {
+        "modeled_cycles_saved": 1476384,
+        "retired_saved": 421824,
+        "executions": 210912,
+        "by_logical_formula": {
+          "add(in0,slli(andi(in1,255),2))": 210912
+        }
+      },
+      "capture_sites": [
+        {
+          "formula": "add(in0,slli(andi(in1,255),2))",
+          "pcs": [
+            "0x80000344",
+            "0x80000384",
+            "0x80000398"
+          ],
+          "executions": 16224
+        },
+        {
+          "formula": "add(in0,slli(andi(in1,255),2))",
+          "pcs": [
+            "0x8000034c",
+            "0x80000390",
+            "0x800003bc"
+          ],
+          "executions": 16224
+        },
+        {
+          "formula": "add(in0,slli(andi(in1,255),2))",
+          "pcs": [
+            "0x80000840",
+            "0x8000086c",
+            "0x80000884"
+          ],
+          "executions": 16224
+        },
+        {
+          "formula": "add(in0,slli(andi(in1,255),2))",
+          "pcs": [
+            "0x80000844",
+            "0x80000874",
+            "0x8000089c"
+          ],
+          "executions": 16224
+        }
+      ]
+    },
+    {
+      "build": "33d0d47263d0",
+      "formula": "add(in0,slli(addi(andi(srli(in1,16),255),576),2))",
+      "forecast_integrated_lut4": null,
+      "before": {
+        "modeled_cycles_saved": 1168128,
+        "retired_saved": 259584,
+        "executions": 64896,
+        "by_logical_formula": {
+          "add(in0,slli(addi(andi(srli(in1,16),255),576),2))": 64896
+        }
+      },
+      "after": {
+        "modeled_cycles_saved": 1168128,
+        "retired_saved": 259584,
+        "executions": 64896,
+        "by_logical_formula": {
+          "add(in0,slli(addi(andi(srli(in1,16),255),576),2))": 64896
+        }
+      },
+      "capture_sites": []
+    },
+    {
+      "build": "1ffac8f8c15a",
+      "formula": "add(in0,slli(addi(in1,832),2))",
+      "forecast_integrated_lut4": 110.38974650199594,
+      "before": {
+        "modeled_cycles_saved": 908544,
+        "retired_saved": 259584,
+        "executions": 129792,
+        "by_logical_formula": {
+          "add(in0,slli(addi(in1,832),2))": 129792
+        }
+      },
+      "after": {
+        "modeled_cycles_saved": 908544,
+        "retired_saved": 259584,
+        "executions": 129792,
+        "by_logical_formula": {
+          "add(in0,slli(addi(in1,832),2))": 129792
+        }
+      },
+      "capture_sites": []
+    },
+    {
+      "build": "0aa3d1dd8a14",
+      "formula": "add(in0,slli(addi(andi(in1,255),576),2))",
+      "forecast_integrated_lut4": 87.20158950633558,
+      "before": {
+        "modeled_cycles_saved": 811200,
+        "retired_saved": 243360,
+        "executions": 81120,
+        "by_logical_formula": {
+          "add(in0,slli(addi(andi(in1,255),576),2))": 81120
+        }
+      },
+      "after": {
+        "modeled_cycles_saved": 811200,
+        "retired_saved": 243360,
+        "executions": 81120,
+        "by_logical_formula": {
+          "add(in0,slli(addi(andi(in1,255),576),2))": 81120
+        }
+      },
+      "capture_sites": []
+    },
+    {
+      "build": "74bdd5a51386",
+      "formula": "add(in0,slli(addi(in1,576),2))",
+      "forecast_integrated_lut4": 110.24670468800336,
+      "before": {
+        "modeled_cycles_saved": 681408,
+        "retired_saved": 194688,
+        "executions": 97344,
+        "by_logical_formula": {
+          "add(in0,slli(addi(in1,576),2))": 97344
+        }
+      },
+      "after": {
+        "modeled_cycles_saved": 681408,
+        "retired_saved": 194688,
+        "executions": 97344,
+        "by_logical_formula": {
+          "add(in0,slli(addi(in1,576),2))": 97344
+        }
+      },
+      "capture_sites": []
+    },
+    {
+      "build": "29aaa391402b",
+      "formula": "slli(addi(andi(srli(in0,16),255),576),2)",
+      "forecast_integrated_lut4": 55.23214342305975,
+      "before": {
+        "modeled_cycles_saved": 973440,
+        "retired_saved": 194688,
+        "executions": 64896,
+        "by_logical_formula": {
+          "slli(addi(andi(srli(in0,16),255),576),2)": 64896
+        }
+      },
+      "after": {
+        "modeled_cycles_saved": 973440,
+        "retired_saved": 194688,
+        "executions": 64896,
+        "by_logical_formula": {
+          "slli(addi(andi(srli(in0,16),255),576),2)": 64896
+        }
+      },
+      "capture_sites": []
+    },
+    {
+      "build": "c6d455a8e98f",
+      "formula": "slli(addi(andi(in0,255),576),2)",
+      "forecast_integrated_lut4": 55.23214342305975,
+      "before": {
+        "modeled_cycles_saved": 567840,
+        "retired_saved": 162240,
+        "executions": 81120,
+        "by_logical_formula": {
+          "slli(addi(andi(in0,255),576),2)": 81120
+        }
+      },
+      "after": {
+        "modeled_cycles_saved": 567840,
+        "retired_saved": 162240,
+        "executions": 81120,
+        "by_logical_formula": {
+          "slli(addi(andi(in0,255),576),2)": 81120
+        }
+      },
+      "capture_sites": []
+    },
+    {
+      "build": "9675551750a3",
+      "formula": "addi(andi(srli(in0,16),255),576)",
+      "forecast_integrated_lut4": 55.23214342305975,
+      "before": {
+        "modeled_cycles_saved": 584064,
+        "retired_saved": 129792,
+        "executions": 64896,
+        "by_logical_formula": {
+          "addi(andi(srli(in0,16),255),576)": 64896
+        }
+      },
+      "after": {
+        "modeled_cycles_saved": 584064,
+        "retired_saved": 129792,
+        "executions": 64896,
+        "by_logical_formula": {
+          "addi(andi(srli(in0,16),255),576)": 64896
+        }
+      },
+      "capture_sites": []
+    },
+    {
+      "build": "74e2130f5c0f",
+      "formula": "slli(andi(in0,255),2)",
+      "forecast_integrated_lut4": 46.5,
+      "before": {
+        "modeled_cycles_saved": 584064,
+        "retired_saved": 146016,
+        "executions": 146016,
+        "by_logical_formula": {
+          "slli(andi(in0,255),2)": 146016
+        }
+      },
+      "after": {
+        "modeled_cycles_saved": 843648,
+        "retired_saved": 210912,
+        "executions": 210912,
+        "by_logical_formula": {
+          "slli(andi(in0,255),2)": 210912
+        }
+      },
+      "capture_sites": [
+        {
+          "formula": "slli(andi(in0,255),2)",
+          "pcs": [
+            "0x80000344",
+            "0x80000384"
+          ],
+          "executions": 16224
+        },
+        {
+          "formula": "slli(andi(in0,255),2)",
+          "pcs": [
+            "0x8000034c",
+            "0x80000390"
+          ],
+          "executions": 16224
+        },
+        {
+          "formula": "slli(andi(in0,255),2)",
+          "pcs": [
+            "0x80000840",
+            "0x8000086c"
+          ],
+          "executions": 16224
+        },
+        {
+          "formula": "slli(andi(in0,255),2)",
+          "pcs": [
+            "0x80000844",
+            "0x80000874"
+          ],
+          "executions": 16224
+        }
+      ]
+    }
+  ],
+  "previously_missing_overlap": {
+    "1ffac8f8c15a": {
+      "formula": "slli(addi(in0,832),2)",
+      "standalone_executed_sites": 8,
+      "standalone_retired_saved": 129792,
+      "overlapping_sites": [
+        {
+          "formula": "slli(addi(in0,832),2)",
+          "pcs": [
+            "0x80000354",
+            "0x8000037c"
+          ],
+          "executions": 16224,
+          "all_members_already_used": true
+        },
+        {
+          "formula": "slli(addi(in0,832),2)",
+          "pcs": [
+            "0x8000035c",
+            "0x80000380"
+          ],
+          "executions": 16224,
+          "all_members_already_used": true
+        },
+        {
+          "formula": "slli(addi(in0,832),2)",
+          "pcs": [
+            "0x80000360",
+            "0x8000038c"
+          ],
+          "executions": 16224,
+          "all_members_already_used": true
+        },
+        {
+          "formula": "slli(addi(in0,832),2)",
+          "pcs": [
+            "0x800003a0",
+            "0x800003e0"
+          ],
+          "executions": 16224,
+          "all_members_already_used": true
+        },
+        {
+          "formula": "slli(addi(in0,832),2)",
+          "pcs": [
+            "0x80000848",
+            "0x80000878"
+          ],
+          "executions": 16224,
+          "all_members_already_used": true
+        },
+        {
+          "formula": "slli(addi(in0,832),2)",
+          "pcs": [
+            "0x80000898",
+            "0x800008b4"
+          ],
+          "executions": 16224,
+          "all_members_already_used": true
+        },
+        {
+          "formula": "slli(addi(in0,832),2)",
+          "pcs": [
+            "0x800008ac",
+            "0x800008c0"
+          ],
+          "executions": 16224,
+          "all_members_already_used": true
+        },
+        {
+          "formula": "slli(addi(in0,832),2)",
+          "pcs": [
+            "0x800008e0",
+            "0x80000904"
+          ],
+          "executions": 16224,
+          "all_members_already_used": true
+        }
+      ],
+      "fully_subsumed": true
+    },
+    "74bdd5a51386": {
+      "formula": "slli(addi(in0,576),2)",
+      "standalone_executed_sites": 6,
+      "standalone_retired_saved": 97344,
+      "overlapping_sites": [
+        {
+          "formula": "slli(addi(in0,576),2)",
+          "pcs": [
+            "0x800003ec",
+            "0x80000414"
+          ],
+          "executions": 16224,
+          "all_members_already_used": true
+        },
+        {
+          "formula": "slli(addi(in0,576),2)",
+          "pcs": [
+            "0x800003f0",
+            "0x80000418"
+          ],
+          "executions": 16224,
+          "all_members_already_used": true
+        },
+        {
+          "formula": "slli(addi(in0,576),2)",
+          "pcs": [
+            "0x8000043c",
+            "0x80000478"
+          ],
+          "executions": 16224,
+          "all_members_already_used": true
+        },
+        {
+          "formula": "slli(addi(in0,576),2)",
+          "pcs": [
+            "0x800008bc",
+            "0x800008d0"
+          ],
+          "executions": 16224,
+          "all_members_already_used": true
+        },
+        {
+          "formula": "slli(addi(in0,576),2)",
+          "pcs": [
+            "0x80000934",
+            "0x80000964"
+          ],
+          "executions": 16224,
+          "all_members_already_used": true
+        },
+        {
+          "formula": "slli(addi(in0,576),2)",
+          "pcs": [
+            "0x80000938",
+            "0x80000968"
+          ],
+          "executions": 16224,
+          "all_members_already_used": true
+        }
+      ],
+      "fully_subsumed": true
+    }
+  }
+}

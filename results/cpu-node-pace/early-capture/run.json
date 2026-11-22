@@ -1,0 +1,128 @@
+{
+  "base_git_revision": "c15e119bd3723adb42be3180339c8e0a6f624db4",
+  "allocation_manifest": "../allocation.json",
+  "toolchain_manifest": "../setup/tools.json",
+  "slurm_job_id": "7241215",
+  "original_queue_seconds": 1,
+  "additional_queue_seconds": 0,
+  "maximum_concurrent_native_workers": 2,
+  "new_integrated_candidate_builds": 0,
+  "new_routes": 0,
+  "configuration": "PicoRV32 ENABLE_MUL=1, ENABLE_DIV=1, ENABLE_FAST_MUL=0, iterative shifts, five-cycle singleton",
+  "stock_transfer_cpu": 5,
+  "stock_transfer": {
+    "aha-mont64": {
+      "elapsed_seconds": 15.6,
+      "user_seconds": 14.88,
+      "system_seconds": 0.53
+    },
+    "crc32": {
+      "elapsed_seconds": 13.76,
+      "user_seconds": 13.08,
+      "system_seconds": 0.5
+    },
+    "edn": {
+      "elapsed_seconds": 19.03,
+      "user_seconds": 18.34,
+      "system_seconds": 0.48
+    },
+    "huffbench": {
+      "elapsed_seconds": 7.15,
+      "user_seconds": 6.62,
+      "system_seconds": 0.39
+    },
+    "matmult-int": {
+      "elapsed_seconds": 13.74,
+      "user_seconds": 13.46,
+      "system_seconds": 0.16
+    },
+    "nettle-aes": {
+      "elapsed_seconds": 13.66,
+      "user_seconds": 12.94,
+      "system_seconds": 0.52
+    },
+    "nettle-sha256": {
+      "elapsed_seconds": 16.34,
+      "user_seconds": 15.53,
+      "system_seconds": 0.61
+    },
+    "wikisort": {
+      "elapsed_seconds": 9.9,
+      "user_seconds": 9.22,
+      "system_seconds": 0.5
+    }
+  },
+  "aha_optimized": {
+    "elapsed_seconds": 44.16,
+    "user_seconds": 43.3,
+    "system_seconds": 0.64
+  },
+  "aes_functional": {
+    "elapsed_seconds": 45.26,
+    "user_seconds": 44.05,
+    "system_seconds": 0.83
+  },
+  "regression": {
+    "passed": 335,
+    "subtests_passed": 28,
+    "elapsed_seconds": 30.51,
+    "test_files": [
+      "tests/test_early_input_capture.py",
+      "tests/test_capture_headroom.py",
+      "tests/test_formula_equivalence.py",
+      "tests/test_bound_rewrite.py",
+      "tests/test_semantic_site_overlap.py",
+      "tests/test_aha_binding_choices.py",
+      "tests/test_aha_software_control.py",
+      "tests/test_software_incumbent.py",
+      "tests/test_edn_fir_decision.py",
+      "tests/test_edn_fir_trace.py",
+      "tests/test_edn_serial_driver.py",
+      "tests/test_verify_edn_serial.py",
+      "tests/test_edn_narrow_headroom.py",
+      "tests/test_serial_mul16_lut_witness.py",
+      "tests/test_edn_narrow_execution.py",
+      "tests/test_narrow_multiply_sites.py",
+      "tests/test_stock_double.py",
+      "tests/test_constant_operand_sites.py",
+      "tests/test_multiply_core_catalog.py",
+      "tests/test_batch_route_schedule.py",
+      "tests/test_stock_seed_order.py",
+      "tests/test_warm_core_selection.py",
+      "tests/test_crc32_joint_measurement.py",
+      "tests/test_cycle_first_pool.py",
+      "tests/test_invariant_multiply.py",
+      "tests/test_retained_input_root.py",
+      "tests/test_mixed_base_rank.py",
+      "tests/test_model_evidence_audit.py",
+      "tests/test_cycle_selection.py",
+      "tests/test_selection_headroom.py",
+      "tests/test_staged_routing.py",
+      "tests/test_hardware_shortlist_replay.py",
+      "tests/test_candidates.py",
+      "tests/test_tracing.py",
+      "tests/test_stock_shift_profile.py",
+      "tests/test_unary_cones.py",
+      "tests/test_validate_cpu_sha256.py",
+      "tests/test_exact_source_sha.py",
+      "tests/test_exact_cache.py",
+      "tests/test_mapping_features_v6.py",
+      "tests/test_predict.py"
+    ],
+    "repeat_elapsed_seconds": 29.44
+  },
+  "recoverable_failures": [
+    "The first all-program pass encountered a missing frozen area prediction on Nettle-AES. The corrected replay uses the established missing-value rule and records null for this row.",
+    "The AES checker initially looked up counter storage rather than the code symbol for the counter instruction. The corrected checker verifies both ROI trigger addresses.",
+    "The first optimized-AHA event comparison found different stored retirement counts at the two linked marker symbols. The checker independently authenticates each count against its CSR read before comparing the ordered event streams.",
+    "One timed replay created its timing file inside the required empty scratch directory and exited before starting. Timing files are written alongside scratch."
+  ],
+  "integrated_artifact_search": "Accessible repository, node-local and user scratch caches contained firmware, Spike code, historical AHA receipts and two incompatible SHA-specific integrated simulators. No retained integrated simulator or mapped AHA singleton was found; root-owned job scratch was inaccessible.",
+  "repeat_verification": {
+    "stock_transfer": "Eight independent scratch directories in a second complete run produced byte-identical program results.",
+    "aes_firmware": "Independent scratch replay produced a byte-identical receipt.",
+    "aha_firmware": "All first-run functional results and hashes matched the final replay; the final driver additionally serializes the cycle projection.",
+    "historical_area_inputs": "Missing AES resource-ridge estimate remains null for core 33d0d47263d0.",
+    "original_aha_ranker": "Default entry point reproduced the prior ten-core AHA choices byte for byte."
+  }
+}

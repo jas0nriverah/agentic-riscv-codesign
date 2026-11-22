@@ -190,3 +190,5 @@ python -m hw.engine.bound_rewrite --physical-manifest "$manifest" --targets "$ta
 ```
 
 On AHA-Mont64, logical ADD and OR trees bind to the same hardware slot because the shifted operands have disjoint result bits. [Example, results and exact pre-build ranking](../../results/cpu-node-pace/semantic-reuse/README.md)
+
+Pass `--early-input-capture` to `rewrite.py` or `bound_rewrite.py` to consider sites where an arithmetic instruction overwrites an input before the root. The tool checks the original and rewritten blocks, and places the custom operation at the first source instruction only if its inputs are ready and its destination and removed temporaries pass the liveness checks. Price the emitted sites using the matching stock trace since the original finder's counts can omit these executions. [AHA and AES verification](../../results/cpu-node-pace/early-capture/README.md)

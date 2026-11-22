@@ -32,6 +32,19 @@ MASK = 0xfe00707f
 ROLES = ("pair", "singleton")
 
 
+def verify_assembly_tools(cross, yosys=None):
+    pins = json.loads(TOOLS.read_bytes())["executables"]
+    programs = [(cross / f"riscv-none-elf-{name}", f"riscv-none-elf-{name}")
+                for name in ("gcc", "nm", "objdump", "objcopy")]
+    if yosys is not None:
+        programs.extend([(yosys, "yosys"), (yosys.parent.parent / "libexec/yosys", "oss-cad-suite/libexec/yosys")])
+    for path, name in programs:
+        pin = pins.get(name)
+        if pin is None:
+            pin, = [v for k, v in pins.items() if Path(k).name == name]
+        require(file_digest(path) == pin["sha256"], f"Wrong pinned executable: {name}")
+
+
 def verify_logs(pair_path, single_path, images, symbols, changed, expected):
     """Compare the whole traces. Check every custom result against its pre-write operands."""
     regs = [0] * 32
@@ -99,11 +112,7 @@ def audit(args):
 
     require(len(os.sched_getaffinity(0)) == 1 and not any(args.work.iterdir()), "Pin to one CPU and use empty scratch")
     prefix, work = str(args.cross / "riscv-none-elf-"), args.work
-    pins = json.loads(TOOLS.read_bytes())["executables"]
-    for key in ("gcc", "nm", "objcopy"):
-        exe = Path(prefix + key)
-        require(any(k.split("/")[-1] == exe.name and x["sha256"] == file_digest(exe) for k, x in pins.items()),
-                f"Unmatched xPack {key}")
+    verify_assembly_tools(args.cross, args.yosys)
     stock = read_stock_baseline(ROOT / "hw/results/baseline.csv", PROGRAM)
     stock_provenance = json.loads(REFERENCE.read_bytes())["provenance"]
     require(file_digest(args.observer) == stock_provenance["observer_executable_sha256"], "Unmatched stock observer")
