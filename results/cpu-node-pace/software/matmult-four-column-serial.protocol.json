@@ -1,0 +1,14 @@
+{
+  "parent_protocol_commit": "39e64f89",
+  "reference_measurement_sha256": "74880c5872c87ffe8bbcbaf3d7aec386ed99fb94bc9d876dae7012ae53862b80",
+  "reference_spike_elf_sha256": "fcd60fc0d9de691aa298b31fe728e8a9395e99d70dc8a22a1f51651fe14011e6",
+  "reference_pico_flat_sha256": "921e28432a0fe70c009b287ffd69b130c356ed648f9f57819407e845a1b624c4",
+  "reference_source_sha256": "db73ee150e5e63c8502a7b727d2632b7b2d6c269341d90c8d15eca32889a4b13",
+  "linked_private_kernel": {"base": "0x80000234", "size": 292, "call_pc": "0x80000418", "call_word": "0xe1dff0ef"},
+  "linked_arrays": {"ArrayA": "0x80000ea0", "ArrayA_ref": "0x800014e0", "ArrayB": "0x80001b20", "ArrayB_ref": "0x80002160", "ResultArray": "0x800027a0"},
+  "array_bytes": 1600,
+  "linked_mul_sites": {"0x800002cc": "0x03778bb3", "0x800002d8": "0x03078833", "0x800002e0": "0x02e78733", "0x800002e8": "0x038787b3"},
+  "proof": "In the pinned linked program main initializes both reference matrices before warmup and the timed call. Starting at zero the nonnegative recurrence (133 * Seed + 81) % 8095 bounds every source word to 0..8094 with signed RV32 intermediate headroom. The sole direct private call at 0x80000418 receives disjoint 1600-byte spans via a0, a1, a2 following the full copies from the two corresponding reference arrays. The linked loop computes one A address A+80*row+4*index at PC 0x800002bc and four B addresses B+80*index+4*(col+lane) at PCs 0x800002b8, 0x800002c0, 0x800002c4, 0x800002c8 for lanes 0,1,2,3. Outer row and column bounds are 20 and 20 with column step four. The inner loop advances A by four bytes and the B pointer by 80 bytes for each of 20 terms. The four patched MULs consume those five loads before overwrites. Every product therefore has two signed-16 representable operands, so the signed-16 full product equals RV32 MUL. Output and stack stores cannot change the input arrays. Public Multiply and all initialization multiplies keep their original encodings.",
+  "acceptance": "Patch exactly four authenticated words in the Spike ELF and both flat firmware flavors. Check pinned model and simulator, original and patched text identity, same-layout boot word relation, full ordered commit privileges, PCs and register/memory effects against the committed stock trace, full operand and product checks including warmup, original verifier success and stock-equivalent timed products, copies, all output words, and marker counts.",
+  "resources": "CPU5 on allocation 7241215, one native worker, timeout below 10 minutes, reused Spike and EDN extension, zero new candidate core simulations and physical builds."
+}
