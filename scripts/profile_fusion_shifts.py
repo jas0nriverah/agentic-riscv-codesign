@@ -2,7 +2,7 @@
 
 Uses unmodified Spike's commit log, including register writes before the timed
 window. In batch mode the stock source receipt pins the finder and placement
-snapshots, stock ELF, raw commit bytes, and both instret markers. Each candidate
+snapshots, stock image, raw commit bytes, and both instret markers. Each candidate
 receives either a 32-bin histogram or an abstention reason.
 """
 
@@ -265,7 +265,7 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--formula")
     mode.add_argument("--batch", action="store_true")
-    parser.add_argument("--stock-image", type=Path, help="Stock Spike ELF used to generate --commits")
+    parser.add_argument("--stock-image", type=Path, help="Stock program image pinned by the receipt")
     parser.add_argument("--stock-receipt", type=Path, help="Trusted digest pins for the stock profile inputs")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()

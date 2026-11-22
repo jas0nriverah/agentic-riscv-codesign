@@ -1,0 +1,31 @@
+{
+  "environment": {
+    "slurm_job": 7241215,
+    "partition": "pace-cpu",
+    "maximum_native_workers": 2,
+    "additional_fpga_builds": 0,
+    "model_fits": 0,
+    "test_python": "3.11.9",
+    "notes": [
+      "The shared Spike build resumed in scratch after exhausting the home-directory quota.",
+      "The PACE system Python 3.9 could not execute the strict zip in the headroom audit. The comparison passed with the repository-required Python 3.11."
+    ]
+  },
+  "pytest": {
+    "arguments": "-m pytest -q tests/test_stock_shift_profile.py tests/test_cycle_selection.py tests/test_selection_headroom.py tests/test_staged_routing.py tests/test_hardware_shortlist_replay.py tests/test_exact_source_sha.py tests/test_exact_cache.py tests/test_candidates.py tests/test_predict.py tests/test_mapping_features_v6.py tests/test_tracing.py tests/test_validate_cpu_sha256.py tests/test_unary_cones.py",
+    "tests_passed": 119,
+    "subtests_passed": 16,
+    "failures": 0
+  },
+  "byte_identical_replays": [
+    "results/selection-iterations/headroom/replay.json",
+    "results/cpu-node-pace/stock-shifts/headroom.json",
+    "results/cpu-node-pace/stock-shifts/prebuild-order-audit.json",
+    "results/cpu-node-pace/stock-shifts/qrduino-rank.json"
+  ],
+  "edn_one_cpu_seconds": {
+    "compile": {"wall": 0.32, "user": 0.27, "system": 0.04},
+    "stock_execution_and_trace_verification": {"wall": 50.49, "user": 49.81, "system": 0.35},
+    "profile_extraction": {"wall": 21.76, "user": 21.49, "system": 0.09}
+  }
+}

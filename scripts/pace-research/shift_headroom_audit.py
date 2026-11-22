@@ -7,14 +7,41 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from hw.engine.cycle_cost import estimated_cycles_saved
+import replay_cycle_selection as cycle
+from replay_selection_headroom import placement_inventory
 
 RESULTS = ROOT / "results"
 
 
 def read(path):
     return json.loads(path.read_text())
+
+
+def stock_observations(points):
+    directory = RESULTS / "cpu-node-pace/stock-shifts"
+    checks = []
+    for program, csv_path in (("edn", cycle.archive.RESULTS / "placeability.csv"),
+                              ("qrduino", RESULTS / "pace-cycle-selection/native/placement.csv")):
+        inventory = placement_inventory(csv_path, program)
+        placed = {cycle.archive.candidate_id(program, r["formula"]): r for r in cycle.archive.rows(csv_path)
+                  if r["program"] == program}
+        pool = cycle.archive.shortlist(inventory)[program]
+        estimates, provenance = cycle.stock_cycle_profile(
+            directory / f"{program}-profile.json", directory / f"{program}-source.json", program,
+            cycle.archive.digest(csv_path.read_bytes()), placed, inventory, pool)
+        for row in points:
+            if row["program"] != program:
+                continue
+            ident = cycle.archive.candidate_id(program, row["formula"])
+            if provenance["candidates"].get(ident, {}).get("status") != "profiled":
+                continue
+            checks.append({"program": program, "formula": row["formula"], "candidate_id": ident,
+                           "uniform_cycles_saved": estimated_cycles_saved(row["formula"], row["size"],
+                                                                         row["placeable_saved"]),
+                           "profiled_cycles_saved": estimates[ident], "actual_cycles_saved": row["actual_cycles_saved"]})
+    return checks
 
 
 def summarize(bounded, staged):
@@ -59,7 +86,8 @@ def summarize(bounded, staged):
     return {"configuration": bounded["configuration"], "by_program": programs,
             "changed_archive_decisions": changes, "staged_costs": stages,
             "qrduino": {"before": old["qrduino"]["adaptive"], "after": bounded["qrduino"]["adaptive"]},
-            "post_replay_measurement_check": {**checks, "unequal": unequal}}
+            "post_replay_measurement_check": {**checks, "unequal": unequal,
+                                              "matched_stock_profiles": stock_observations(points)}}
 
 
 if __name__ == "__main__":
