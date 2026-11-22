@@ -28,6 +28,23 @@ The explicit iCE40 circuit uses LUT4 and DFF primitives. Its standalone count co
 
 On the original EDN program, the historical full-width fast multiplier achieved **1.7373× measured** after clock adjustment, using **+2,912 integrated LUT4**. The present candidate aims to trade some of that speed for an area cost within +250. One matched integrated EDN measurement would test this decision. Compare the optimized stock image with the exact structural serial core, charge one singleton attempt, verify outputs and cycles and route the same ten seeds against matched stock. Success requires measured integrated delta ≤250 and timing-adjusted speedup >1.0×. This package stages that comparison. The existing CRC32 specification remains a separate pending experiment. [Historical fast multiplier](../../../hw/results/fastmul-probe.csv) · [Prepared EDN protocol](prepared.json)
 
+## Stronger software competitor and hardware preflight
+
+Five-way FIR unrolling subsequently reduced verified EDN software to **32,912,956 cycles at zero extra LUT4**. Beating that available software with the frozen candidate firmware now requires more than **74.27%** of stock clock at the modeled 24,444,115 candidate cycles. The comparison driver preserves the original 34,823,302-cycle primary control and provides a separate decision against the faster binary. [Software result and decision](../software/edn-fir-unroll.md)
+
+Yosys hierarchy checking on the full FUSED=2 top retained all 136 explicit LUT4 and 54 flip-flop primitives before mapping. The CPU-node preflight reproduced the frozen firmware and structural hardware hashes, the simulation harness and the toolchain. The driver uses one allocated CPU, a 1,740-second experiment limit and a 240-second stage limit. It records a matched stock build and at most one candidate build, verifies the stock image on both cores and runs the patched image on the candidate. It maps both integrated CPUs and routes stock and candidate for seeds 1–10 using the same 12 MHz target, including over-budget candidates. Raw reports, netlists, stage outputs and timings go in a new evidence directory. A failed, incomplete or over-budget attempt retains the software fallback. The preflight spent zero builds. [PACE preflight](hardware-preflight.json) · [Driver](../../../scripts/pace-research/measure_edn_serial.py) · [Offline verifier](../../../scripts/pace-research/verify_edn_serial.py)
+
+Run the preflight on a pinned CPU in the free ICE allocation. The remaining commands reproduce the frozen comparison when an additional candidate-build opportunity is available. Set `evidence` to a new durable directory with space for the raw outputs.
+
+```bash
+module load gcc/12.3.0 python/3.11.9
+taskset -c "$cpu" python scripts/pace-research/measure_edn_serial.py preflight --cad "$cad"
+taskset -c "$cpu" timeout -k 5 1800 python scripts/pace-research/measure_edn_serial.py measure \
+  --cad "$cad" --output "$evidence"
+python scripts/pace-research/verify_edn_serial.py "$evidence"
+python scripts/pace-research/edn_fir_decision.py --evidence "$evidence"
+```
+
 ## CPU reproduction
 
 All new work ran in the existing free PACE CPU allocation. The final verified Spike audit took 74.82 seconds elapsed and 72.03 seconds of worker CPU time on one pinned CPU, including both runs and commit checking. One cold descriptor and frozen forest prediction took 7.49 seconds elapsed and 7.12 seconds worker CPU. An initial descriptor run using the Python 3.11 module failed its linked-library hash check. The exact-source runtime configured with the Python 3.14 module passed the existing checks. The Spike runtime also requires the pinned device-tree compiler on PATH. Neither environment failure produced a measurement used here. No FPGA builds, new area labels or model fits were run. [Allocation](../allocation.json) · [Descriptor build and library pins](../portable-inference/exact-source/build.json)

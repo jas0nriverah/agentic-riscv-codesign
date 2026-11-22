@@ -1,0 +1,296 @@
+{
+  "schema": "isaforge.edn_fir_unroll.v1",
+  "configuration": "Retained PicoRV32 stock FUSED=0, ENABLE_MUL=1 ENABLE_DIV=1 FAST_MUL=0",
+  "unroll_factor": 5,
+  "variants": {
+    "stock": {
+      "source_sha256": "e94f8a6707d37be7cf6b5ed2227903da41988cfcd3ac145b791c756714420ff5",
+      "linked_sha256": "d2807d26c98bfe86775c49e0e2415399b39b5a9daccd37d8ecf23315eca299e3",
+      "elf_sha256": "87b2110f1d8c1c46550e32ee107be567db04f062457740212ee760c1f8cbde04",
+      "pico_flat_sha256": "d6fd527d090bf01d8cea7957007386885a9c915f64b94d9845cdc4d3886cb773",
+      "pico_flat_bytes": 4744,
+      "pico_text_bytes": 3040,
+      "doubled_static_shifts": 4,
+      "fir_address": "0x8000029c",
+      "fir_bytes": 84,
+      "output_array_address": "0x800015c0",
+      "output_array_bytes": 800,
+      "symbols": {
+        "tohost": "0x80001240",
+        "instret_start": "0x8000128c",
+        "instret_stop": "0x80001288"
+      },
+      "stock_cpu": {
+        "error": null,
+        "exit_word": 1,
+        "total_cycles": 35237707,
+        "window_cycles": 34823302,
+        "instret": 3466139
+      },
+      "pico_roi_pcs_sha256": "0d48d3e08aaef1d10c5129c02c56da4e4c5235e1247928e8990b35d4eb763edd",
+      "timed_mul_executions": 573417,
+      "certified_signed16_executions": 546273,
+      "timed_sites": 26,
+      "certified_sites": [
+        "0x800002c8",
+        "0x80000320",
+        "0x80000330",
+        "0x80000338",
+        "0x80000340",
+        "0x80000618",
+        "0x8000062c",
+        "0x80000638",
+        "0x8000065c",
+        "0x80000668",
+        "0x800008cc",
+        "0x800008d4",
+        "0x80000914",
+        "0x80000934",
+        "0x80000940"
+      ],
+      "ordinary_finder": {
+        "max_size": 4,
+        "inventory_sha256": "da79a7bd599d6833193f21d7bafc33951ee46b5762f933eb84fe467ca47337af",
+        "formulas": 24,
+        "best_cycle_saving_ceiling": {
+          "formula": "srai(mul(in0,in1),16)",
+          "occurrence_savings_upper": 370359
+        }
+      }
+    },
+    "unrolled": {
+      "source_sha256": "3b0d16e4d3ffb63b20cf6ee84bee76c4a45d08764a68efc843616a3a7c1c127a",
+      "linked_sha256": "b49b6b5f15843c9c3346ea890c39a18ea0af9894d6aa3b7926d1c56dd6eb95ff",
+      "elf_sha256": "5e9dbbf7fa1f1d9e2e9269a89e19fb2323c7db722152ae6b908bfd811c10878b",
+      "pico_flat_sha256": "b5bf0eaa86140f8f27dd0eb7d1951453e1cfca50391dd523e21d9972089b0ca2",
+      "pico_flat_bytes": 4872,
+      "pico_text_bytes": 3144,
+      "doubled_static_shifts": 4,
+      "fir_address": "0x8000029c",
+      "fir_bytes": 188,
+      "output_array_address": "0x80001640",
+      "output_array_bytes": 800,
+      "symbols": {
+        "tohost": "0x800012c0",
+        "instret_start": "0x8000130c",
+        "instret_stop": "0x80001308"
+      },
+      "stock_cpu": {
+        "error": null,
+        "exit_word": 1,
+        "total_cycles": 33305403,
+        "window_cycles": 32912956,
+        "instret": 2945009
+      },
+      "pico_roi_pcs_sha256": "bd12eab511010e340a91c88152c2f6a307abab940b792836fb293abb05011b9b",
+      "timed_mul_executions": 573417,
+      "certified_signed16_executions": 546273,
+      "timed_sites": 30,
+      "certified_sites": [
+        "0x800002e8",
+        "0x80000304",
+        "0x8000030c",
+        "0x80000314",
+        "0x8000031c",
+        "0x80000388",
+        "0x80000398",
+        "0x800003a0",
+        "0x800003a8",
+        "0x80000680",
+        "0x80000694",
+        "0x800006a0",
+        "0x800006c4",
+        "0x800006d0",
+        "0x80000934",
+        "0x8000093c",
+        "0x8000097c",
+        "0x8000099c",
+        "0x800009a8"
+      ],
+      "ordinary_finder": {
+        "max_size": 4,
+        "inventory_sha256": "8a94a80bf6f04a4e2e18fd701b25d710487d43c1761bcb2c768bf7f26326d9a0",
+        "formulas": 24,
+        "best_cycle_saving_ceiling": {
+          "formula": "srai(mul(in0,in1),16)",
+          "occurrence_savings_upper": 370359
+        }
+      }
+    }
+  },
+  "spike": {
+    "stock": {
+      "commits_sha256": "9fd11c0a1c331b4040bb0f5ad8979dbcdfa6ba4c16abc4c6dbdfd074971d0d75",
+      "logged_commits": 3510000,
+      "instret_markers": [
+        41548,
+        3507687
+      ],
+      "roi_commits": 3466138,
+      "ordered_roi_pcs_sha256": "0d48d3e08aaef1d10c5129c02c56da4e4c5235e1247928e8990b35d4eb763edd",
+      "fir_roi_commits": 1562085,
+      "tohost_exit_word": 1,
+      "mul_executions_by_phase": {
+        "before_roi": 6591,
+        "roi": 573417,
+        "after_roi": 0
+      },
+      "timed_mul_streams": {
+        "all": {
+          "executions": 573417,
+          "sha256": "8badbd6697372e400f101afa541054e4d99eec72aaf0520abc768bb6ddb4f333"
+        },
+        "fir": {
+          "executions": 217500,
+          "sha256": "68c6ae84cd55f1742d37d61911e44312aba8e3221ed97600eaf8064942758b2e"
+        },
+        "other": {
+          "executions": 355917,
+          "sha256": "f2fdf307f62c6ab1f31087ab7457da291852a49cf17398bbe61114fb54d014f8"
+        }
+      },
+      "timed_mul_sites": {
+        "fir": {
+          "0x800002c8": 217500
+        },
+        "other": {
+          "0x80000320": 69600,
+          "0x80000330": 69600,
+          "0x80000338": 69600,
+          "0x80000340": 69600,
+          "0x80000418": 4350,
+          "0x80000428": 4350,
+          "0x8000042c": 4350,
+          "0x80000440": 4350,
+          "0x80000578": 1392,
+          "0x800005a0": 1392,
+          "0x800005dc": 1392,
+          "0x80000618": 1392,
+          "0x80000620": 1392,
+          "0x8000062c": 1392,
+          "0x80000638": 1392,
+          "0x8000065c": 1392,
+          "0x80000668": 1392,
+          "0x80000670": 1392,
+          "0x80000698": 1392,
+          "0x800006b8": 1392,
+          "0x800008cc": 13050,
+          "0x800008d4": 13050,
+          "0x80000914": 87,
+          "0x80000934": 8613,
+          "0x80000940": 8613
+        }
+      },
+      "timed_fir_signed16_pairs": 217500,
+      "timed_fir_output_stores": {
+        "count": 4350,
+        "invocations": 87,
+        "sha256": "50ef73a098b2abc7f500c51c8505c6063ec8e2bfa9aea6e846ff2de701219789"
+      }
+    },
+    "unrolled": {
+      "commits_sha256": "1671f93d1d36fbf602c597da83254df681f212051a367f6832420faa1d1a5199",
+      "logged_commits": 2985000,
+      "instret_markers": [
+        35558,
+        2980567
+      ],
+      "roi_commits": 2945008,
+      "ordered_roi_pcs_sha256": "bd12eab511010e340a91c88152c2f6a307abab940b792836fb293abb05011b9b",
+      "fir_roi_commits": 1040955,
+      "tohost_exit_word": 1,
+      "mul_executions_by_phase": {
+        "before_roi": 6591,
+        "roi": 573417,
+        "after_roi": 0
+      },
+      "timed_mul_streams": {
+        "all": {
+          "executions": 573417,
+          "sha256": "8badbd6697372e400f101afa541054e4d99eec72aaf0520abc768bb6ddb4f333"
+        },
+        "fir": {
+          "executions": 217500,
+          "sha256": "68c6ae84cd55f1742d37d61911e44312aba8e3221ed97600eaf8064942758b2e"
+        },
+        "other": {
+          "executions": 355917,
+          "sha256": "f2fdf307f62c6ab1f31087ab7457da291852a49cf17398bbe61114fb54d014f8"
+        }
+      },
+      "timed_mul_sites": {
+        "fir": {
+          "0x800002e8": 43500,
+          "0x80000304": 43500,
+          "0x8000030c": 43500,
+          "0x80000314": 43500,
+          "0x8000031c": 43500
+        },
+        "other": {
+          "0x80000388": 69600,
+          "0x80000398": 69600,
+          "0x800003a0": 69600,
+          "0x800003a8": 69600,
+          "0x80000480": 4350,
+          "0x80000490": 4350,
+          "0x80000494": 4350,
+          "0x800004a8": 4350,
+          "0x800005e0": 1392,
+          "0x80000608": 1392,
+          "0x80000644": 1392,
+          "0x80000680": 1392,
+          "0x80000688": 1392,
+          "0x80000694": 1392,
+          "0x800006a0": 1392,
+          "0x800006c4": 1392,
+          "0x800006d0": 1392,
+          "0x800006d8": 1392,
+          "0x80000700": 1392,
+          "0x80000720": 1392,
+          "0x80000934": 13050,
+          "0x8000093c": 13050,
+          "0x8000097c": 87,
+          "0x8000099c": 8613,
+          "0x800009a8": 8613
+        }
+      },
+      "timed_fir_signed16_pairs": 217500,
+      "timed_fir_output_stores": {
+        "count": 4350,
+        "invocations": 87,
+        "sha256": "50ef73a098b2abc7f500c51c8505c6063ec8e2bfa9aea6e846ff2de701219789"
+      }
+    },
+    "all_ordered_timed_mul_operands_and_results_equal": true,
+    "all_ordered_timed_fir_mul_operands_and_results_equal": true,
+    "mul_stream_digest_format": "Per MUL, three little-endian uint32 values: unsigned-sorted source register values and their low-32-bit product",
+    "roi_commits_saved": 521130,
+    "fir_roi_commits_saved": 521130,
+    "all_ordered_timed_fir_output_stores_equal": true,
+    "fir_output_digest_format": "Per result, little-endian uint32 output offset and stored value"
+  },
+  "tool_sha256": {
+    "spike": "3ed5de061b2019ff87bf65a4edc767c68da4ce05b4629a83ab8a2e36da88eeaf",
+    "stock_observer": "cd91d61546243b04bdfa7da438b12d753e2878668080bdeca8129a727d59e3df",
+    "gcc": "f0aeb21d7c8aeac5dbbccbcdc2b3c80ecff615a1d7f7f3db3b507836b1c1c398",
+    "objcopy": "06b28bc98829a7779ffb3267a92e6aa84d8abe422c1963bbd63d01ea4c4c0763",
+    "readelf": "c2d6bfe196d7d2ccda84c88abe5e6893cd2bc87402a2c8c4a75f64ad20198b73",
+    "nm": "161c8e5fa3ed259b538048dfcd842a765a078c5286c4269ee74d8bcc746fc965",
+    "objdump": "b67ab572f7c3806067447dfaca085407b53e7ac51cabed4ba9b7127c1b6d8944"
+  },
+  "speedup_same_cpu": 1.0580423709131443,
+  "cycles_saved": 1910346,
+  "delta_integrated_lut4": 0,
+  "new_hardware_builds": 0,
+  "frozen_edn_spec_sha256": "8d62acdb6d7dda02f227944fdf620df0c19a60cda347daa3249cb4fd3d14d176",
+  "serial_headroom": {
+    "candidate_cycles_and_fmax_measured": false,
+    "assumed_service_cycles": 21,
+    "frozen_candidate_estimated_cycles": 24444115,
+    "frozen_candidate_required_clock_ratio_vs_new_software": 0.7426897480736765,
+    "unrolled_candidate_estimated_cycles": 22533769,
+    "unrolled_candidate_estimated_speedup_at_stock_clock": 1.4606059021906188,
+    "unrolled_candidate_required_clock_ratio_vs_new_software": 0.6846473771605321,
+    "unrolled_candidate_required_clock_ratio_vs_best_ordinary_upper": 0.6924391744149982
+  }
+}

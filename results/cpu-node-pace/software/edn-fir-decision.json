@@ -1,0 +1,138 @@
+{
+  "program": "edn",
+  "software_cycles": 32912956,
+  "stock_configuration": "Retained PicoRV32 stock FUSED=0, ENABLE_MUL=1 ENABLE_DIV=1 FAST_MUL=0",
+  "software_receipt_sha256": "f882bd0ae4e600f213f3ee6d10456a6909db6874c708413c39303b8136ce4a50",
+  "archive_sweep_sha256": "8045d401b5e09e6c31322a1b27ae2ed77e0305fe6d0215ede6c0f5b1531d4155",
+  "archive": [
+    {
+      "build": "4cb53bc9f1b4",
+      "formula": "add(srai(add(slli(in0,1),in0),15),in1)",
+      "lut_delta": 93,
+      "measured_candidate_cycles": 34640602,
+      "reported_historical_speedup": 1.006,
+      "cycle_only_ceiling_relative_to_software": 0.9501265595788434
+    },
+    {
+      "build": "4a68ec13a56b",
+      "formula": "srai(add(slli(in0,1),in0),15)",
+      "lut_delta": 63,
+      "measured_candidate_cycles": 34679752,
+      "reported_historical_speedup": 0.977,
+      "cycle_only_ceiling_relative_to_software": 0.9490539609395131
+    },
+    {
+      "build": "1f22f96b4a51",
+      "formula": "srai(add(in0,in1),15)",
+      "lut_delta": 48,
+      "measured_candidate_cycles": 34675402,
+      "reported_historical_speedup": 1.005,
+      "cycle_only_ceiling_relative_to_software": 0.9491730189602416
+    },
+    {
+      "build": "b61a6c2ceb2a",
+      "formula": "add(srai(in0,15),in1)",
+      "lut_delta": 82,
+      "measured_candidate_cycles": 34710202,
+      "reported_historical_speedup": 0.9419,
+      "cycle_only_ceiling_relative_to_software": 0.948221390356645
+    },
+    {
+      "build": "b618c3f04ad7",
+      "formula": "srai(slli(add(in0,in1),16),16)",
+      "lut_delta": 47,
+      "measured_candidate_cycles": 34732474,
+      "reported_historical_speedup": 1.0034,
+      "cycle_only_ceiling_relative_to_software": 0.9476133488216244
+    },
+    {
+      "build": "eb61ac1d8e7c",
+      "formula": "add(slli(in0,1),in0)",
+      "lut_delta": 78,
+      "measured_candidate_cycles": 34810252,
+      "reported_historical_speedup": 1.0011,
+      "cycle_only_ceiling_relative_to_software": 0.945496056736389
+    },
+    {
+      "build": "207e5a983c57",
+      "formula": "srai(slli(in0,16),16)",
+      "lut_delta": 46,
+      "measured_candidate_cycles": 34711594,
+      "reported_historical_speedup": 0.9884,
+      "cycle_only_ceiling_relative_to_software": 0.948183364901076
+    },
+    {
+      "build": "4dfcc7c213db",
+      "formula": "sra(srai(slli(in0,16),16),in1)",
+      "lut_delta": 113,
+      "measured_candidate_cycles": 34743610,
+      "reported_historical_speedup": 0.9796,
+      "cycle_only_ceiling_relative_to_software": 0.947309620387749
+    },
+    {
+      "build": "350c828a91a5",
+      "formula": "slli(add(in0,in1),16)",
+      "lut_delta": 46,
+      "measured_candidate_cycles": 34790938,
+      "reported_historical_speedup": 1.0017,
+      "cycle_only_ceiling_relative_to_software": 0.9460209437296574
+    },
+    {
+      "build": "482917a9c83e",
+      "formula": "add(srai(in0,16),in1)",
+      "lut_delta": 82,
+      "measured_candidate_cycles": 34797724,
+      "reported_historical_speedup": 0.9749,
+      "cycle_only_ceiling_relative_to_software": 0.9458364575798118
+    }
+  ],
+  "archive_by_cap": {
+    "100": {
+      "within_cap": 9,
+      "could_beat_software_even_at_stock_clock": 0
+    },
+    "250": {
+      "within_cap": 10,
+      "could_beat_software_even_at_stock_clock": 0
+    },
+    "500": {
+      "within_cap": 10,
+      "could_beat_software_even_at_stock_clock": 0
+    },
+    "750": {
+      "within_cap": 10,
+      "could_beat_software_even_at_stock_clock": 0
+    }
+  },
+  "prior_firmware_prebuild": {
+    "finder_formulas": 24,
+    "could_beat_software_at_ceiling": [],
+    "serial_estimated_cycles": 24444115,
+    "required_retained_clock_ratio": 0.7426897480736765,
+    "frozen_prepared_manifest_sha256": "8d62acdb6d7dda02f227944fdf620df0c19a60cda347daa3249cb4fd3d14d176"
+  },
+  "unrolled_prebuild": {
+    "candidate_cycles_and_fmax_measured": false,
+    "assumed_service_cycles": 21,
+    "frozen_candidate_estimated_cycles": 24444115,
+    "frozen_candidate_required_clock_ratio_vs_new_software": 0.7426897480736765,
+    "unrolled_candidate_estimated_cycles": 22533769,
+    "unrolled_candidate_estimated_speedup_at_stock_clock": 1.4606059021906188,
+    "unrolled_candidate_required_clock_ratio_vs_new_software": 0.6846473771605321,
+    "unrolled_candidate_required_clock_ratio_vs_best_ordinary_upper": 0.6924391744149982,
+    "screening_estimated_integrated_lut4": 181,
+    "one_build_request_by_cap": {
+      "100": null,
+      "250": "serial_signed_mul16",
+      "500": "serial_signed_mul16",
+      "750": "serial_signed_mul16"
+    },
+    "best_ordinary_finder_upper": {
+      "formula": "srai(mul(in0,in1),16)",
+      "optimistic_candidate_cycles": 32542597,
+      "required_clock_ratio": 0.9887473188369954,
+      "could_beat_software_at_stock_clock": true
+    }
+  },
+  "measured_serial_comparison": null
+}

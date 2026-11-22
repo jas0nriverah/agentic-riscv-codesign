@@ -59,6 +59,25 @@ def estimated_cycles_saved(formula, size, saved, *, upper_bound=False):
     return executions * per_execution
 
 
+def software_cycle_headroom(stock_cycles, software_cycles, optimistic_cycles_saved):
+    """Price a prebuild saving against verified software on the same CPU and workload.
+
+    The caller must match the candidate inventory to the firmware measured at
+    stock_cycles and verify the software comparison. Use equal stock and
+    software cycles when the inventory already targets the faster firmware.
+    """
+    if (any(type(value) is not int for value in (stock_cycles, software_cycles, optimistic_cycles_saved))
+            or not 0 < software_cycles <= stock_cycles
+            or not 0 <= optimistic_cycles_saved < stock_cycles):
+        raise ValueError("Invalid comparable stock, software, or optimistic saved cycles")
+    optimistic_candidate_cycles = stock_cycles - optimistic_cycles_saved
+    return {
+        "optimistic_candidate_cycles": optimistic_candidate_cycles,
+        "required_clock_ratio": optimistic_candidate_cycles / software_cycles,
+        "could_beat_software_at_stock_clock": optimistic_candidate_cycles < software_cycles,
+    }
+
+
 def reconciled_shift_placement(row):
     """Require an explicit no-gap receipt and matching finder and executed placement counts."""
     has_gap = "gap" in row or "gap_reasons" in row

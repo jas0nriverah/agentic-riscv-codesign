@@ -34,6 +34,30 @@ def project(stock_cycles, hits, instruction_cycles, best_other_saving):
                 min_clock_ratio_to_beat_best_other_at_stock_clock=cycles / (stock_cycles - best_other_saving))
 
 
+def ordinary_inventory(elf, raw, objdump, expected_count):
+    """Price size-four finder memberships against the maximum modeled instruction latency."""
+    ordered = array("I")
+    ordered.frombytes(raw)
+    if sys.byteorder != "little":
+        ordered.byteswap()
+    if ordered.itemsize != 4 or len(ordered) != expected_count or not ordered:
+        raise ValueError("Invalid program-counter stream")
+    counts = Counter(ordered)
+    starts = {ordered[0], ordered[-1] + 4}
+    starts.update(pc for previous, pc in zip(ordered, ordered[1:]) if previous + 4 != pc)
+    program = readProgram(elf, str(objdump))
+    inventory = extractCandidates(program, counts, starts, maxSize=4)
+    # Give each conventional instruction *every* finder occurrence, even if they
+    # overlap or the rewriter cannot emit them. Charge maximal variable shifts.
+    traditional = []
+    for row in inventory:
+        upper = sum(o["blockRuns"] * cycles_per_fusion(row["formula"], o["size"], upper_bound=True)
+                    for o in row["occurrences"])
+        traditional.append(dict(formula=row["formula"], occurrence_savings_upper=upper))
+    traditional.sort(key=lambda r: (-r["occurrence_savings_upper"], r["formula"]))
+    return counts, inventory_signature(inventory), traditional
+
+
 def analyze(elf, pcs, objdump):
     stock = read(SOFTWARE / "edn-stock-double.json")
     checked = read(SOFTWARE / "edn-stock-double-finder.json")
@@ -45,27 +69,9 @@ def analyze(elf, pcs, objdump):
     raw = pcs.read_bytes()
     if digest(raw) != checked["stock_roi_pc_sha256"] or digest(raw) != stock["roi_pc_sha256"]:
         raise ValueError("Unmatched ordered program-counter stream")
-    ordered = array("I")
-    ordered.frombytes(raw)
-    if sys.byteorder != "little":
-        ordered.byteswap()
-    if ordered.itemsize != 4 or len(ordered) != stock["roi_pc_count"]:
-        raise ValueError("Invalid program-counter stream")
-    counts = Counter(ordered)
-    starts = {ordered[0], ordered[-1] + 4}
-    starts.update(pc for previous, pc in zip(ordered, ordered[1:]) if previous + 4 != pc)
-    program = readProgram(elf, str(objdump))
-    inventory = extractCandidates(program, counts, starts, maxSize=4)
-    if inventory_signature(inventory) != checked["updated_inventory_sha256"]:
+    counts, signature, traditional = ordinary_inventory(elf, raw, objdump, stock["roi_pc_count"])
+    if signature != checked["updated_inventory_sha256"]:
         raise ValueError("Stock inventory differs from the original finder replay")
-    # Give each conventional instruction *every* finder occurrence, even if they
-    # overlap or the rewriter cannot emit them. Charge maximal variable shifts.
-    traditional = []
-    for row in inventory:
-        upper = sum(o["blockRuns"] * cycles_per_fusion(row["formula"], o["size"], upper_bound=True)
-                    for o in row["occurrences"])
-        traditional.append(dict(formula=row["formula"], occurrence_savings_upper=upper))
-    traditional.sort(key=lambda r: (-r["occurrence_savings_upper"], r["formula"]))
     highest = traditional[0]["occurrence_savings_upper"]
     variant = proof["variants"]["upgraded_pico"]
     eligible = [s for s in variant["sites"] if s["signed16_pair"] and s["roi_hits"] > 0]
@@ -80,7 +86,7 @@ def analyze(elf, pcs, objdump):
     if (request != dict(benchmark="edn", formula=FORMULA, candidate_id=candidate_id("edn", FORMULA)) or
         not all(pred[k] == v for k, v in request.items()) or model["request_sha256"] != digest(req.read_bytes())):
         raise ValueError("Unmatched combinational formula or prediction request")
-    excluded = {r["formula"] for r in inventory} | {FORMULA}
+    excluded = {r["formula"] for r in traditional} | {FORMULA}
     excluded.update(r.formula for r in selection.archive.public_inventory() if r.program == "edn")
     sweep = selection.archive.rows(selection.archive.RESULTS / "sweep-top10-placeable.csv")
     labels = selection.isolated_training_labels()
