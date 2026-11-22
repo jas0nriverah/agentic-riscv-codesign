@@ -1,0 +1,28 @@
+# Linux descriptor compatibility
+
+The Linux extractor produced identical full 336-column and selected 217-column vectors for **2 of 15 controls** on the frozen panel. Exact isolated-area points reproduced for 3 controls with the base forest, 4 with the coverage forest, and 2 with the scoped policy. The largest changes reached 27.17, 27.44, and 27.17 LUT4, respectively. The same subtraction and arithmetic-shift formula produced the largest movement in all three. The result argues against substituting this extractor for the release extractor. [Frozen protocol](protocol.json) · [Per-formula comparison](comparison.json)
+
+The panel included 14 fixed-index records from four archived feature sets and the original SHA-256 fragment. The fragment and a wiring control had exact vector and point matches. Across the 15 controls, the archive vectors of four formulas match some selected-217 base-fitting vector, compared with two Linux vectors. Linux and release Yosys differ in version, build, and platform. The comparison establishes descriptor drift without attributing it to a specific implementation difference.
+
+Sum1 has no exact formula in the searched release cache or in the base fitting set. Its Linux selected vector matches no base fitting vector. The Linux-only base and scoped point is **34.86 isolated LUT4**, and the coverage point is **33.95 isolated LUT4**. These uncalibrated diagnostic points lack a matched release-tool comparison. The same scoped formula routing operates on both feature sets. The panel provides neither new isolated labels nor evidence of portability on unseen workloads. [Retained Linux descriptors](descriptors.json)
+
+## Replay
+
+Use the exact packages in `requirements-research.txt`, with a compatible Python interpreter and one CPU from the allocation. The native run used the existing OSS CAD Suite 2026-10-19 installation and one Yosys worker. The separate Linux pin covers the wrapper, executable, bundled dynamic loader, shared libraries, and `share/yosys` files. The existing extractor checks the Linux pin on cold cache misses, validates generic graph primitives, and uses no ABC or target technology mapping. The comparison loads the release models with their normal artifact, metadata, source, numerical environment, and fitted-weight checks.
+
+Recompute the comparison from the retained descriptors:
+
+```sh
+result=results/cpu-node-pace/portable-inference
+taskset -c "$cpu" "$research_python" scripts/pace-research/portable_descriptors.py \
+  --replay --descriptors "$result/descriptors.json" | cmp - "$result/comparison.json"
+```
+
+For a fresh diagnostic extraction, pass the independently pinned Linux CAD Suite and a new output path:
+
+```sh
+taskset -c "$cpu" "$research_python" scripts/pace-research/portable_descriptors.py \
+  --cad "$cad" --descriptors "$work/linux-descriptors.json" > "$work/comparison.json"
+```
+
+Compare fresh vector values and points. The extractor embeds timing and paths in some raw manifests, so their byte hashes may differ on another cold run. No new mapping, routing, calibration, or fitting was performed.

@@ -1,0 +1,9 @@
+{
+  "schema": "isaforge-affine-area-shadow-v1",
+  "support": "Exact RV32 bit-level GF(2) affine expressions for constants, wires, fixed effective shifts, XOR, and safe AND/OR or disjoint-bit ADD identities; abstain on unsupported operations or any output with support exceeding four primary input bits",
+  "constructive_bound": "One LUT4 per distinct nonconstant and nonidentity output truth function on named primary input bits. Constants and positive direct wires are free, complemented output functions are charged independently. This bound describes a direct isolated combinational LUT network, not an upper bound on mapped SB_LUT4 count or integrated cost.",
+  "shadow": "For each program use the existing frozen resource ridge point, except replace it by the constructive bound for covered formulas. Add the identical existing identity-excluded median integration overhead. Keep shortlist, ranking, fallback, caps 100/250/500/750, one/three-build budgets and all archive charging unchanged.",
+  "isolated_audit": "On existing October benchmark-held-out isolated rows, compare the substituted point against the unchanged resource ridge point; report coverage, abstention and undercounts even when the mapper exceeds the constructive implementation, plus error on all and covered rows.",
+  "paired_sha": "Evaluate both the archived rank-one SHA rotate-XOR fragment and the full Sum1 candidate without reading or using their area outcomes in the shadow ranker.",
+  "retained_outcomes": "Archive replay only. New mapping, builds, fits and new label sweep are all zero. No inputs from the six-fit experiment."
+}

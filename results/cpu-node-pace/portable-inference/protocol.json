@@ -1,0 +1,109 @@
+{
+  "schema": "isaforge-pace-portable-descriptors-protocol-v1",
+  "scope": "Label-free engineering compatibility diagnostic with a separate verified Linux Yosys tool identity. No promotion, target maps, calibration, fitting, or runtime pin changes.",
+  "controls": {
+    "research-baselines": {
+      "path": "results/research-baselines/features.json",
+      "zero_based_rows": [
+        0,
+        8,
+        24
+      ],
+      "sha256": "d8f366a45b09532ffbfb36063a5931193f0232a1bd1aafb62ab3936cda7b8f43",
+      "formulas": [
+        "sub(addi(addi(addi(addi(add(sub(add(in1,in0),in1),in1),1365),1365),-1365),1),srli(in1,7))",
+        "add(sub(sub(sub(in1,in0),xor(in1,in0)),srai(in1,1)),in0)",
+        "or(ori(slli(sub(in1,in0),1),15),addi(sub(in1,in0),129))"
+      ]
+    },
+    "arithmetic-stress": {
+      "path": "results/arithmetic-stress/features.json",
+      "zero_based_rows": [
+        0,
+        8,
+        16,
+        24
+      ],
+      "sha256": "4e4c08c2e470b77ac782323be45a3fe36447ea5f8478ae7adab9699cdff9e1b1",
+      "formulas": [
+        "mul(xor(in0,in1),addi(0,31))",
+        "xor(mul(in0,addi(0,31)),in1)",
+        "sub(srai(xor(in0,in1),2),srai(in1,31))",
+        "sub(srai(and(in0,in1),2),srai(in1,31))"
+      ]
+    },
+    "selection-validation": {
+      "path": "results/selection-validation/features.json",
+      "zero_based_rows": [
+        0,
+        8,
+        16
+      ],
+      "sha256": "2e10b886a6e3bdfe8589d78e95bbb26733229087ecd54140b3c3fad249e567bd",
+      "formulas": [
+        "xor(add(in0,in1),srli(in0,3))",
+        "sub(and(in0,in1),slli(xor(in0,in1),1))",
+        "add(slt(in0,in1),srli(xor(in0,in1),2))"
+      ]
+    },
+    "application-transfer": {
+      "path": "results/application-transfer/features.json",
+      "zero_based_rows": [
+        0,
+        6,
+        160,
+        292
+      ],
+      "sha256": "f66f53a992f248f330325be6ef9e21ad2f257dddf836d3b2e2210d936fa4e65d",
+      "formulas": [
+        "add(add(in0,in1),sltu(add(in0,in1),in0))",
+        "add(addi(in0,0),in1)",
+        "andi(addi(in0,4),-4)",
+        "srli(slli(in0,16),16)"
+      ]
+    }
+  },
+  "control_rule": "Use the declared row indices in four existing benchmark feature archives plus the SHA-256 incumbent whose original descriptors are known to be retained. Indices are deterministic across representative arithmetic, shift/comparison, and zero-graph cases. No substitutions or exclusions based on descriptors, predictions, or outcomes.",
+  "archive_control": {
+    "formula": "xor(add(srli(in0,2),slli(in0,30)),in1)",
+    "role": "SHA-256 fragment; locate exact formula identity in retained archived cache"
+  },
+  "unseen": {
+    "formula": "xor(xor(add(srli(in0,6),slli(in0,26)),add(srli(in0,11),slli(in0,21))),add(srli(in0,25),slli(in0,7)))",
+    "role": "SHA-256 Sum1; extract under Linux only, mark original vector and matched prediction unavailable unless an exact archived formula exists"
+  },
+  "tool": {
+    "distribution_date": "2026-10-19 OSS CAD Suite Linux x86_64",
+    "distribution_archive_sha256": "ed9cbe56ed516bce72e97ccde489ab2be8d56a6a7f51068660e005b783b1c72f",
+    "frozen_tool": {
+      "version": "Yosys 0.70+157 (git sha1 af9f71e51, Release, Clang /usr/bin/clang++ 21.1.8)",
+      "executable_sha256": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6"
+    },
+    "files_sha256": {
+      "bin/yosys": "7c3e3396b38c129dd7485be5a0a0f0da8e495a94c8fd486059e3bea043a588d6",
+      "libexec/yosys": "33569d3b7c229c39fb91820ef395ae68481c923ac0c7facc34ae258f3598d38c",
+      "lib/ld-linux-x86-64.so.2": "c5e80a563850d6ab5c2f2482e4202d9c1b71fbf44854b8c399e63527202c64e1",
+      "lib/libffi.so.8": "1a0dc86f787f73e025a6e521056360afcbe70f2a82cd808132fefc2b4ee95daa",
+      "lib/libz.so.1": "fbf56b0e59287033b6579bbbeae2f9de2fe86ad5bf2bd44d44aad67a15109318",
+      "lib/libtcl8.6.so": "6dfbe2faf2a776485be94cb87bed369337bcf9236ee4c955e45004f8253ade8a",
+      "lib/libreadline.so.8": "d2e865b97bc4631f9eec46a202d69f5407695734a3bbaeb8c838a93d1bfe5902",
+      "lib/libstdc++.so.6": "5bb0d21308f123b6ad46c6f35b42cedfcb8d6d439a53aa3dae04d880aaffdde3",
+      "lib/libm.so.6": "beea4eeacfcfa2cd96011b959a826c97cf4a774017e214f6a34d7eea3d49cd88",
+      "lib/libgcc_s.so.1": "9d339ecb409578d6a5d587e6c537a8f9589b8a13fefba30d167433a4b5758bee",
+      "lib/libc.so.6": "a3947513a02831ec692ebf13053c07614882ab54a2101fb91a1b15724062ed0c",
+      "lib/libtinfo.so.6": "085dbbe5dc38619276bdd0af37ae588969b1308baded09a2990ce8824a602912"
+    },
+    "share_yosys": {
+      "files": 343,
+      "relative_files_and_hashes_sha256": "429b5cfeb578ba96f875b3fec446157782a4b36bc366e1e1fc399fd6fd8e252f"
+    }
+  },
+  "models": [
+    "base",
+    "coverage",
+    "scoped"
+  ],
+  "measurements": "Exact numeric equality of all 336 and selected 217 stored values, differing column names/counts and absolute deltas, exact frozen prediction equality and point deltas for each arm. Compare coverage routing for each fixed formula and training-vector collision only as diagnostic.",
+  "eligibility": "Any missing control vector or hash, pipeline, or identity inconsistency fails the run. Sum1 independently has no historical match requirement. Exact agreement on this fixed panel alone is insufficient for deployment promotion.",
+  "execution": "One pinned CPU; one worker. Existing V6 FeatureExtractor in a fresh directory with this independent tool identity and unmodified hash checks. No historical cache copied into it. Compare separate frozen cached vectors and frozen-model results under recorded release numerical environment."
+}
