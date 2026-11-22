@@ -1,6 +1,6 @@
 # Stock shift latency and the next build
 
-Fresh stock traces on the PACE CPU node reproduced the archived instruction sequences for qrduino and EDN. Observed shift amounts corrected both comparable cycle estimates to the measured savings. All performance results here use PicoRV32 with `ENABLE_MUL=1`, `ENABLE_DIV=1`, `FAST_MUL=0`, iterative shifts and the registered PCPI interface.
+Fresh stock traces on the PACE CPU node reproduced the archived instruction sequences for qrduino, EDN and Huffbench. Observed shift amounts corrected all three comparable cycle estimates to the measured savings. All performance results here use PicoRV32 with `ENABLE_MUL=1`, `ENABLE_DIV=1`, `FAST_MUL=0`, iterative shifts and the registered PCPI interface.
 
 | Workload | Decision | Result under the sequential-multiplier PicoRV32 configuration |
 |---|---|---|
@@ -22,10 +22,13 @@ The pre-build audit found six potentially profileable candidates in the 100 shor
 |---|---:|---:|---:|---:|---:|
 | qrduino · `andi(sra(in0,in1),1)` | 2,774,780 | 927,255 | 534,835 | 534,835 | 1.0239× at +73 LUT4 |
 | EDN · `sra(srai(slli(in0,16),16),in1)` | 3,466,138 | 111,360 | 105,792 | 105,792 | 0.9796× at +113 LUT4 |
+| Huffbench · `sll(in0,addi(in1,-1))` | 2,131,015 | 2,464 | 1,144 | 1,144 | 0.9774× at +209 LUT4 |
 
-The comparison covers the two profiled candidates for which this study has a matched core measurement. The collector produced histograms for 6 of 124 qrduino placement entries and 2 of 24 EDN entries. It retained an abstention reason for every remaining entry. EDN's shift ran 5,568 times, equally split between amounts 13 and 16. Both take four shifter iterations. The uniform estimate charged five. That core used 34,743,610 program cycles and routed at 60.04 MHz median. qrduino's core used 13,191,525 cycles and routed at 61.9120 MHz median. The clock results come from earlier singleton builds. Both workloads and their prior outcomes were known. [EDN profile](edn-profile.json) · [qrduino profile](qrduino-profile.json) · [Existing qrduino measurements](../../pace-cycle-selection/native/pilot.json)
+The comparison covers the three profiled candidates for which this study has a matched core measurement. The collector produced histograms for 6 of 124 qrduino placement entries, 2 of 24 EDN entries and 1 of 20 Huffbench entries. It retained an abstention reason for every remaining entry. EDN's shift ran 5,568 times, equally split between amounts 13 and 16. Both take four shifter iterations. The uniform estimate charged five. That core used 34,743,610 program cycles and routed at 60.04 MHz median. qrduino's core used 13,191,525 cycles and routed at 61.9120 MHz median. Huffbench used 8,637,059 cycles and routed at 60.09 MHz median. The clock results come from earlier singleton builds. All three workloads and their prior outcomes were known. [EDN profile](edn-profile.json) · [Huffbench profile](huffbench-profile.json) · [qrduino profile](qrduino-profile.json) · [Existing qrduino measurements](../../pace-cycle-selection/native/pilot.json)
 
-The PACE stock binary for each workload had a different ELF digest from the historical host. Before producing a profile, we matched the entire normalized trace digest and the benchmark markers. On qrduino the FPGA flat image also matched the archived hash. On EDN the normalized output matched all 347,274,687 bytes by SHA-256. The capture step plus normalization took 50.49 seconds of elapsed time and 50.16 seconds of process CPU time on one pinned core. Its separate batch profiling pass took 21.76 seconds elapsed and 21.58 seconds of process CPU time. qrduino's Spike invocation alone took 5.55 seconds elapsed. Its wrapper used a 115-second timeout inside the recorded 120-second allowance. The jobs ran inside the existing CPU allocation. The shared Spike tool build retried after a home quota error and completed in scratch. This experiment has no paired cross-machine timing or new FPGA measurements. [EDN predeclared comparison](edn-protocol.json) · [EDN capture](edn-source.json) · [qrduino program and tools](qrduino-source.json)
+Across the 64 bounded archive scenarios and the observed qrduino prefix, the adaptive gate reached a profileable candidate six times after verifying an incumbent above 1.0×. The legal maximum already justified skipping each of the six. Exact shift histograms therefore avoided zero additional attempts beyond the maximum-latency rule with this frozen order. Three encounters were the same EDN candidate under different caps. The other three were distinct qrduino candidates. The second requested qrduino core has no outcome. [Per-gate bounds and incumbents](headroom.json)
+
+The PACE stock binary for each workload had a different ELF digest from the historical host. Before producing a profile, we matched the entire normalized trace digest and the benchmark markers. On qrduino the FPGA flat image also matched the archived hash. On EDN the normalized output matched all 347,274,687 bytes by SHA-256. The capture step plus normalization took 50.49 seconds of elapsed time and 50.16 seconds of process CPU time on one pinned core. Its separate batch profiling pass took 21.76 seconds elapsed and 21.58 seconds of process CPU time. qrduino's Spike invocation alone took 5.55 seconds elapsed. Its wrapper used a 115-second timeout inside the recorded 120-second allowance. The jobs ran inside the existing CPU allocation. The shared Spike tool build retried after a home quota error and completed in scratch. This experiment has no paired cross-machine timing or new FPGA measurements. [EDN predeclared comparison](edn-protocol.json) · [EDN capture](edn-source.json) · [Huffbench capture](huffbench-source.json) · [Checks and stage timings](validation.json) · [qrduino program and tools](qrduino-source.json)
 
 ## Reproduce the staged-cost comparison
 
@@ -59,7 +62,7 @@ python scripts/pace-research/shift_order_audit.py --output "$work/order.json"
 cmp "$work/order.json" "$study/prebuild-order-audit.json"
 ```
 
-For an independent EDN stock capture, set `embench` to a checkout of Embench at `0466a18e4f6b47e19598d7c6ba72916d54b68f65`, `cross` to the xPack 15.2.0-1 RISC-V executable directory, and `spike` to the executable built from `f8a060b7bea8da6f738f193ed1b66b665978d092`. Use absolute paths. On this PACE node Spike used the `boost/1.82.0-atomic` module and the pinned `dtc` on PATH. Select one allocated CPU in `cpu` and an empty directory on job-local scratch in `work`. Run the following from the repository root.
+For an independent EDN or Huffbench stock capture, set `embench` to a checkout of Embench at `0466a18e4f6b47e19598d7c6ba72916d54b68f65`, `cross` to the xPack 15.2.0-1 RISC-V executable directory, and `spike` to the executable built from `f8a060b7bea8da6f738f193ed1b66b665978d092`. Use absolute paths. On this PACE node Spike used the `boost/1.82.0-atomic` module and the pinned `dtc` on PATH. Set `program` to `edn` or `huffbench`. Select one allocated CPU in `cpu` and an empty directory on job-local scratch in `work`. Run the following from the repository root.
 
 ```sh
 mkdir -p "$work/src/spike-setup" "$work/benchmarks"
@@ -72,21 +75,21 @@ ln -s "$embench" "$work/benchmarks/embench"
     -march=rv32im -mabi=ilp32 -O2 -std=gnu17 -DCPU_MHZ=1 -DWARMUP_HEAT=1 \
     -I benchmarks/embench/support -nostartfiles -T src/spike-setup/memory-layout.ld \
     src/spike-setup/startup.S benchmarks/embench-hooks.c benchmarks/embench/support/main.c \
-    benchmarks/embench/support/beebsc.c benchmarks/embench/src/edn/libedn.c -lm -o edn.elf
+    benchmarks/embench/support/beebsc.c "benchmarks/embench/src/$program/lib$program.c" -lm -o "$program.elf"
 )
 placement=hw/engine/results/placeability.csv
 taskset -c "$cpu" timeout -k 3 210 python scripts/pace-research/archive_shift_source.py \
-  --program edn --work "$work/capture" --elf "$work/edn.elf" --objcopy "$cross/riscv-none-elf-objcopy" \
+  --program "$program" --work "$work/capture" --elf "$work/$program.elf" --objcopy "$cross/riscv-none-elf-objcopy" \
   --spike "$spike" --placement "$placement" > "$work/source.json"
-taskset -c "$cpu" timeout -k 3 120 python scripts/profile_fusion_shifts.py --batch --program edn \
+taskset -c "$cpu" timeout -k 3 120 python scripts/profile_fusion_shifts.py --batch --program "$program" \
   --commits "$work/capture/commits.log" --candidates "$work/capture/candidates.json" \
   --stock-image "$work/capture/stock.bin" --placement "$placement" --stock-receipt "$work/source.json" \
   --output "$work/profile.json"
-python - "$work/profile.json" <<'PY'
+python - "$work/profile.json" "$program" <<'PY'
 import json, sys
 from pathlib import Path
 fresh = json.loads(Path(sys.argv[1]).read_text())
-ref = json.loads(Path("results/cpu-node-pace/stock-shifts/edn-profile.json").read_text())
+ref = json.loads(Path(f"results/cpu-node-pace/stock-shifts/{sys.argv[2]}-profile.json").read_text())
 assert fresh["status"] == "verified" and fresh["candidates"] == ref["candidates"]
 PY
 ```

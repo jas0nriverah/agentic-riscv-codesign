@@ -23,6 +23,7 @@ def stock_observations(points):
     directory = RESULTS / "cpu-node-pace/stock-shifts"
     checks = []
     for program, csv_path in (("edn", cycle.archive.RESULTS / "placeability.csv"),
+                              ("huffbench", cycle.archive.RESULTS / "placeability.csv"),
                               ("qrduino", RESULTS / "pace-cycle-selection/native/placement.csv")):
         inventory = placement_inventory(csv_path, program)
         placed = {cycle.archive.candidate_id(program, r["formula"]): r for r in cycle.archive.rows(csv_path)
@@ -42,6 +43,42 @@ def stock_observations(points):
                                                                          row["placeable_saved"]),
                            "profiled_cycles_saved": estimates[ident], "actual_cycles_saved": row["actual_cycles_saved"]})
     return checks
+
+
+def profile_sensitive_gates(bounded):
+    """Check each reached adaptive gate in the frozen ordering, before opening its candidate."""
+    panels = read(RESULTS / "cpu-node-pace/stock-shifts/prebuild-order-audit.json")["workloads"]
+    events = []
+    scenarios = [*bounded["decisions"], bounded["qrduino"]]
+    for scenario in scenarios:
+        program = scenario["program"]
+        stock = scenario["stock_cycles"]
+        eligible = {row["candidate_id"]: row for row in panels[program]["potentially_profileable_candidates"]}
+        active = []
+        incumbent = 1.0
+        for row in scenario["adaptive"]["attempted"]:
+            if incumbent > 1:
+                active.append((row, incumbent, "attempt"))
+            if row["outcome"] == "unmeasured":
+                break
+            incumbent = row["best_verified_so_far"]
+        active.extend((row, row["incumbent_speedup"], "skip") for row in scenario["adaptive"]["skipped"])
+        for row, incumbent, decision in active:
+            candidate = eligible.get(row["candidate_id"])
+            if candidate is None:
+                continue
+            lo, hi = candidate["modeled_cycles_saved_range"]
+            if not 0 <= lo <= hi < stock:
+                raise ValueError("Undefined ceiling for profiled candidate")
+            low, high = stock / (stock - lo), stock / (stock - hi)
+            if (high >= incumbent) != (decision == "attempt"):
+                raise ValueError("Shift upper bound disagrees with recorded decision")
+            events.append({"program": program, "cap": scenario["cap"], "allowance": scenario["allowance"],
+                           "candidate_id": row["candidate_id"], "decision": decision, "incumbent": incumbent,
+                           "min_speedup_ceiling": low, "max_speedup_ceiling": high,
+                           "sensitive_to_operands": low < incumbent <= high})
+    return {"scenarios": len(scenarios), "reached_eligible_gates": events,
+            "sensitive_count": sum(event["sensitive_to_operands"] for event in events)}
 
 
 def summarize(bounded, staged):
@@ -85,6 +122,7 @@ def summarize(bounded, staged):
               for n, v in old_stages["adaptive_totals"].items()}
     return {"configuration": bounded["configuration"], "by_program": programs,
             "changed_archive_decisions": changes, "staged_costs": stages,
+            "adaptive_operand_sensitivity": profile_sensitive_gates(bounded),
             "qrduino": {"before": old["qrduino"]["adaptive"], "after": bounded["qrduino"]["adaptive"]},
             "post_replay_measurement_check": {**checks, "unequal": unequal,
                                               "matched_stock_profiles": stock_observations(points)}}
