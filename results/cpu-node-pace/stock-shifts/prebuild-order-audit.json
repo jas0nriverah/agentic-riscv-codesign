@@ -1,0 +1,306 @@
+{
+ "configuration": "PicoRV32 ENABLE_MUL=1 ENABLE_DIV=1 FAST_MUL=0",
+ "scope": "Prebuild integrated cycle order, archived +100/+250/+500/+750 LUT4 caps and +250 LUT4 for QRduino, PicoJPEG and SGLIB combined.",
+ "method": "Freeze integrated-area overshoot, placed savings and canonical formula. For each single input-dependent register shift with unambiguous expression size and reconciled placement counts, replace the uniform five shift iterations by zero or ten. For every baseline pair touching the first three, test whether the later candidate at its maximum can precede the earlier one at its minimum.",
+ "potentially_profileable_definition": "Formula and placement checks only. An actual profile also needs matched stock bytes, a complete operand-bearing trace, and run/PC reconciliation.",
+ "holdout_area_ref": "b64716a2b94b332fdbced677869620bb949c073d:results/2026-10-13-prospective/models/development-evaluation.json",
+ "frozen_inference_ref": "b64716a2b94b332fdbced677869620bb949c073d:results/2026-10-13-prospective/final/inference/resource.json",
+ "frozen_inference_sha256": "57eed125dc27c859454a3570d5a7a90f464785e71dac84ed5f546694ae839fc6",
+ "archived_stock_baseline_sha256": "6c155f8b76ad7b6f0fdd85f83640198e5c98a50eb66fa4d3cb6f7419d75c6ca1",
+ "integrated_area_calibration_sweep_sha256": "8045d401b5e09e6c31322a1b27ae2ed77e0305fe6d0215ede6c0f5b1531d4155",
+ "shortlist_rows": 100,
+ "potentially_profileable_rows": 6,
+ "cap_scenarios": 35,
+ "first_request_reversals": 0,
+ "first_three_reversals": 0,
+ "workloads": {
+  "aha-mont64": {
+   "point_basis": "resource_ridge_holdout",
+   "placement_sha256": "72b7ff66562f15ec3c021994629c867c88e10f9c821db7d46893e2bc2c107a40",
+   "stock_cycles": 25631371,
+   "shortlist_count": 10,
+   "potentially_profileable_candidates": [],
+   "caps": [
+    100,
+    250,
+    500,
+    750
+   ],
+   "possible_first_request_reversals": {},
+   "possible_first_three_reversals": {}
+  },
+  "crc32": {
+   "point_basis": "resource_ridge_holdout",
+   "placement_sha256": "72b7ff66562f15ec3c021994629c867c88e10f9c821db7d46893e2bc2c107a40",
+   "stock_cycles": 22461391,
+   "shortlist_count": 10,
+   "potentially_profileable_candidates": [],
+   "caps": [
+    100,
+    250,
+    500,
+    750
+   ],
+   "possible_first_request_reversals": {},
+   "possible_first_three_reversals": {}
+  },
+  "edn": {
+   "point_basis": "resource_ridge_holdout",
+   "placement_sha256": "72b7ff66562f15ec3c021994629c867c88e10f9c821db7d46893e2bc2c107a40",
+   "stock_cycles": 34849402,
+   "shortlist_count": 10,
+   "potentially_profileable_candidates": [
+    {
+     "candidate_id": "f3d2e0dc70a1f254930dad735c0259bdfdc866e952cdecccf763189b998a3507",
+     "formula": "sra(srai(slli(in0,16),16),in1)",
+     "finder_rank": 8,
+     "placeable_saved": 11136,
+     "uniform_cycles_saved": 111360,
+     "modeled_cycles_saved_range": [
+      83520,
+      139200
+     ],
+     "break_even_clock_drop_fraction_range": [
+      0.0023965977952792416,
+      0.0039943296587987365
+     ],
+     "integrated_rank_by_cap": {
+      "100": 10,
+      "250": 8,
+      "500": 8,
+      "750": 8
+     }
+    }
+   ],
+   "caps": [
+    100,
+    250,
+    500,
+    750
+   ],
+   "possible_first_request_reversals": {},
+   "possible_first_three_reversals": {}
+  },
+  "huffbench": {
+   "point_basis": "resource_ridge_holdout",
+   "placement_sha256": "72b7ff66562f15ec3c021994629c867c88e10f9c821db7d46893e2bc2c107a40",
+   "stock_cycles": 8638203,
+   "shortlist_count": 10,
+   "potentially_profileable_candidates": [
+    {
+     "candidate_id": "4ad7f17c5792d0a1dc20ad64b5134fd253b3fda4987e249ddd1fdac2d854e4ab",
+     "formula": "sll(in0,addi(in1,-1))",
+     "finder_rank": 8,
+     "placeable_saved": 352,
+     "uniform_cycles_saved": 2464,
+     "modeled_cycles_saved_range": [
+      704,
+      4224
+     ],
+     "break_even_clock_drop_fraction_range": [
+      8.149843202341968e-05,
+      0.0004889905921405181
+     ],
+     "integrated_rank_by_cap": {
+      "100": 10,
+      "250": 8,
+      "500": 8,
+      "750": 8
+     }
+    }
+   ],
+   "caps": [
+    100,
+    250,
+    500,
+    750
+   ],
+   "possible_first_request_reversals": {},
+   "possible_first_three_reversals": {}
+  },
+  "matmult-int": {
+   "point_basis": "resource_ridge_holdout",
+   "placement_sha256": "72b7ff66562f15ec3c021994629c867c88e10f9c821db7d46893e2bc2c107a40",
+   "stock_cycles": 26300272,
+   "shortlist_count": 0,
+   "potentially_profileable_candidates": [],
+   "caps": [
+    100,
+    250,
+    500,
+    750
+   ],
+   "possible_first_request_reversals": {},
+   "possible_first_three_reversals": {}
+  },
+  "nettle-aes": {
+   "point_basis": "resource_ridge_holdout",
+   "placement_sha256": "72b7ff66562f15ec3c021994629c867c88e10f9c821db7d46893e2bc2c107a40",
+   "stock_cycles": 18773912,
+   "shortlist_count": 10,
+   "potentially_profileable_candidates": [],
+   "caps": [
+    100,
+    250,
+    500,
+    750
+   ],
+   "possible_first_request_reversals": {},
+   "possible_first_three_reversals": {}
+  },
+  "nettle-sha256": {
+   "point_basis": "resource_ridge_holdout",
+   "placement_sha256": "72b7ff66562f15ec3c021994629c867c88e10f9c821db7d46893e2bc2c107a40",
+   "stock_cycles": 20276586,
+   "shortlist_count": 10,
+   "potentially_profileable_candidates": [],
+   "caps": [
+    100,
+    250,
+    500,
+    750
+   ],
+   "possible_first_request_reversals": {},
+   "possible_first_three_reversals": {}
+  },
+  "wikisort": {
+   "point_basis": "resource_ridge_holdout",
+   "placement_sha256": "72b7ff66562f15ec3c021994629c867c88e10f9c821db7d46893e2bc2c107a40",
+   "stock_cycles": 6916129,
+   "shortlist_count": 10,
+   "potentially_profileable_candidates": [],
+   "caps": [
+    100,
+    250,
+    500,
+    750
+   ],
+   "possible_first_request_reversals": {},
+   "possible_first_three_reversals": {}
+  },
+  "qrduino": {
+   "point_basis": "resource_ridge_frozen_inference",
+   "placement_sha256": "e36889c82763868ee5f5fef9f4cc46a21e2e08e940328c5eca0685688f157e4c",
+   "stock_cycles": 13726360,
+   "shortlist_count": 10,
+   "potentially_profileable_candidates": [
+    {
+     "candidate_id": "2b31afa352aa15c02016f4423de9a189e8ee462a193ced8abaa8d7107ea30b2f",
+     "formula": "andi(sra(in0,in1),1)",
+     "finder_rank": 1,
+     "placeable_saved": 132465,
+     "uniform_cycles_saved": 927255,
+     "modeled_cycles_saved_range": [
+      264930,
+      1589580
+     ],
+     "break_even_clock_drop_fraction_range": [
+      0.019300819736623547,
+      0.11580491841974129
+     ],
+     "integrated_rank_by_cap": {
+      "250": 1
+     }
+    },
+    {
+     "candidate_id": "9220bbfd385ba44ecde44aad5d07ceb70976bd33a7c4a55ea9520e8e1c5e00cf",
+     "formula": "andi(sra(in0,andi(xori(in1,-1),7)),1)",
+     "finder_rank": 6,
+     "placeable_saved": 40935,
+     "uniform_cycles_saved": 177385,
+     "modeled_cycles_saved_range": [
+      109160,
+      245610
+     ],
+     "break_even_clock_drop_fraction_range": [
+      0.007952581747819524,
+      0.01789330893259393
+     ],
+     "integrated_rank_by_cap": {
+      "250": 5
+     }
+    },
+    {
+     "candidate_id": "bfac748f26e32dec1ce89823f659f505081c52a1959f14708f88373dd5293e73",
+     "formula": "andi(sra(in0,andi(in1,7)),1)",
+     "finder_rank": 8,
+     "placeable_saved": 27290,
+     "uniform_cycles_saved": 136450,
+     "modeled_cycles_saved_range": [
+      68225,
+      204675
+     ],
+     "break_even_clock_drop_fraction_range": [
+      0.004970363592387202,
+      0.014911090777161608
+     ],
+     "integrated_rank_by_cap": {
+      "250": 7
+     }
+    },
+    {
+     "candidate_id": "7876848bc82cf4a0c2535fee36544f9a685c3355fb0c6e5c7a5bb947b44c4fe4",
+     "formula": "sra(in0,andi(xori(in1,-1),7))",
+     "finder_rank": 9,
+     "placeable_saved": 27290,
+     "uniform_cycles_saved": 136450,
+     "modeled_cycles_saved_range": [
+      68225,
+      204675
+     ],
+     "break_even_clock_drop_fraction_range": [
+      0.004970363592387202,
+      0.014911090777161608
+     ],
+     "integrated_rank_by_cap": {
+      "250": 8
+     }
+    }
+   ],
+   "caps": [
+    250
+   ],
+   "possible_first_request_reversals": {},
+   "possible_first_three_reversals": {},
+   "first_three_at_250": [
+    "andi(sra(in0,in1),1)",
+    "andi(addi(in0,1),255)",
+    "add(in0,srli(andi(in1,255),3))"
+   ]
+  },
+  "picojpeg": {
+   "point_basis": "resource_ridge_frozen_inference",
+   "placement_sha256": "f620348d294017965a597a81a68ebed5902f5966f5724a321fb71a1f10eaa14b",
+   "stock_cycles": 18859727,
+   "shortlist_count": 10,
+   "potentially_profileable_candidates": [],
+   "caps": [
+    250
+   ],
+   "possible_first_request_reversals": {},
+   "possible_first_three_reversals": {},
+   "first_three_at_250": [
+    "srli(slli(add(in0,in1),16),16)",
+    "srli(slli(in0,16),16)",
+    "slli(add(in0,in1),16)"
+   ]
+  },
+  "sglib-combined": {
+   "point_basis": "resource_ridge_frozen_inference",
+   "placement_sha256": "894400948a8ca9c4012086ca9c01acdca712f3f3711defb5471d2a4a0c7c0378",
+   "stock_cycles": 10484506,
+   "shortlist_count": 10,
+   "potentially_profileable_candidates": [],
+   "caps": [
+    250
+   ],
+   "possible_first_request_reversals": {},
+   "possible_first_three_reversals": {},
+   "first_three_at_250": [
+    "add(in0,slli(in1,2))",
+    "slli(add(slli(srli(in0,4),2),srli(in0,4)),2)",
+    "sub(in0,slli(add(slli(in1,2),in1),2))"
+   ]
+  }
+ }
+}

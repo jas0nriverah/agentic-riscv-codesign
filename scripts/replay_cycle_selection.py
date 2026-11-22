@@ -1,8 +1,11 @@
 """Replay both declared iterations. Rank a new program with pre-build inputs only."""
 
 import argparse
+import csv
+import io
 import json
 import math
+import re
 import subprocess
 from dataclasses import replace
 from pathlib import Path
@@ -11,12 +14,23 @@ from statistics import median
 import replay_hardware_shortlist as archive
 from constant_multiply_probe import ProbeCache, screen
 
-from hw.engine.cycle_cost import estimated_cycles_saved
+from hw.engine.cycle_cost import (
+    depends_on_input,
+    estimated_cycles_saved,
+    operations,
+    reconciled_shift_placement,
+    shift_steps,
+)
+from hw.isaforge.features import parse_formula
 
 OUT = archive.ROOT / "results/pace-cycle-selection"
 MODEL_REV = "b64716a2b94b332fdbced677869620bb949c073d"
 MODEL = "results/2026-10-13-prospective/models/development-evaluation.json"
 POLICIES = ("frequency", "area_merit", "cycle_tiebreak", "integrated_cycle")
+PROFILE_POLICY = "integrated_cycle_stock_profile"
+PROFILE_SCHEMA = "isaforge.stock_cycle_profile.v1"
+PROFILE_SOURCE_SCHEMA = "isaforge.stock_cycle_profile_source.v1"
+PROFILE_INPUTS = ("candidates_sha256", "stock_image_sha256", "stock_trace_sha256")
 
 
 def model_points():
@@ -242,17 +256,163 @@ def base_shadow_points(path, program, inventory):
     return points, archive.digest(payload)
 
 
+def profile_json(path):
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"Duplicate stock profile key {key}")
+            result[key] = value
+        return result
+
+    def invalid_constant(value):
+        raise ValueError(f"Invalid stock profile JSON constant {value}")
+
+    payload = path.read_bytes()
+    data = json.loads(payload, object_pairs_hook=unique_object, parse_constant=invalid_constant)
+    if not isinstance(data, dict):
+        raise ValueError(f"Expected a stock profile object in {path}")
+    return data, archive.digest(payload)
+
+
+def stock_cycle_profile(path, source_path, program, placement_digest, placement, inventory, pool):
+    profile, fingerprint = profile_json(path)
+    if (
+        profile.get("schema") != PROFILE_SCHEMA
+        or profile.get("program") != program
+        or profile.get("configuration") != archive.CONFIG
+        or profile.get("placement_sha256") != placement_digest
+        or profile.get("status") not in ("verified", "abstained")
+    ):
+        raise ValueError("Stock cycle profile does not match the selection snapshot")
+
+    status = profile["status"]
+    identity = {}
+    trace_instructions = None
+    if status == "verified":
+        if source_path is None:
+            raise ValueError("Stock cycle profile requires a matched stock receipt")
+        source, source_digest = profile_json(source_path)
+        identity = {key: source.get(key) for key in PROFILE_INPUTS}
+        identity["stock_receipt_sha256"] = source_digest
+        if (
+            source.get("schema") != PROFILE_SOURCE_SCHEMA
+            or source.get("program") != program
+            or source.get("configuration") != archive.CONFIG
+            or source.get("placement_sha256") != placement_digest
+            or any(
+                not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None
+                or profile.get(key) != value
+                for key, value in identity.items()
+            )
+        ):
+            raise ValueError("Stock cycle profile does not match the selected stock receipt")
+        window = source.get("trace_window")
+        reported_window = profile.get("trace_window")
+        if not isinstance(window, dict) or reported_window != window:
+            raise ValueError("Stock cycle profile trace window does not match the selected stock receipt")
+        fields = ("instret_start", "instret_stop", "trace_instructions")
+        start, stop, trace_instructions = (
+            window.get(key) for key in fields
+        )
+        if (
+            not all(type(value) is int for value in (start, stop, trace_instructions))
+            or not all(type(reported_window.get(key)) is int for key in fields)
+            or not (0 <= start < 2**32 and 0 <= stop < 2**32 and trace_instructions > 0)
+            or (stop - start) % (2**32) != trace_instructions + 1
+        ):
+            raise ValueError("Invalid stock receipt trace window")
+    elif any(
+        profile.get(key) is not None
+        for key in (*PROFILE_INPUTS, "stock_receipt_sha256", "trace_window")
+    ):
+        raise ValueError("Abstained stock cycle profile carries unexpected provenance")
+
+    reason = profile.get("reason")
+    if status == "abstained" and (not isinstance(reason, str) or not reason.strip()):
+        raise ValueError("Missing stock cycle profile abstention reason")
+    rows = profile.get("candidates")
+    if not isinstance(rows, dict) or rows.keys() != {c.identity for c in inventory}:
+        raise ValueError("Stock cycle profile candidate identities differ from placement")
+    shortlist = {c.identity for c in pool}
+    estimates, diagnostics = {}, {}
+    for c in inventory:
+        row = rows[c.identity]
+        if (
+            not isinstance(row, dict) or row.get("formula") != c.formula
+            or any(
+                type(row.get(key)) is not int or row[key] != getattr(c, key)
+                for key in ("size", "executed_sites", "saved")
+            )
+        ):
+            raise ValueError(f"Stock cycle profile row differs from placement for {c.identity}")
+
+        row_status, row_reason = row.get("status"), row.get("reason")
+        histogram = row.get("shift_amount_histogram")
+        if row_status == "abstained":
+            if not isinstance(row_reason, str) or not row_reason.strip() or histogram is not None:
+                raise ValueError(f"Invalid stock cycle profile abstention for {c.identity}")
+            correction = 0
+        elif status == "verified" and row_status == "profiled":
+            placed = placement[c.identity]
+            nodes = list(operations(parse_formula(c.formula)))
+            shifts = [node for node in nodes if node.value in ("sll", "srl", "sra")]
+            if (
+                len(shifts) != 1 or not depends_on_input(shifts[0].children[1])
+                or len(nodes) != c.size or not reconciled_shift_placement(placed)
+                or not isinstance(histogram, list) or len(histogram) != 32
+                or any(type(n) is not int or n < 0 for n in histogram)
+                or sum(histogram) != c.saved // (c.size - 1) or sum(histogram) > trace_instructions
+            ):
+                raise ValueError(f"Invalid stock shift histogram for {c.identity}")
+            correction = sum(n * (shift_steps(amount) - 5) for amount, n in enumerate(histogram))
+        else:
+            raise ValueError(f"Invalid stock cycle profile status for {c.identity}")
+
+        if c.identity in shortlist or row_status == "profiled":
+            uniform = estimated_cycles_saved(c.formula, c.size, c.saved)
+            estimates[c.identity] = uniform + correction
+            diagnostics[c.identity] = {
+                "status": row_status,
+                "uniform_cycles_saved": uniform,
+                "estimated_cycles_saved": estimates[c.identity],
+            }
+            if row_status == "abstained":
+                diagnostics[c.identity]["reason"] = row_reason
+
+    return estimates, {
+        "profile_sha256": fingerprint,
+        "placement_sha256": placement_digest,
+        **identity,
+        "status": status,
+        **({"reason": reason} if status == "abstained" else {}),
+        "candidates": diagnostics,
+    }
+
+
 def rank(args):
-    inventory = []
-    for r in archive.rows(args.placement):
+    profile_path = getattr(args, "stock_cycle_profile", None)
+    profile_source = getattr(args, "stock_profile_receipt", None)
+    if profile_source is not None and profile_path is None:
+        raise ValueError("--stock-profile-receipt requires --stock-cycle-profile")
+    if profile_path is None:
+        placement_rows = archive.rows(args.placement)
+    else:
+        placement_payload = args.placement.read_bytes()
+        placement_rows = list(csv.DictReader(io.StringIO(placement_payload.decode(), newline="")))
+
+    inventory, placement = [], {}
+    for r in placement_rows:
         if r["program"] != args.program:
             continue
         f = r["formula"]
+        identity = archive.candidate_id(args.program, f)
+        placement[identity] = r
         inventory.append(
             archive.Candidate(
                 args.program,
                 f,
-                archive.candidate_id(args.program, f),
+                identity,
                 int(r["rank"]),
                 int(r["placeable_sites_executed"]),
                 int(r["placeable_saved"]),
@@ -273,22 +433,32 @@ def rank(args):
     ]
     pool = corrected(pool, resource, offset)
 
-    def picks(candidates, policy):
+    def picks(candidates, policy, cycle_estimate=None):
         return [
             {
                 "candidate_id": c.identity,
                 "formula": c.formula,
                 "size": c.size,
                 "saved": c.saved,
-                "estimated_cycles_saved": estimated_cycles_saved(c.formula, c.size, c.saved),
+                "estimated_cycles_saved": (
+                    estimated_cycles_saved(c.formula, c.size, c.saved)
+                    if cycle_estimate is None else cycle_estimate(c)
+                ),
                 "original_point": c.isolated_prediction,
                 "integrated_point": c.integrated_prediction,
             }
-            for c in archive.ranking(candidates, policy, args.cap)[: args.builds]
+            for c in archive.ranking(candidates, policy, args.cap, cycle_estimate=cycle_estimate)[: args.builds]
         ]
 
     ordered = {policy: picks(pool, policy) for policy in POLICIES}
     extra = {}
+    if profile_path is not None:
+        estimates, source = stock_cycle_profile(
+            profile_path, profile_source, args.program, archive.digest(placement_payload),
+            placement, inventory, pool,
+        )
+        ordered[PROFILE_POLICY] = picks(pool, "integrated_cycle", lambda c: estimates[c.identity])
+        extra["stock_cycle_profile_input"] = source
     if getattr(args, "base_shadow_predictions", None) is not None:
         points, fingerprint = base_shadow_points(args.base_shadow_predictions, args.program, inventory)
         ordered["base217_shadow"] = picks(corrected(pool, points, offset), "integrated_cycle")
@@ -362,6 +532,12 @@ if __name__ == "__main__":
     )
     live.add_argument(
         "--stock-cycles", type=int, help="Matched stock cycle count for the pre-build clock tolerance"
+    )
+    live.add_argument(
+        "--stock-cycle-profile", type=Path, help="Enable the stock-profiled integrated cycle comparison"
+    )
+    live.add_argument(
+        "--stock-profile-receipt", type=Path, help="Independently selected stock trace and placement receipt"
     )
     live.add_argument(
         "--software-alternatives", action="store_true", help="Annotate picks that return a direct input"
