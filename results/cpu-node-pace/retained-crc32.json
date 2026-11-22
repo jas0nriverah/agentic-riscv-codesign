@@ -1,0 +1,106 @@
+{
+  "schema": "isaforge.crc32_retained_root_transfer.v1",
+  "stock_image_sha256": "8ad3ff06f8836b2cca09174d913c9eef80cd2200f3707f82fbe721878d053bae",
+  "stock_window_pc_u32le_sha256": "f8703952d1157260328c7f3432f164ad532c6fbbf7892283cfec0b247a0fec74",
+  "stock_cycles": 22461391,
+  "stock_instret": 3831152,
+  "stock_exit_word": 1,
+  "stock_observer_sha256": "cd91d61546243b04bdfa7da438b12d753e2878668080bdeca8129a727d59e3df",
+  "source_flags": [
+    "-march=rv32im",
+    "-mabi=ilp32",
+    "-O2",
+    "-std=gnu17",
+    "-DCPU_MHZ=1",
+    "-DWARMUP_HEAT=1"
+  ],
+  "marked_images_equal_stock": 4,
+  "resource_fold_median_offset_lut4": 46.0,
+  "archive_stock_median_mhz": 61.48,
+  "archive_verified_reference": {
+    "build": "8157fa297620",
+    "formula": "mul(in0,addi(lui(1103515648),-403))",
+    "cycles_saved": 7137280,
+    "delta_lut4": 624,
+    "speedup": 1.4388
+  },
+  "first_same_protocol_validation_among_tested": "05553fcb3faf",
+  "rows": [
+    {
+      "archive_rank": 1,
+      "formula": "slli(add(mul(in0,addi(lui(1103515648),-403)),in1),1)",
+      "archive_singleton": "05553fcb3faf",
+      "function": "rand_beebs",
+      "stock_pcs": [
+        "0x800000d4",
+        "0x800000d8",
+        "0x800000dc",
+        "0x800000e8",
+        "0x800000ec"
+      ],
+      "observed_stock_runs_per_member": 174080,
+      "placement": {
+        "default": {
+          "status": "skipped",
+          "reasons": [
+            "no legal position: a member overwrites an input before the root, and the result register is used between the first member and the root"
+          ]
+        },
+        "retained": {
+          "status": "fused",
+          "placement": "root",
+          "encoding": ".insn r 0x0b, 0, 2, a0, a0, a5"
+        }
+      },
+      "projected_retired_instructions_saved": 696320,
+      "projected_cycles_saved": 8529920,
+      "projected_speedup_at_stock_clock": 1.6122770524376069,
+      "break_even_clock_retention": 0.6202407945260381,
+      "projected_candidate_cycles": 13931471,
+      "archive_default_crc_cycles": 22461391,
+      "archive_core_median_mhz": 58.52,
+      "archive_measured_delta_lut4": 653,
+      "projected_speedup_at_archived_clocks": 1.534652783159544,
+      "frozen_resource_isolated_lut4": null,
+      "frozen_integrated_point_lut4": null
+    },
+    {
+      "archive_rank": 2,
+      "formula": "add(mul(in0,addi(lui(1103515648),-403)),in1)",
+      "archive_singleton": "6b4e8e1755a7",
+      "function": "rand_beebs",
+      "stock_pcs": [
+        "0x800000d4",
+        "0x800000d8",
+        "0x800000dc",
+        "0x800000e8"
+      ],
+      "observed_stock_runs_per_member": 174080,
+      "placement": {
+        "default": {
+          "status": "skipped",
+          "reasons": [
+            "no legal position: a member overwrites an input before the root, and the result register is used between the first member and the root"
+          ]
+        },
+        "retained": {
+          "status": "fused",
+          "placement": "root",
+          "encoding": ".insn r 0x0b, 0, 2, a0, a0, a5"
+        }
+      },
+      "projected_retired_instructions_saved": 522240,
+      "projected_cycles_saved": 7659520,
+      "projected_speedup_at_stock_clock": 1.5174697171729168,
+      "break_even_clock_retention": 0.6589917338601158,
+      "projected_candidate_cycles": 14801871,
+      "archive_default_crc_cycles": 22461391,
+      "archive_core_median_mhz": 60.7,
+      "archive_measured_delta_lut4": 690,
+      "projected_speedup_at_archived_clocks": 1.4982174989003914,
+      "frozen_resource_isolated_lut4": 288.1021885471528,
+      "frozen_integrated_point_lut4": 334.1021885471528
+    }
+  ],
+  "scope": "Two overlapping singleton alternatives from a previously measured workload. This receipt executes stock firmware. Savings are model projections. Fresh candidate cycles, routing, area, and cap feasibility require matched hardware measurements."
+}
