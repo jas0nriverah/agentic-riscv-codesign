@@ -11,6 +11,15 @@ Both installations gave Sum1 identical vectors and isolated-area points of 34.86
 
 The follow-up covered all 75 fixed SHA candidates. All 67 archived vectors and all 201 model outputs on those vectors matched exactly. The other eight have independently pinned Linux estimates only. Sum1 and Sum0 tied at 34.86 LUT4 under the base model. [Full workload and preflight failures](sha-extended.md)
 
+## Score a new candidate list
+
+The research command accepts an ordered array of `benchmark`, `candidate_id` and canonical `formula`. It uses a verified release vector where available and invokes the Linux extractor once per distinct missing formula. Every result names its descriptor source. A Linux-only result has a null release reference. The frozen SHA pair used the release cache for the fragment (32.0 isolated LUT4) and one cold extraction for Sum1 (34.86). [Example request](mixed-sha-request.json) · [Example output](mixed-sha-diagnostic.json)
+
+```sh
+taskset -c "$cpu" timeout 300 "$research_python" scripts/pace-research/exact_source_sha.py \
+  --candidates "$candidates" --cad "$exact_source_install" > "$work/diagnostic.json"
+```
+
 ## CPU cost and reproduction
 
 The source build in free ICE allocation 7241215 used two Xeon CPU cores for 1,811.92 s elapsed and 3,544.42 worker CPU seconds. The subsequent cold one-worker extraction and comparison on 15 controls plus Sum1 took 11.36 s elapsed and 10.37 user-plus-system CPU seconds. That command includes verifying the software and cache, model loading and inference. Neither step created hardware labels. [Source, configuration, dependency hashes and time limits](build.json)

@@ -87,16 +87,25 @@ def load_index(model):
     return columns, index, {ref: digest(data) for ref, data in payloads}
 
 
-def resolve(rows, columns, index):
-    """Keep request order and fail closed on stale IDs, duplicates, or any miss."""
+def validate_requests(rows):
+    """Validate explicit, canonical workload identities before inference or extraction."""
+    need(isinstance(rows, list), "Candidate requests must be an ordered JSON array")
     seen = set()
-    records, missing = [], []
     for row in rows:
+        need(isinstance(row, dict), "Candidate requests must be JSON objects")
         formula, identity = row["formula"], row["candidate_id"]
         need(parse_formula(formula).canonical() == formula
              and candidate_id(row["benchmark"], formula) == identity, f"Invalid candidate identity: {identity}")
         need(identity not in seen, f"Duplicate candidate identity: {identity}")
         seen.add(identity)
+
+
+def resolve(rows, columns, index):
+    """Keep request order and fail closed on stale IDs, duplicates, or any miss."""
+    validate_requests(rows)
+    records, missing = [], []
+    for row in rows:
+        formula, identity = row["formula"], row["candidate_id"]
         if formula in index:
             records.append({"candidate_id": identity, "formula": formula, "values": index[formula]})
         else:
