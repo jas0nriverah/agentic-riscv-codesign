@@ -166,7 +166,10 @@ def hasOpaqueWords(lines, block):
     if not block[-1].endsBlock:
         while stop < len(lines) and not (lines[stop].isLabel or lines[stop].isInstruction):
             stop += 1
-    return any(line.words and not line.isInstruction for line in lines[start:stop])
+    # GNU as can split one instruction across several .byte or .short lines.
+    # Those lines have a listing offset even when none contains a full word.
+    return any((line.words or line.offset is not None) and not line.isInstruction
+               for line in lines[start:stop])
 
 
 def rewrite(files, manifest, workDir, prefix, flags, scanned=None, *, retained_input_root=False):

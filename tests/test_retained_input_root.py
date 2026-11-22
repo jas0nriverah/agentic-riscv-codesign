@@ -28,8 +28,10 @@ def decide(words, *, retained=False, formulas=(FORMULA,), relocated=(), opaque=(
     path = "test.s"
     lines = [Line(1, "example:")]
     for index, word in enumerate(words):
-        line = Line(index + 2, "  .word 0x00000013" if index in opaque else "  instruction")
-        line.words = [word]
+        source = "  .word 0x00000013" if index in opaque else "  instruction"
+        line = Line(index + 2, "  .byte 0x13" if word is None else source)
+        line.words = [word] if word is not None else []
+        line.offset = 4 * index
         line.relocated = index in relocated
         lines.append(line)
     slots = [{"slot": i, "funct3": i, "formula": formula, "size": formula.count("(")}
@@ -87,6 +89,12 @@ def test_opaque_words_block_retained_root_even_after_the_root(index):
     block = [SHIFT_UP, TOUCH_OUTPUT, SHIFT_DOWN, ROOT, *KILL_INTERMEDIATES]
     block.insert(index, immediate(0, 0, 0))
     [site] = decide(block, retained=True, opaque=(index,))
+    assert site["status"] == "skipped"
+
+
+def test_four_raw_bytes_on_separate_source_lines_block_retained_root():
+    block = [SHIFT_UP, TOUCH_OUTPUT, *([None] * 4), SHIFT_DOWN, ROOT, *KILL_INTERMEDIATES]
+    [site] = decide(block, retained=True)
     assert site["status"] == "skipped"
 
 
