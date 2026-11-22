@@ -31,6 +31,8 @@ The addition originally had two legal sites. The new rule admitted two more. Eac
 
 The opt-in Make products live in a separate firmware directory with the same formula-based core ID. Each retained placement CSV and staged receipt identifies the mode, and the live selector checks the mode against the history. Replaying a receipt under the other rule can assign measured cycles from the wrong firmware to an otherwise identical physical core. [Hardware runner](../../../hw/README.md)
 
+The later stock-software transfer measured 964,320 cycles saved on these eight multiply sites by reusing one mask across the hot path. Applying the same change in the double-precision division member raised the saving to 1,133,860 cycles. [Cubic software transfer](mask-transfer.md)
+
 ## Reproduce on a CPU allocation
 
 Use Python 3.11 and one allocated core per command. Set `toolchain` to the pinned xPack 15.2.0-1 installation, `embench` to Embench revision `0466a18e4f6b47e19598d7c6ba72916d54b68f65`, and `gcc_source` to the GCC tree at `5115c7e447fc07457443df874bf57840e8316d5f`. Only the ten source files listed in the receipt are required. Set `spike_src` and `spike_build` to the source and configured build directories for `f8a060b7bea8da6f738f193ed1b66b665978d092`. Set `dtc_bin` to the directory holding the pinned device-tree compiler, `py` to the Python executable, `cpu` to an allocated CPU and `work` to an empty scratch directory. Each path must be absolute. [Tool versions and binary hashes](../stock-shifts/qrduino-source.json)

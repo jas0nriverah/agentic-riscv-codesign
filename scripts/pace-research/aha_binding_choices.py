@@ -25,7 +25,7 @@ def order(candidates, cap, *, bound):
 
 
 def choices(raw, out, cross, embench, yosys, stock_identity, *, program=PROGRAM, application="mont64",
-            early_input_capture=False, site_detail=False):
+            early_input_capture=False, site_detail=False, full_pool=False):
     from hw.engine.units import plan
 
     require(not any(out.iterdir()), "Expected empty scratch output")
@@ -48,15 +48,20 @@ def choices(raw, out, cross, embench, yosys, stock_identity, *, program=PROGRAM,
                                    int(r["rank"]), int(r["placeable_sites_executed"]), int(r["placeable_saved"]),
                                    None, int(r["size"]))
                  for r in ARCHIVE.rows(ARCHIVE.RESULTS / "placeability.csv") if r["program"] == program]
-    members = ARCHIVE.shortlist(inventory)[program]
-    all_targets = sorted((c for c in inventory if c.executed_sites),
+    members = inventory if full_pool else ARCHIVE.shortlist(inventory)[program]
+    all_targets = sorted((c for c in inventory if full_pool or c.executed_sites),
                          key=lambda c: (c.finder_rank, c.formula))
     physical = {selection.singleton_id(c.formula): c.formula for c in members}
     matcher = FormulaMatcher(physical, yosys=yosys, bindings=REGISTER_BINDINGS)
     targets = {core: [] for core in physical}
+    unknown = []
     for target in all_targets:
         seen = set()
-        for hit in matcher.match(target.formula).matches:
+        result = matcher.match(target.formula)
+        if full_pool:
+            unknown.extend({"target": target.formula, "build": hit.core_id, "binding": hit.binding}
+                           for hit in result.unknown)
+        for hit in result.matches:
             if hit.core_id not in seen:
                 targets[hit.core_id].append(dict(formula=target.formula, size=target.size, binding=hit.binding))
                 seen.add(hit.core_id)
@@ -82,6 +87,8 @@ def choices(raw, out, cross, embench, yosys, stock_identity, *, program=PROGRAM,
         by_formula = Counter()
         captured_sites = []
         overlaps = []
+        static_sites = executed_sites = 0
+        formula_sites = Counter()
         for s in sites:
             if s["status"] != "fused":
                 if site_detail and any(reason.startswith("overlaps a fused site") for reason in s["reasons"]):
@@ -94,6 +101,10 @@ def choices(raw, out, cross, embench, yosys, stock_identity, *, program=PROGRAM,
             require(not seen.intersection(pcs) and all(runs[pc] == count for pc in pcs),
                     "Invalid source overlap or trace join")
             seen.update(pcs)
+            static_sites += 1
+            executed_sites += bool(count)
+            if count:
+                formula_sites[s["formula"]] += 1
             gain = (len(pcs) - 1) * count
             cycle_gain += estimated_cycles_saved(s["formula"], len(pcs), gain)
             retired += gain
@@ -116,12 +127,19 @@ def choices(raw, out, cross, embench, yosys, stock_identity, *, program=PROGRAM,
             pool[-1]["overlapping_targets"] = [
                 {**o, "pcs": list(map(hex, o["pcs"])), "all_members_already_used": seen.issuperset(o["pcs"])}
                 for o in overlaps]
+        if full_pool:
+            pool[-1].update(finder_rank=candidate.finder_rank, size=candidate.size,
+                            original_executed_sites=candidate.executed_sites,
+                            byte_identical_marked_stock=True, static_sites=static_sites,
+                            executed_sites=executed_sites, executed_sites_by_logical_formula=dict(formula_sites),
+                            proved_targets=targets[m["id"]])
     program_label = "AHA" if program == PROGRAM else program
     return {"program": program, "protocol": f"Retrospective prebuild replay on the original {program_label} firmware. "
             "Target priority uses original finder rank. Predicted over-cap cost, modeled cycles, retired savings, "
             "then formula order the physical singletons. One request builds one physical instruction.",
             "model_source": f"{selection.MODEL_REV}:{selection.MODEL}", "held_out_median_offset": fold["median_offset"],
             "stock_flat_sha256": ARCHIVE.digest(stock), "roi_pcs_sha256": ARCHIVE.digest(trace), "candidates": pool,
+            **({"unresolved_binding_proofs": unknown} if full_pool else {}),
             "prefixes": [{"cap": cap, "build_allowance": n, "single_formula": [r["build"] for r in order(pool, cap, bound=False)[:n]],
                           "proved_binding": [r["build"] for r in order(pool, cap, bound=True)[:n]]}
                          for cap in ARCHIVE.CAPS for n in (1, 3)]}
@@ -131,4 +149,5 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for key in ("raw", "out", "cross", "embench", "yosys", "stock-identity"):
         p.add_argument("--" + key, type=lambda value: Path(value).resolve(), required=True)
+    p.add_argument("--full-pool", action="store_true", help="Include every archived physical candidate and logical target.")
     print(json.dumps(choices(**vars(p.parse_args())), indent=2, allow_nan=False))

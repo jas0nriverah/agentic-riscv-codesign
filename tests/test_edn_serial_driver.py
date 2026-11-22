@@ -57,8 +57,17 @@ def test_toolchain_rejects_changed_supplemental_file(monkeypatch, tmp_path, name
         driver.toolchain(tmp_path)
 
 
-@pytest.mark.parametrize("delta,expected", [(130, "complete"), (260, "over_cap")])
-def test_execute_pairs_all_ten_routes_and_selects_under_cap(monkeypatch, tmp_path, delta, expected):
+@pytest.mark.parametrize("delta,expected,dual,failure", [
+    (130, "complete", False, None),
+    (260, "over_cap", False, None),
+    (130, "complete", True, None),
+    (260, "over_cap", True, None),
+    (130, "complete", True, driver.MATMULT_CUSTOM),
+    (130, "complete", True, "edn-signed16.bin"),
+    (130, "inconclusive", True, "both_stock"),
+    (130, "inconclusive", True, "both_custom"),
+])
+def test_execute_pairs_all_ten_routes_and_selects_under_cap(monkeypatch, tmp_path, delta, expected, dual, failure):
     work = tmp_path / "work"
     work.mkdir()
     evidence = tmp_path / "evidence"
@@ -69,22 +78,45 @@ def test_execute_pairs_all_ten_routes_and_selects_under_cap(monkeypatch, tmp_pat
     tools = {name: Path(name) for name in (
         "gcc", "g++", "make", "yosys", "nextpnr-ice40", "oss-cad-suite/bin/verilator",
         "oss-cad-suite/share/yosys/ice40/cells_sim.v")}
-    routes = []
+    routes, sims, maps, runs = [], [], [], []
+    if dual:
+        spec = driver.read(driver.MATMULT_SPEC)
+        blocked = driver.read(driver.MATMULT_SPEC.parent.parent / "software/matmult-two-column.json")
+        receipt["workloads"] = {
+            "edn": {"status": "inconclusive", "winner": "stock", "best_feasible": 1.0},
+            "matmult-int": {"status": "inconclusive", "winner": "stock", "best_feasible": 1.0, "runs": {},
+                            "symbols": spec["symbols"], "stock_cpu": blocked["rows"]["blocked"]["stock_cpu"]},
+        }
 
     def fake_stage(args, cwd, env, limit, log):
         assert 0 < limit <= driver.STAGE_LIMIT and env["OMP_NUM_THREADS"] == "1"
         if "--build" in args:
             assert args[args.index("-j") + 1] == args[args.index("--threads") + 1] == "1"
             path = cwd / args[args.index("--Mdir") + 1] / "Vcore_top"
+            sims.append(path.parent.name)
             path.parent.mkdir()
             path.write_bytes(b"fake simulator")
         elif args[0].endswith("/Vcore_top"):
-            assert args[2:-1] == [manifest["symbols"][key] for key in driver.MARKERS]
-            cycles = manifest["stock_program_cycles"] if args[1] == "stock.bin" else 25_000_000
-            log.write(json.dumps(dict(error=None, exit_word=1, window_cycles=cycles, total_cycles=cycles + 10,
-                                      instret=manifest["stock_instret"])).encode())
+            image = args[1]
+            runs.append((args[0], image))
+            if image in (driver.MATMULT_STOCK, driver.MATMULT_CUSTOM):
+                workload = receipt["workloads"]["matmult-int"]
+                assert args[2:-1] == [workload["symbols"][key] for key in driver.MARKERS]
+                result = dict(workload["stock_cpu"])
+                if image == driver.MATMULT_CUSTOM:
+                    result.update(window_cycles=15_000_000, total_cycles=15_001_000)
+            else:
+                assert args[2:-1] == [manifest["symbols"][key] for key in driver.MARKERS]
+                cycles = manifest["stock_program_cycles"] if image == "stock.bin" else 25_000_000
+                result = dict(error=None, exit_word=1, window_cycles=cycles, total_cycles=cycles + 10,
+                              instret=manifest["stock_instret"])
+            if (image == failure or failure == "both_stock" and image in ("stock.bin", driver.MATMULT_STOCK)
+                    or failure == "both_custom" and image in ("edn-signed16.bin", driver.MATMULT_CUSTOM)):
+                result.update(error="firmware trap", exit_word=0)
+            log.write(json.dumps(result).encode())
         elif args[0] == "yosys":
             role = args[-1].removeprefix("map-").removesuffix(".ys")
+            maps.append(role)
             cells = {str(i): {"type": "SB_LUT4"} for i in range(1000 + (delta if role == "candidate" else 0))}
             (cwd / f"{role}-netlist.json").write_text(json.dumps({"modules": {"core_top": {"cells": cells}}}))
         else:
@@ -99,13 +131,64 @@ def test_execute_pairs_all_ten_routes_and_selects_under_cap(monkeypatch, tmp_pat
 
     monkeypatch.setattr(driver, "run_stage", fake_stage)
     driver.execute(cad, evidence, work, manifest, tools, receipt, time.monotonic())
+    if failure in ("both_stock", "both_custom"):
+        assert receipt["status"] == "inconclusive" and receipt["candidate_builds_spent"] == (failure == "both_custom")
+        assert not routes and maps == (["stock"] if failure == "both_custom" else [])
+        assert all(w["winner"] == "stock" and "error" in w for w in receipt["workloads"].values())
+        return
     assert routes == [(seed, role) for seed in range(1, 11) for role in driver.ROLES]
+    assert maps == list(driver.ROLES)
+    assert sims == [f"build-{role}" for role in driver.ROLES]
     assert receipt["candidate_builds_spent"] == 1
     assert receipt["status"] == expected
-    assert receipt["winner"] == ("candidate" if expected == "complete" else "stock")
+    assert receipt["winner"] == ("candidate" if expected == "complete" and failure != "edn-signed16.bin" else "stock")
     assert receipt["cores"]["candidate"]["lut_delta"] == delta
     assert receipt["cores"]["candidate"]["stock_control"] == receipt["cores"]["stock"]["run"]
-    assert receipt["cores"]["candidate"]["scores"]["timing_adjusted"] == manifest["stock_program_cycles"] / 25_000_000
+    if failure != "edn-signed16.bin":
+        assert receipt["cores"]["candidate"]["scores"]["timing_adjusted"] == manifest["stock_program_cycles"] / 25_000_000
+    if dual:
+        assert len(runs) == 6
+        for role in driver.ROLES:
+            assert (f"build-{role}/Vcore_top", driver.MATMULT_STOCK) in runs
+        assert ("build-candidate/Vcore_top", driver.MATMULT_CUSTOM) in runs
+        matmult = receipt["workloads"]["matmult-int"]
+        edn = receipt["workloads"]["edn"]
+        assert edn["status"] == ("inconclusive" if failure == "edn-signed16.bin" else expected)
+        assert matmult["status"] == ("inconclusive" if failure == driver.MATMULT_CUSTOM else expected)
+        assert matmult["runs"]["candidate_blocked"] == matmult["runs"]["stock_blocked"] == matmult["stock_cpu"]
+        if failure == driver.MATMULT_CUSTOM or delta > 250:
+            assert (matmult["winner"], matmult["best_feasible"]) == ("stock", 1.0)
+        else:
+            assert matmult["winner"] == "candidate"
+            assert matmult["best_feasible"] == matmult["stock_cpu"]["window_cycles"] / 15_000_000
+    else:
+        assert len(runs) == 3 and "workloads" not in receipt
+
+
+@pytest.mark.parametrize("changed", ["image", "marker"])
+def test_changed_matmult_input_stops_before_build(monkeypatch, tmp_path, changed):
+    blocked = tmp_path / "blocked.bin"
+    blocked.write_bytes(b"changed image")
+    if changed == "marker":
+        spec = driver.read(driver.MATMULT_SPEC)
+        spec["symbols"]["instret_stop"] = "0x80000e10"
+        changed_spec = tmp_path / "transfer.json"
+        changed_spec.write_text(json.dumps(spec))
+        monkeypatch.setattr(driver, "MATMULT_SPEC", changed_spec)
+
+    def no_tool_work(*args):
+        pytest.fail("Rejected input reached tool or build setup")
+
+    monkeypatch.setattr(driver, "allocation", no_tool_work)
+    monkeypatch.setattr(driver, "execute", no_tool_work)
+    evidence = tmp_path / "evidence"
+    monkeypatch.setattr(sys, "argv", ["measure_edn_serial.py", "measure", "--cad", str(tmp_path),
+                        "--output", str(evidence), "--matmult-blocked", str(blocked)])
+    assert driver.main() == 1
+    receipt = driver.read(evidence / "receipt.json")
+    assert receipt["status"] == "inconclusive"
+    assert receipt["candidate_builds_spent"] == 0 and receipt["cores"] == {}
+    assert "Wrong blocked Matmult" in receipt["error"] if changed == "image" else "specification changed" in receipt["error"]
 
 
 def test_native_deadline_kills_waiting_process(tmp_path):

@@ -17,11 +17,12 @@ BUILDS = {
 SOURCES = ("hw/engine/units.py", "hw/isaforge/__init__.py", "hw/isaforge/features.py", "hw/isaforge/rtl.py")
 GENERATOR = """
 import json
+import sys
 import units
 from pathlib import Path
 manifest = json.loads(Path('receipt.json').read_text())
 slots = manifest['slots']
-assert units.plan(slots, False)['id'] == manifest['id']
+assert units.plan(slots, '--allow-mul' in sys.argv)['id'] == manifest['id']
 rtl = ''.join(units.generate_rtl(s['formula'], s['module']) for s in slots)
 Path('engine.v').write_text(rtl + units.decoder(manifest))
 """
@@ -50,7 +51,7 @@ def archived_source(revision, path):
     return subprocess.check_output(["git", "show", f"{revision}:{path}"], cwd=ROOT, timeout=15)
 
 
-def generate(directory, build, revision):
+def generate(directory, build, revision, *, program="aha-mont64", allow_mul=False):
     directory.mkdir()
     hashes = {}
     for path in SOURCES:
@@ -65,8 +66,9 @@ def generate(directory, build, revision):
     receipt = json.loads(data)
     assert receipt["id"] == build
     assert set(receipt["microtest"]["cycles_per_insn"].values()) == {5.0}
-    assert receipt["programs"]["aha-mont64"]["verified"]
-    subprocess.run([sys.executable, "-I", "-c", "import sys; sys.path.insert(0, 'hw/engine')\n" + GENERATOR],
+    assert receipt["programs"][program]["verified"]
+    subprocess.run([sys.executable, "-I", "-c", "import sys; sys.path.insert(0, 'hw/engine')\n" + GENERATOR,
+                    *(["--allow-mul"] if allow_mul else [])],
                    cwd=directory, check=True, timeout=30)
     return {"id": build, "revision": revision, "generator_source_sha256": hashes,
             "receipt_sha256": hashlib.sha256(data).hexdigest(),

@@ -1,0 +1,2107 @@
+{
+ "configuration": "PicoRV32 ENABLE_MUL=1 ENABLE_DIV=1 FAST_MUL=0",
+ "physical_cores": 65,
+ "program_core_measurements": 520,
+ "inventory_entries": 348,
+ "measured_eligible": 79,
+ "original_shortlist_entries": 70,
+ "scope": "Original historical one-formula firmware only. Hindsight screening assumes unknown cores fit and can retain the full stock clock. Cycle ceilings are conditional on the instruction cost model.",
+ "programs": {
+  "aha-mont64": {
+   "eligible": 18,
+   "measured": [
+    {
+     "formula": "add(srli(in0,31),slli(in1,1))",
+     "build": "ec5462b8cfca",
+     "estimated_max_cycles_saved": 3681792,
+     "stock_clock_ceiling": 1.1677386158522676,
+     "delta_lut4": 49,
+     "cycles_saved": 3681792,
+     "cycles": 21949579,
+     "speedup": 1.1198,
+     "median_mhz": 58.96,
+     "modeled_cycles_saved": 3681792
+    },
+    {
+     "formula": "or(srli(in0,31),slli(in1,1))",
+     "build": "01ea79eebc99",
+     "estimated_max_cycles_saved": 2761344,
+     "stock_clock_ceiling": 1.1207407407083516,
+     "delta_lut4": 50,
+     "cycles_saved": 2761344,
+     "cycles": 22870027,
+     "speedup": 1.0707,
+     "median_mhz": 58.73,
+     "modeled_cycles_saved": 2761344
+    },
+    {
+     "formula": "add(srli(in0,31),in1)",
+     "build": "3d8dcca1cc8b",
+     "estimated_max_cycles_saved": 2598912,
+     "stock_clock_ceiling": 1.1128369315668813,
+     "delta_lut4": 82,
+     "cycles_saved": 2598912,
+     "cycles": 23032459,
+     "speedup": 1.046,
+     "median_mhz": 57.79,
+     "modeled_cycles_saved": 2598912
+    },
+    {
+     "formula": "or(srli(in0,31),in1)",
+     "build": "f4bef0fb4c73",
+     "estimated_max_cycles_saved": 1949184,
+     "stock_clock_ceiling": 1.0823059120342222,
+     "delta_lut4": 39,
+     "cycles_saved": 1949184,
+     "cycles": 23682187,
+     "speedup": 1.0077,
+     "median_mhz": 57.24,
+     "modeled_cycles_saved": 1949184
+    },
+    {
+     "formula": "add(in0,slli(in1,1))",
+     "build": "9ad021bc7a67",
+     "estimated_max_cycles_saved": 487296,
+     "stock_clock_ceiling": 1.0193801521829695,
+     "delta_lut4": 78,
+     "cycles_saved": 487296,
+     "cycles": 25144075,
+     "speedup": 1.0079,
+     "median_mhz": 60.79,
+     "modeled_cycles_saved": 487296
+    },
+    {
+     "formula": "add(slli(in0,31),srli(in1,1))",
+     "build": "23e4c9e9da61",
+     "estimated_max_cycles_saved": 920448,
+     "stock_clock_ceiling": 1.0372486288755787,
+     "delta_lut4": 49,
+     "cycles_saved": 920448,
+     "cycles": 24710923,
+     "speedup": 1.0112,
+     "median_mhz": 59.93,
+     "modeled_cycles_saved": 920448
+    },
+    {
+     "formula": "add(slli(in0,31),in1)",
+     "build": "c582b2bdcb79",
+     "estimated_max_cycles_saved": 649728,
+     "stock_clock_ceiling": 1.0260082173138092,
+     "delta_lut4": 43,
+     "cycles_saved": 649728,
+     "cycles": 24981643,
+     "speedup": 0.9767,
+     "median_mhz": 58.52,
+     "modeled_cycles_saved": 649728
+    },
+    {
+     "formula": "add(in0,srli(in1,1))",
+     "build": "23620e9a4e14",
+     "estimated_max_cycles_saved": 162432,
+     "stock_clock_ceiling": 1.0063776508318623,
+     "delta_lut4": 82,
+     "cycles_saved": 162432,
+     "cycles": 25468939,
+     "speedup": 0.9519,
+     "median_mhz": 58.15,
+     "modeled_cycles_saved": 162432
+    },
+    {
+     "formula": "srli(xor(in0,in1),1)",
+     "build": "4ed3716a0af2",
+     "estimated_max_cycles_saved": 81216,
+     "stock_clock_ceiling": 1.0031786891312402,
+     "delta_lut4": 37,
+     "cycles_saved": 81216,
+     "cycles": 25550155,
+     "speedup": 1.0032,
+     "median_mhz": 66.31,
+     "modeled_cycles_saved": 81216
+    },
+    {
+     "formula": "addi(srli(in0,1),0)",
+     "build": "c57a602346d4",
+     "estimated_max_cycles_saved": 81216,
+     "stock_clock_ceiling": 1.0031786891312402,
+     "delta_lut4": 45,
+     "cycles_saved": 81216,
+     "cycles": 25550155,
+     "speedup": 0.9702,
+     "median_mhz": 59.46,
+     "modeled_cycles_saved": 81216
+    }
+   ],
+   "off_shortlist": [],
+   "unmeasured": [
+    {
+     "formula": "and(srai(in0,31),in1)",
+     "build": "19407a13513a",
+     "estimated_max_cycles_saved": 30456,
+     "stock_clock_ceiling": 1.0011896449794861
+    },
+    {
+     "formula": "sltiu(or(in0,in1),1)",
+     "build": "32530cd3f80b",
+     "estimated_max_cycles_saved": 1269,
+     "stock_clock_ceiling": 1.0000495120932409
+    },
+    {
+     "formula": "sltu(0,addi(and(in0,in1),1))",
+     "build": "d4adccd23c51",
+     "estimated_max_cycles_saved": 4,
+     "stock_clock_ceiling": 1.0000001560587852
+    },
+    {
+     "formula": "or(sltu(0,addi(in0,1)),in1)",
+     "build": "70650cff7049",
+     "estimated_max_cycles_saved": 4,
+     "stock_clock_ceiling": 1.0000001560587852
+    },
+    {
+     "formula": "sltu(0,addi(in0,1))",
+     "build": "e6fcaf1d0244",
+     "estimated_max_cycles_saved": 1,
+     "stock_clock_ceiling": 1.0000000390146917
+    },
+    {
+     "formula": "sltu(0,or(in0,in1))",
+     "build": "0da219152749",
+     "estimated_max_cycles_saved": 1,
+     "stock_clock_ceiling": 1.0000000390146917
+    },
+    {
+     "formula": "addi(and(in0,in1),1)",
+     "build": "f9a64074ec48",
+     "estimated_max_cycles_saved": 1,
+     "stock_clock_ceiling": 1.0000000390146917
+    },
+    {
+     "formula": "or(sltu(0,in0),in1)",
+     "build": "55e6cd4468a3",
+     "estimated_max_cycles_saved": 1,
+     "stock_clock_ceiling": 1.0000000390146917
+    }
+   ],
+   "caps": [
+    {
+     "cap": 100,
+     "archive_best_speedup": 1.1198,
+     "archive_best_core": "ec5462b8cfca",
+     "unmeasured_could_improve": []
+    },
+    {
+     "cap": 250,
+     "archive_best_speedup": 1.1198,
+     "archive_best_core": "ec5462b8cfca",
+     "unmeasured_could_improve": []
+    },
+    {
+     "cap": 500,
+     "archive_best_speedup": 1.1198,
+     "archive_best_core": "ec5462b8cfca",
+     "unmeasured_could_improve": []
+    },
+    {
+     "cap": 750,
+     "archive_best_speedup": 1.1198,
+     "archive_best_core": "ec5462b8cfca",
+     "unmeasured_could_improve": []
+    }
+   ]
+  },
+  "crc32": {
+   "eligible": 14,
+   "measured": [
+    {
+     "formula": "srli(slli(add(in0,in1),1),1)",
+     "build": "094e75b73f62",
+     "estimated_max_cycles_saved": 1392640,
+     "stock_clock_ceiling": 1.0660997892091468,
+     "delta_lut4": 51,
+     "cycles_saved": 1392640,
+     "cycles": 21068751,
+     "speedup": 1.0661,
+     "median_mhz": 62.23,
+     "modeled_cycles_saved": 1392640
+    },
+    {
+     "formula": "mul(in0,addi(lui(1103515648),-403))",
+     "build": "8157fa297620",
+     "estimated_max_cycles_saved": 7137280,
+     "stock_clock_ceiling": 1.4657549139392165,
+     "delta_lut4": 624,
+     "cycles_saved": 7137280,
+     "cycles": 15324111,
+     "speedup": 1.4388,
+     "median_mhz": 60.35,
+     "modeled_cycles_saved": 7137280
+    },
+    {
+     "formula": "slli(andi(xor(in0,in1),255),2)",
+     "build": "970b4dd4f3b6",
+     "estimated_max_cycles_saved": 1218560,
+     "stock_clock_ceiling": 1.0573633523705008,
+     "delta_lut4": 40,
+     "cycles_saved": 1218560,
+     "cycles": 21242831,
+     "speedup": 1.0574,
+     "median_mhz": 63.78,
+     "modeled_cycles_saved": 1218560
+    },
+    {
+     "formula": "add(in0,slli(andi(in1,255),2))",
+     "build": "235506ca168e",
+     "estimated_max_cycles_saved": 1218560,
+     "stock_clock_ceiling": 1.0573633523705008,
+     "delta_lut4": 76,
+     "cycles_saved": 1218560,
+     "cycles": 21242831,
+     "speedup": 1.0574,
+     "median_mhz": 61.98,
+     "modeled_cycles_saved": 1218560
+    },
+    {
+     "formula": "mul(in0,addi(in1,-403))",
+     "build": "906b61f85b78",
+     "estimated_max_cycles_saved": 6615040,
+     "stock_clock_ceiling": 1.4174487867900945,
+     "delta_lut4": 1458,
+     "cycles_saved": 6615040,
+     "cycles": 15846351,
+     "speedup": 1.1161,
+     "median_mhz": 48.41,
+     "modeled_cycles_saved": 6615040
+    },
+    {
+     "formula": "addi(lui(12288),57)",
+     "build": "a43a3b0f63bb",
+     "estimated_max_cycles_saved": 174080,
+     "stock_clock_ceiling": 1.0078107224330473,
+     "delta_lut4": 43,
+     "cycles_saved": 174080,
+     "cycles": 22287311,
+     "speedup": 1.002,
+     "median_mhz": 61.12,
+     "modeled_cycles_saved": 174080
+    },
+    {
+     "formula": "srli(slli(in0,1),1)",
+     "build": "0691381614c6",
+     "estimated_max_cycles_saved": 870400,
+     "stock_clock_ceiling": 1.040313110222685,
+     "delta_lut4": 42,
+     "cycles_saved": 870400,
+     "cycles": 21590991,
+     "speedup": 1.0026,
+     "median_mhz": 59.25,
+     "modeled_cycles_saved": 870400
+    },
+    {
+     "formula": "slli(add(in0,in1),1)",
+     "build": "4cf14d0469cc",
+     "estimated_max_cycles_saved": 522240,
+     "stock_clock_ceiling": 1.0238040204928622,
+     "delta_lut4": 41,
+     "cycles_saved": 522240,
+     "cycles": 21939151,
+     "speedup": 1.0238,
+     "median_mhz": 62.74,
+     "modeled_cycles_saved": 522240
+    },
+    {
+     "formula": "addi(lui(1103515648),-403)",
+     "build": "f6555dc9fdce",
+     "estimated_max_cycles_saved": 174080,
+     "stock_clock_ceiling": 1.0078107224330473,
+     "delta_lut4": 43,
+     "cycles_saved": 174080,
+     "cycles": 22287311,
+     "speedup": 1.0078,
+     "median_mhz": 62.1,
+     "modeled_cycles_saved": 174080
+    },
+    {
+     "formula": "add(in0,slli(in1,2))",
+     "build": "83d544799261",
+     "estimated_max_cycles_saved": 696320,
+     "stock_clock_ceiling": 1.0319925443845324,
+     "delta_lut4": 76,
+     "cycles_saved": 696320,
+     "cycles": 21765071,
+     "speedup": 1.0134,
+     "median_mhz": 60.37,
+     "modeled_cycles_saved": 696320
+    },
+    {
+     "formula": "slli(andi(in0,255),2)",
+     "build": "74e2130f5c0f",
+     "estimated_max_cycles_saved": 696320,
+     "stock_clock_ceiling": 1.0319925443845324,
+     "delta_lut4": 44,
+     "cycles_saved": 696320,
+     "cycles": 21765071,
+     "speedup": 0.9881,
+     "median_mhz": 58.86,
+     "modeled_cycles_saved": 696320
+    }
+   ],
+   "off_shortlist": [
+    "74e2130f5c0f"
+   ],
+   "unmeasured": [
+    {
+     "formula": "andi(xor(in0,in1),255)",
+     "build": "4879dd1bf145",
+     "estimated_max_cycles_saved": 174080,
+     "stock_clock_ceiling": 1.0078107224330473
+    },
+    {
+     "formula": "xor(in0,srli(in1,8))",
+     "build": "f3c2c0078aa5",
+     "estimated_max_cycles_saved": 696320,
+     "stock_clock_ceiling": 1.0319925443845324
+    },
+    {
+     "formula": "srli(slli(in0,17),17)",
+     "build": "b3b1891efb8e",
+     "estimated_max_cycles_saved": 13,
+     "stock_clock_ceiling": 1.000000578771258
+    }
+   ],
+   "caps": [
+    {
+     "cap": 100,
+     "archive_best_speedup": 1.0661,
+     "archive_best_core": "094e75b73f62",
+     "unmeasured_could_improve": []
+    },
+    {
+     "cap": 250,
+     "archive_best_speedup": 1.0661,
+     "archive_best_core": "094e75b73f62",
+     "unmeasured_could_improve": []
+    },
+    {
+     "cap": 500,
+     "archive_best_speedup": 1.0661,
+     "archive_best_core": "094e75b73f62",
+     "unmeasured_could_improve": []
+    },
+    {
+     "cap": 750,
+     "archive_best_speedup": 1.4388,
+     "archive_best_core": "8157fa297620",
+     "unmeasured_could_improve": []
+    }
+   ]
+  },
+  "edn": {
+   "eligible": 17,
+   "measured": [
+    {
+     "formula": "add(srai(add(slli(in0,1),in0),15),in1)",
+     "build": "4cb53bc9f1b4",
+     "estimated_max_cycles_saved": 208800,
+     "stock_clock_ceiling": 1.006027608873541,
+     "delta_lut4": 93,
+     "cycles_saved": 208800,
+     "cycles": 34640602,
+     "speedup": 1.006,
+     "median_mhz": 62.31,
+     "modeled_cycles_saved": 208800
+    },
+    {
+     "formula": "srai(add(slli(in0,1),in0),15)",
+     "build": "4a68ec13a56b",
+     "estimated_max_cycles_saved": 169650,
+     "stock_clock_ceiling": 1.004891903494581,
+     "delta_lut4": 63,
+     "cycles_saved": 169650,
+     "cycles": 34679752,
+     "speedup": 0.977,
+     "median_mhz": 59.77,
+     "modeled_cycles_saved": 169650
+    },
+    {
+     "formula": "srai(add(in0,in1),15)",
+     "build": "1f22f96b4a51",
+     "estimated_max_cycles_saved": 174000,
+     "stock_clock_ceiling": 1.0050179663382128,
+     "delta_lut4": 48,
+     "cycles_saved": 174000,
+     "cycles": 34675402,
+     "speedup": 1.005,
+     "median_mhz": 64.32,
+     "modeled_cycles_saved": 174000
+    },
+    {
+     "formula": "add(srai(in0,15),in1)",
+     "build": "b61a6c2ceb2a",
+     "estimated_max_cycles_saved": 139200,
+     "stock_clock_ceiling": 1.0040103483120035,
+     "delta_lut4": 82,
+     "cycles_saved": 139200,
+     "cycles": 34710202,
+     "speedup": 0.9419,
+     "median_mhz": 57.68,
+     "modeled_cycles_saved": 139200
+    },
+    {
+     "formula": "srai(slli(add(in0,in1),16),16)",
+     "build": "b618c3f04ad7",
+     "estimated_max_cycles_saved": 116928,
+     "stock_clock_ceiling": 1.003366532427261,
+     "delta_lut4": 47,
+     "cycles_saved": 116928,
+     "cycles": 34732474,
+     "speedup": 1.0034,
+     "median_mhz": 61.88,
+     "modeled_cycles_saved": 116928
+    },
+    {
+     "formula": "add(slli(in0,1),in0)",
+     "build": "eb61ac1d8e7c",
+     "estimated_max_cycles_saved": 39150,
+     "stock_clock_ceiling": 1.0011246686751938,
+     "delta_lut4": 78,
+     "cycles_saved": 39150,
+     "cycles": 34810252,
+     "speedup": 1.0011,
+     "median_mhz": 61.96,
+     "modeled_cycles_saved": 39150
+    },
+    {
+     "formula": "srai(slli(in0,16),16)",
+     "build": "207e5a983c57",
+     "estimated_max_cycles_saved": 137808,
+     "stock_clock_ceiling": 1.003970085614622,
+     "delta_lut4": 46,
+     "cycles_saved": 137808,
+     "cycles": 34711594,
+     "speedup": 0.9884,
+     "median_mhz": 60.53,
+     "modeled_cycles_saved": 137808
+    },
+    {
+     "formula": "sra(srai(slli(in0,16),16),in1)",
+     "build": "4dfcc7c213db",
+     "estimated_max_cycles_saved": 139200,
+     "stock_clock_ceiling": 1.0040103483120035,
+     "delta_lut4": 113,
+     "cycles_saved": 105792,
+     "cycles": 34743610,
+     "speedup": 0.9796,
+     "median_mhz": 60.04,
+     "modeled_cycles_saved": 111360
+    },
+    {
+     "formula": "slli(add(in0,in1),16)",
+     "build": "350c828a91a5",
+     "estimated_max_cycles_saved": 58464,
+     "stock_clock_ceiling": 1.0016804375898114,
+     "delta_lut4": 46,
+     "cycles_saved": 58464,
+     "cycles": 34790938,
+     "speedup": 1.0017,
+     "median_mhz": 62.35,
+     "modeled_cycles_saved": 58464
+    },
+    {
+     "formula": "add(srai(in0,16),in1)",
+     "build": "482917a9c83e",
+     "estimated_max_cycles_saved": 51678,
+     "stock_clock_ceiling": 1.0014850971287663,
+     "delta_lut4": 82,
+     "cycles_saved": 51678,
+     "cycles": 34797724,
+     "speedup": 0.9749,
+     "median_mhz": 59.85,
+     "modeled_cycles_saved": 51678
+    },
+    {
+     "formula": "srli(slli(in0,16),16)",
+     "build": "97f20cdf7631",
+     "estimated_max_cycles_saved": 15312,
+     "stock_clock_ceiling": 1.0004395693988275,
+     "delta_lut4": 49,
+     "cycles_saved": 15312,
+     "cycles": 34834090,
+     "speedup": 0.9556,
+     "median_mhz": 58.73,
+     "modeled_cycles_saved": 15312
+    }
+   ],
+   "off_shortlist": [
+    "97f20cdf7631"
+   ],
+   "unmeasured": [
+    {
+     "formula": "srai(mul(in0,in1),16)",
+     "build": "dd2143cd9e71",
+     "estimated_max_cycles_saved": 370359,
+     "stock_clock_ceiling": 1.0107415684362238
+    },
+    {
+     "formula": "sra(srai(in0,16),in1)",
+     "build": "959019fd7ef3",
+     "estimated_max_cycles_saved": 94656,
+     "stock_clock_ceiling": 1.0027235416998876
+    },
+    {
+     "formula": "srli(slli(addi(in0,-1),16),16)",
+     "build": "a986be042e5d",
+     "estimated_max_cycles_saved": 19488,
+     "stock_clock_ceiling": 1.0005595190387206
+    },
+    {
+     "formula": "slli(addi(in0,-1),16)",
+     "build": "eecef3aaf2b1",
+     "estimated_max_cycles_saved": 8352,
+     "stock_clock_ceiling": 1.0002397172301065
+    },
+    {
+     "formula": "addi(add(in0,in1),-128)",
+     "build": "740db305ae93",
+     "estimated_max_cycles_saved": 174,
+     "stock_clock_ceiling": 1.0000049929370027
+    },
+    {
+     "formula": "addi(lui(45056),-1366)",
+     "build": "e8c64e4bdf5f",
+     "estimated_max_cycles_saved": 1,
+     "stock_clock_ceiling": 1.0000000286948978
+    }
+   ],
+   "caps": [
+    {
+     "cap": 100,
+     "archive_best_speedup": 1.006,
+     "archive_best_core": "4cb53bc9f1b4",
+     "unmeasured_could_improve": [
+      "dd2143cd9e71"
+     ]
+    },
+    {
+     "cap": 250,
+     "archive_best_speedup": 1.006,
+     "archive_best_core": "4cb53bc9f1b4",
+     "unmeasured_could_improve": [
+      "dd2143cd9e71"
+     ]
+    },
+    {
+     "cap": 500,
+     "archive_best_speedup": 1.006,
+     "archive_best_core": "4cb53bc9f1b4",
+     "unmeasured_could_improve": [
+      "dd2143cd9e71"
+     ]
+    },
+    {
+     "cap": 750,
+     "archive_best_speedup": 1.006,
+     "archive_best_core": "4cb53bc9f1b4",
+     "unmeasured_could_improve": [
+      "dd2143cd9e71"
+     ]
+    }
+   ]
+  },
+  "huffbench": {
+   "eligible": 16,
+   "measured": [
+    {
+     "formula": "add(in0,slli(in1,2))",
+     "build": "83d544799261",
+     "estimated_max_cycles_saved": 186736,
+     "stock_clock_ceiling": 1.022095098992873,
+     "delta_lut4": 76,
+     "cycles_saved": 186736,
+     "cycles": 8451467,
+     "speedup": 1.0037,
+     "median_mhz": 60.37,
+     "modeled_cycles_saved": 186736
+    },
+    {
+     "formula": "slli(addi(in0,1),1)",
+     "build": "f33c503d0d59",
+     "estimated_max_cycles_saved": 44022,
+     "stock_clock_ceiling": 1.0051223031025296,
+     "delta_lut4": 73,
+     "cycles_saved": 44022,
+     "cycles": 8594181,
+     "speedup": 0.9679,
+     "median_mhz": 59.2,
+     "modeled_cycles_saved": 44022
+    },
+    {
+     "formula": "addi(slli(in0,1),1)",
+     "build": "d43ebbcf9da5",
+     "estimated_max_cycles_saved": 43626,
+     "stock_clock_ceiling": 1.0050759915234921,
+     "delta_lut4": 42,
+     "cycles_saved": 43626,
+     "cycles": 8594577,
+     "speedup": 0.9778,
+     "median_mhz": 59.81,
+     "modeled_cycles_saved": 43626
+    },
+    {
+     "formula": "add(in0,slli(in1,3))",
+     "build": "a5988a2fb4aa",
+     "estimated_max_cycles_saved": 11495,
+     "stock_clock_ceiling": 1.0013324897515947,
+     "delta_lut4": 73,
+     "cycles_saved": 11495,
+     "cycles": 8626708,
+     "speedup": 0.9586,
+     "median_mhz": 58.86,
+     "modeled_cycles_saved": 11495
+    },
+    {
+     "formula": "srai(add(srli(in0,31),in0),1)",
+     "build": "de5dfbd073c6",
+     "estimated_max_cycles_saved": 17578,
+     "stock_clock_ceiling": 1.0020390632929748,
+     "delta_lut4": 74,
+     "cycles_saved": 17578,
+     "cycles": 8620625,
+     "speedup": 0.9336,
+     "median_mhz": 57.28,
+     "modeled_cycles_saved": 17578
+    },
+    {
+     "formula": "add(srli(in0,31),in0)",
+     "build": "ad758a7e0266",
+     "estimated_max_cycles_saved": 12408,
+     "stock_clock_ceiling": 1.0014384761056807,
+     "delta_lut4": 82,
+     "cycles_saved": 12408,
+     "cycles": 8625795,
+     "speedup": 0.9339,
+     "median_mhz": 57.34,
+     "modeled_cycles_saved": 12408
+    },
+    {
+     "formula": "srai(add(in0,in1),1)",
+     "build": "e5e58b44bf17",
+     "estimated_max_cycles_saved": 3102,
+     "stock_clock_ceiling": 1.000359231467009,
+     "delta_lut4": 45,
+     "cycles_saved": 3102,
+     "cycles": 8635101,
+     "speedup": 1.0004,
+     "median_mhz": 63.38,
+     "modeled_cycles_saved": 3102
+    },
+    {
+     "formula": "sll(in0,addi(in1,-1))",
+     "build": "806b7c924416",
+     "estimated_max_cycles_saved": 4224,
+     "stock_clock_ceiling": 1.0004892298209203,
+     "delta_lut4": 209,
+     "cycles_saved": 1144,
+     "cycles": 8637059,
+     "speedup": 0.9774,
+     "median_mhz": 60.09,
+     "modeled_cycles_saved": 2464
+    },
+    {
+     "formula": "addi(lui(4096),1552)",
+     "build": "95e6da429cec",
+     "estimated_max_cycles_saved": 22,
+     "stock_clock_ceiling": 1.0000025468324871,
+     "delta_lut4": 41,
+     "cycles_saved": 22,
+     "cycles": 8638181,
+     "speedup": 1.0,
+     "median_mhz": 62.07,
+     "modeled_cycles_saved": 22
+    },
+    {
+     "formula": "addi(lui(-4096),-1632)",
+     "build": "a62f6c6e35dc",
+     "estimated_max_cycles_saved": 11,
+     "stock_clock_ceiling": 1.000001273414622,
+     "delta_lut4": 41,
+     "cycles_saved": 11,
+     "cycles": 8638192,
+     "speedup": 1.0,
+     "median_mhz": 62.67,
+     "modeled_cycles_saved": 11
+    }
+   ],
+   "off_shortlist": [],
+   "unmeasured": [
+    {
+     "formula": "addi(lui(4096),-2048)",
+     "build": "280337b3054d",
+     "estimated_max_cycles_saved": 11,
+     "stock_clock_ceiling": 1.000001273414622
+    },
+    {
+     "formula": "addi(add(in0,in1),-2048)",
+     "build": "2331112b1827",
+     "estimated_max_cycles_saved": 11,
+     "stock_clock_ceiling": 1.000001273414622
+    },
+    {
+     "formula": "add(addi(in0,1020),in1)",
+     "build": "7496ee3ab1c5",
+     "estimated_max_cycles_saved": 11,
+     "stock_clock_ceiling": 1.000001273414622
+    },
+    {
+     "formula": "sub(addi(0,7),in0)",
+     "build": "23068d4154aa",
+     "estimated_max_cycles_saved": 11,
+     "stock_clock_ceiling": 1.000001273414622
+    },
+    {
+     "formula": "addi(addi(in0,2047),529)",
+     "build": "07c29f9bec06",
+     "estimated_max_cycles_saved": 11,
+     "stock_clock_ceiling": 1.000001273414622
+    },
+    {
+     "formula": "addi(lui(4096),1632)",
+     "build": "3fa680a6c695",
+     "estimated_max_cycles_saved": 11,
+     "stock_clock_ceiling": 1.000001273414622
+    }
+   ],
+   "caps": [
+    {
+     "cap": 100,
+     "archive_best_speedup": 1.0037,
+     "archive_best_core": "83d544799261",
+     "unmeasured_could_improve": []
+    },
+    {
+     "cap": 250,
+     "archive_best_speedup": 1.0037,
+     "archive_best_core": "83d544799261",
+     "unmeasured_could_improve": []
+    },
+    {
+     "cap": 500,
+     "archive_best_speedup": 1.0037,
+     "archive_best_core": "83d544799261",
+     "unmeasured_could_improve": []
+    },
+    {
+     "cap": 750,
+     "archive_best_speedup": 1.0037,
+     "archive_best_core": "83d544799261",
+     "unmeasured_could_improve": []
+    }
+   ]
+  },
+  "matmult-int": {
+   "eligible": 0,
+   "measured": [],
+   "off_shortlist": [],
+   "unmeasured": [],
+   "caps": [
+    {
+     "cap": 100,
+     "archive_best_speedup": 1.0,
+     "archive_best_core": null,
+     "unmeasured_could_improve": []
+    },
+    {
+     "cap": 250,
+     "archive_best_speedup": 1.0,
+     "archive_best_core": null,
+     "unmeasured_could_improve": []
+    },
+    {
+     "cap": 500,
+     "archive_best_speedup": 1.0,
+     "archive_best_core": null,
+     "unmeasured_could_improve": []
+    },
+    {
+     "cap": 750,
+     "archive_best_speedup": 1.0,
+     "archive_best_core": null,
+     "unmeasured_could_improve": []
+    }
+   ]
+  },
+  "nettle-aes": {
+   "eligible": 47,
+   "measured": [
+    {
+     "formula": "add(in0,slli(in1,2))",
+     "build": "83d544799261",
+     "estimated_max_cycles_saved": 2109744,
+     "stock_clock_ceiling": 1.1266036204147727,
+     "delta_lut4": 76,
+     "cycles_saved": 2109744,
+     "cycles": 16664168,
+     "speedup": 1.1063,
+     "median_mhz": 60.37,
+     "modeled_cycles_saved": 2109744
+    },
+    {
+     "formula": "add(in0,slli(andi(in1,255),2))",
+     "build": "235506ca168e",
+     "estimated_max_cycles_saved": 1022112,
+     "stock_clock_ceiling": 1.0575779357586272,
+     "delta_lut4": 76,
+     "cycles_saved": 1022112,
+     "cycles": 17751800,
+     "speedup": 1.0576,
+     "median_mhz": 61.98,
+     "modeled_cycles_saved": 1022112
+    },
+    {
+     "formula": "add(in0,slli(addi(andi(srli(in1,16),255),576),2))",
+     "build": "33d0d47263d0",
+     "estimated_max_cycles_saved": 1168128,
+     "stock_clock_ceiling": 1.0663491043625208,
+     "delta_lut4": 75,
+     "cycles_saved": 1168128,
+     "cycles": 17605784,
+     "speedup": 1.0663,
+     "median_mhz": 62.51,
+     "modeled_cycles_saved": 1168128
+    },
+    {
+     "formula": "add(in0,slli(addi(in1,832),2))",
+     "build": "1ffac8f8c15a",
+     "estimated_max_cycles_saved": 908544,
+     "stock_clock_ceiling": 1.0508550397618455,
+     "delta_lut4": 94,
+     "cycles_saved": 908544,
+     "cycles": 17865368,
+     "speedup": 1.0165,
+     "median_mhz": 59.47,
+     "modeled_cycles_saved": 908544
+    },
+    {
+     "formula": "add(in0,slli(addi(andi(in1,255),576),2))",
+     "build": "0aa3d1dd8a14",
+     "estimated_max_cycles_saved": 811200,
+     "stock_clock_ceiling": 1.045160218568332,
+     "delta_lut4": 75,
+     "cycles_saved": 811200,
+     "cycles": 17962712,
+     "speedup": 1.0428,
+     "median_mhz": 61.34,
+     "modeled_cycles_saved": 811200
+    },
+    {
+     "formula": "add(in0,slli(addi(in1,576),2))",
+     "build": "74bdd5a51386",
+     "estimated_max_cycles_saved": 681408,
+     "stock_clock_ceiling": 1.0376624484924806,
+     "delta_lut4": 94,
+     "cycles_saved": 681408,
+     "cycles": 18092504,
+     "speedup": 1.0111,
+     "median_mhz": 59.91,
+     "modeled_cycles_saved": 681408
+    },
+    {
+     "formula": "slli(addi(andi(srli(in0,16),255),576),2)",
+     "build": "29aaa391402b",
+     "estimated_max_cycles_saved": 973440,
+     "stock_clock_ceiling": 1.0546861903437168,
+     "delta_lut4": 46,
+     "cycles_saved": 973440,
+     "cycles": 17800472,
+     "speedup": 0.9725,
+     "median_mhz": 56.69,
+     "modeled_cycles_saved": 973440
+    },
+    {
+     "formula": "slli(addi(andi(in0,255),576),2)",
+     "build": "c6d455a8e98f",
+     "estimated_max_cycles_saved": 567840,
+     "stock_clock_ceiling": 1.0311895943287492,
+     "delta_lut4": 46,
+     "cycles_saved": 567840,
+     "cycles": 18206072,
+     "speedup": 0.9661,
+     "median_mhz": 57.6,
+     "modeled_cycles_saved": 567840
+    },
+    {
+     "formula": "addi(andi(srli(in0,16),255),576)",
+     "build": "9675551750a3",
+     "estimated_max_cycles_saved": 584064,
+     "stock_clock_ceiling": 1.0321093392314218,
+     "delta_lut4": 48,
+     "cycles_saved": 584064,
+     "cycles": 18189848,
+     "speedup": 1.0004,
+     "median_mhz": 59.59,
+     "modeled_cycles_saved": 584064
+    },
+    {
+     "formula": "slli(andi(in0,255),2)",
+     "build": "74e2130f5c0f",
+     "estimated_max_cycles_saved": 584064,
+     "stock_clock_ceiling": 1.0321093392314218,
+     "delta_lut4": 44,
+     "cycles_saved": 584064,
+     "cycles": 18189848,
+     "speedup": 0.9882,
+     "median_mhz": 58.86,
+     "modeled_cycles_saved": 584064
+    },
+    {
+     "formula": "slli(add(in0,in1),1)",
+     "build": "4cf14d0469cc",
+     "estimated_max_cycles_saved": 234,
+     "stock_clock_ceiling": 1.0000124642598003,
+     "delta_lut4": 41,
+     "cycles_saved": 234,
+     "cycles": 18773678,
+     "speedup": 1.0,
+     "median_mhz": 62.74,
+     "modeled_cycles_saved": 234
+    },
+    {
+     "formula": "add(in0,slli(in1,3))",
+     "build": "a5988a2fb4aa",
+     "estimated_max_cycles_saved": 390,
+     "stock_clock_ceiling": 1.000020773938955,
+     "delta_lut4": 73,
+     "cycles_saved": 390,
+     "cycles": 18773522,
+     "speedup": 0.9574,
+     "median_mhz": 58.86,
+     "modeled_cycles_saved": 390
+    }
+   ],
+   "off_shortlist": [
+    "4cf14d0469cc",
+    "a5988a2fb4aa"
+   ],
+   "unmeasured": [
+    {
+     "formula": "slli(addi(in0,832),2)",
+     "build": "4404b29aabac",
+     "estimated_max_cycles_saved": 519168,
+     "stock_clock_ceiling": 1.0284401687583238
+    },
+    {
+     "formula": "andi(srli(in0,16),255)",
+     "build": "99c5064ad85d",
+     "estimated_max_cycles_saved": 633672,
+     "stock_clock_ceiling": 1.034931842136598
+    },
+    {
+     "formula": "slli(addi(in0,576),2)",
+     "build": "2ae5cc69326a",
+     "estimated_max_cycles_saved": 389376,
+     "stock_clock_ceiling": 1.0211795391518177
+    },
+    {
+     "formula": "addi(andi(in0,255),576)",
+     "build": "38dec82cf9a3",
+     "estimated_max_cycles_saved": 81120,
+     "stock_clock_ceiling": 1.0043396406486522
+    },
+    {
+     "formula": "slli(addi(srli(in0,24),832),2)",
+     "build": "3f8fcfdf0817",
+     "estimated_max_cycles_saved": 681408,
+     "stock_clock_ceiling": 1.0376624484924806
+    },
+    {
+     "formula": "add(in0,slli(addi(srli(in1,24),832),2))",
+     "build": "bb7bba303bbf",
+     "estimated_max_cycles_saved": 551616,
+     "stock_clock_ceiling": 1.0302714871934908
+    },
+    {
+     "formula": "addi(srli(in0,24),832)",
+     "build": "f8f1cedf44bc",
+     "estimated_max_cycles_saved": 648960,
+     "stock_clock_ceiling": 1.035804784476119
+    },
+    {
+     "formula": "add(in0,andi(in1,255))",
+     "build": "c3b69fa41225",
+     "estimated_max_cycles_saved": 33696,
+     "stock_clock_ceiling": 1.0017980582507693
+    },
+    {
+     "formula": "addi(andi(srli(in0,8),255),0)",
+     "build": "dd8840d28949",
+     "estimated_max_cycles_saved": 113568,
+     "stock_clock_ceiling": 1.0060860614359521
+    },
+    {
+     "formula": "andi(srli(in0,8),255)",
+     "build": "f3444f901a6b",
+     "estimated_max_cycles_saved": 112944,
+     "stock_clock_ceiling": 1.0060524191456734
+    },
+    {
+     "formula": "or(slli(in0,24),in1)",
+     "build": "9cf6e1b1c1ab",
+     "estimated_max_cycles_saved": 126048,
+     "stock_clock_ceiling": 1.0067593800555388
+    },
+    {
+     "formula": "add(in0,andi(srli(in1,8),255))",
+     "build": "956cb2ef6d25",
+     "estimated_max_cycles_saved": 76440,
+     "stock_clock_ceiling": 1.0040882532141244
+    },
+    {
+     "formula": "addi(andi(in0,255),0)",
+     "build": "588b8d85901c",
+     "estimated_max_cycles_saved": 16224,
+     "stock_clock_ceiling": 1.0008649253575388
+    },
+    {
+     "formula": "add(in0,srli(in1,24))",
+     "build": "cfd8a285206f",
+     "estimated_max_cycles_saved": 96096,
+     "stock_clock_ceiling": 1.0051449270085968
+    },
+    {
+     "formula": "add(in0,andi(srli(in1,16),255))",
+     "build": "ff646e237baa",
+     "estimated_max_cycles_saved": 51948,
+     "stock_clock_ceiling": 1.0027747088927208
+    },
+    {
+     "formula": "or(slli(in0,8),in1)",
+     "build": "9feceeb52151",
+     "estimated_max_cycles_saved": 39936,
+     "stock_clock_ceiling": 1.0021317418149782
+    },
+    {
+     "formula": "or(in0,slli(in1,8))",
+     "build": "80ee2ca60840",
+     "estimated_max_cycles_saved": 33696,
+     "stock_clock_ceiling": 1.0017980582507693
+    },
+    {
+     "formula": "or(in0,slli(in1,16))",
+     "build": "0e5c93e10985",
+     "estimated_max_cycles_saved": 20592,
+     "stock_clock_ceiling": 1.0010980455727305
+    },
+    {
+     "formula": "add(srli(in0,24),slli(in0,8))",
+     "build": "eeb4e803225d",
+     "estimated_max_cycles_saved": 56784,
+     "stock_clock_ceiling": 1.0030337987751112
+    },
+    {
+     "formula": "add(in0,andi(in1,1020))",
+     "build": "70027f284a49",
+     "estimated_max_cycles_saved": 8112,
+     "stock_clock_ceiling": 1.0004322757356467
+    },
+    {
+     "formula": "add(in0,slli(srli(in1,24),2))",
+     "build": "2edb7f34db77",
+     "estimated_max_cycles_saved": 56784,
+     "stock_clock_ceiling": 1.0030337987751112
+    },
+    {
+     "formula": "add(in0,andi(srli(in1,14),1020))",
+     "build": "3ced138f8ac5",
+     "estimated_max_cycles_saved": 40560,
+     "stock_clock_ceiling": 1.0021651223977428
+    },
+    {
+     "formula": "or(slli(in0,16),in1)",
+     "build": "26a9c7b3a291",
+     "estimated_max_cycles_saved": 29952,
+     "stock_clock_ceiling": 1.0015979547544915
+    },
+    {
+     "formula": "add(in0,slli(in1,8))",
+     "build": "e1a56f024fe7",
+     "estimated_max_cycles_saved": 16224,
+     "stock_clock_ceiling": 1.0008649253575388
+    },
+    {
+     "formula": "slli(srli(in0,24),2)",
+     "build": "fbe2c0840349",
+     "estimated_max_cycles_saved": 44616,
+     "stock_clock_ceiling": 1.002382150402236
+    },
+    {
+     "formula": "andi(srli(in0,14),1020)",
+     "build": "8d1e961fa6d7",
+     "estimated_max_cycles_saved": 28392,
+     "stock_clock_ceiling": 1.001514601888878
+    },
+    {
+     "formula": "andi(srli(in0,6),1020)",
+     "build": "5403b6be26a6",
+     "estimated_max_cycles_saved": 20280,
+     "stock_clock_ceiling": 1.0010813905274456
+    },
+    {
+     "formula": "add(slli(in0,24),srli(in0,8))",
+     "build": "65dbce7c688c",
+     "estimated_max_cycles_saved": 15288,
+     "stock_clock_ceiling": 1.0008149851502968
+    },
+    {
+     "formula": "add(slli(in0,24),in1)",
+     "build": "878fc262acdb",
+     "estimated_max_cycles_saved": 8736,
+     "stock_clock_ceiling": 1.0004655431955447
+    },
+    {
+     "formula": "addi(slli(add(in0,slli(in1,3)),1),16)",
+     "build": "56f2a50449a3",
+     "estimated_max_cycles_saved": 1014,
+     "stock_clock_ceiling": 1.000054014036618
+    },
+    {
+     "formula": "slli(addi(in0,1),2)",
+     "build": "76748ddc40b8",
+     "estimated_max_cycles_saved": 624,
+     "stock_clock_ceiling": 1.0000332387166275
+    },
+    {
+     "formula": "xori(sltiu(in0,7),1)",
+     "build": "8fb2f8eebbc9",
+     "estimated_max_cycles_saved": 156,
+     "stock_clock_ceiling": 1.0000083094720098
+    },
+    {
+     "formula": "slli(add(in0,slli(in1,3)),1)",
+     "build": "4f1d4044b512",
+     "estimated_max_cycles_saved": 780,
+     "stock_clock_ceiling": 1.0000415487410412
+    },
+    {
+     "formula": "addi(slli(add(in0,in1),1),16)",
+     "build": "e3b4e224a9aa",
+     "estimated_max_cycles_saved": 468,
+     "stock_clock_ceiling": 1.00002492883032
+    },
+    {
+     "formula": "addi(slli(in0,1),16)",
+     "build": "654c3cad1e97",
+     "estimated_max_cycles_saved": 234,
+     "stock_clock_ceiling": 1.0000124642598003
+    }
+   ],
+   "caps": [
+    {
+     "cap": 100,
+     "archive_best_speedup": 1.1063,
+     "archive_best_core": "83d544799261",
+     "unmeasured_could_improve": []
+    },
+    {
+     "cap": 250,
+     "archive_best_speedup": 1.1063,
+     "archive_best_core": "83d544799261",
+     "unmeasured_could_improve": []
+    },
+    {
+     "cap": 500,
+     "archive_best_speedup": 1.1063,
+     "archive_best_core": "83d544799261",
+     "unmeasured_could_improve": []
+    },
+    {
+     "cap": 750,
+     "archive_best_speedup": 1.1063,
+     "archive_best_core": "83d544799261",
+     "unmeasured_could_improve": []
+    }
+   ]
+  },
+  "nettle-sha256": {
+   "eligible": 57,
+   "measured": [
+    {
+     "formula": "xor(add(srli(in0,2),slli(in0,30)),in1)",
+     "build": "94f7746af1cc",
+     "estimated_max_cycles_saved": 1216000,
+     "stock_clock_ceiling": 1.0637965695283451,
+     "delta_lut4": 79,
+     "cycles_saved": 1216000,
+     "cycles": 19060586,
+     "speedup": 1.0285,
+     "median_mhz": 59.44,
+     "modeled_cycles_saved": 1216000
+    },
+    {
+     "formula": "xor(add(srli(in0,6),slli(in0,26)),in1)",
+     "build": "78e0ea587df9",
+     "estimated_max_cycles_saved": 1216000,
+     "stock_clock_ceiling": 1.0637965695283451,
+     "delta_lut4": 79,
+     "cycles_saved": 1216000,
+     "cycles": 19060586,
+     "speedup": 1.0269,
+     "median_mhz": 59.35,
+     "modeled_cycles_saved": 1216000
+    },
+    {
+     "formula": "xor(in0,add(srli(in1,25),slli(in1,7)))",
+     "build": "36605addbb10",
+     "estimated_max_cycles_saved": 1216000,
+     "stock_clock_ceiling": 1.0637965695283451,
+     "delta_lut4": 79,
+     "cycles_saved": 1216000,
+     "cycles": 19060586,
+     "speedup": 1.0191,
+     "median_mhz": 58.9,
+     "modeled_cycles_saved": 1216000
+    },
+    {
+     "formula": "xor(in0,add(srli(in1,13),slli(in1,19)))",
+     "build": "a1b583cac839",
+     "estimated_max_cycles_saved": 1216000,
+     "stock_clock_ceiling": 1.0637965695283451,
+     "delta_lut4": 79,
+     "cycles_saved": 1216000,
+     "cycles": 19060586,
+     "speedup": 1.0044,
+     "median_mhz": 58.05,
+     "modeled_cycles_saved": 1216000
+    },
+    {
+     "formula": "xor(in0,add(srli(in1,11),slli(in1,21)))",
+     "build": "65b26b1e11f4",
+     "estimated_max_cycles_saved": 1216000,
+     "stock_clock_ceiling": 1.0637965695283451,
+     "delta_lut4": 79,
+     "cycles_saved": 1216000,
+     "cycles": 19060586,
+     "speedup": 1.001,
+     "median_mhz": 57.85,
+     "modeled_cycles_saved": 1216000
+    },
+    {
+     "formula": "xor(in0,add(srli(in1,22),slli(in1,10)))",
+     "build": "a40c11b66e93",
+     "estimated_max_cycles_saved": 1159000,
+     "stock_clock_ceiling": 1.0606248090109285,
+     "delta_lut4": 79,
+     "cycles_saved": 1159000,
+     "cycles": 19117586,
+     "speedup": 1.0171,
+     "median_mhz": 58.96,
+     "modeled_cycles_saved": 1159000
+    },
+    {
+     "formula": "add(srli(in0,6),slli(in0,26))",
+     "build": "757d02a4082d",
+     "estimated_max_cycles_saved": 1033600,
+     "stock_clock_ceiling": 1.053713077585776,
+     "delta_lut4": 49,
+     "cycles_saved": 1033600,
+     "cycles": 19242986,
+     "speedup": 1.0069,
+     "median_mhz": 58.75,
+     "modeled_cycles_saved": 1033600
+    },
+    {
+     "formula": "add(srli(in0,11),slli(in0,21))",
+     "build": "6b572a951feb",
+     "estimated_max_cycles_saved": 1033600,
+     "stock_clock_ceiling": 1.053713077585776,
+     "delta_lut4": 49,
+     "cycles_saved": 1033600,
+     "cycles": 19242986,
+     "speedup": 1.0006,
+     "median_mhz": 58.38,
+     "modeled_cycles_saved": 1033600
+    },
+    {
+     "formula": "add(srli(in0,13),slli(in0,19))",
+     "build": "b92c35ee7b87",
+     "estimated_max_cycles_saved": 1033600,
+     "stock_clock_ceiling": 1.053713077585776,
+     "delta_lut4": 49,
+     "cycles_saved": 1033600,
+     "cycles": 19242986,
+     "speedup": 1.0172,
+     "median_mhz": 59.35,
+     "modeled_cycles_saved": 1033600
+    },
+    {
+     "formula": "add(srli(in0,2),slli(in0,30))",
+     "build": "44d2873a069d",
+     "estimated_max_cycles_saved": 1033600,
+     "stock_clock_ceiling": 1.053713077585776,
+     "delta_lut4": 49,
+     "cycles_saved": 1033600,
+     "cycles": 19242986,
+     "speedup": 1.014,
+     "median_mhz": 59.16,
+     "modeled_cycles_saved": 1033600
+    },
+    {
+     "formula": "add(in0,slli(in1,2))",
+     "build": "83d544799261",
+     "estimated_max_cycles_saved": 1900,
+     "stock_clock_ceiling": 1.0000937129186613,
+     "delta_lut4": 76,
+     "cycles_saved": 1900,
+     "cycles": 20274686,
+     "speedup": 0.9821,
+     "median_mhz": 60.37,
+     "modeled_cycles_saved": 1900
+    }
+   ],
+   "off_shortlist": [
+    "83d544799261"
+   ],
+   "unmeasured": [
+    {
+     "formula": "add(srli(in0,25),slli(in0,7))",
+     "build": "019d8d5928d5",
+     "estimated_max_cycles_saved": 1033600,
+     "stock_clock_ceiling": 1.053713077585776
+    },
+    {
+     "formula": "add(srli(in0,22),slli(in0,10))",
+     "build": "1c7956df3b2a",
+     "estimated_max_cycles_saved": 985150,
+     "stock_clock_ceiling": 1.0510667013072537
+    },
+    {
+     "formula": "xor(in0,add(srli(in1,19),slli(in1,13)))",
+     "build": "881e6314dfc4",
+     "estimated_max_cycles_saved": 741000,
+     "stock_clock_ceiling": 1.037930779245629
+    },
+    {
+     "formula": "xor(add(srli(in0,17),slli(in0,15)),in1)",
+     "build": "8796eeb2d5b4",
+     "estimated_max_cycles_saved": 741000,
+     "stock_clock_ceiling": 1.037930779245629
+    },
+    {
+     "formula": "xor(in0,add(srli(in1,18),slli(in1,14)))",
+     "build": "88d051e531d2",
+     "estimated_max_cycles_saved": 741000,
+     "stock_clock_ceiling": 1.037930779245629
+    },
+    {
+     "formula": "xor(add(srli(in0,7),slli(in0,25)),in1)",
+     "build": "d34fa4212cbb",
+     "estimated_max_cycles_saved": 741000,
+     "stock_clock_ceiling": 1.037930779245629
+    },
+    {
+     "formula": "add(srli(in0,17),slli(in0,15))",
+     "build": "fdca8c29b3c0",
+     "estimated_max_cycles_saved": 726750,
+     "stock_clock_ceiling": 1.0371742248886384
+    },
+    {
+     "formula": "add(srli(in0,19),slli(in0,13))",
+     "build": "4021e2e3301e",
+     "estimated_max_cycles_saved": 629850,
+     "stock_clock_ceiling": 1.03205876029484
+    },
+    {
+     "formula": "add(srli(in0,7),slli(in0,25))",
+     "build": "c6b54337c4e0",
+     "estimated_max_cycles_saved": 629850,
+     "stock_clock_ceiling": 1.03205876029484
+    },
+    {
+     "formula": "add(srli(in0,18),slli(in0,14))",
+     "build": "1a66228b7733",
+     "estimated_max_cycles_saved": 629850,
+     "stock_clock_ceiling": 1.03205876029484
+    },
+    {
+     "formula": "add(in0,slli(in1,10))",
+     "build": "54edc20cd8a1",
+     "estimated_max_cycles_saved": 364800,
+     "stock_clock_ceiling": 1.0183208075860197
+    },
+    {
+     "formula": "add(srli(in0,25),in1)",
+     "build": "e46c06f7d9f6",
+     "estimated_max_cycles_saved": 547200,
+     "stock_clock_ceiling": 1.0277352777222768
+    },
+    {
+     "formula": "add(in0,slli(in1,7))",
+     "build": "996a9a1fb9ce",
+     "estimated_max_cycles_saved": 364800,
+     "stock_clock_ceiling": 1.0183208075860197
+    },
+    {
+     "formula": "add(in0,slli(in1,26))",
+     "build": "2ca6dd229d19",
+     "estimated_max_cycles_saved": 608000,
+     "stock_clock_ceiling": 1.0309122374124913
+    },
+    {
+     "formula": "add(in0,slli(in1,19))",
+     "build": "f8cacee81e6d",
+     "estimated_max_cycles_saved": 547200,
+     "stock_clock_ceiling": 1.0277352777222768
+    },
+    {
+     "formula": "add(srli(in0,2),in1)",
+     "build": "29da5fa19c59",
+     "estimated_max_cycles_saved": 243200,
+     "stock_clock_ceiling": 1.0121397351401307
+    },
+    {
+     "formula": "add(in0,slli(in1,30))",
+     "build": "8e56e6fdcba3",
+     "estimated_max_cycles_saved": 668800,
+     "stock_clock_ceiling": 1.0341088993933327
+    },
+    {
+     "formula": "add(srli(in0,6),in1)",
+     "build": "7e10d40f5e2a",
+     "estimated_max_cycles_saved": 304000,
+     "stock_clock_ceiling": 1.0152208632372393
+    },
+    {
+     "formula": "add(srli(in0,13),in1)",
+     "build": "aeb94e4ae58c",
+     "estimated_max_cycles_saved": 364800,
+     "stock_clock_ceiling": 1.0183208075860197
+    },
+    {
+     "formula": "add(in0,slli(in1,21))",
+     "build": "0a05385fc959",
+     "estimated_max_cycles_saved": 486400,
+     "stock_clock_ceiling": 1.0245778387327942
+    },
+    {
+     "formula": "add(srli(in0,11),in1)",
+     "build": "56d169dcc4ec",
+     "estimated_max_cycles_saved": 425600,
+     "stock_clock_ceiling": 1.0214397410788563
+    },
+    {
+     "formula": "add(srli(in0,22),in1)",
+     "build": "faaf2bbeaefa",
+     "estimated_max_cycles_saved": 521550,
+     "stock_clock_ceiling": 1.026400863050819
+    },
+    {
+     "formula": "add(in0,slli(in1,13))",
+     "build": "da130117506d",
+     "estimated_max_cycles_saved": 239400,
+     "stock_clock_ceiling": 1.0119477854824526
+    },
+    {
+     "formula": "add(srli(in0,18),in1)",
+     "build": "40e73a9e594d",
+     "estimated_max_cycles_saved": 342000,
+     "stock_clock_ceiling": 1.0171561124971444
+    },
+    {
+     "formula": "xor(in0,srli(in1,3))",
+     "build": "5f1c7a87c1a0",
+     "estimated_max_cycles_saved": 228000,
+     "stock_clock_ceiling": 1.0113723730940427
+    },
+    {
+     "formula": "add(srli(in0,19),in1)",
+     "build": "21388eb5114c",
+     "estimated_max_cycles_saved": 384750,
+     "stock_clock_ceiling": 1.0193421059775478
+    },
+    {
+     "formula": "add(in0,slli(in1,14))",
+     "build": "7fec55e6fbb5",
+     "estimated_max_cycles_saved": 279300,
+     "stock_clock_ceiling": 1.0139668953076932
+    },
+    {
+     "formula": "add(in0,slli(in1,15))",
+     "build": "cbe62886aca3",
+     "estimated_max_cycles_saved": 364800,
+     "stock_clock_ceiling": 1.0183208075860197
+    },
+    {
+     "formula": "xor(in0,srli(in1,10))",
+     "build": "7b68367bd398",
+     "estimated_max_cycles_saved": 273600,
+     "stock_clock_ceiling": 1.0136779578808883
+    },
+    {
+     "formula": "add(in0,slli(in1,25))",
+     "build": "45fab51672ac",
+     "estimated_max_cycles_saved": 333450,
+     "stock_clock_ceiling": 1.0167200384132165
+    },
+    {
+     "formula": "add(srli(in0,7),in1)",
+     "build": "59a04cf11c34",
+     "estimated_max_cycles_saved": 239400,
+     "stock_clock_ceiling": 1.0119477854824526
+    },
+    {
+     "formula": "add(srli(in0,17),in1)",
+     "build": "e8783ce123b1",
+     "estimated_max_cycles_saved": 259350,
+     "stock_clock_ceiling": 1.0129563342311596
+    },
+    {
+     "formula": "add(srli(in0,18),slli(in1,14))",
+     "build": "4b9601c00872",
+     "estimated_max_cycles_saved": 145350,
+     "stock_clock_ceiling": 1.0072201229969189
+    },
+    {
+     "formula": "add(srli(in0,19),slli(in1,13))",
+     "build": "43525ed93d34",
+     "estimated_max_cycles_saved": 145350,
+     "stock_clock_ceiling": 1.0072201229969189
+    },
+    {
+     "formula": "add(srli(in0,7),slli(in1,25))",
+     "build": "85023e838a08",
+     "estimated_max_cycles_saved": 48450,
+     "stock_clock_ceiling": 1.00239517867588
+    },
+    {
+     "formula": "add(srli(slli(in0,16),24),slli(in0,8))",
+     "build": "bbccebec5226",
+     "estimated_max_cycles_saved": 10450,
+     "stock_clock_ceiling": 1.000515638501587
+    },
+    {
+     "formula": "or(slli(in0,9),slli(in1,3))",
+     "build": "89b721b71c81",
+     "estimated_max_cycles_saved": 5700,
+     "stock_clock_ceiling": 1.0002811914585283
+    },
+    {
+     "formula": "add(srli(in0,23),slli(in1,9))",
+     "build": "8c66614fab06",
+     "estimated_max_cycles_saved": 8075,
+     "stock_clock_ceiling": 1.0003984012441762
+    },
+    {
+     "formula": "add(srli(in0,24),slli(in1,8))",
+     "build": "911627f17b75",
+     "estimated_max_cycles_saved": 6650,
+     "stock_clock_ceiling": 1.000328072076794
+    },
+    {
+     "formula": "add(srli(slli(in0,16),24),in1)",
+     "build": "e6e5eb9fade8",
+     "estimated_max_cycles_saved": 7600,
+     "stock_clock_ceiling": 1.0003749570896145
+    },
+    {
+     "formula": "or(in0,slli(in1,3))",
+     "build": "b1757caca6a1",
+     "estimated_max_cycles_saved": 2375,
+     "stock_clock_ceiling": 1.0001171438928005
+    },
+    {
+     "formula": "or(slli(in0,9),in1)",
+     "build": "e6ad8fdc5fed",
+     "estimated_max_cycles_saved": 2375,
+     "stock_clock_ceiling": 1.0001171438928005
+    },
+    {
+     "formula": "srli(slli(in0,16),24)",
+     "build": "49559442cd3f",
+     "estimated_max_cycles_saved": 6175,
+     "stock_clock_ceiling": 1.0003046312183803
+    },
+    {
+     "formula": "add(in0,slli(in1,9))",
+     "build": "fd999f054bcb",
+     "estimated_max_cycles_saved": 2375,
+     "stock_clock_ceiling": 1.0001171438928005
+    },
+    {
+     "formula": "add(in0,slli(in1,8))",
+     "build": "e1a56f024fe7",
+     "estimated_max_cycles_saved": 1900,
+     "stock_clock_ceiling": 1.0000937129186613
+    },
+    {
+     "formula": "sub(addi(0,64),in0)",
+     "build": "4b0d35da8123",
+     "estimated_max_cycles_saved": 475,
+     "stock_clock_ceiling": 1.0000234265831351
+    }
+   ],
+   "caps": [
+    {
+     "cap": 100,
+     "archive_best_speedup": 1.0285,
+     "archive_best_core": "94f7746af1cc",
+     "unmeasured_could_improve": [
+      "019d8d5928d5",
+      "1c7956df3b2a",
+      "881e6314dfc4",
+      "8796eeb2d5b4",
+      "88d051e531d2",
+      "d34fa4212cbb",
+      "fdca8c29b3c0",
+      "4021e2e3301e",
+      "c6b54337c4e0",
+      "1a66228b7733",
+      "2ca6dd229d19",
+      "8e56e6fdcba3"
+     ]
+    },
+    {
+     "cap": 250,
+     "archive_best_speedup": 1.0285,
+     "archive_best_core": "94f7746af1cc",
+     "unmeasured_could_improve": [
+      "019d8d5928d5",
+      "1c7956df3b2a",
+      "881e6314dfc4",
+      "8796eeb2d5b4",
+      "88d051e531d2",
+      "d34fa4212cbb",
+      "fdca8c29b3c0",
+      "4021e2e3301e",
+      "c6b54337c4e0",
+      "1a66228b7733",
+      "2ca6dd229d19",
+      "8e56e6fdcba3"
+     ]
+    },
+    {
+     "cap": 500,
+     "archive_best_speedup": 1.0285,
+     "archive_best_core": "94f7746af1cc",
+     "unmeasured_could_improve": [
+      "019d8d5928d5",
+      "1c7956df3b2a",
+      "881e6314dfc4",
+      "8796eeb2d5b4",
+      "88d051e531d2",
+      "d34fa4212cbb",
+      "fdca8c29b3c0",
+      "4021e2e3301e",
+      "c6b54337c4e0",
+      "1a66228b7733",
+      "2ca6dd229d19",
+      "8e56e6fdcba3"
+     ]
+    },
+    {
+     "cap": 750,
+     "archive_best_speedup": 1.0285,
+     "archive_best_core": "94f7746af1cc",
+     "unmeasured_could_improve": [
+      "019d8d5928d5",
+      "1c7956df3b2a",
+      "881e6314dfc4",
+      "8796eeb2d5b4",
+      "88d051e531d2",
+      "d34fa4212cbb",
+      "fdca8c29b3c0",
+      "4021e2e3301e",
+      "c6b54337c4e0",
+      "1a66228b7733",
+      "2ca6dd229d19",
+      "8e56e6fdcba3"
+     ]
+    }
+   ]
+  },
+  "wikisort": {
+   "eligible": 44,
+   "measured": [
+    {
+     "formula": "addi(addi(in0,-16),16)",
+     "build": "4ceca1e6e8b1",
+     "estimated_max_cycles_saved": 19793,
+     "stock_clock_ceiling": 1.002870074775939,
+     "delta_lut4": 51,
+     "cycles_saved": 19793,
+     "cycles": 6896336,
+     "speedup": 0.9857,
+     "median_mhz": 60.43,
+     "modeled_cycles_saved": 19793
+    },
+    {
+     "formula": "srli(slli(add(in0,in1),1),1)",
+     "build": "094e75b73f62",
+     "estimated_max_cycles_saved": 16000,
+     "stock_clock_ceiling": 1.0023187972282837,
+     "delta_lut4": 51,
+     "cycles_saved": 16000,
+     "cycles": 6900129,
+     "speedup": 1.0023,
+     "median_mhz": 62.23,
+     "modeled_cycles_saved": 16000
+    },
+    {
+     "formula": "mul(in0,addi(lui(1103515648),-403))",
+     "build": "8157fa297620",
+     "estimated_max_cycles_saved": 82000,
+     "stock_clock_ceiling": 1.011998602894385,
+     "delta_lut4": 624,
+     "cycles_saved": 82000,
+     "cycles": 6834129,
+     "speedup": 0.9934,
+     "median_mhz": 60.35,
+     "modeled_cycles_saved": 82000
+    },
+    {
+     "formula": "mul(in0,addi(in1,-403))",
+     "build": "906b61f85b78",
+     "estimated_max_cycles_saved": 76000,
+     "stock_clock_ceiling": 1.011110901563406,
+     "delta_lut4": 1458,
+     "cycles_saved": 76000,
+     "cycles": 6840129,
+     "speedup": 0.7961,
+     "median_mhz": 48.41,
+     "modeled_cycles_saved": 76000
+    },
+    {
+     "formula": "addi(lui(12288),57)",
+     "build": "a43a3b0f63bb",
+     "estimated_max_cycles_saved": 2000,
+     "stock_clock_ceiling": 1.0002892627545712,
+     "delta_lut4": 43,
+     "cycles_saved": 2000,
+     "cycles": 6914129,
+     "speedup": 0.9945,
+     "median_mhz": 61.12,
+     "modeled_cycles_saved": 2000
+    },
+    {
+     "formula": "srli(slli(in0,1),1)",
+     "build": "0691381614c6",
+     "estimated_max_cycles_saved": 10000,
+     "stock_clock_ceiling": 1.0014479891701995,
+     "delta_lut4": 42,
+     "cycles_saved": 10000,
+     "cycles": 6906129,
+     "speedup": 0.9652,
+     "median_mhz": 59.25,
+     "modeled_cycles_saved": 10000
+    },
+    {
+     "formula": "slli(add(in0,in1),1)",
+     "build": "4cf14d0469cc",
+     "estimated_max_cycles_saved": 6000,
+     "stock_clock_ceiling": 1.0008682905919701,
+     "delta_lut4": 41,
+     "cycles_saved": 6000,
+     "cycles": 6910129,
+     "speedup": 1.0009,
+     "median_mhz": 62.74,
+     "modeled_cycles_saved": 6000
+    },
+    {
+     "formula": "addi(lui(1103515648),-403)",
+     "build": "f6555dc9fdce",
+     "estimated_max_cycles_saved": 2000,
+     "stock_clock_ceiling": 1.0002892627545712,
+     "delta_lut4": 43,
+     "cycles_saved": 2000,
+     "cycles": 6914129,
+     "speedup": 1.0003,
+     "median_mhz": 62.1,
+     "modeled_cycles_saved": 2000
+    },
+    {
+     "formula": "addi(sub(andi(add(in0,in1),3),in1),1000)",
+     "build": "05d70f9a7ea2",
+     "estimated_max_cycles_saved": 2800,
+     "stock_clock_ceiling": 1.0004050147186687,
+     "delta_lut4": 77,
+     "cycles_saved": 2800,
+     "cycles": 6913329,
+     "speedup": 0.961,
+     "median_mhz": 59.06,
+     "modeled_cycles_saved": 2800
+    },
+    {
+     "formula": "addi(sub(andi(in0,3),in1),1000)",
+     "build": "5042a691b102",
+     "estimated_max_cycles_saved": 1600,
+     "stock_clock_ceiling": 1.0002313968167609,
+     "delta_lut4": 81,
+     "cycles_saved": 1600,
+     "cycles": 6914529,
+     "speedup": 0.9671,
+     "median_mhz": 59.45,
+     "modeled_cycles_saved": 1600
+    },
+    {
+     "formula": "srai(add(srli(in0,31),in0),1)",
+     "build": "de5dfbd073c6",
+     "estimated_max_cycles_saved": 6783,
+     "stock_clock_ceiling": 1.0009817137540948,
+     "delta_lut4": 74,
+     "cycles_saved": 6783,
+     "cycles": 6909346,
+     "speedup": 0.9326,
+     "median_mhz": 57.28,
+     "modeled_cycles_saved": 6783
+    },
+    {
+     "formula": "add(in0,slli(in1,3))",
+     "build": "a5988a2fb4aa",
+     "estimated_max_cycles_saved": 2010,
+     "stock_clock_ceiling": 1.0002907094888012,
+     "delta_lut4": 73,
+     "cycles_saved": 2010,
+     "cycles": 6914119,
+     "speedup": 0.9577,
+     "median_mhz": 58.86,
+     "modeled_cycles_saved": 2010
+    },
+    {
+     "formula": "add(srli(in0,31),in0)",
+     "build": "ad758a7e0266",
+     "estimated_max_cycles_saved": 4788,
+     "stock_clock_ceiling": 1.0006927743834373,
+     "delta_lut4": 82,
+     "cycles_saved": 4788,
+     "cycles": 6911341,
+     "speedup": 0.9332,
+     "median_mhz": 57.34,
+     "modeled_cycles_saved": 4788
+    },
+    {
+     "formula": "srai(add(in0,in1),1)",
+     "build": "e5e58b44bf17",
+     "estimated_max_cycles_saved": 1197,
+     "stock_clock_ceiling": 1.0001731036545263,
+     "delta_lut4": 45,
+     "cycles_saved": 1197,
+     "cycles": 6914932,
+     "speedup": 1.0002,
+     "median_mhz": 63.38,
+     "modeled_cycles_saved": 1197
+    }
+   ],
+   "off_shortlist": [
+    "de5dfbd073c6",
+    "a5988a2fb4aa",
+    "ad758a7e0266",
+    "e5e58b44bf17"
+   ],
+   "unmeasured": [
+    {
+     "formula": "sub(andi(add(in0,in1),3),in1)",
+     "build": "30122610f1e5",
+     "estimated_max_cycles_saved": 1600,
+     "stock_clock_ceiling": 1.0002313968167609
+    },
+    {
+     "formula": "sub(andi(in0,3),in1)",
+     "build": "6a015be4788f",
+     "estimated_max_cycles_saved": 400,
+     "stock_clock_ceiling": 1.000057839166341
+    },
+    {
+     "formula": "andi(add(in0,in1),3)",
+     "build": "fea0d35e24ca",
+     "estimated_max_cycles_saved": 400,
+     "stock_clock_ceiling": 1.000057839166341
+    },
+    {
+     "formula": "addi(sub(in0,in1),1000)",
+     "build": "90f9a373ad0b",
+     "estimated_max_cycles_saved": 400,
+     "stock_clock_ceiling": 1.000057839166341
+    },
+    {
+     "formula": "srli(srai(in0,31),30)",
+     "build": "17676f2587ed",
+     "estimated_max_cycles_saved": 8800,
+     "stock_clock_ceiling": 1.00127400909961
+    },
+    {
+     "formula": "sltiu(sub(in0,in1),1)",
+     "build": "b91fc7f93595",
+     "estimated_max_cycles_saved": 200,
+     "stock_clock_ceiling": 1.0000289187468523
+    },
+    {
+     "formula": "or(or(or(in0,in1),srai(or(in0,in1),2)),srai(or(or(in0,in1),srai(or(in0,in1),2)),4))",
+     "build": "caf4af44cf38",
+     "estimated_max_cycles_saved": 135,
+     "stock_clock_ceiling": 1.0000195199706652
+    },
+    {
+     "formula": "or(or(or(in0,in1),srai(or(in0,in1),8)),srai(or(or(in0,in1),srai(or(in0,in1),8)),16))",
+     "build": "2d49ec71eba2",
+     "estimated_max_cycles_saved": 162,
+     "stock_clock_ceiling": 1.0000234240562456
+    },
+    {
+     "formula": "sub(or(or(in0,in1),srai(or(in0,in1),16)),srai(or(or(in0,in1),srai(or(in0,in1),16)),1))",
+     "build": "b74365430e3f",
+     "estimated_max_cycles_saved": 153,
+     "stock_clock_ceiling": 1.0000221226909984
+    },
+    {
+     "formula": "or(or(or(in0,in1),srai(or(in0,in1),4)),srai(or(or(in0,in1),srai(or(in0,in1),4)),8))",
+     "build": "e2a3d9073122",
+     "estimated_max_cycles_saved": 135,
+     "stock_clock_ceiling": 1.0000195199706652
+    },
+    {
+     "formula": "and(slt(0,in0),in1)",
+     "build": "b86a94ad955c",
+     "estimated_max_cycles_saved": 31,
+     "stock_clock_ceiling": 1.0000044822962313
+    },
+    {
+     "formula": "slli(add(in0,in1),3)",
+     "build": "dcf76b0554b5",
+     "estimated_max_cycles_saved": 150,
+     "stock_clock_ceiling": 1.0000216889033353
+    },
+    {
+     "formula": "or(or(in0,srai(in0,2)),srai(or(in0,srai(in0,2)),4))",
+     "build": "a360bde9d3b6",
+     "estimated_max_cycles_saved": 108,
+     "stock_clock_ceiling": 1.0000156159155675
+    },
+    {
+     "formula": "or(or(srai(in0,1),in1),srai(or(srai(in0,1),in1),2))",
+     "build": "89b5441cd223",
+     "estimated_max_cycles_saved": 108,
+     "stock_clock_ceiling": 1.0000156159155675
+    },
+    {
+     "formula": "or(or(in0,srai(in0,4)),srai(or(in0,srai(in0,4)),8))",
+     "build": "a81fed9b99a4",
+     "estimated_max_cycles_saved": 108,
+     "stock_clock_ceiling": 1.0000156159155675
+    },
+    {
+     "formula": "sub(or(in0,srai(in0,16)),srai(or(in0,srai(in0,16)),1))",
+     "build": "7b6716d4b558",
+     "estimated_max_cycles_saved": 126,
+     "stock_clock_ceiling": 1.000018218615579
+    },
+    {
+     "formula": "or(or(in0,srai(in0,8)),srai(or(in0,srai(in0,8)),16))",
+     "build": "230f89684b98",
+     "estimated_max_cycles_saved": 135,
+     "stock_clock_ceiling": 1.0000195199706652
+    },
+    {
+     "formula": "or(or(in0,in1),srai(or(in0,in1),16))",
+     "build": "3867c0c6a5d7",
+     "estimated_max_cycles_saved": 81,
+     "stock_clock_ceiling": 1.0000117118909528
+    },
+    {
+     "formula": "or(or(in0,in1),srai(or(in0,in1),4))",
+     "build": "cc17ff58dfc3",
+     "estimated_max_cycles_saved": 54,
+     "stock_clock_ceiling": 1.0000078078968202
+    },
+    {
+     "formula": "or(or(in0,in1),srai(or(in0,in1),2))",
+     "build": "f3bd7ef31763",
+     "estimated_max_cycles_saved": 63,
+     "stock_clock_ceiling": 1.0000091092248107
+    },
+    {
+     "formula": "or(or(in0,in1),srai(or(in0,in1),8))",
+     "build": "f6239f3d9094",
+     "estimated_max_cycles_saved": 63,
+     "stock_clock_ceiling": 1.0000091092248107
+    },
+    {
+     "formula": "sub(or(in0,in1),srai(or(in0,in1),1))",
+     "build": "4e2bdb192183",
+     "estimated_max_cycles_saved": 54,
+     "stock_clock_ceiling": 1.0000078078968202
+    },
+    {
+     "formula": "addi(addi(in0,-2048),-2048)",
+     "build": "7e3de7acce12",
+     "estimated_max_cycles_saved": 9,
+     "stock_clock_ceiling": 1.0000013013076696
+    },
+    {
+     "formula": "or(in0,srai(in0,4))",
+     "build": "d64bc0684659",
+     "estimated_max_cycles_saved": 27,
+     "stock_clock_ceiling": 1.0000039039331692
+    },
+    {
+     "formula": "or(srai(in0,1),in1)",
+     "build": "ef4c97f9b5ea",
+     "estimated_max_cycles_saved": 27,
+     "stock_clock_ceiling": 1.0000039039331692
+    },
+    {
+     "formula": "or(in0,srai(in0,16))",
+     "build": "98405f88f3e8",
+     "estimated_max_cycles_saved": 54,
+     "stock_clock_ceiling": 1.0000078078968202
+    },
+    {
+     "formula": "sub(in0,srai(in0,1))",
+     "build": "8345fad2efd7",
+     "estimated_max_cycles_saved": 27,
+     "stock_clock_ceiling": 1.0000039039331692
+    },
+    {
+     "formula": "or(in0,srai(in0,8))",
+     "build": "755fd7f20b16",
+     "estimated_max_cycles_saved": 36,
+     "stock_clock_ceiling": 1.0000052052509993
+    },
+    {
+     "formula": "or(in0,srai(in0,2))",
+     "build": "d24d31c43eb5",
+     "estimated_max_cycles_saved": 36,
+     "stock_clock_ceiling": 1.0000052052509993
+    },
+    {
+     "formula": "addi(lui(536870912),-1)",
+     "build": "7d3d3f1e971f",
+     "estimated_max_cycles_saved": 9,
+     "stock_clock_ceiling": 1.0000013013076696
+    }
+   ],
+   "caps": [
+    {
+     "cap": 100,
+     "archive_best_speedup": 1.0023,
+     "archive_best_core": "094e75b73f62",
+     "unmeasured_could_improve": []
+    },
+    {
+     "cap": 250,
+     "archive_best_speedup": 1.0023,
+     "archive_best_core": "094e75b73f62",
+     "unmeasured_could_improve": []
+    },
+    {
+     "cap": 500,
+     "archive_best_speedup": 1.0023,
+     "archive_best_core": "094e75b73f62",
+     "unmeasured_could_improve": []
+    },
+    {
+     "cap": 750,
+     "archive_best_speedup": 1.0023,
+     "archive_best_core": "094e75b73f62",
+     "unmeasured_could_improve": []
+    }
+   ]
+  }
+ }
+}
