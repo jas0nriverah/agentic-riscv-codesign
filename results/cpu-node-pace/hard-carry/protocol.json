@@ -1,0 +1,70 @@
+{
+  "schema": "isaforge-hard-carry-protocol-v1",
+  "selection_checkpoint": "ac17000dd89ad06171b584ebc3d94fa6ed971cf7",
+  "baseline_receipt_sha256": "7a303f883d8921ebfde22b00432a51e821646d62a4a8e95ecb10986049cd0b14",
+  "baseline_manifest_sha256": "8d62acdb6d7dda02f227944fdf620df0c19a60cda347daa3249cb4fd3d14d176",
+  "baseline_implementation_id": "16383da7c922f1b64cfbf17d01b2f5fb788263d5b3fdcb42e49b3f23db47f52b",
+  "implementation_id": "4521c9580d825de61569887e04e21c27900285a767829eb2a8d8c51b5ecac0ba",
+  "candidate_rtl_sha256": "8eb74e5e73fd5b13d216be44d5f35c9281e18fd916839b83a028b678863ba833",
+  "development_witness_sha256": "c5b0cfc096ed130d299af6f1340385345a8576336ad413863f5a2702c59f8bac",
+  "standalone_cells": {
+    "SB_CARRY": 16,
+    "SB_DFF": 54,
+    "SB_LUT4": 120
+  },
+  "formula": "mul(srai(slli(in0,16),16),srai(slli(in1,16),16))",
+  "primary_cap": 250,
+  "opportunities": 1,
+  "primary_workloads": [
+    "edn-fir-unrolled",
+    "matmult-four-column-typed"
+  ],
+  "control_workloads": [
+    "edn"
+  ],
+  "hardware": {
+    "kind": "signed16_serial_mul",
+    "rtl_sha256": {
+      "signed_mul16.v": "8eb74e5e73fd5b13d216be44d5f35c9281e18fd916839b83a028b678863ba833",
+      "pcpi_engine.v": "2f13860d2e3b5bad3dcae7fda7340f576b8f8582fde13d74de6ef37edb26df3e"
+    },
+    "cpu_and_constraints_sha256": {
+      "hw/rtl/core_top.v": "95da73c72d5e301dd604262892aa99fda46f51062334b45cfa558ad9208b9ea1",
+      "hw/rtl/picorv32.v": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+      "hw/synth/core_top.pcf": "d4a9b07d12829cb980e5bcc58a7077941c0fbbae95c2d8f06d8ba4b720f490be",
+      "hw/synth/ice40.ys": "121ef49761a2c9a21f4cd60840ecd3774a9c4e3be097508ef54d6e43a728590e"
+    },
+    "cpu": "PicoRV32, ENABLE_MUL=1 ENABLE_DIV=1 FAST_MUL=0",
+    "stock_fused": 0,
+    "candidate_fused": 2,
+    "encoding": {
+      "match": "0x400000b",
+      "mask": "0xfe00707f"
+    },
+    "fpga": "iCE40 HX8K CT256",
+    "route_seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "constraint_mhz": 12
+  },
+  "allocation": "7243955",
+  "limits": {
+    "worker_cpus": 1,
+    "driver_seconds": 1740,
+    "stage_seconds": 240,
+    "slurm_step_minutes": 30
+  },
+  "stock_parity": "Require fresh stock integrated LUT count, each of the ten routed stock clocks and each matched stock firmware simulation to reproduce the archived stock. Compare the new and previous implementations on the identical firmware.",
+  "score": "Compute stock cycles / candidate cycles times min(1, candidate median MHz / stock median MHz), from matched runs with correct exits and retirement counts. Calculate both primary scores with 10 seeds per core. To recommend this implementation require it to fit, pass correctness and strictly exceed the prior LUT-carry result on both primary workloads. On a tie retain the incumbent. Stock is always available at 1.0.",
+  "secondary_target": "Whether both optimized workloads reach 1.25x. The candidate was selected from the prior critical paths. This is a development comparison.",
+  "cache_policy": "After hardware measurement, score a known implementation on proved stock-trace sites using the known 40 to 21 cycle service reduction and its observed exact routed area and clock. Hide custom program outcomes until after recommendation; prefer stock in a tie, then lower area, then implementation ID. H264 uses the explicitly labeled post-holdout three-site proof."
+}
