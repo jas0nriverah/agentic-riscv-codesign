@@ -5,7 +5,7 @@ On the original measured shortlist, changing the cycle-aware policy's isolated-a
 | Program | Best verified result found by base217 in one / three builds | What changes the decision |
 |---|---:|---|
 | AHA-Mont64 | 1.1198 / 1.1198 | Same at all four caps. |
-| CRC32 | 1.0661 / 1.0661 up to +500; 1.4388 / 1.4388 at +750 | The +624 multiply becomes feasible at +750. Frequency takes three builds to reach it. |
+| CRC32 | 1.0661 / 1.0661 up to +500; 1.4388 / 1.4388 at +750 | The +624 multiply becomes feasible at +750. Frequency reaches it on its second attempt in the three-build trial. |
 | EDN | 1.0060 / 1.0060 | At +100 the resource predictor puts the actual +93 winner over cap and finds 1.0000 / 1.0050. The forest and frequency both find the winner on attempt one. |
 | Huffbench | 1.0037 / 1.0037 | Same at all four caps. |
 | Matmult-int | 1.0000 / 1.0000 | Empty shortlist. Every policy spends zero builds and keeps stock. |

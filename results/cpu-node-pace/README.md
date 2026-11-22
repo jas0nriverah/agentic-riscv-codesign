@@ -79,6 +79,8 @@ A direct test of cycle-first versus retired-first with the same frozen base217 p
 
 SGLIB remains the separate experiment for a policy disagreement at the second build. At +250 LUT4 on SGLIB, frequency and the structural-area policy share the first candidate. On attempt two, frequency requests a multiply estimated at +2,459 LUT4, while the area-guided candidate is estimated at about +77. The follow-up specification fixes the candidates, binary, cap, policies and ten seeds. It charges over-budget attempts and asks whether second-attempt feasibility changes the best timing-adjusted speedup at two attempts. The cheaper alternative's cycle estimate tolerates only a 0.415% clock loss. Even a correct feasibility prediction may leave both policies tied. SGLIB is independent of the SHA hardware comparison and has previous area-model exposure. [Frozen follow-up](sglib-next.json) · [Original pre-build choices](../selection-iterations/workloads/README.md)
 
+On the frozen three-request CRC32 frequency trial at +750, simulating all requests first let the route gate recover the same 1.4388× result with one fewer mapping and ten fewer seed routes. The base217 selector already routed the multiply first. Reusing area and clock from previously requested identical cores changed two WikiSort prefixes and improved zero of 64 verified endpoints. [CPU scheduling and cross-program reuse](route-order-and-reuse.md)
+
 ## Reproduce
 
 Use `make candidates CANDIDATE_UNARY_MAX_SIZE=11` to enable the supplement. Pass that setting to `hw-placeability` for exact placement checks. The hardware runner uses the frozen source commit and performs one candidate build per policy. Its reproduction page covers staging and raw evidence. [Measurement commands](measurement/README.md)
