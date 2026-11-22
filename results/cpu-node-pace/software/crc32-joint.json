@@ -1,0 +1,58 @@
+{
+  "program": "crc32",
+  "change": "Compile unchanged beebsc.c and crc_32.c in a single translation unit.",
+  "flags": [
+    "-march=rv32im",
+    "-mabi=ilp32",
+    "-O2",
+    "-std=gnu17",
+    "-DCPU_MHZ=1",
+    "-DWARMUP_HEAT=1"
+  ],
+  "configuration": "Stock PicoRV32 ENABLE_MUL=1 ENABLE_DIV=1 ENABLE_FAST_MUL=0, iterative shifts",
+  "source_sha256": {
+    "embench-hooks.c": "09b4e9ead297e2f6a9dc16fe62e69d87c2d7f44b2b9ed0ef31b4d96daa82c10a",
+    "main.c": "2227468e1743a037a053f2624b68763ee4c0feb16c4b9bfafc4ba55e29daec23",
+    "beebsc.c": "4fa588eefa678fa89b16f2b898970cfed162845bd494fa47e619fa636ff5d1e1",
+    "crc_32.c": "8180991358e28507a14426207840ec5c340e2491beac8e72658b3832621efb9c",
+    "joint.c": "d94f05dc3a742bca5ce768be8abbd90104fed60c35835a11c415a6130a0248e6"
+  },
+  "compiler_sha256": "f0aeb21d7c8aeac5dbbccbcdc2b3c80ecff615a1d7f7f3db3b507836b1c1c398",
+  "observer_sha256": "cd91d61546243b04bdfa7da438b12d753e2878668080bdeca8129a727d59e3df",
+  "spike_sha256": "3ed5de061b2019ff87bf65a4edc767c68da4ce05b4629a83ab8a2e36da88eeaf",
+  "reference_table_reads": 174080,
+  "reference_indices_sha256": "d6959288d2da67f642bb9f5e2c7a8da8cc0161d3b86ce2c03d3176f3c2e0bb09",
+  "measurements": {
+    "separate": {
+      "flat_sha256": "8ad3ff06f8836b2cca09174d913c9eef80cd2200f3707f82fbe721878d053bae",
+      "spike_flat_sha256": "2d0dc89e168aedb69090eb64b0a839960919b70ce7bf752709e65e9b51d8b8da",
+      "table_base": "0x80000438",
+      "window_cycles": 22461391,
+      "stock_exit_word": 1,
+      "spike_instret": 3831152,
+      "table_reads": 174080,
+      "ordered_table_indices_sha256": "d6959288d2da67f642bb9f5e2c7a8da8cc0161d3b86ce2c03d3176f3c2e0bb09",
+      "matches_reference_stream": true,
+      "multiply_pc_counts": {
+        "0x800000dc": 174080
+      }
+    },
+    "joint": {
+      "flat_sha256": "0d491b43e4de7aaed126061c44ab91472a3b15dbadf9955da7882e2fa133d0b2",
+      "spike_flat_sha256": "569b4d05061998cf6755e8667c3c52bd65fcab958051242de52c9ed1d7f4ef7e",
+      "table_base": "0x80000400",
+      "window_cycles": 15852102,
+      "stock_exit_word": 1,
+      "spike_instret": 2266125,
+      "table_reads": 174080,
+      "ordered_table_indices_sha256": "d6959288d2da67f642bb9f5e2c7a8da8cc0161d3b86ce2c03d3176f3c2e0bb09",
+      "matches_reference_stream": true,
+      "multiply_pc_counts": {
+        "0x80000260": 174080
+      }
+    }
+  },
+  "same_stock_rtl_and_clock": true,
+  "integrated_lut4_delta": 0,
+  "software_speedup_if_equal_work": 1.4169345491216243
+}
