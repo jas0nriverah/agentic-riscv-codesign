@@ -18,8 +18,9 @@ def sites(trace, elf, prefix, max_size=5, unary_max_size=None):
             continue
         sources = finder.findSources(block, program)
         lastWrites = finder.findLastWrites(block, program)
+        users = finder.findUsers(sources)
         for candidate in finder.potentialWithUnary(block, program, sources, max_size, unary_max_size):
-            if finder.followsRules(candidate, block, program, sources, lastWrites):
+            if finder.followsRules(candidate, block, program, sources, lastWrites, users):
                 formula = finder.describe(candidate, block, program, sources)
                 out.setdefault(formula, []).append({"pcs": sorted(block[i] for i in candidate),
                                                     "root": block[max(candidate)], "runs": runs[block[0]]})

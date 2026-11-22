@@ -17,6 +17,7 @@ from candidates import (  # noqa: E402
     findLastWrites,
     findSources,
     findUnaryCones,
+    findUsers,
     followsRules,
     readProgram,
 )
@@ -48,8 +49,9 @@ def discover(program, runs, starts, max_size):
             continue
         sources = findSources(block, program)
         last_writes = findLastWrites(block, program)
+        users = findUsers(sources)
         for cone in findUnaryCones(block, program, sources, max_size):
-            if followsRules(cone, block, program, sources, last_writes):
+            if followsRules(cone, block, program, sources, last_writes, users):
                 formula = parse_formula(describe(cone, block, program, sources)).canonical()
                 pcs = tuple(block[member] for member in sorted(cone))
                 formulas[formula][pcs] = runs[pcs[-1]]

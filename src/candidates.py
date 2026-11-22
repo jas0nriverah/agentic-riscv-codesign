@@ -140,11 +140,27 @@ def findLastWrites(block, records):
     return set(lastWriter.values())
 
 
-def findInputsAndOutputs(candidate, sources, lastWrites):
+def findUsers(sources):
+    # Index each reaching writer's reader instructions, once per block.
+    users = [[] for _ in sources]
+    for reader, reads in enumerate(sources):
+        for _, writer in reads:
+            if writer is not None:
+                users[writer].append(reader)
+    return users
+
+
+def findInputsAndOutputs(candidate, sources, lastWrites, users=None):
     # finds the values that cross into and out of the candidate
-    inputs = set()
     # a result still in its register when the block ends might be needed later
     outputs = {member for member in candidate if member in lastWrites}
+    if users is not None:
+        inputs = {source for reader in candidate for source in sources[reader] if source[1] not in candidate}
+        outputs.update(writer for writer in candidate if any(reader not in candidate for reader in users[writer]))
+        return inputs, outputs
+
+    # Callers without a block index can still use the original scan.
+    inputs = set()
     for reader, reads in enumerate(sources):
         for reg, writer in reads:
             # value made outside and used inside
@@ -156,21 +172,21 @@ def findInputsAndOutputs(candidate, sources, lastWrites):
     return inputs, outputs
 
 
-def followsRules(candidate, block, records, sources, lastWrites):
+def followsRules(candidate, block, records, sources, lastWrites, users=None):
     # checks that the candidate could really become one instruction
     if len(candidate) < 2 or any(records[block[k]]["op"] not in ELIGIBLE for k in candidate):
         return False
-    inputs, outputs = findInputsAndOutputs(candidate, sources, lastWrites)
+    inputs, outputs = findInputsAndOutputs(candidate, sources, lastWrites, users)
 
-    # Opaque instructions have unknown register effects; do not move work past them.
-    if any(records[block[k]]["op"] == "unknown"
-           for k in range(min(candidate), max(candidate) + 1)):
+    # The replacement reads at most two registers and writes only the last member's output.
+    last = max(candidate)
+    if len(inputs) > 2 or outputs != {last}:
         return False
 
     # A connected graph can still contain dead branches. The formula must contain
     # every original operation that is credited as removed.
     contributing = set()
-    pending = [max(candidate)]
+    pending = [last]
     while pending:
         member = pending.pop()
         if member in contributing:
@@ -181,13 +197,8 @@ def followsRules(candidate, block, records, sources, lastWrites):
     if contributing != set(candidate):
         return False
 
-    # one instruction reads at most two registers and writes one
-    if len(inputs) > 2 or len(outputs) != 1:
-        return False
-
-    # the new instruction sits where the last member was so that member must give the result
-    last = max(candidate)
-    if outputs != {last}:
+    # Opaque instructions have unknown register effects; do not move work past them.
+    if any(records[block[k]]["op"] == "unknown" for k in range(min(candidate), last + 1)):
         return False
 
     # every input must still be in its register when the new instruction runs
@@ -310,9 +321,10 @@ def extractCandidates(program, runs, starts, maxSize=5, limit=None, unaryMaxSize
             continue
         sources = findSources(block, program)
         lastWrites = findLastWrites(block, program)
+        users = findUsers(sources)
         potential = potentialWithUnary(block, program, sources, maxSize, unaryMaxSize)
         for candidate in sorted(potential, key=lambda c: tuple(sorted(c))):
-            if followsRules(candidate, block, program, sources, lastWrites):
+            if followsRules(candidate, block, program, sources, lastWrites, users):
                 formula = describe(candidate, block, program, sources)
                 entry = patterns.setdefault(formula, {"size": len(candidate), "runs": 0,
                                                        "occurrences": []})

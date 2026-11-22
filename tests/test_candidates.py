@@ -21,9 +21,34 @@ def instruction(op="addi", rd=1, rs1=1, rs2=None, imm=1):
 
 def legal(program, members):
     block = sorted(program)
-    return candidates.followsRules(set(members), block, program,
-                                  candidates.findSources(block, program),
-                                  candidates.findLastWrites(block, program))
+    sources = candidates.findSources(block, program)
+    last_writes = candidates.findLastWrites(block, program)
+    args = (set(members), block, program, sources, last_writes)
+    indexed = candidates.followsRules(*args, users=candidates.findUsers(sources))
+    assert indexed == candidates.followsRules(*args)
+    return indexed
+
+
+def test_index_preserves_reaching_writers_and_outside_users():
+    program = {
+        0: instruction(rd=1, rs1=2),
+        4: instruction("add", rd=3, rs1=1, rs2=1, imm=None),
+        8: instruction(rd=1, rs1=2),
+        12: instruction("sw", rd=None, rs1=1, rs2=3, imm=0),
+        16: instruction(rd=3, rs1=3),
+    }
+    block = sorted(program)
+    sources = candidates.findSources(block, program)
+    last_writes = candidates.findLastWrites(block, program)
+    users = candidates.findUsers(sources)
+    for members, expected in (
+        ({1, 4}, ({(1, 0)}, {1, 4})),
+        ({0, 1}, ({(2, None)}, {1})),
+    ):
+        assert candidates.findInputsAndOutputs(members, sources, last_writes) == expected
+        assert candidates.findInputsAndOutputs(members, sources, last_writes, users) == expected
+    assert legal(program, {0, 1})
+    assert not legal(program, {1, 4})
 
 
 def test_overlapping_occurrences_are_retained_but_savings_are_disjoint():
