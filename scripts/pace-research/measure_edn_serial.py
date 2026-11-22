@@ -1,4 +1,4 @@
-"""Preflight or measure the frozen EDN serial singleton, optionally with blocked Matmult."""
+"""Preflight or measure the frozen EDN serial singleton with optional firmware workloads."""
 
 import argparse
 from datetime import datetime
@@ -24,6 +24,16 @@ MATMULT_SPEC = ROOT / "results/cpu-node-pace/narrow-multiply/matmult-transfer-sp
 MATMULT_SPEC_SHA256 = "0637146a784a030475788713aac8afad21f24ed66106baf59217b8921fde12f0"
 MATMULT_STOCK = "matmult-blocked.bin"
 MATMULT_CUSTOM = "matmult-signed16.bin"
+FIR_RECEIPT_SHA256 = "f882bd0ae4e600f213f3ee6d10456a6909db6874c708413c39303b8136ce4a50"
+FIR_SPIKE_SHA256 = "546b0e8a72a7661a748dc575b02e51bb48a0d627f1bafa5c6be6f1126a6f8c2a"
+FIR_STOCK = "edn-fir-stock.bin"
+FIR_CUSTOM = "edn-fir-signed16.bin"
+FIR_STOCK_ELF = "edn-fir-stock.elf"
+FIR_CUSTOM_ELF = "edn-fir-signed16.elf"
+ADDITIONAL_RUNS = {
+    "matmult-int": ("matmult_blocked", MATMULT_STOCK, "matmult_custom", MATMULT_CUSTOM, "blocked"),
+    "edn-fir-unrolled": ("edn_fir_stock", FIR_STOCK, "edn_fir_custom", FIR_CUSTOM, "stock"),
+}
 TOOLS = "results/cpu-node-pace/setup/tools.json"
 # These files were hashed on the PACE node from the same installation as the existing tool pins.
 SUPPLEMENTAL_TOOL_PINS = {
@@ -37,6 +47,7 @@ SYNTH = "hw/synth/ice40.ys"
 RTL = ("hw/rtl/picorv32.v", "hw/rtl/core_top.v")
 UNIT = ("pcpi_engine.v", "signed_mul16.v")
 ROLES = ("stock", "candidate")
+SIMULATOR_DIR = "simulators"
 WALL_LIMIT = 1740
 STAGE_LIMIT = 240
 CYCLE_LIMIT = 100_000_000
@@ -52,6 +63,23 @@ def digest(path):
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             sha.update(block)
     return sha.hexdigest()
+
+
+def retain_simulators(evidence, work, cores):
+    retained = {}
+    with tempfile.TemporaryDirectory(prefix=".retain-simulators-", dir=evidence) as staging:
+        folder = Path(staging) / SIMULATOR_DIR
+        folder.mkdir()
+        for role in ROLES:
+            binary = folder / f"{role}-Vcore_top"
+            shutil.copyfile(work / f"build-{role}/Vcore_top", binary)
+            binary.chmod(0o700)
+            size, sha = binary.stat().st_size, digest(binary)
+            check(size > 0 and sha == cores[role]["simulator_sha256"],
+                  f"Simulator bytes changed after measurement for {role}")
+            retained[role] = {"path": f"{SIMULATOR_DIR}/{binary.name}", "bytes": size, "sha256": sha}
+        folder.rename(evidence / SIMULATOR_DIR)
+    return retained
 
 
 def allocation():
@@ -158,16 +186,75 @@ def prepare_matmult(blocked_image, encoding):
     return workload, {MATMULT_SPEC.name: spec_bytes, MATMULT_STOCK: stock, MATMULT_CUSTOM: patched}
 
 
-def preflight(cad, work, receipt, *, matmult_blocked=None):
+def prepare_fir(stock_dir, serial_dir, readelf, encoding):
+    from edn_fir_serial_spike import patch, pico_startup
+    from stock_double import linked_layout
+
+    software_path = ROOT / "results/cpu-node-pace/software/edn-fir-unroll.json"
+    spike_path = software_path.with_name("edn-fir-serial-spike.json")
+    software_raw, spike_raw = software_path.read_bytes(), spike_path.read_bytes()
+    check(hashlib.sha256(software_raw).hexdigest() == FIR_RECEIPT_SHA256
+          and hashlib.sha256(spike_raw).hexdigest() == FIR_SPIKE_SHA256, "FIR transfer receipts changed")
+    software, spike = json.loads(software_raw), json.loads(spike_raw)
+    baseline = software["variants"]["unrolled"]
+    provenance = spike["provenance"]
+    check(provenance["unrolled_software_receipt_sha256"] == FIR_RECEIPT_SHA256
+          and provenance["unrolled_elf_sha256"] == baseline["elf_sha256"]
+          and provenance["unrolled_pico_flat_sha256"] == baseline["pico_flat_sha256"]
+          and {k: int(v, 16) for k, v in spike["encoding"].items()} == {k: int(v, 16) for k, v in encoding.items()},
+          "FIR provenance or serial hardware encoding differs")
+    stock_elf, custom_elf = stock_dir / "double.elf", serial_dir / "fir-serial.elf"
+    files = {
+        FIR_STOCK: (stock_dir / "pico.bin").read_bytes(),
+        FIR_CUSTOM: (serial_dir / "fir-serial-pico.bin").read_bytes(),
+        FIR_STOCK_ELF: stock_elf.read_bytes(),
+        FIR_CUSTOM_ELF: custom_elf.read_bytes(),
+    }
+    hashes = dict(zip(files, [baseline["pico_flat_sha256"], provenance["patched_pico_flat_sha256"],
+                             baseline["elf_sha256"], provenance["patched_elf_sha256"]], strict=True))
+    check(all(hashlib.sha256(data).hexdigest() == hashes[name] for name, data in files.items()),
+          "FIR stock or custom ELF/flat image changed")
+    check(digest(readelf) == software["tool_sha256"]["readelf"], "Wrong pinned FIR readelf")
+    layout, markers = linked_layout(stock_elf, readelf)
+    check(linked_layout(custom_elf, readelf) == (layout, markers)
+          and {key: hex(addr) for key, addr in markers.items()} == baseline["symbols"],
+          "FIR marker addresses or executable layout changed")
+    size, offset = layout["size"], layout["elf_file_offset"]
+    words = {int(site["pc"], 16): int(site["mul_word"], 16) for site in spike["sites"]}
+    check(size == baseline["pico_text_bytes"] and len(files[FIR_STOCK]) == baseline["pico_flat_bytes"]
+          and len(words) == len(spike["sites"]) == 19 and set(map(hex, words)) == set(baseline["certified_sites"])
+          and spike["unchanged_outside_certified_words"], "FIR text or certified patch inventory differs")
+    check(patch(files[FIR_STOCK_ELF], offset, size, words) == files[FIR_CUSTOM_ELF]
+          and patch(files[FIR_STOCK], 0, size, words) == files[FIR_CUSTOM]
+          and all(pico_startup(files[elf][offset:offset + size]) == files[flat][:size]
+                  for elf, flat in ((FIR_STOCK_ELF, FIR_STOCK), (FIR_CUSTOM_ELF, FIR_CUSTOM))),
+          "FIR firmware differs outside the certified words or linked startup")
+    stock_cpu = baseline["stock_cpu"]
+    verified_run(stock_cpu, spike["timed_retirements"])
+    check(stock_cpu["window_cycles"] == spike["measured_unrolled_stock_cycles"]
+          and stock_cpu["exit_word"] == spike["tohost_exit_word"]
+          and baseline["pico_roi_pcs_sha256"] == spike["common_timed_pcs_sha256"], "FIR verification receipts disagree")
+    return {"symbols": baseline["symbols"], "stock_cpu": stock_cpu, "files_sha256": hashes, "sites": spike["sites"],
+            "software_receipt_sha256": FIR_RECEIPT_SHA256, "spike_receipt_sha256": FIR_SPIKE_SHA256,
+            "readelf_sha256": software["tool_sha256"]["readelf"],
+            "runs": {}, "status": "inconclusive", "best_feasible": 1.0, "winner": "stock"}, files
+
+
+def preflight(cad, work, receipt, *, matmult_blocked=None, edn_fir_stock=None, edn_fir_serial=None, fir_readelf=None):
     manifest, files = prepare()
     prepared = frozen(PREPARED)
     check((json.dumps(manifest, indent=2, allow_nan=False) + "\n").encode() == prepared,
           "Reconstructed manifest differs from the frozen EDN package")
+    if matmult_blocked is not None or edn_fir_stock is not None:
+        receipt["workloads"] = {"edn": {"status": "inconclusive", "best_feasible": 1.0, "winner": "stock"}}
     if matmult_blocked is not None:
         matmult, matmult_files = prepare_matmult(matmult_blocked, manifest["encoding"])
-        receipt["workloads"] = {"edn": {"status": "inconclusive", "best_feasible": 1.0, "winner": "stock"},
-                                "matmult-int": matmult}
+        receipt["workloads"]["matmult-int"] = matmult
         files.update(matmult_files)
+    if edn_fir_stock is not None:
+        fir, fir_files = prepare_fir(edn_fir_stock, edn_fir_serial, fir_readelf, manifest["encoding"])
+        receipt["workloads"]["edn-fir-unrolled"] = fir
+        files.update(fir_files)
     source_hashes = {}
     for name in (*manifest["cpu_and_constraints_sha256"], SIM):
         path = work / name
@@ -272,22 +359,26 @@ def execute(cad, evidence, work, manifest, tools, receipt, started):
             check(core["stock_control"] == cores["stock"]["run"], "Stock control changed on the candidate core")
             core["run"] = simulate(role, "firmware", "edn-signed16.bin", symbols, instret)
 
-    def run_matmult(role, _core):
-        workload = workloads["matmult-int"]
+    def run_additional(name, role):
+        workload = workloads[name]
+        stage_name, stock_image, custom_stage, custom_image, run_name = ADDITIONAL_RUNS[name]
         stock_cpu = workload["stock_cpu"]
         symbols, instret = workload["symbols"], stock_cpu["instret"]
-        run = simulate(role, "matmult_blocked", MATMULT_STOCK, symbols, instret)
-        workload["runs"][f"{role}_blocked"] = run
-        check(run == stock_cpu, f"Blocked Matmult stock control changed on the {role} core")
+        run = simulate(role, stage_name, stock_image, symbols, instret)
+        workload["runs"][f"{role}_{run_name}"] = run
+        check(run == stock_cpu, f"{name} stock control changed on the {role} core")
         if role == "candidate":
-            workload["runs"]["candidate_custom"] = simulate(role, "matmult_custom", MATMULT_CUSTOM, symbols, instret)
+            workload["runs"]["candidate_custom"] = simulate(role, custom_stage, custom_image, symbols, instret)
 
-    def workload_step(name, action, role, core):
+    def workload_step(name, role, core):
         state = workloads[name]
         if "error" in state:
             return
         try:
-            action(role, core)
+            if name == "edn":
+                run_edn(role, core)
+            else:
+                run_additional(name, role)
         except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
             state["error"] = f"{role}: {exc}"
 
@@ -306,10 +397,10 @@ def execute(cad, evidence, work, manifest, tools, receipt, started):
         if workloads is None:
             run_edn(role, core)
         else:
-            workload_step("edn", run_edn, role, core)
-            workload_step("matmult-int", run_matmult, role, core)
+            for name in workloads:
+                workload_step(name, role, core)
             if all("error" in workload for workload in workloads.values()):
-                core.update(status="incomplete", error="Both program checks failed before mapping")
+                core.update(status="incomplete", error="All workload checks failed before mapping")
                 receipt["status"] = "inconclusive"
                 write(record, receipt)
                 return
@@ -357,14 +448,15 @@ def execute(cad, evidence, work, manifest, tools, receipt, started):
         edn = workloads["edn"]
         if "error" not in edn:
             edn.update(status=receipt["status"], best_feasible=receipt["best_feasible"], winner=receipt["winner"])
-        matmult = workloads["matmult-int"]
-        if "error" not in matmult:
-            runs = matmult["runs"]
-            matmult["scores"] = clock_score({**stock, "run": runs["stock_blocked"]},
-                                          {**candidate, "run": runs["candidate_custom"]}, max(cap, delta), seeds)
-            matmult["status"] = receipt["status"]
-            if delta <= cap and matmult["scores"]["timing_adjusted"] > 1.0:
-                matmult.update(best_feasible=matmult["scores"]["timing_adjusted"], winner="candidate")
+        for name, run_spec in ADDITIONAL_RUNS.items():
+            if name in workloads and "error" not in workloads[name]:
+                workload = workloads[name]
+                runs = workload["runs"]
+                workload["scores"] = clock_score({**stock, "run": runs[f"stock_{run_spec[-1]}"]},
+                                                 {**candidate, "run": runs["candidate_custom"]}, max(cap, delta), seeds)
+                workload["status"] = receipt["status"]
+                if delta <= cap and workload["scores"]["timing_adjusted"] > 1.0:
+                    workload.update(best_feasible=workload["scores"]["timing_adjusted"], winner="candidate")
 
 
 def interrupt(signum, _frame):
@@ -376,12 +468,22 @@ def main():
     parser.add_argument("mode", choices=("preflight", "measure"))
     parser.add_argument("--cad", type=Path, help="Pinned OSS CAD Suite root. Validates tool hashes and allocation.")
     parser.add_argument("--output", type=Path, help="New durable evidence directory for measurement")
+    parser.add_argument("--retain-simulators", action="store_true",
+                        help="Retain both verified simulator executables in the evidence directory")
     parser.add_argument("--matmult-blocked", type=Path, help="Hash-pinned blocked Matmult Pico flat image")
+    parser.add_argument("--edn-fir-stock", type=Path, help="Retained unrolled EDN stock replay directory")
+    parser.add_argument("--edn-fir-serial", type=Path, help="Retained FIR serial Spike replay directory")
+    parser.add_argument("--fir-readelf", type=Path, help="Pinned xPack riscv-none-elf-readelf")
     args = parser.parse_args()
     if args.mode == "measure" and not (args.cad and args.output):
         parser.error("measurement requires --cad and --output")
     if args.mode == "preflight" and args.output:
         parser.error("--output applies to measurement")
+    if args.mode == "preflight" and args.retain_simulators:
+        parser.error("--retain-simulators applies to measurement")
+    fir_inputs = (args.edn_fir_stock, args.edn_fir_serial, args.fir_readelf)
+    if any(fir_inputs) and not all(fir_inputs):
+        parser.error("FIR transfer requires --edn-fir-stock, --edn-fir-serial and --fir-readelf")
 
     started = time.monotonic()
     cad = args.cad.resolve() if args.cad else None
@@ -389,6 +491,8 @@ def main():
                "max_native_workers": 1, "wall_timeout_seconds": WALL_LIMIT, "stage_timeout_seconds": STAGE_LIMIT,
                "max_sim_cycles": CYCLE_LIMIT, "candidate_builds_spent": 0, "cores": {}, "status": "preflight",
                "best_feasible": 1.0, "winner": "stock"}
+    if args.retain_simulators:
+        receipt["retained_simulators"] = {}
     evidence = args.output.resolve() if args.output else None
     if evidence:
         evidence.mkdir()
@@ -398,12 +502,16 @@ def main():
     try:
         with tempfile.TemporaryDirectory(prefix="isaforge-edn-serial-") as scratch:
             work = Path(scratch)
-            manifest, files, tools = preflight(cad, work, receipt, matmult_blocked=args.matmult_blocked)
+            manifest, files, tools = preflight(cad, work, receipt, matmult_blocked=args.matmult_blocked,
+                                              edn_fir_stock=args.edn_fir_stock, edn_fir_serial=args.edn_fir_serial,
+                                              fir_readelf=args.fir_readelf)
             if evidence:
                 for name, data in files.items():
                     (evidence / name).write_bytes(data)
                 receipt["status"] = "running"
                 execute(cad, evidence, work, manifest, tools, receipt, started)
+                if args.retain_simulators and receipt["status"] in ("complete", "over_cap"):
+                    receipt["retained_simulators"] = retain_simulators(evidence, work, receipt["cores"])
             else:
                 receipt["status"] = "preflight_passed"
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError, KeyboardInterrupt) as exc:

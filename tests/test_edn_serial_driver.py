@@ -191,6 +191,30 @@ def test_changed_matmult_input_stops_before_build(monkeypatch, tmp_path, changed
     assert "Wrong blocked Matmult" in receipt["error"] if changed == "image" else "specification changed" in receipt["error"]
 
 
+def test_changed_fir_firmware_stops_before_tool_or_build(monkeypatch, tmp_path):
+    stock, custom = tmp_path / "stock", tmp_path / "custom"
+    stock.mkdir()
+    custom.mkdir()
+    for parent, names in ((stock, ("double.elf", "pico.bin")), (custom, ("fir-serial.elf", "fir-serial-pico.bin"))):
+        for name in names:
+            (parent / name).write_bytes(b"untrusted")
+
+    def no_tool_work(*args):
+        pytest.fail("Rejected FIR firmware reached native tool or build setup")
+
+    monkeypatch.setattr(driver, "allocation", no_tool_work)
+    monkeypatch.setattr(driver, "execute", no_tool_work)
+    evidence = tmp_path / "evidence"
+    monkeypatch.setattr(sys, "argv", ["measure_edn_serial.py", "measure", "--cad", str(tmp_path),
+                        "--output", str(evidence), "--edn-fir-stock", str(stock),
+                        "--edn-fir-serial", str(custom), "--fir-readelf", str(tmp_path / "missing")])
+    assert driver.main() == 1
+    receipt = driver.read(evidence / "receipt.json")
+    assert receipt["status"] == "inconclusive"
+    assert receipt["candidate_builds_spent"] == 0 and receipt["cores"] == {}
+    assert "FIR stock or custom ELF/flat image changed" in receipt["error"]
+
+
 def test_native_deadline_kills_waiting_process(tmp_path):
     with (tmp_path / "stage.log").open("wb") as log:
         with pytest.raises(subprocess.TimeoutExpired):

@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+import shutil
 import sys
 
 import pytest
@@ -191,7 +192,70 @@ def test_tampered_supplemental_tool_receipt_fails_closed(tmp_path, name):
     assert name in result["reason"]
 
 
-def test_driver_receipt_verifies_without_native_execution(tmp_path, monkeypatch):
+@pytest.mark.parametrize("scenario", ["legacy", "retained", "altered_before_copy", "incomplete"])
+def test_optional_simulator_retention(tmp_path, monkeypatch, scenario):
+    import measure_edn_serial as driver
+
+    source = tmp_path / "fixture"
+    source.mkdir()
+    measured = evidence(source)
+
+    def preflight(*args, **kwargs):
+        return {}, {}, {}
+
+    def execute(cad, output, work, manifest, tools, receipt, started):
+        receipt.update(measured)
+        shutil.copytree(source, output, dirs_exist_ok=True)
+        for role in driver.ROLES:
+            simulator = work / f"build-{role}" / "Vcore_top"
+            simulator.parent.mkdir()
+            simulator.write_bytes(f"{role} simulator".encode())
+            receipt["cores"][role]["simulator_sha256"] = driver.digest(simulator)
+        if scenario == "altered_before_copy":
+            simulator.write_bytes(b"changed after measurement")
+        if scenario == "incomplete":
+            raise TimeoutError("measurement stopped")
+
+    monkeypatch.setattr(driver, "preflight", preflight)
+    monkeypatch.setattr(driver, "execute", execute)
+    monkeypatch.setattr(driver.signal, "signal", lambda *_: None)
+    output = tmp_path / "durable"
+    flags = [] if scenario == "legacy" else ["--retain-simulators"]
+    monkeypatch.setattr(sys, "argv", ["measure_edn_serial.py", "measure", "--cad", str(tmp_path),
+                                     "--output", str(output), *flags])
+    failed = scenario in ("altered_before_copy", "incomplete")
+    assert driver.main() == int(failed)
+    receipt = audit.read(output / "receipt.json")
+    result = audit.verify(output)
+    if failed:
+        assert receipt["status"] == result["status"] == "inconclusive"
+        assert receipt["retained_simulators"] == {}
+        assert receipt["candidate_builds_spent"] == 1
+        assert not (output / driver.SIMULATOR_DIR).exists()
+    elif scenario == "legacy":
+        assert result["status"] == "complete"
+        assert "retained_simulators" not in result and "retained_simulators" not in receipt
+        assert not (output / driver.SIMULATOR_DIR).exists()
+    else:
+        assert result["status"] == "complete"
+        assert set(result["retained_simulators"]) == set(driver.ROLES)
+        for role, artifact in result["retained_simulators"].items():
+            binary = output / artifact["path"]
+            assert binary.read_bytes() == f"{role} simulator".encode()
+            assert artifact["bytes"] == binary.stat().st_size
+            assert artifact["sha256"] == receipt["cores"][role]["simulator_sha256"]
+        candidate = output / result["retained_simulators"]["candidate"]["path"]
+        candidate.write_bytes(b"x" * candidate.stat().st_size)
+        result = audit.verify(output)
+        assert result["status"] == "inconclusive"
+        assert "Hash mismatch for candidate-Vcore_top" in result["reason"]
+
+
+@pytest.mark.parametrize("scenario", [
+    "edn_only", "dual", "fir_faster", "matmult_trap", "matmult_native_error", "edn_trap",
+    "wrong_marker", "forged_matmult_score", "missing_route", "fir_only", "three", "fir_trap",
+])
+def test_driver_receipt_verifies_without_native_execution(tmp_path, monkeypatch, scenario):
     import time
 
     import measure_edn_serial as driver
@@ -204,6 +268,70 @@ def test_driver_receipt_verifies_without_native_execution(tmp_path, monkeypatch)
     receipt = {"schema": audit.SCHEMA, "source_commit": audit.SOURCE, "cores": {},
                "candidate_builds_spent": 0, "winner": "stock", "best_feasible": 1.0}
     manifest, files, _ = driver.preflight(None, work, receipt)
+    has_matmult = scenario not in ("edn_only", "fir_only")
+    has_fir = scenario in ("fir_only", "three", "fir_trap")
+    software = audit.RESULTS / "software"
+    if scenario != "edn_only":
+        receipt["workloads"] = {"edn": {"status": "inconclusive", "winner": "stock", "best_feasible": 1.0}}
+        fir_software = audit.read(software / "edn-fir-unroll.json")
+        edn_stock_cpu = fir_software["variants"]["stock"]["stock_cpu"]
+    if has_matmult:
+        # Supply reproducible test blobs with the same two instructions and layout.
+        spec = audit.read(driver.MATMULT_SPEC)
+        blocked = audit.read(software / "matmult-two-column.json")["rows"]["blocked"]
+        spike = audit.read(software / "matmult-serial-spike.json")
+        stock = bytearray(spec["firmware_bytes"])
+        candidate = stock.copy()
+        for site in spike["sites"]:
+            offset = int(site["pc"], 16) - 0x80000000
+            stock[offset:offset + 4] = int(site["old_word"], 16).to_bytes(4, "little")
+            candidate[offset:offset + 4] = int(site["new_word"], 16).to_bytes(4, "little")
+        hashes = {}
+        for name, blob, field in ((audit.MATMULT_STOCK, stock, "stock_image_sha256"),
+                                  (audit.MATMULT_CUSTOM, candidate, "candidate_image_sha256")):
+            (work / name).write_bytes(blob)
+            files[name] = blob
+            hashes[name] = spec[field] = audit.digest(work / name)
+        spec_path = work / audit.MATMULT_SPEC
+        spec_sha = write(spec_path, spec)
+        files[audit.MATMULT_SPEC] = spec_path.read_bytes()
+        monkeypatch.setattr(audit, "MATMULT_SPEC_SHA256", spec_sha)
+        receipt["workloads"]["matmult-int"] = {
+            "status": "inconclusive", "winner": "stock", "best_feasible": 1.0, "runs": {},
+            "spec_sha256": spec_sha, "symbols": spec["symbols"], "stock_cpu": blocked["stock_cpu"],
+            "files_sha256": hashes, "sites": spike["sites"],
+            "functional_output_sha256": spike["common_output_matrices_sha256"],
+        }
+    if has_fir:
+        fir = fir_software["variants"]["unrolled"]
+        spike = audit.read(software / "edn-fir-serial-spike.json")
+        hashes = {audit.FIR_STOCK: fir["pico_flat_sha256"], audit.FIR_STOCK_ELF: fir["elf_sha256"],
+                  audit.FIR_CUSTOM: spike["provenance"]["patched_pico_flat_sha256"],
+                  audit.FIR_CUSTOM_ELF: spike["provenance"]["patched_elf_sha256"]}
+        stock, candidate = (bytearray(fir["pico_flat_bytes"]) for _ in range(2))
+        for site in spike["sites"]:
+            offset = int(site["pc"], 16) - 0x80000000
+            stock[offset:offset + 4] = int(site["mul_word"], 16).to_bytes(4, "little")
+            candidate[offset:offset + 4] = int(site["custom_word"], 16).to_bytes(4, "little")
+        fir_files = {audit.FIR_STOCK: stock, audit.FIR_CUSTOM: candidate,
+                     audit.FIR_STOCK_ELF: b"test stock ELF", audit.FIR_CUSTOM_ELF: b"test custom ELF"}
+        files.update(fir_files)
+        require_hash = audit.require_hash
+
+        def check_test_assets(path, expected):
+            if path.name in fir_files:
+                assert hashes[path.name] == expected
+                assert path.read_bytes() == fir_files[path.name]
+            else:
+                require_hash(path, expected)
+
+        monkeypatch.setattr(audit, "require_hash", check_test_assets)
+        receipt["workloads"]["edn-fir-unrolled"] = {
+            "status": "inconclusive", "winner": "stock", "best_feasible": 1.0, "runs": {},
+            "symbols": fir["symbols"], "stock_cpu": fir["stock_cpu"], "files_sha256": hashes,
+            "software_receipt_sha256": audit.FIR_RECEIPT_SHA256, "spike_receipt_sha256": audit.FIR_SPIKE_SHA256,
+            "readelf_sha256": fir_software["tool_sha256"]["readelf"], "sites": spike["sites"],
+        }
     pins = audit.read(audit.RESULTS / "setup/tools.json")["executables"]
     receipt["tool_sha256"] = {**{key: pins[key]["sha256"] for key in audit.PINNED_TOOLS},
                               **audit.SUPPLEMENTAL_TOOL_PINS}
@@ -214,16 +342,41 @@ def test_driver_receipt_verifies_without_native_execution(tmp_path, monkeypatch)
         "oss-cad-suite/share/yosys/ice40/cells_sim.v",
     )}
 
+    commands = []
+
     def fake_native(command, work, env, limit, log):
         tool = Path(command[0]).name
+        commands.append(tool)
         if tool == "verilator":
             output = work / command[command.index("--Mdir") + 1] / "Vcore_top"
             output.parent.mkdir()
             output.write_bytes(b"simulator")
         elif tool == "Vcore_top":
-            cycles = manifest["stock_program_cycles"] if command[1] == "stock.bin" else 29_000_000
-            run = dict(error=None, exit_word=1, instret=manifest["stock_instret"],
-                       window_cycles=cycles, total_cycles=cycles + 100_000)
+            image = command[1]
+            if image in (audit.MATMULT_STOCK, audit.MATMULT_CUSTOM):
+                run = receipt["workloads"]["matmult-int"]["stock_cpu"].copy()
+                if image == audit.MATMULT_CUSTOM:
+                    run.update(window_cycles=15_500_000, total_cycles=16_000_000)
+                    if scenario == "matmult_trap":
+                        run.update(error="processor trap", exit_word=0)
+                    if scenario == "matmult_native_error":
+                        log.write(b"simulator failed")
+                        return 7
+            elif image in (audit.FIR_STOCK, audit.FIR_CUSTOM):
+                run = receipt["workloads"]["edn-fir-unrolled"]["stock_cpu"].copy()
+                if image == audit.FIR_CUSTOM:
+                    run.update(window_cycles=22_500_000, total_cycles=23_000_000)
+                    if scenario == "fir_trap":
+                        run.update(error="processor trap", exit_word=0)
+            elif image == "stock.bin" and scenario != "edn_only":
+                run = edn_stock_cpu
+            else:
+                cycles = (manifest["stock_program_cycles"] if image == "stock.bin" else
+                          33_500_000 if scenario == "fir_faster" else 29_000_000)
+                run = dict(error=None, exit_word=1, instret=manifest["stock_instret"],
+                           window_cycles=cycles, total_cycles=cycles + 100_000)
+                if scenario == "edn_trap":
+                    run.update(error="processor trap", exit_word=0)
             log.write(json.dumps(run).encode())
         elif tool == "yosys":
             role = Path(command[-1]).stem.removeprefix("map-")
@@ -237,7 +390,42 @@ def test_driver_receipt_verifies_without_native_execution(tmp_path, monkeypatch)
 
     monkeypatch.setattr(driver, "run_stage", fake_native)
     driver.execute(tmp_path, fresh, work, manifest, tools, receipt, time.monotonic())
+    assert commands.count("verilator") == commands.count("yosys") == 2
+    assert commands.count("nextpnr-ice40") == 20
+    assert commands.count("Vcore_top") == 3 * (1 + has_matmult + has_fir)
+    if scenario == "wrong_marker":
+        receipt["cores"]["stock"]["stages"]["matmult_blocked"]["command"][2] = "0x80000de0"
+    elif scenario == "forged_matmult_score":
+        receipt["workloads"]["matmult-int"]["scores"]["timing_adjusted"] += 0.01
+    elif scenario == "missing_route":
+        (fresh / "stock-seed8.json").unlink()
     write(fresh / "receipt.json", receipt)
     result = audit.verify(fresh)
+    if scenario in ("wrong_marker", "forged_matmult_score", "missing_route"):
+        assert result["status"] == "inconclusive"
+        assert {run["winner"] for run in result["workloads"].values()} == {"stock"}
+        return
     assert result["status"] == "complete", result
-    assert result["winner"] == "candidate"
+    assert result["winner"] == ("stock" if scenario == "edn_trap" else "candidate")
+    if has_matmult:
+        matmult = result["workloads"]["matmult-int"]
+        if scenario in ("matmult_trap", "matmult_native_error"):
+            assert (matmult["status"], matmult["winner"]) == ("inconclusive", "stock")
+            assert "matmult_custom" in matmult["reason"]
+        else:
+            assert (matmult["status"], matmult["winner"]) == ("complete", "candidate")
+            assert matmult["stock"]["window_cycles"] == 22_545_062
+    if has_fir:
+        measured_fir = result["workloads"]["edn-fir-unrolled"]
+        assert (measured_fir["status"], measured_fir["winner"]) == (
+            ("inconclusive", "stock") if scenario == "fir_trap" else ("complete", "candidate"))
+        if scenario != "fir_trap":
+            assert measured_fir["stock"]["window_cycles"] == 32_912_956
+            assert measured_fir["candidate"]["instret"] == 2_945_009
+    if scenario != "edn_only":
+        fir = result["edn_fir_software_comparison"]
+        assert fir["software_window_cycles"] == 32_912_956
+        if scenario in ("fir_faster", "edn_trap"):
+            assert fir["winner"] == "fir_unrolled_stock"
+        else:
+            assert fir["winner"] == "frozen_edn_candidate"
