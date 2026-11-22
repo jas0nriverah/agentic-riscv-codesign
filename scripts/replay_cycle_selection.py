@@ -390,6 +390,13 @@ def stock_cycle_profile(path, source_path, program, placement_digest, placement,
     }
 
 
+def retained_input_placement(rows):
+    modes = {row.get("retained_input_root", "False") for row in rows}
+    if modes not in ({"True"}, {"False"}):
+        raise ValueError("Expected one firmware placement mode for this program")
+    return modes == {"True"}
+
+
 def rank(args):
     profile_path = getattr(args, "stock_cycle_profile", None)
     profile_source = getattr(args, "stock_profile_receipt", None)
@@ -452,6 +459,8 @@ def rank(args):
 
     ordered = {policy: picks(pool, policy) for policy in POLICIES}
     extra = {}
+    if retained_input_placement(placement.values()):
+        extra["retained_input_root"] = True
     if profile_path is not None:
         estimates, source = stock_cycle_profile(
             profile_path, profile_source, args.program, archive.digest(placement_payload),

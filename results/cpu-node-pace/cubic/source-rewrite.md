@@ -16,6 +16,21 @@ Replaying the stock selector with the application and this library member raises
 
 The stock opportunity calculation covers all 195 local formulas. Even granting full placement for each distinct candidate in turn, the low-16 function leads on both retired instructions and estimated cycles. It also leads when restricting each formula to one linked symbol. Of 874 distinct instruction PCs in library memberships, 236 are shared by different formulas. Summing single-instruction projections would double-count shared instructions. [All candidates, frozen area points and symbol coverage](library-opportunity.json)
 
+## A placement rule that changes the first build request
+
+The existing rewriter could reject a fusion when an intermediate instruction overwrote an input register before the final instruction. In seven Cubic matches, the fusion itself removes that overwrite. With `RETAINED_INPUT_ROOT=1`, after the original placement checks fail the rewriter also checks which surviving write supplies each input at the final instruction. It accepts the placement only when both original values still reach it and the intermediate registers are safe to remove.
+
+Replaying all 195 candidates with this rule recovered **all seven rejected memberships** inside `__muldf3`. The other 48 accepted placements remained. At +250 LUT4 the number of formulas with an executed placement rose from 25 to 28. Combining the published area points with the stock trace now gives two different first requests.
+
+| First request | Executed custom sites | Dynamic custom instructions | Verified retired reduction | Modeled PicoRV32 cycles saved | Predicted integrated LUT4 delta |
+|---|---:|---:|---:|---:|---:|
+| Frequency · add the low 16 bits of the second input to the first | 4 | 39,360 | 78,720 | 551,040 | +76.80 |
+| Cycle-aware · extract the low 16 bits | 8 | 78,720 | 78,720 | 865,920 | +45.00 |
+
+The addition originally had two legal sites. The new rule admitted two more. Each of the four executed 9,840 times. A second whole-program Spike run checked every destination against the 32-bit modular sum and passed Cubic’s output verifier. Both first choices removed the same number of instructions. The cycle-aware pick targets more of the slow iterative shifts, giving a modeled advantage of 314,880 cycles. Frequency’s pick tolerates 1.222% clock loss and the cycle-aware pick tolerates 1.920%. The FPGA winner and the actual integrated area costs of these Cubic runs remain open. Each three-attempt policy requests both alternatives. [Decisions and recovered sites](source-rank-retained-input-root.json) · [Verified addition execution](retained-add-execution.json)
+
+The opt-in Make products live in a separate firmware directory with the same formula-based core ID. Each retained placement CSV and staged receipt identifies the mode, and the live selector checks the mode against the history. Replaying a receipt under the other rule can assign measured cycles from the wrong firmware to an otherwise identical physical core. [Hardware runner](../../../hw/README.md)
+
 ## Reproduce on a CPU allocation
 
 Use Python 3.11 and one allocated core per command. Set `toolchain` to the pinned xPack 15.2.0-1 installation, `embench` to Embench revision `0466a18e4f6b47e19598d7c6ba72916d54b68f65`, and `gcc_source` to the GCC tree at `5115c7e447fc07457443df874bf57840e8316d5f`. Only the ten source files listed in the receipt are required. Set `spike_src` and `spike_build` to the source and configured build directories for `f8a060b7bea8da6f738f193ed1b66b665978d092`. Set `dtc_bin` to the directory holding the pinned device-tree compiler, `py` to the Python executable, `cpu` to an allocated CPU and `work` to an empty scratch directory. Each path must be absolute. [Tool versions and binary hashes](../stock-shifts/qrduino-source.json)
@@ -41,3 +56,6 @@ cmp "$work/source-rank.json" results/cpu-node-pace/cubic/source-rank.json
 ```
 
 Compare the marked flat image hash, the site list, dynamic counts and commit-log digest with the receipt. A locally rebuilt extension may have a different executable hash. The first source preparation attempt inherited host compiler search paths and could not resolve the cross-toolchain’s `libgcc.a`. The clean environment above resolved it. The verified end-to-end firmware rebuild, Spike run and trace checks took 45.60 seconds elapsed and 44.95 seconds of process CPU time in existing free CPU allocation 7241215. This excludes toolchain provisioning and the one-time extension compile. The alternative flow has no matched machine timing for a throughput comparison. The run spent zero FPGA build opportunities.
+
+
+To reproduce the additional placement test, compile `scripts/pace-research/cubic_add_low16_spike.cc` with the extension command above and name the result `add-low16.so`. Rerun the firmware command using a fresh working directory, `--retained-add-low16` and `--extension "$work/add-low16.so"`. Re-run the ranking command with `--retained-input-root`, retaining the original low-16 execution receipt for its post-ranking cross-check. Compare its output against `source-rank-retained-input-root.json`. Building the second extension, rebuilding the firmware, running Spike and checking the addition trace took 48.20 seconds elapsed and 47.50 process CPU seconds on CPU 9.

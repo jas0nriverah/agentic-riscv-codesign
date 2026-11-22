@@ -191,6 +191,7 @@ def next_measurement(build, baseline, program, cap, incumbent, ensure=None):
                     if (
                         report["id"] != manifest["id"]
                         or report["priority"] != manifest["priority"]
+                        or report.get("retained_input_root", False) is not manifest.get("retained_input_root", False)
                         or report["luts"]["delta"] != area
                         or report["programs"][program]["cycles"] != cycles
                         or any(
@@ -226,13 +227,21 @@ if __name__ == "__main__":
         baseline = read_stock_baseline(args.baseline, args.program)
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    incumbent = feasible_score(read(args.incumbent), baseline, args.program, args.cap) if args.incumbent else 1
+    manifest = read(args.build_dir / "manifest.json")
+    retained_input_root = manifest.get("retained_input_root", False)
+    if type(retained_input_root) is not bool:
+        parser.error("Invalid firmware placement mode in the manifest")
+    incumbent = 1
+    if args.incumbent:
+        previous = read(args.incumbent)
+        if previous.get("retained_input_root", False) is not retained_input_root:
+            parser.error("Incumbent and requested build use different firmware placement modes")
+        incumbent = feasible_score(previous, baseline, args.program, args.cap)
     ensure = None
     if args.run_request:
         if not args.timeout_seconds or args.timeout_seconds < 1:
             parser.error("--run-request needs a positive --timeout-seconds")
         request = read(args.run_request)
-        manifest = read(args.build_dir / "manifest.json")
         if (
             [parse_formula(r["formula"]).canonical() for r in request] != manifest["priority"]
             or len(request) != 1
@@ -240,7 +249,10 @@ if __name__ == "__main__":
             or ("size" in request[0] and request[0]["size"] != manifest["slots"][0]["size"])
         ):
             parser.error("Candidate request and prepared build identity differ")
-        if args.build_dir != Path("generated/hw/engine") / manifest["id"]:
+        root = Path("generated/hw/engine")
+        if retained_input_root:
+            root /= "retained-input-root"
+        if args.build_dir != root / manifest["id"]:
             parser.error("Run from the prepared checkout with its relative generated/hw/engine build path")
         deadline = time.monotonic() + args.timeout_seconds
 
@@ -267,6 +279,7 @@ if __name__ == "__main__":
                     f"HW_BASELINE={args.baseline}",
                     f"PROGRAMS={args.program}",
                     f"CANDIDATES={args.run_request}",
+                    f"RETAINED_INPUT_ROOT={int(retained_input_root)}",
                     f"EN_B={args.build_dir}",
                     str(path),
                 ],
@@ -286,7 +299,8 @@ if __name__ == "__main__":
         }
     except TimeoutError as exc:
         result = {"action": "timeout", "reason": str(exc)}
-    (formula,) = read(args.build_dir / "manifest.json")["priority"]
+    manifest = read(args.build_dir / "manifest.json")
+    (formula,) = manifest["priority"]
     result.update(
         program=args.program,
         cap=args.cap,
@@ -297,6 +311,8 @@ if __name__ == "__main__":
         stock_cycles=int(baseline["cycles"]),
         stock_mhz=baseline["fmax_mhz"],
     )
+    if manifest.get("retained_input_root"):
+        result["retained_input_root"] = True
     print(json.dumps(result))
     if result["action"] in {"failed_simulation", "native_error", "timeout"}:
         sys.exit(1)

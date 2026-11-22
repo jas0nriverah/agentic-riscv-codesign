@@ -54,9 +54,10 @@ def main():
     parser.add_argument("--ldflags", required=True)
     parser.add_argument("--programs", nargs="+", required=True)
     parser.add_argument("--out", required=True)
+    parser.add_argument("--retained-input-root", action="store_true")
     args = parser.parse_args()
     cflags, ldflags = args.cflags.split(), args.ldflags.split()
-    work = f"{EN}/placeability"
+    work = f"{EN}/retained-input-root/placeability" if args.retained_input_root else f"{EN}/placeability"
     rows = []
     for program in args.programs:
         files = sourceFiles(program)
@@ -70,7 +71,8 @@ def main():
         for rank, c in enumerate(candidates, 1):
             formula = parse_formula(c["formula"]).canonical()
             manifest = {"slots": [{"slot": 0, "funct3": 0, "formula": formula, "size": c["size"]}], "priority": [formula]}
-            sites, edits, defined = rewrite(files, manifest, folder, args.prefix, cflags, scanned)
+            sites, edits, defined = rewrite(files, manifest, folder, args.prefix, cflags, scanned,
+                                            retained_input_root=args.retained_input_root)
             for path in files:
                 write(path, folder, edits)
             # the labelled link gives every site its addresses; labels only, so the code doesn't move
@@ -110,6 +112,9 @@ def main():
         done = [r for r in rows if r["program"] == program]
         print(f"{program}: {len(done)} candidates, {sum(r['placeable_saved'] > 0 for r in done)} placeable, "
               f"{sum(r['gap'] == 0 for r in done)} fully placeable", flush=True)
+    if args.retained_input_root:
+        for row in rows:
+            row["retained_input_root"] = True
     with open(args.out, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()

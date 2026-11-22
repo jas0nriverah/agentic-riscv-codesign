@@ -203,16 +203,20 @@ def qrduino_points(spec, inventory):
     return original_points, resource_points
 
 
-def placement_inventory(path, program):
+def placement_rows_inventory(rows, program):
     inventory = [
         archive.Candidate(program, row["formula"], archive.candidate_id(program, row["formula"]),
                           int(row["rank"]), int(row["placeable_sites_executed"]),
                           int(row["placeable_saved"]), None, int(row["size"]))
-        for row in archive.rows(path) if row["program"] == program
+        for row in rows
     ]
     if not inventory or len(inventory) != len({c.identity for c in inventory}):
         raise ValueError("Expected a nonempty placement inventory with distinct candidate IDs")
     return inventory
+
+
+def placement_inventory(path, program):
+    return placement_rows_inventory([r for r in archive.rows(path) if r["program"] == program], program)
 
 
 def replay_qrduino(probe, *, upper_bound=False):
@@ -308,7 +312,8 @@ def validate_completed_score(attempt, incumbent, cap):
         raise ValueError("Completed speedup differs from measured cycles and ten seed clocks")
 
 
-def live_decision(ordered, stock_cycles, cap, allowance, history, *, stock_mhz=None, upper_bound=False):
+def live_decision(ordered, stock_cycles, cap, allowance, history, *, stock_mhz=None, upper_bound=False,
+                  retained_input_root=False):
     """Validate the policy prefix and return one action using the supplied outcomes."""
     if not isinstance(history, list) or len(history) > allowance:
         raise ValueError("Attempts must be a chronological JSON list within the build allowance")
@@ -324,6 +329,8 @@ def live_decision(ordered, stock_cycles, cap, allowance, history, *, stock_mhz=N
         consumed += 1
         if not isinstance(attempt, dict) or attempt.get("candidate_id") != candidate.identity:
             raise ValueError(f"Attempt {consumed} must match requested candidate {candidate.identity}")
+        if attempt.get("retained_input_root", False) is not retained_input_root:
+            raise ValueError("Attempt and selection inventory use different firmware placement modes")
         verified = attempt.get("verified")
         if "action" in attempt:
             identity = (candidate.program, cap, cycle.singleton_id(candidate.formula), candidate.formula, incumbent)
@@ -393,7 +400,7 @@ def live_decision(ordered, stock_cycles, cap, allowance, history, *, stock_mhz=N
             "integrated_lut4_estimate": candidate.integrated_prediction, "estimated_cycles_saved": gain,
             "break_even_clock_drop_fraction": gain / stock_cycles if stock_cycles and 0 <= gain < stock_cycles else None,
             "gate_estimated_cycle_only_speedup": optimistic_speedup(candidate.formula, candidate.size,
-                                                                    candidate.saved, stock_cycles),
+                                                                    candidate.saved, stock_cycles, upper_bound=upper_bound),
         }
         if consumed == replay["covered"]:
             action.update(status="request_build", next_request=request)
@@ -403,7 +410,9 @@ def live_decision(ordered, stock_cycles, cap, allowance, history, *, stock_mhz=N
 
 
 def rank_next(args):
-    inventory = placement_inventory(args.placement, args.program)
+    rows = [row for row in archive.rows(args.placement) if row["program"] == args.program]
+    inventory = placement_rows_inventory(rows, args.program)
+    retained = cycle.retained_input_placement(rows)
     original = cycle.public_points(args.original_points, args.program, inventory)
     resource = cycle.public_points(args.resource_points, args.program, inventory)
     pool = archive.shortlist([replace(c, isolated_prediction=original.get(c.identity)) for c in inventory])[args.program]
@@ -424,7 +433,9 @@ def rank_next(args):
         stock_cycles, stock_mhz = int(baseline["cycles"]), baseline["fmax_mhz"]
     upper_bound = getattr(args, "cycle_upper_bound", False)
     decision = live_decision(ordered, stock_cycles, args.cap, args.builds, history, stock_mhz=stock_mhz,
-                             upper_bound=upper_bound)
+                             upper_bound=upper_bound, retained_input_root=retained)
+    if retained:
+        decision["retained_input_root"] = True
     matched = {"stock_mhz": stock_mhz} if stock_mhz is not None else {}
     return {"program": args.program, "configuration": archive.CONFIG, "cap": args.cap,
             "stock_cycles": stock_cycles, "median_overhead": offset, **matched,

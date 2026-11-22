@@ -1,5 +1,5 @@
 # PROVISIONAL measurement engine (see hw/engine/README.md). Included from hw/hw.mk.
-#   make hw-measure CANDIDATES=<json> [ALLOW_MUL=1]
+#   make hw-measure CANDIDATES=<json> [ALLOW_MUL=1] [RETAINED_INPUT_ROOT=1]
 # builds one core with up to 3 fused units, rewrites and runs all 8 programs, routes seeds 1-10
 # with the frozen pins, and writes generated/hw/engine/<id>/results.json and rows.jsonl.
 
@@ -7,17 +7,19 @@ EN          := generated/hw/engine
 # each script is a prerequisite only of the step it runs, so a report change doesn't rebuild cores
 EN_GEN      := hw/engine/units.py hw/isaforge/rtl.py hw/isaforge/features.py
 EN_REWRITE  := hw/engine/rewrite.py hw/engine/asmscan.py
-EN_UNITS     = python3 hw/engine/units.py --candidates $(CANDIDATES) $(if $(ALLOW_MUL),--allow-mul)
+EN_RETAINED  = $(if $(filter 1,$(RETAINED_INPUT_ROOT)),--retained-input-root)
+EN_PRODUCTS  = $(EN)$(if $(EN_RETAINED),/retained-input-root)
+EN_UNITS     = python3 hw/engine/units.py --candidates $(CANDIDATES) $(if $(ALLOW_MUL),--allow-mul) --root $(EN_PRODUCTS) $(EN_RETAINED)
 
 .PHONY: hw-measure
 
 # the first call only validates the request (it stops here on a flagged mul) without writing
 # anything, so an unchanged build is not redone; then the manifest, then everything that reads it
 hw-measure:
-	@test -n "$(CANDIDATES)" || { echo "usage: make hw-measure CANDIDATES=<json> [ALLOW_MUL=1]"; exit 2; }
+	@test -n "$(CANDIDATES)" || { echo "usage: make hw-measure CANDIDATES=<json> [ALLOW_MUL=1] [RETAINED_INPUT_ROOT=1]"; exit 2; }
 	$(EN_UNITS) --id-only > /dev/null
-	$(MAKE) --no-print-directory $(EN)/$$($(EN_UNITS) --id-only)/manifest.json EN_B=$(EN)/$$($(EN_UNITS) --id-only)
-	$(MAKE) --no-print-directory $(EN)/$$($(EN_UNITS) --id-only)/results.json EN_B=$(EN)/$$($(EN_UNITS) --id-only)
+	$(MAKE) --no-print-directory $(EN_PRODUCTS)/$$($(EN_UNITS) --id-only)/manifest.json EN_B=$(EN_PRODUCTS)/$$($(EN_UNITS) --id-only)
+	$(MAKE) --no-print-directory $(EN_PRODUCTS)/$$($(EN_UNITS) --id-only)/results.json EN_B=$(EN_PRODUCTS)/$$($(EN_UNITS) --id-only)
 
 # --- shared by every build: main's compile of each program's C sources, stopped at assembly,
 # and the finder's sites per program (checked against its own saved and places)
@@ -38,7 +40,8 @@ $(EN)/finder/%.json: generated/traces/%.jsonl generated/programs/%.elf generated
 .PHONY: hw-placeability
 hw-placeability: $(PROGRAMS:%=$(EN)/asm/%/done) $(PROGRAMS:%=$(EN)/finder/%.json) hw/engine/placeability.py
 	python3 hw/engine/placeability.py --prefix $(RISCV_PREFIX) --cflags "$(CFLAGS) -I $(EMBENCH)/support" \
-	  --ldflags "$(LDFLAGS)" --programs $(PROGRAMS) --out hw/engine/results/placeability.csv
+	  --ldflags "$(LDFLAGS)" --programs $(PROGRAMS) $(EN_RETAINED) \
+	  --out $(if $(EN_RETAINED),$(EN_PRODUCTS)/placeability.csv,hw/engine/results/placeability.csv)
 
 # the selection experiments (needs hw-sweep10): placement-aware frequency pick, oracle sets under
 # LUT budgets, one core each, then the comparison -> hw/engine/results/experiments.csv

@@ -14,6 +14,22 @@ def candidate(identity, saved, formula="andi(addi(in0,1),255)"):
 
 
 class SelectionHeadroom(unittest.TestCase):
+    def test_live_history_requires_the_firmware_placement_used_for_selection(self):
+        shift = candidate("shift", 10, "andi(sra(in0,in1),1)")
+        pending = {"candidate_id": shift.identity}
+        for retained in (False, True):
+            matched = {**pending, "retained_input_root": retained}
+            decision = study.live_decision([shift], 1000, 100, 1, [matched], upper_bound=True,
+                                           retained_input_root=retained)
+            self.assertEqual(decision["status"], "awaiting_outcome")
+            self.assertAlmostEqual(decision["pending_request"]["gate_estimated_cycle_only_speedup"], 1000 / 880)
+            with self.assertRaisesRegex(ValueError, "placement modes"):
+                study.live_decision([shift], 1000, 100, 1, [matched], retained_input_root=not retained)
+        self.assertFalse(study.cycle.retained_input_placement([{}]))
+        self.assertTrue(study.cycle.retained_input_placement([{"retained_input_root": "True"}]))
+        with self.assertRaisesRegex(ValueError, "placement mode"):
+            study.cycle.retained_input_placement([{}, {"retained_input_root": "True"}])
+
     def test_shift_headroom_maximizes_operand_and_duplicate_cost(self):
         from hw.engine.cycle_cost import cycles_per_fusion, shift_steps
 

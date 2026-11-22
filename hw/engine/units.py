@@ -247,17 +247,23 @@ def microtests(manifest):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--candidates", required=True)
-    parser.add_argument("--root", default="generated/hw/engine")
+    parser.add_argument("--root")
     parser.add_argument("--allow-mul", action="store_true")
+    parser.add_argument("--retained-input-root", action="store_true",
+                        help="Record the opt-in firmware placement rule in the manifest")
     parser.add_argument("--id-only", action="store_true")
     args = parser.parse_args()
 
     entries = json.load(open(args.candidates))
     manifest = plan(entries, args.allow_mul)
+    if args.retained_input_root:
+        manifest["retained_input_root"] = True
     if args.id_only:
         print(manifest["id"])
         return
-    build = os.path.join(args.root, manifest["id"])
+    root = args.root or ("generated/hw/engine/retained-input-root" if args.retained_input_root
+                         else "generated/hw/engine")
+    build = os.path.join(root, manifest["id"])
     for sub in ("rtl", "micro"):
         os.makedirs(os.path.join(build, sub), exist_ok=True)
 

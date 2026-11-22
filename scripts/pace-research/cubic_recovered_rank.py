@@ -63,7 +63,7 @@ def authenticate(assembly, stock_elf, prefix, work, stock, object_audit):
     }
 
 
-def source_sites(assembly, work, prefix, lines, instructions, mapping, records, counts):
+def source_sites(assembly, work, prefix, lines, instructions, mapping, records, counts, *, retained_input_root=False):
     results = {}
     for candidate in records:
         formula = candidate["formula"]
@@ -73,7 +73,7 @@ def source_sites(assembly, work, prefix, lines, instructions, mapping, records, 
         }
         slot = {"slot": 0, "funct3": 0, "formula": formula, "size": candidate["size"]}
         sites, _, _ = rewrite([str(assembly)], {"slots": [slot]}, str(work), prefix, FLAGS,
-                              scanned={str(assembly): lines})
+                              scanned={str(assembly): lines}, retained_input_root=retained_input_root)
         status = {}
         exclusions = Counter()
         verified = {}
@@ -117,7 +117,7 @@ def source_sites(assembly, work, prefix, lines, instructions, mapping, records, 
     return results
 
 
-def rank(work, stock, qualification, records, source):
+def rank(work, stock, qualification, records, source, *, retained_input_root=False):
     placement = CUBIC / "cubic-placement.csv"
     require(archive.digest(placement.read_bytes()) == stock["placement_sha256"],
             "Application placement receipt differs")
@@ -128,6 +128,8 @@ def rank(work, stock, qualification, records, source):
             "Expected all 195 distinct qualified formulas")
     details = []
     for row, candidate in zip(rows, records):
+        if retained_input_root:
+            row["retained_input_root"] = True
         formula = row["formula"]
         require((formula, int(row["finder_saved"]), int(row["size"]), int(row["finder_sites"]))
                 == (candidate["formula"], candidate["saved"], candidate["size"], candidate["places"]),
@@ -225,6 +227,7 @@ def main():
     parser.add_argument("--stock-elf", type=Path, required=True)
     parser.add_argument("--prefix", required=True)
     parser.add_argument("--execution-receipt", type=Path, required=True)
+    parser.add_argument("--retained-input-root", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     stock = read(CUBIC / "cubic-stock-and-sites.json")
@@ -237,18 +240,24 @@ def main():
         lines, instructions, mapping, authentication = authenticate(
             args.assembly, args.stock_elf, args.prefix, work, stock, identity,
         )
-        source = source_sites(args.assembly, work, args.prefix, lines, instructions, mapping, records, counts)
-        details, policies, placement_sha256 = rank(work, stock, qualification, records, source)
+        source = source_sites(args.assembly, work, args.prefix, lines, instructions, mapping, records, counts,
+                              retained_input_root=args.retained_input_root)
+        details, policies, placement_sha256 = rank(work, stock, qualification, records, source,
+                                                  retained_input_root=args.retained_input_root)
         crosscheck = execution_check(read(args.execution_receipt), source, identity, authentication)
     totals = Counter({"legal_without_exact_finder_occurrence": 0, "skipped_unmapped_assembly_shape": 0})
     for row in details:
         totals.update({key: value for key, value in row.items() if key != "formula"})
     selection.write_json(args.output, {
         "schema": "isaforge.cubic_recovered_source_rank.v1",
+        **({"retained_input_root": True} if args.retained_input_root else {}),
         "scope": [
             "Singleton rewriter decisions on recovered muldf3 assembly and previously verified Cubic application placements.",
             "Credit requires an exact finder member-PC tuple and its qualified stock execution count. Legal source matches without an exact finder occurrence receive zero credit.",
-            "One- and three-build prefixes order separate singleton opportunities. Only the low16 member replacement has functional execution evidence.",
+            ("One- and three-build prefixes order separate singleton opportunities. "
+             "Separate execution receipts verify the low16 and add-low16 replacements."
+             if args.retained_input_root else
+             "One- and three-build prefixes order separate singleton opportunities. Only the low16 member replacement has functional execution evidence."),
             "The functional crosscheck reads the separate execution receipt after ranking and cannot influence the selected order.",
             "Cycle and LUT4 values are existing pre-build projections. Candidate FPGA timing and cap fit remain unmeasured.",
         ],

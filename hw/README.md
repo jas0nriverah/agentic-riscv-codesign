@@ -26,6 +26,12 @@ dependencies to one input value and applies the same output and liveness checks.
 both limits when reusing inventories. Each candidate retains its stock instruction PCs and
 execution counts. [PACE CPU comparison](../results/cpu-node-pace/README.md)
 
+Set `RETAINED_INPUT_ROOT=1` with `hw-placeability` or `hw-measure` to enable the additional
+root-placement check. It permits a fusion at the root after the earlier placement checks
+fail if every original input still reaches the root after removing the member instructions.
+These runs write to `generated/hw/engine/retained-input-root/` using the same formula-based
+core IDs.
+
 
 ## Partial make targets
 

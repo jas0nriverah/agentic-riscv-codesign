@@ -3,11 +3,12 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-sys.path.insert(0, os.path.dirname(__file__))
-from asmscan import ABI, blocks, functionOf, scan  # noqa: E402
-from isaforge.features import parse_formula  # noqa: E402
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from hw.engine.asmscan import ABI, blocks, functionOf, scan
+from hw.isaforge.features import parse_formula
 
 # PROVISIONAL assembly-level rewriting for any candidate formula.
 # A site is a set of instruction lines in one block whose dataflow is exactly the formula:
@@ -23,10 +24,10 @@ class Mismatch(Exception):
     pass
 
 
-def lastWriter(block, pos, reg):
+def lastWriter(block, pos, reg, *, removed=()):
     # the position in the block that last wrote reg before pos, or None if it came from outside
     for k in range(pos - 1, -1, -1):
-        if reg in block[k].writes():
+        if k not in removed and reg in block[k].writes():
             return k
     return None
 
@@ -96,7 +97,7 @@ def finderCounts(block, members, inputs, root):
     return []
 
 
-def check(block, members, inputs, root):
+def check(block, members, inputs, root, *, retained_input_root=False):
     # legality on the block as already rewritten; returns (placement position or None, reasons)
     reasons = []
     for m in sorted(members - {root}):
@@ -125,6 +126,14 @@ def check(block, members, inputs, root):
             not any(k not in members and (out in block[k].reads() or out in block[k].writes())
                     for k in range(first + 1, root)):
         return first, []
+    # Deleted members can clobber a source register in stock code. At the root
+    # of the rewritten block, only surviving writes determine its value.
+    if (retained_input_root
+            and not any(block[k].relocated for k in members)
+            and not any(block[k].endsBlock for k in range(first, root + 1))
+            and all(w not in members and lastWriter(block, root, reg, removed=members) == w
+                    for reg, w in inputs.values())):
+        return root, []
     return None, ["no legal position: a member overwrites an input before the root, and the result "
                   "register is used between the first member and the root"]
 
@@ -135,6 +144,7 @@ class FusedLine:
         self.number, self.words, self.relocated = number, [0], False
         self.ops = [("custom0", rd, rs1, rs2, None)]
         self.stripped = "(fused)"
+        self.endsBlock = False
 
     def reads(self):
         return {r for r in self.ops[0][2:4] if r}
@@ -143,7 +153,23 @@ class FusedLine:
         return {self.ops[0][1]} if self.ops[0][1] else set()
 
 
-def rewrite(files, manifest, workDir, prefix, flags, scanned=None):
+def bindingLines(block, inputs):
+    return {name: (reg, block[w] if w is not None else None) for name, (reg, w) in inputs.items()}
+
+
+def hasOpaqueWords(lines, block):
+    # The scanner omits emitting directives from the instruction block. Check
+    # the whole source span, including directives after the last modeled line.
+    start, stop = block[0].number - 1, block[-1].number
+    while start and not (lines[start - 1].isLabel or lines[start - 1].isInstruction):
+        start -= 1
+    if not block[-1].endsBlock:
+        while stop < len(lines) and not (lines[stop].isLabel or lines[stop].isInstruction):
+            stop += 1
+    return any(line.words and not line.isInstruction for line in lines[start:stop])
+
+
+def rewrite(files, manifest, workDir, prefix, flags, scanned=None, *, retained_input_root=False):
     # sites are found on the original code (so every one gets labels and a log entry) and decided
     # in priority order; each fusion is applied to the in-memory block before the next site is checked.
     # `scanned` (path -> lines from asmscan.scan) lets a caller reuse one scan for many formulas
@@ -154,6 +180,8 @@ def rewrite(files, manifest, workDir, prefix, flags, scanned=None):
         functions = functionOf(lines)
         defined |= {f for f in functions.values() if f}
         original = list(blocks(lines))
+        retained_blocks = ([not hasOpaqueWords(lines, block) for block in original]
+                           if retained_input_root else [])
         current = [list(b) for b in original]
         taken = {}  # original line number -> formula of the fused site that consumed it
         for slot in manifest["slots"]:  # list order is the priority order
@@ -180,10 +208,12 @@ def rewrite(files, manifest, workDir, prefix, flags, scanned=None):
                         cur = current[b]
                         at = next(i for i, l in enumerate(cur) if l is block[root])
                         try:
-                            now, nowInputs, _ = match(tree, cur, at)
+                            now, nowInputs, nowReasons = match(tree, cur, at)
                             if sorted(cur[m].number for m in now) != site["lines"]:
                                 raise Mismatch("members changed")
-                            place, reasons = check(cur, now, nowInputs, at)
+                            allow_retained = (retained_input_root and retained_blocks[b] and not nowReasons
+                                              and bindingLines(block, inputs) == bindingLines(cur, nowInputs))
+                            place, reasons = check(cur, now, nowInputs, at, retained_input_root=allow_retained)
                         except Mismatch:
                             reasons = ["no longer matches after an earlier fusion in this block"]
                     site["status"] = "skipped" if reasons else "fused"
@@ -236,15 +266,22 @@ def main():
     parser.add_argument("--out", required=True)
     parser.add_argument("--prefix", default="riscv-none-elf-")
     parser.add_argument("--flags", default="-march=rv32im -mabi=ilp32")
+    parser.add_argument("--retained-input-root", action="store_true",
+                        help="Allow root placement when removing members preserves all original input bindings")
     parser.add_argument("files", nargs="+")
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)
     manifest = json.load(open(args.manifest))
-    sites, edits, functions = rewrite(args.files, manifest, args.out, args.prefix, args.flags.split())
+    retained = args.retained_input_root or manifest.get("retained_input_root", False)
+    sites, edits, functions = rewrite(args.files, manifest, args.out, args.prefix, args.flags.split(),
+                                      retained_input_root=retained)
     for path in args.files:
         write(path, args.out, edits)
     with open(os.path.join(args.out, "sites.json"), "w") as f:
-        json.dump({"priority": manifest["priority"], "functions": functions, "sites": sites}, f, indent=1)
+        result = {"priority": manifest["priority"], "functions": functions, "sites": sites}
+        if retained:
+            result["retained_input_root"] = True
+        json.dump(result, f, indent=1)
     fused = sum(s["status"] == "fused" for s in sites)
     print(f"{args.out}: {fused} fused, {len(sites) - fused} skipped")
 

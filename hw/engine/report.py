@@ -187,6 +187,8 @@ def main():
                               "used": "routed (slower than the baseline)" if routedPeriod > basePeriod
                                       else "baseline (the routed clock is not slower)"},
               "programs": programs, "rows": rows, "problems": problems}
+    if manifest.get("retained_input_root"):
+        result["retained_input_root"] = True
     # report.json is kept even when a check fails; results.json exists only for a clean build
     for path in [os.path.join(build, "report.json")] + ([] if problems else [args.out]):
         with open(path, "w") as f:

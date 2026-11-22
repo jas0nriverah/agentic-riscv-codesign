@@ -49,7 +49,8 @@ def test_stages_and_rounding():
         gate.competitive_stage(10, 60, 1, 250, 0, None, [])
 
 
-def test_live_gate_uses_raw_pilot_inputs_without_opening_losing_core_clock(tmp_path):
+@pytest.mark.parametrize("retained_input_root", [False, True])
+def test_live_gate_uses_raw_pilot_inputs_without_opening_losing_core_clock(tmp_path, retained_input_root):
     program = "qrduino"
     stock = gate.read(NATIVE / "stock.json")["stock"][program]
     with tarfile.open(NATIVE / "evidence.tar.gz") as tar:
@@ -84,40 +85,49 @@ def test_live_gate_uses_raw_pilot_inputs_without_opening_losing_core_clock(tmp_p
 
     # Exercise the normal native command with already-produced simulation targets in a
     # prepared make workspace. Any request for synthesis or routing has no rule here.
-    build = Path("generated/hw/engine") / core
+    root = Path("generated/hw/engine")
+    if retained_input_root:
+        root /= "retained-input-root"
+    build = root / core
     (tmp_path / build.parent).mkdir(parents=True)
     (tmp_path / build).mkdir()
-    (tmp_path / "manifest.json").rename(tmp_path / build / "manifest.json")
+    manifest = gate.read(tmp_path / "manifest.json")
+    if retained_input_root:
+        manifest["retained_input_root"] = True
+    (tmp_path / build / "manifest.json").write_text(json.dumps(manifest))
     (tmp_path / "runs").rename(tmp_path / build / "runs")
-    (tmp_path / "winner.json").write_text(json.dumps(winner))
-    (tmp_path / "Makefile").write_text("all:\n\t@false\n")
+    winner_path = tmp_path / "winner.json"
+    mode = {"retained_input_root": True} if retained_input_root else {}
+    winner_path.write_text(json.dumps({**winner, **mode}))
+    (tmp_path / "Makefile").write_text(
+        f"ifneq ($(RETAINED_INPUT_ROOT),{int(retained_input_root)})\n"
+        "$(error placement mode mismatch)\nendif\nall:\n\t@false\n"
+    )
     formula = gate.read(tmp_path / build / "manifest.json")["priority"][0]
     (tmp_path / "request.json").write_text(json.dumps([{"formula": formula}]))
     with (tmp_path / "baseline.csv").open("w") as stream:
         writer = csv.DictWriter(stream, fieldnames=stock)
         writer.writeheader()
         writer.writerow(stock)
-    out = subprocess.check_output(
-        [
-            sys.executable,
-            str(ROOT / "hw/engine/route_gate.py"),
-            "--baseline",
-            "baseline.csv",
-            "--program",
-            program,
-            "--cap",
-            "250",
-            "--build-dir",
-            str(build),
-            "--incumbent",
-            "winner.json",
-            "--run-request",
-            "request.json",
-            "--timeout-seconds",
-            "15",
-        ],
-        cwd=tmp_path,
-    )
+    command = [
+        sys.executable,
+        str(ROOT / "hw/engine/route_gate.py"),
+        "--baseline",
+        "baseline.csv",
+        "--program",
+        program,
+        "--cap",
+        "250",
+        "--build-dir",
+        str(build),
+        "--incumbent",
+        "winner.json",
+        "--run-request",
+        "request.json",
+        "--timeout-seconds",
+        "15",
+    ]
+    out = subprocess.check_output(command, cwd=tmp_path)
     assert json.loads(out) == {
         **decision,
         "program": program,
@@ -128,7 +138,11 @@ def test_live_gate_uses_raw_pilot_inputs_without_opening_losing_core_clock(tmp_p
         "stock_mhz": stock["fmax_mhz"],
         "formula": formula,
         "candidate_id": gate.candidate_id(program, formula),
+        **mode,
     }
+    winner_path.write_text(json.dumps({**winner, "retained_input_root": not retained_input_root}))
+    mismatch = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True)
+    assert mismatch.returncode and "different firmware placement modes" in mismatch.stderr
 
 
 def test_all_published_replay_endpoints():
