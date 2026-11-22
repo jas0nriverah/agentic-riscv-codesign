@@ -92,7 +92,10 @@ def analyze(elf, pcs):
             "modeled_comparison": {"matched_stock_cycles": stock_cycles, "signed16": modeled,
                                    "ordinary_best_savings_ceiling": ordinary["largest_modeled_whole_kernel_cycles_saved_upper"],
                                    "ordinary_routed_match_savings_ceiling": ordinary["largest_archived_match_modeled_whole_kernel_cycles_saved_upper"]},
-            "physical_evidence": {"historical_routed_singleton_ids_for_exact_signed16_formula": routed_exact,
+            "physical_evidence": {"historical_matched_ordinary_cores": ordinary["exact_formula_core_matches"],
+                                  "historical_scope": "Excludes the separate shared serial campaign on allocation 7243955.",
+                                  "new_h264_candidate_core_builds": 0,
+                                  "historical_routed_singleton_ids_for_exact_signed16_formula": routed_exact,
                                   "h264_candidate_output_cycles_and_clocks": None}}
 
 

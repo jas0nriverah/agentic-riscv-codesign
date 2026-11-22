@@ -49,3 +49,17 @@ timeout 300s taskset -c 4 python -B scripts/pace-research/h264_stock_timing.py \
   --verilator-include "$VERILATOR_INCLUDE" \
   --output "$transfer_run/stock-timing.json"
 ```
+
+## Later development check on a reused core
+
+After closing the frozen transfer, a decoder diagnostic recognized canonical memory fences and proved three signed-16 sites with 132 executions. We fixed those sites and the check before running patched H.264 firmware on the shared serial core. Stock and serial hardware both ran the original firmware in 203,300 cycles. The patched image took **200,792 cycles** and reproduced the complete trace, every custom result and the original output. At +170 integrated LUT4, 62.915932 MHz stock and 45.503662 MHz serial, elapsed kernel time increased from **3.231 to 4.413 ms**. The candidate scored **0.7323×** and stock won at 1.0000×. H.264 spent zero additional physical builds. This diagnostic followed inspection of the original transfer result. [Separate frozen protocol](development/h264-serial-protocol.json) · [Development receipt](development/h264-serial-replay.json)
+
+To replay with the matching compiler and Verilator headers, first run the shared serial offline replay and set `RAW` to its extracted raw evidence directory. Then run from the repository root on a CPU allocation with the recorded affinity available.
+
+```bash
+d=results/cpu-node-pace/heldout-transfer/development
+models=$(mktemp -d)
+tar -xJf "$d/observer-models.tar.xz" -C "$models"
+timeout 90s taskset -c 4 python -B "$d/h264_serial_replay.py" --models "$models" \
+  --include "$VERILATOR_INCLUDE" --hardware-receipt "$RAW/receipt.json" --output "$models/result.json"
+```
