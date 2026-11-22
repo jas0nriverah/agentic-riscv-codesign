@@ -10,11 +10,44 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from scripts.validate_cpu_sha256 import (
-    ARCHIVE, SEEDS, SIGMA, frozen_candidates, read_json, stage_totals, validate_clocks, validate_evidence,
+    ALLOCATION, ARCHIVE, PROTOCOL, PROTOCOL_INPUT, SEEDS, SIGMA, frozen_candidates,
+    load_run_inputs, read_json, stage_totals, validate_clocks, validate_evidence,
 )
 
 
 class ReceiptAuditTests(unittest.TestCase):
+    def test_replica_inputs_allow_only_cpu_allocation_change(self):
+        protocol = read_json(PROTOCOL)
+        allocation = read_json(ALLOCATION)
+        protocol["native_budget"]["allocation_id"] = "9999999"
+        allocation["slurm"]["JobIDRaw"] = "9999999"
+        allocation["host"] = "replica.pace.gatech.edu"
+        with TemporaryDirectory() as temp:
+            protocol_path, allocation_path = (Path(temp) / name for name in ("protocol.json", "allocation.json"))
+
+            def write_inputs():
+                protocol_path.write_text(json.dumps(protocol))
+                allocation["input_sha256"][PROTOCOL_INPUT] = sha256(protocol_path.read_bytes()).hexdigest()
+                allocation_path.write_text(json.dumps(allocation))
+
+            write_inputs()
+            self.assertEqual(load_run_inputs(protocol_path, allocation_path)[:2], (protocol, allocation))
+
+            protocol["routing_seeds"][0] = 11
+            write_inputs()
+            with self.assertRaisesRegex(ValueError, "Only the allocation ID may change"):
+                load_run_inputs(protocol_path, allocation_path)
+            protocol["routing_seeds"][0] = 1
+            allocation["slurm"]["AllocTRES"] += ",gres/gpu=1"
+            write_inputs()
+            with self.assertRaisesRegex(ValueError, "CPU-only PACE ICE"):
+                load_run_inputs(protocol_path, allocation_path)
+            allocation["slurm"]["AllocTRES"] = read_json(ALLOCATION)["slurm"]["AllocTRES"]
+            allocation["input_sha256"]["hw/synth/core_top.pcf"] = "a" * 64
+            write_inputs()
+            with self.assertRaisesRegex(ValueError, "changes frozen scientific inputs"):
+                load_run_inputs(protocol_path, allocation_path)
+
     def test_frozen_candidates_are_independently_reconciled(self):
         candidates = frozen_candidates(read_json(SIGMA), read_json(ARCHIVE))
         for name, candidate in candidates.items():

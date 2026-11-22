@@ -18,6 +18,7 @@ PINNED = ROOT / "results/pace-cycle-selection/native/environment.json"
 SOFTWARE = ROOT / "results/cpu-node-pace/setup/software.json"
 ALLOCATION = ROOT / "results/cpu-node-pace/allocation.json"
 MEASUREMENT = ROOT / "results/cpu-node-pace/measurement/measurement.json"
+PROTOCOL_INPUT = "results/cpu-node-pace/protocol.json"
 PROGRAM = "nettle-sha256"
 CAP = 250
 SEEDS = tuple(str(seed) for seed in range(1, 11))
@@ -30,6 +31,31 @@ def read_json(path):
 def check(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def load_run_inputs(protocol_path, allocation_path):
+    """Bind a run to the frozen experiment, allowing only a new allocation ID."""
+    frozen = read_json(PROTOCOL)
+    protocol = read_json(protocol_path)
+    frozen["native_budget"]["allocation_id"] = protocol["native_budget"]["allocation_id"]
+    check(protocol == frozen, "Only the allocation ID may change in a replication protocol")
+    allocation = read_json(allocation_path)
+    protocol_hash = hashlib.sha256(protocol_path.read_bytes()).hexdigest()
+    inputs = allocation["input_sha256"]
+    check(inputs[PROTOCOL_INPUT] == protocol_hash, "Allocation manifest names a different protocol")
+    archived_allocation = read_json(ALLOCATION)
+    expected_inputs = dict(archived_allocation["input_sha256"])
+    expected_inputs[PROTOCOL_INPUT] = protocol_hash
+    check(inputs == expected_inputs, "Allocation manifest changes frozen scientific inputs")
+    check(
+        protocol["native_budget"]["allocation_id"] == allocation["slurm"]["JobIDRaw"]
+        and allocation["cluster"] == archived_allocation["cluster"]
+        and allocation["slurm"]["QOS"] == archived_allocation["slurm"]["QOS"]
+        and allocation["gpu_tres_granted"] == 0
+        and not any("gpu" in item.lower() for item in allocation["slurm"]["AllocTRES"].split(",")),
+        "Expected the recorded CPU-only PACE ICE entitlement and matching allocation ID",
+    )
+    return protocol, allocation, protocol_hash
 
 
 def number(value, name, minimum=0):
@@ -195,7 +221,7 @@ def stage_totals(stages, name):
     return {"wall_s": wall, "user_s": user, "system_s": system, "worker_cpu_s": user + system}
 
 
-def validate_provenance(receipt, protocol, pins, software, allocation):
+def validate_provenance(receipt, protocol, pins, software, allocation, protocol_hash):
     check(receipt["schema"] == "isaforge-pace-cpu-sha256-measurement-v1", "Wrong receipt schema")
     check(receipt["status"] == "completed", f"Measurement incomplete: {receipt['status']}")
     check(
@@ -207,8 +233,7 @@ def validate_provenance(receipt, protocol, pins, software, allocation):
     )
     budget = protocol["native_budget"]
     check(
-        receipt["protocol_sha256"] == allocation["input_sha256"]["results/cpu-node-pace/protocol.json"]
-        == hashlib.sha256(PROTOCOL.read_bytes()).hexdigest(),
+        receipt["protocol_sha256"] == allocation["input_sha256"][PROTOCOL_INPUT] == protocol_hash,
         "Protocol identity differs from the frozen inputs",
     )
     check(
@@ -287,8 +312,10 @@ def validate_stages(core, name, expected, budget):
     return stage_totals(stages, name)
 
 
-def validate(receipt, protocol, pins, software, allocation, sigma, archive):
-    validate_provenance(receipt, protocol, pins, software, allocation)
+def validate(receipt, protocol, pins, software, allocation, sigma, archive, protocol_hash=None):
+    if protocol_hash is None:
+        protocol_hash = hashlib.sha256(PROTOCOL.read_bytes()).hexdigest()
+    validate_provenance(receipt, protocol, pins, software, allocation, protocol_hash)
     cores = receipt["cores"]
     check(set(cores) == {"stock", "incumbent", "sum1"}, "Expected exactly one attempt per core")
     stock = cores["stock"]
@@ -446,12 +473,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("receipt", type=Path, nargs="?", default=MEASUREMENT)
     parser.add_argument("--evidence", type=Path, help="Override the raw-evidence.tar.xz beside the receipt")
+    parser.add_argument("--protocol", type=Path, default=PROTOCOL)
+    parser.add_argument("--allocation-manifest", type=Path, default=ALLOCATION)
+    parser.add_argument("--software", type=Path, default=SOFTWARE)
     args = parser.parse_args()
     try:
+        protocol, allocation, protocol_hash = load_run_inputs(args.protocol, args.allocation_manifest)
         receipt = read_json(args.receipt)
+        manifest_hash = receipt.get("allocation_manifest_sha256")
+        supplied_hash = hashlib.sha256(args.allocation_manifest.read_bytes()).hexdigest()
+        if supplied_hash != hashlib.sha256(ALLOCATION.read_bytes()).hexdigest() or manifest_hash is not None:
+            check(manifest_hash == supplied_hash,
+                  "Measurement receipt names a different allocation manifest")
+        software = read_json(args.software)
+        check(software == read_json(SOFTWARE), "Replica software setup differs from the pinned setup")
         result = validate(
-            receipt, read_json(PROTOCOL), read_json(PINNED)["tools"],
-            read_json(SOFTWARE), read_json(ALLOCATION), read_json(SIGMA), read_json(ARCHIVE),
+            receipt, protocol, read_json(PINNED)["tools"],
+            software, allocation, read_json(SIGMA), read_json(ARCHIVE), protocol_hash,
         )
         evidence = args.evidence or args.receipt.with_name("raw-evidence.tar.xz")
         validate_evidence(evidence, receipt)

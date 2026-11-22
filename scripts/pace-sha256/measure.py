@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT))
 
 from hw.engine.units import plan
 from hw.scripts.baseline import countLuts, readFmax
+from scripts.validate_cpu_sha256 import ALLOCATION, PROTOCOL, SOFTWARE, load_run_inputs
 
 PROGRAM = "nettle-sha256"
 STOCK = Path("generated/hw")
@@ -31,7 +32,6 @@ INCUMBENT = "xor(add(srli(in0,2),slli(in0,30)),in1)"
 SUM1 = "xor(xor(add(srli(in0,6),slli(in0,26)),add(srli(in0,11),slli(in0,21))),add(srli(in0,25),slli(in0,7)))"
 PINNED = ROOT / "results/pace-cycle-selection/native/environment.json"
 AUDIT = ROOT / "results/selection-iterations/sha256/sigma.json"
-PROTOCOL = ROOT / "results/cpu-node-pace/protocol.json"
 
 
 def read(path):
@@ -49,13 +49,14 @@ def persist(path, data):
     staging.replace(path)
 
 
-def verify_preflight(args):
+def verify_preflight(args, protocol, allocation):
     affinity = sorted(os.sched_getaffinity(0))
     if len(affinity) != 1 or os.environ.get("SLURM_JOB_ID") != args.allocation:
         raise RuntimeError("Pin to one CPU in the authorized running allocation")
-    frozen = read(PROTOCOL)
-    if args.allocation != frozen["native_budget"]["allocation_id"]:
-        raise ValueError("Allocation differs from frozen protocol")
+    if (args.allocation != protocol["native_budget"]["allocation_id"]
+            or platform.node() != allocation["host"]
+            or not set(affinity).issubset(allocation["driver_affinity_allowed_cpus"])):
+        raise ValueError("Allocation, host or CPU affinity differs from the allocation manifest")
     pins = read(PINNED)["tools"]
     paths = {
         "bin/yosys": (args.cad / "bin/yosys", "yosys"),
@@ -75,14 +76,24 @@ def verify_preflight(args):
         hashes[name] = sha(path)
         if hashes[name] != pins[key]["sha256"]:
             raise ValueError(f"Tool differs from pinned PACE executable: {path}")
-    return affinity, hashes
+    host_tools = {}
+    for tool in ("gcc", "g++", "python3"):
+        resolved = shutil.which(tool)
+        if resolved is None:
+            raise ValueError(f"Missing pinned host executable: {tool}")
+        path = Path(resolved)
+        digest = sha(path)
+        if digest != pins[tool]["sha256"]:
+            raise ValueError(f"Host executable differs from the original PACE run: {path}")
+        host_tools[tool] = {"path": str(path), "sha256": digest}
+    return affinity, hashes, host_tools
 
 
 def good_run(run):
     return run["error"] is None and run["exit_word"] == 1 and run["window_cycles"] > 0
 
 
-def measure(args, receipt):
+def measure(args, receipt, protocol):
     work = args.work
     logs = args.logs
     logs.mkdir()
@@ -109,9 +120,6 @@ def measure(args, receipt):
         f"YOSYS={args.cad}/bin/yosys", f"NEXTPNR={args.cad}/bin/nextpnr-ice40",
         "SHELL=/bin/bash", ".SHELLFLAGS=-o pipefail -c",
     ]
-    for tool in ("gcc", "g++", "python3"):
-        path = Path(shutil.which(tool, path=env["PATH"]))
-        receipt["host_tools"][tool] = {"path": str(path), "sha256": sha(path)}
     source_paths = (
         "Makefile", "hw/hw.mk", "hw/engine/engine.mk", "hw/engine/units.py",
         "hw/engine/rewrite.py", "hw/engine/report.py", "hw/rtl/picorv32.v",
@@ -121,7 +129,14 @@ def measure(args, receipt):
     )
     receipt["source_sha256"] = {path: sha(work / path) for path in source_paths}
     audit = read(AUDIT)
-    if receipt["source_sha256"]["hw/synth/core_top.pcf"] != read(PROTOCOL)["pcf_sha256"]:
+    software = read(SOFTWARE)
+    for path in source_paths:
+        blob = subprocess.check_output(
+            ["git", "cat-file", "blob", f"{protocol['source_commit']}:{path}"], cwd=ROOT,
+        )
+        if receipt["source_sha256"][path] != hashlib.sha256(blob).hexdigest():
+            raise ValueError(f"Work tree differs from frozen source: {path}")
+    if receipt["source_sha256"]["hw/synth/core_top.pcf"] != protocol["pcf_sha256"]:
         raise ValueError("The pin constraints differ from the frozen protocol")
     for path in (
         work / "benchmarks/embench-hooks.c", args.embench / "support/main.c",
@@ -140,17 +155,19 @@ def measure(args, receipt):
     finder = ENGINE / "finder" / f"{PROGRAM}.json"
     (work / finder).parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(args.finder, work / finder)
-    if sha(work / stock_bin) != audit["stock_binary_sha256"]:
-        raise ValueError("Stock flat image differs from discovery")
     receipt["input_sha256"] = {"stock_bin": sha(work / stock_bin),
                               "stock_elf": sha(work / stock_elf),
                               "finder": sha(work / finder)}
+    if receipt["input_sha256"]["stock_bin"] != audit["stock_binary_sha256"]:
+        raise ValueError("Stock flat image differs from discovery")
+    if receipt["input_sha256"]["finder"] != software["finder_sha256"]:
+        raise ValueError("Finder site counts differ from the frozen software setup")
     common += ["-o", str(stock_elf), "-o", str(stock_bin)]
     start = time.monotonic()
-    deadline = start + read(PROTOCOL)["native_budget"]["measurement_total_timeout_seconds"]
+    deadline = start + protocol["native_budget"]["measurement_total_timeout_seconds"]
 
     def phase(core, name, targets, extra=()):
-        limit = min(read(PROTOCOL)["native_budget"]["stage_timeout_seconds"], deadline - time.monotonic())
+        limit = min(protocol["native_budget"]["stage_timeout_seconds"], deadline - time.monotonic())
         if limit <= 0:
             raise TimeoutError("Overall native measurement time limit elapsed")
         for target in targets:
@@ -249,6 +266,10 @@ def measure(args, receipt):
                            for mode in ("stock", "fused")}
         current["flat_image_sha256"] = {mode: sha(work / directory / "programs" / f"{PROGRAM}-{mode}.bin")
                                         for mode in ("marked", "fused")}
+        pinned_images = software["variants"][core]["files_sha256"]
+        if any(digest != pinned_images[f"{mode}.bin"]
+               for mode, digest in current["flat_image_sha256"].items()):
+            raise ValueError(f"{core} image SHA-256 differs from the frozen software setup")
         fused = current["runs"]["fused"]
         if current["runs"]["stock"] != run or not good_run(fused):
             raise ValueError(f"{core} simulator correctness check failed")
@@ -291,6 +312,8 @@ def measure(args, receipt):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--allocation", required=True)
+    parser.add_argument("--protocol", type=Path, default=PROTOCOL)
+    parser.add_argument("--allocation-manifest", type=Path, default=ALLOCATION)
     parser.add_argument("--cad", type=Path, required=True)
     parser.add_argument("--cross", type=Path, required=True, help="xPack bin directory")
     parser.add_argument("--preflight", action="store_true")
@@ -300,13 +323,15 @@ def main():
     for name, value in vars(args).items():
         if isinstance(value, Path):
             setattr(args, name, value.resolve())
-    affinity, hashes = verify_preflight(args)
+    protocol, allocation, protocol_hash = load_run_inputs(args.protocol, args.allocation_manifest)
+    affinity, hashes, host_tools = verify_preflight(args, protocol, allocation)
     result = {
         "schema": "isaforge-pace-cpu-sha256-measurement-v1", "status": "running",
         "allocation": args.allocation, "host": platform.node(), "cpu_affinity": affinity,
         "max_native_workers": 1, "additional_queue_seconds": 0, "cap": CAP,
         "program": PROGRAM, "seeds": list(SEEDS), "constraint_mhz": 12,
-        "tool_sha256": hashes, "host_tools": {}, "cores": {}, "protocol_sha256": sha(PROTOCOL),
+        "tool_sha256": hashes, "host_tools": host_tools, "cores": {}, "protocol_sha256": protocol_hash,
+        "allocation_manifest_sha256": sha(args.allocation_manifest),
     }
     if args.preflight:
         print(json.dumps(result, indent=2))
@@ -319,7 +344,7 @@ def main():
     with args.output.open("x") as stream:
         json.dump(result, stream)
     try:
-        measure(args, result)
+        measure(args, result, protocol)
         result["status"] = "completed" if all(
             core["status"] != "failed" for core in result["cores"].values()
         ) else "partial"

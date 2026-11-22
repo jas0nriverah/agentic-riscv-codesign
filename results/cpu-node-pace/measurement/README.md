@@ -20,20 +20,38 @@ The timed driver used 813.57 seconds of elapsed time and 803.95 child CPU second
 
 ## Reproduction
 
-Use the paths prepared in the [setup evidence](../setup/) and a fresh work and log directory on an authorized CPU allocation. The recorded protocol pins allocation 7241215. A future replication needs its own allocation receipt and frozen protocol. From the repository root, run the following with the prepared `tools` and `software` directories, a CPU from the verified allocation, and an unused `output` path.
+To audit the original receipt and its raw evidence without native tools, run `python3 scripts/validate_cpu_sha256.py` from the repository root.
+
+For a new measurement, use a separately authorized CPU-only PACE ICE allocation with the same entitlement and host compiler modules. Run the commands below from the repository root. The capture command reads the current Slurm allocation and records its host, available CPUs, GPU status and scientific input hashes. The two new manifests go in the replica output directory, leaving the archived inputs in place. The new protocol changes only the job ID.
 
 ```bash
-module load python/3.11.9
+module load gcc/12.3.0 python/3.11.9
 run=$(mktemp -d)
-mkdir "$run/work"
+mkdir "$run/work" "$run/results"
+python3 -B scripts/pace-sha256/capture_allocation.py "$run/results"
+python3 -B scripts/pace-sha256-setup/provision_tools.py "$run/tools" \
+  --out "$run/results/tools.json"
+python3 -B scripts/pace-sha256-setup/prepare_software.py "$run/tools" "$run/software" \
+  --out "$run/results/software.json"
 git archive 2425b99e | tar -x -C "$run/work" Makefile hw src benchmarks
-taskset -c "$cpu" python3 -B scripts/pace-sha256/measure.py \
-  --allocation "$SLURM_JOB_ID" --work "$run/work" --logs "$run/logs" \
-  --cad "$tools/oss-cad-suite" \
-  --cross "$tools/xpack-riscv-none-elf-gcc-15.2.0-1/bin" \
-  --embench "$tools/embench-iot-0466a18e4f6b47e19598d7c6ba72916d54b68f65" \
-  --stock-elf "$software/stock.elf" --stock-bin "$software/stock.bin" \
-  --finder "$software/finder.json" --output "$output"
+
+cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+native=(--allocation "$SLURM_JOB_ID" --protocol "$run/results/protocol.json"
+        --allocation-manifest "$run/results/allocation.json"
+        --cad "$run/tools/oss-cad-suite"
+        --cross "$run/tools/xpack-riscv-none-elf-gcc-15.2.0-1/bin")
+taskset -c "$cpu" python3 -B scripts/pace-sha256/measure.py "${native[@]}" --preflight
+taskset -c "$cpu" python3 -B scripts/pace-sha256/measure.py "${native[@]}" \
+  --work "$run/work" --logs "$run/logs" \
+  --embench "$run/tools/embench-iot-0466a18e4f6b47e19598d7c6ba72916d54b68f65" \
+  --stock-elf "$run/software/stock.elf" --stock-bin "$run/software/stock.bin" \
+  --finder "$run/software/finder.json" --output "$run/results/measurement.json"
 python3 -B scripts/pace-sha256/pack.py --work "$run/work" \
-  --logs "$run/logs" --receipt "$output" --output "$run/raw-evidence.tar.xz"
+  --logs "$run/logs" --receipt "$run/results/measurement.json" \
+  --output "$run/results/raw-evidence.tar.xz"
+python3 -B scripts/validate_cpu_sha256.py "$run/results/measurement.json" \
+  --protocol "$run/results/protocol.json" --allocation-manifest "$run/results/allocation.json" \
+  --software "$run/results/software.json"
 ```
+
+Retain `$run/results` together. The validator checks that the receipt names the captured allocation and protocol by digest and checks the toolchain, source, software, route seeds, scores and whole raw evidence archive.
