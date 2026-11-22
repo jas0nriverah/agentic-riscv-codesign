@@ -14,6 +14,20 @@ def candidate(identity, saved, formula="andi(addi(in0,1),255)"):
 
 
 class SelectionHeadroom(unittest.TestCase):
+    def test_shift_headroom_maximizes_operand_and_duplicate_cost(self):
+        from hw.engine.cycle_cost import cycles_per_fusion, shift_steps
+
+        # One additional real instruction could be either the addition or the shift.
+        expr = "add(add(addi(in0,1),addi(in0,1)),add(srl(in0,in1),srl(in0,in1)))"
+        self.assertEqual(cycles_per_fusion(expr, 6, upper_bound=True), 4 * 3 + 2 * 14 - 5)
+        self.assertEqual(max(map(shift_steps, range(32))), 10)
+        shift = candidate("shift", 10, "andi(sra(in0,in1),1)")
+        picked, _ = study.next_build([shift], 1000, 1.1, upper_bound=True)
+        self.assertEqual(picked, shift)
+        picked, skips = study.next_build([shift], 1000, 1.2, upper_bound=True)
+        self.assertIsNone(picked)
+        self.assertAlmostEqual(skips[0]["estimated_cycle_only_speedup"], 1000 / 880)
+
     def test_skip_prefix_and_keep_equal_estimate(self):
         small, equal = candidate("small", 10), candidate("equal", 100)
         pick, skipped = study.next_build([small, equal], 1000, 1000 / 900)

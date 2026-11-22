@@ -22,7 +22,7 @@ def depends_on_input(node):
     return node.value in ("in0", "in1") or any(depends_on_input(child) for child in node.children)
 
 
-def instruction_cycles(node):
+def instruction_cycles(node, *, upper_bound=False):
     if node.value == "mul":
         return 40
     if node.value in ("mulh", "mulhsu", "mulhu"):
@@ -31,26 +31,52 @@ def instruction_cycles(node):
         amount = node.children[1]
         # Unknown low five bits: uniform 0..31 averages five shift iterations.
         if depends_on_input(amount):
-            return 9
+            return 4 + shift_steps(31) if upper_bound else 9
         return 4 + shift_steps(evaluate_formula(amount, 0, 0))
     return 3
 
 
 @lru_cache(maxsize=4096)
-def cycles_per_fusion(formula, size):
+def cycles_per_fusion(formula, size, *, upper_bound=False):
     counts = Counter(operations(parse_formula(formula)))
     if not len(counts) <= size <= sum(counts.values()) or size < 2:
         raise ValueError("Finder size does not match the expression's possible instruction counts")
-    cost = sum(instruction_cycles(node) for node in counts)
-    # When equal expression trees come from distinct instructions, size constrains
-    # the number of duplicates. Use the cheapest extras if their identity is ambiguous.
-    extra = sorted(instruction_cycles(node) for node, count in counts.items() for _ in range(count - 1))
+    costs = {node: instruction_cycles(node, upper_bound=upper_bound) for node in counts}
+    cost = sum(costs.values())
+    # The finder size fixes the duplicate count, but can leave their identity
+    # ambiguous. The point uses the cheapest extras and the bound the costliest.
+    extra = sorted((costs[node] for node, count in counts.items() for _ in range(count - 1)),
+                   reverse=upper_bound)
     return cost + sum(extra[: size - len(counts)]) - 5
 
 
-def estimated_cycles_saved(formula, size, saved):
-    per_execution = cycles_per_fusion(formula, size)
+def estimated_cycles_saved(formula, size, saved, *, upper_bound=False):
+    """The upper bound maximizes operand latency and ambiguous duplicates within this cost model."""
+    per_execution = cycles_per_fusion(formula, size, upper_bound=upper_bound)
     executions, remainder = divmod(saved, size - 1)
     if saved < 0 or remainder:
         raise ValueError("Placement savings must be a nonnegative multiple of size - 1")
     return executions * per_execution
+
+
+def reconciled_shift_placement(row):
+    """Require an explicit no-gap receipt and matching finder and executed placement counts."""
+    has_gap = "gap" in row or "gap_reasons" in row
+    unknown_key = "unmatched_static_legal_sites_with_unknown_runs"
+    has_unknown_count = unknown_key in row
+    try:
+        size = int(row["size"])
+        saved = int(row["placeable_saved"])
+        sites = int(row["placeable_sites_executed"])
+        return (
+            (has_gap or has_unknown_count)
+            and (not has_gap or (int(row["gap"]) == 0 and row["gap_reasons"] == ""))
+            and (not has_unknown_count or int(row[unknown_key]) == 0)
+            and size >= 2
+            and saved % (size - 1) == 0
+            and 0 < sites <= saved // (size - 1)
+            and int(row["finder_saved"]) == saved
+            and int(row["finder_sites"]) == sites
+        )
+    except (KeyError, TypeError, ValueError):
+        return False

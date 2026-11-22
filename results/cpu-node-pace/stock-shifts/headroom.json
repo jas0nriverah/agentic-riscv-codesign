@@ -1,0 +1,725 @@
+{
+  "configuration": "PicoRV32 ENABLE_MUL=1 ENABLE_DIV=1 FAST_MUL=0",
+  "by_program": {
+    "aha-mont64": {
+      "scenarios": 8,
+      "same_endpoint": 8
+    },
+    "crc32": {
+      "scenarios": 8,
+      "same_endpoint": 8
+    },
+    "edn": {
+      "scenarios": 8,
+      "same_endpoint": 8,
+      "changed_prefix": 3
+    },
+    "huffbench": {
+      "scenarios": 8,
+      "same_endpoint": 8
+    },
+    "matmult-int": {
+      "scenarios": 8,
+      "same_endpoint": 8
+    },
+    "nettle-aes": {
+      "scenarios": 8,
+      "same_endpoint": 8
+    },
+    "nettle-sha256": {
+      "scenarios": 8,
+      "same_endpoint": 8
+    },
+    "wikisort": {
+      "scenarios": 8,
+      "same_endpoint": 8
+    }
+  },
+  "changed_archive_decisions": [
+    {
+      "program": "edn",
+      "cap": 250,
+      "allowance": 3,
+      "before": {
+        "attempted": [
+          {
+            "candidate_id": "6025c157f363be1e037b0ae54d22de2c57168abac3562bbced3b082f4fc4b2fa",
+            "formula": "add(srai(add(slli(in0,1),in0),15),in1)",
+            "build": "4cb53bc9f1b4",
+            "outcome": "feasible_faster",
+            "speedup": 1.006,
+            "lut_delta": 93,
+            "best_verified_so_far": 1.006
+          },
+          {
+            "candidate_id": "f3d2e0dc70a1f254930dad735c0259bdfdc866e952cdecccf763189b998a3507",
+            "formula": "sra(srai(slli(in0,16),16),in1)",
+            "build": "4dfcc7c213db",
+            "outcome": "feasible_slower",
+            "speedup": 0.9796,
+            "lut_delta": 113,
+            "best_verified_so_far": 1.006
+          }
+        ],
+        "skipped": [
+          {
+            "candidate_id": "aac17ee00626e803ac5227d57615a823a62682a07f266103cd6789ea1ae66eaf",
+            "formula": "srai(add(slli(in0,1),in0),15)",
+            "estimated_cycle_only_speedup": 1.004891903494581,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "a8852ac0a2722ed705a76b20f4e5a0352d3e131cc3c3e44419051135423f0061",
+            "formula": "srai(add(in0,in1),15)",
+            "estimated_cycle_only_speedup": 1.0050179663382128,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "81e76a8c1478f91fd3362b7031f81c8c4da976e51a7a1aff08571961231111d8",
+            "formula": "add(srai(in0,15),in1)",
+            "estimated_cycle_only_speedup": 1.0040103483120035,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "355c5df3f365305c1e2e966e8fdb48b79d348075732fd6776b8c50f11d3b8eb0",
+            "formula": "srai(slli(add(in0,in1),16),16)",
+            "estimated_cycle_only_speedup": 1.003366532427261,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "6f0146f618adabe3ed595b950f69cb9e7a46524b9b83adc0d099f5faf4478654",
+            "formula": "add(slli(in0,1),in0)",
+            "estimated_cycle_only_speedup": 1.0011246686751938,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "e32bc1b8c7371b4c3a6fd00e92385d0ec03ae68f53451da40ea56e27ee72eb0b",
+            "formula": "srai(slli(in0,16),16)",
+            "estimated_cycle_only_speedup": 1.003970085614622,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "07e8250c4eb804536630b11d930223cf08597a2e26ec8bbc643c02367b3061b7",
+            "formula": "slli(add(in0,in1),16)",
+            "estimated_cycle_only_speedup": 1.0016804375898114,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "d287f47dc19118a0ab9c44b0eed298d539eb41f3859ebdb64c239203ea99ddb7",
+            "formula": "add(srai(in0,16),in1)",
+            "estimated_cycle_only_speedup": 1.0014850971287663,
+            "incumbent_speedup": 1.006
+          }
+        ],
+        "spent": 2,
+        "covered": 2,
+        "complete": true,
+        "failed": 0,
+        "infeasible": 0,
+        "speedup": 1.006,
+        "observed_best_speedup": 1.006,
+        "selected": "6025c157f363be1e037b0ae54d22de2c57168abac3562bbced3b082f4fc4b2fa",
+        "oracle_gap": 0.0
+      },
+      "after": {
+        "attempted": [
+          {
+            "candidate_id": "6025c157f363be1e037b0ae54d22de2c57168abac3562bbced3b082f4fc4b2fa",
+            "formula": "add(srai(add(slli(in0,1),in0),15),in1)",
+            "build": "4cb53bc9f1b4",
+            "outcome": "feasible_faster",
+            "speedup": 1.006,
+            "lut_delta": 93,
+            "best_verified_so_far": 1.006
+          }
+        ],
+        "skipped": [
+          {
+            "candidate_id": "aac17ee00626e803ac5227d57615a823a62682a07f266103cd6789ea1ae66eaf",
+            "formula": "srai(add(slli(in0,1),in0),15)",
+            "estimated_cycle_only_speedup": 1.004891903494581,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "a8852ac0a2722ed705a76b20f4e5a0352d3e131cc3c3e44419051135423f0061",
+            "formula": "srai(add(in0,in1),15)",
+            "estimated_cycle_only_speedup": 1.0050179663382128,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "81e76a8c1478f91fd3362b7031f81c8c4da976e51a7a1aff08571961231111d8",
+            "formula": "add(srai(in0,15),in1)",
+            "estimated_cycle_only_speedup": 1.0040103483120035,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "355c5df3f365305c1e2e966e8fdb48b79d348075732fd6776b8c50f11d3b8eb0",
+            "formula": "srai(slli(add(in0,in1),16),16)",
+            "estimated_cycle_only_speedup": 1.003366532427261,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "6f0146f618adabe3ed595b950f69cb9e7a46524b9b83adc0d099f5faf4478654",
+            "formula": "add(slli(in0,1),in0)",
+            "estimated_cycle_only_speedup": 1.0011246686751938,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "e32bc1b8c7371b4c3a6fd00e92385d0ec03ae68f53451da40ea56e27ee72eb0b",
+            "formula": "srai(slli(in0,16),16)",
+            "estimated_cycle_only_speedup": 1.003970085614622,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "f3d2e0dc70a1f254930dad735c0259bdfdc866e952cdecccf763189b998a3507",
+            "formula": "sra(srai(slli(in0,16),16),in1)",
+            "estimated_cycle_only_speedup": 1.0040103483120035,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "07e8250c4eb804536630b11d930223cf08597a2e26ec8bbc643c02367b3061b7",
+            "formula": "slli(add(in0,in1),16)",
+            "estimated_cycle_only_speedup": 1.0016804375898114,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "d287f47dc19118a0ab9c44b0eed298d539eb41f3859ebdb64c239203ea99ddb7",
+            "formula": "add(srai(in0,16),in1)",
+            "estimated_cycle_only_speedup": 1.0014850971287663,
+            "incumbent_speedup": 1.006
+          }
+        ],
+        "spent": 1,
+        "covered": 1,
+        "complete": true,
+        "failed": 0,
+        "infeasible": 0,
+        "speedup": 1.006,
+        "observed_best_speedup": 1.006,
+        "selected": "6025c157f363be1e037b0ae54d22de2c57168abac3562bbced3b082f4fc4b2fa",
+        "oracle_gap": 0.0
+      }
+    },
+    {
+      "program": "edn",
+      "cap": 500,
+      "allowance": 3,
+      "before": {
+        "attempted": [
+          {
+            "candidate_id": "6025c157f363be1e037b0ae54d22de2c57168abac3562bbced3b082f4fc4b2fa",
+            "formula": "add(srai(add(slli(in0,1),in0),15),in1)",
+            "build": "4cb53bc9f1b4",
+            "outcome": "feasible_faster",
+            "speedup": 1.006,
+            "lut_delta": 93,
+            "best_verified_so_far": 1.006
+          },
+          {
+            "candidate_id": "f3d2e0dc70a1f254930dad735c0259bdfdc866e952cdecccf763189b998a3507",
+            "formula": "sra(srai(slli(in0,16),16),in1)",
+            "build": "4dfcc7c213db",
+            "outcome": "feasible_slower",
+            "speedup": 0.9796,
+            "lut_delta": 113,
+            "best_verified_so_far": 1.006
+          }
+        ],
+        "skipped": [
+          {
+            "candidate_id": "aac17ee00626e803ac5227d57615a823a62682a07f266103cd6789ea1ae66eaf",
+            "formula": "srai(add(slli(in0,1),in0),15)",
+            "estimated_cycle_only_speedup": 1.004891903494581,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "a8852ac0a2722ed705a76b20f4e5a0352d3e131cc3c3e44419051135423f0061",
+            "formula": "srai(add(in0,in1),15)",
+            "estimated_cycle_only_speedup": 1.0050179663382128,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "81e76a8c1478f91fd3362b7031f81c8c4da976e51a7a1aff08571961231111d8",
+            "formula": "add(srai(in0,15),in1)",
+            "estimated_cycle_only_speedup": 1.0040103483120035,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "355c5df3f365305c1e2e966e8fdb48b79d348075732fd6776b8c50f11d3b8eb0",
+            "formula": "srai(slli(add(in0,in1),16),16)",
+            "estimated_cycle_only_speedup": 1.003366532427261,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "6f0146f618adabe3ed595b950f69cb9e7a46524b9b83adc0d099f5faf4478654",
+            "formula": "add(slli(in0,1),in0)",
+            "estimated_cycle_only_speedup": 1.0011246686751938,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "e32bc1b8c7371b4c3a6fd00e92385d0ec03ae68f53451da40ea56e27ee72eb0b",
+            "formula": "srai(slli(in0,16),16)",
+            "estimated_cycle_only_speedup": 1.003970085614622,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "07e8250c4eb804536630b11d930223cf08597a2e26ec8bbc643c02367b3061b7",
+            "formula": "slli(add(in0,in1),16)",
+            "estimated_cycle_only_speedup": 1.0016804375898114,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "d287f47dc19118a0ab9c44b0eed298d539eb41f3859ebdb64c239203ea99ddb7",
+            "formula": "add(srai(in0,16),in1)",
+            "estimated_cycle_only_speedup": 1.0014850971287663,
+            "incumbent_speedup": 1.006
+          }
+        ],
+        "spent": 2,
+        "covered": 2,
+        "complete": true,
+        "failed": 0,
+        "infeasible": 0,
+        "speedup": 1.006,
+        "observed_best_speedup": 1.006,
+        "selected": "6025c157f363be1e037b0ae54d22de2c57168abac3562bbced3b082f4fc4b2fa",
+        "oracle_gap": 0.0
+      },
+      "after": {
+        "attempted": [
+          {
+            "candidate_id": "6025c157f363be1e037b0ae54d22de2c57168abac3562bbced3b082f4fc4b2fa",
+            "formula": "add(srai(add(slli(in0,1),in0),15),in1)",
+            "build": "4cb53bc9f1b4",
+            "outcome": "feasible_faster",
+            "speedup": 1.006,
+            "lut_delta": 93,
+            "best_verified_so_far": 1.006
+          }
+        ],
+        "skipped": [
+          {
+            "candidate_id": "aac17ee00626e803ac5227d57615a823a62682a07f266103cd6789ea1ae66eaf",
+            "formula": "srai(add(slli(in0,1),in0),15)",
+            "estimated_cycle_only_speedup": 1.004891903494581,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "a8852ac0a2722ed705a76b20f4e5a0352d3e131cc3c3e44419051135423f0061",
+            "formula": "srai(add(in0,in1),15)",
+            "estimated_cycle_only_speedup": 1.0050179663382128,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "81e76a8c1478f91fd3362b7031f81c8c4da976e51a7a1aff08571961231111d8",
+            "formula": "add(srai(in0,15),in1)",
+            "estimated_cycle_only_speedup": 1.0040103483120035,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "355c5df3f365305c1e2e966e8fdb48b79d348075732fd6776b8c50f11d3b8eb0",
+            "formula": "srai(slli(add(in0,in1),16),16)",
+            "estimated_cycle_only_speedup": 1.003366532427261,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "6f0146f618adabe3ed595b950f69cb9e7a46524b9b83adc0d099f5faf4478654",
+            "formula": "add(slli(in0,1),in0)",
+            "estimated_cycle_only_speedup": 1.0011246686751938,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "e32bc1b8c7371b4c3a6fd00e92385d0ec03ae68f53451da40ea56e27ee72eb0b",
+            "formula": "srai(slli(in0,16),16)",
+            "estimated_cycle_only_speedup": 1.003970085614622,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "f3d2e0dc70a1f254930dad735c0259bdfdc866e952cdecccf763189b998a3507",
+            "formula": "sra(srai(slli(in0,16),16),in1)",
+            "estimated_cycle_only_speedup": 1.0040103483120035,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "07e8250c4eb804536630b11d930223cf08597a2e26ec8bbc643c02367b3061b7",
+            "formula": "slli(add(in0,in1),16)",
+            "estimated_cycle_only_speedup": 1.0016804375898114,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "d287f47dc19118a0ab9c44b0eed298d539eb41f3859ebdb64c239203ea99ddb7",
+            "formula": "add(srai(in0,16),in1)",
+            "estimated_cycle_only_speedup": 1.0014850971287663,
+            "incumbent_speedup": 1.006
+          }
+        ],
+        "spent": 1,
+        "covered": 1,
+        "complete": true,
+        "failed": 0,
+        "infeasible": 0,
+        "speedup": 1.006,
+        "observed_best_speedup": 1.006,
+        "selected": "6025c157f363be1e037b0ae54d22de2c57168abac3562bbced3b082f4fc4b2fa",
+        "oracle_gap": 0.0
+      }
+    },
+    {
+      "program": "edn",
+      "cap": 750,
+      "allowance": 3,
+      "before": {
+        "attempted": [
+          {
+            "candidate_id": "6025c157f363be1e037b0ae54d22de2c57168abac3562bbced3b082f4fc4b2fa",
+            "formula": "add(srai(add(slli(in0,1),in0),15),in1)",
+            "build": "4cb53bc9f1b4",
+            "outcome": "feasible_faster",
+            "speedup": 1.006,
+            "lut_delta": 93,
+            "best_verified_so_far": 1.006
+          },
+          {
+            "candidate_id": "f3d2e0dc70a1f254930dad735c0259bdfdc866e952cdecccf763189b998a3507",
+            "formula": "sra(srai(slli(in0,16),16),in1)",
+            "build": "4dfcc7c213db",
+            "outcome": "feasible_slower",
+            "speedup": 0.9796,
+            "lut_delta": 113,
+            "best_verified_so_far": 1.006
+          }
+        ],
+        "skipped": [
+          {
+            "candidate_id": "aac17ee00626e803ac5227d57615a823a62682a07f266103cd6789ea1ae66eaf",
+            "formula": "srai(add(slli(in0,1),in0),15)",
+            "estimated_cycle_only_speedup": 1.004891903494581,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "a8852ac0a2722ed705a76b20f4e5a0352d3e131cc3c3e44419051135423f0061",
+            "formula": "srai(add(in0,in1),15)",
+            "estimated_cycle_only_speedup": 1.0050179663382128,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "81e76a8c1478f91fd3362b7031f81c8c4da976e51a7a1aff08571961231111d8",
+            "formula": "add(srai(in0,15),in1)",
+            "estimated_cycle_only_speedup": 1.0040103483120035,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "355c5df3f365305c1e2e966e8fdb48b79d348075732fd6776b8c50f11d3b8eb0",
+            "formula": "srai(slli(add(in0,in1),16),16)",
+            "estimated_cycle_only_speedup": 1.003366532427261,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "6f0146f618adabe3ed595b950f69cb9e7a46524b9b83adc0d099f5faf4478654",
+            "formula": "add(slli(in0,1),in0)",
+            "estimated_cycle_only_speedup": 1.0011246686751938,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "e32bc1b8c7371b4c3a6fd00e92385d0ec03ae68f53451da40ea56e27ee72eb0b",
+            "formula": "srai(slli(in0,16),16)",
+            "estimated_cycle_only_speedup": 1.003970085614622,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "07e8250c4eb804536630b11d930223cf08597a2e26ec8bbc643c02367b3061b7",
+            "formula": "slli(add(in0,in1),16)",
+            "estimated_cycle_only_speedup": 1.0016804375898114,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "d287f47dc19118a0ab9c44b0eed298d539eb41f3859ebdb64c239203ea99ddb7",
+            "formula": "add(srai(in0,16),in1)",
+            "estimated_cycle_only_speedup": 1.0014850971287663,
+            "incumbent_speedup": 1.006
+          }
+        ],
+        "spent": 2,
+        "covered": 2,
+        "complete": true,
+        "failed": 0,
+        "infeasible": 0,
+        "speedup": 1.006,
+        "observed_best_speedup": 1.006,
+        "selected": "6025c157f363be1e037b0ae54d22de2c57168abac3562bbced3b082f4fc4b2fa",
+        "oracle_gap": 0.0
+      },
+      "after": {
+        "attempted": [
+          {
+            "candidate_id": "6025c157f363be1e037b0ae54d22de2c57168abac3562bbced3b082f4fc4b2fa",
+            "formula": "add(srai(add(slli(in0,1),in0),15),in1)",
+            "build": "4cb53bc9f1b4",
+            "outcome": "feasible_faster",
+            "speedup": 1.006,
+            "lut_delta": 93,
+            "best_verified_so_far": 1.006
+          }
+        ],
+        "skipped": [
+          {
+            "candidate_id": "aac17ee00626e803ac5227d57615a823a62682a07f266103cd6789ea1ae66eaf",
+            "formula": "srai(add(slli(in0,1),in0),15)",
+            "estimated_cycle_only_speedup": 1.004891903494581,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "a8852ac0a2722ed705a76b20f4e5a0352d3e131cc3c3e44419051135423f0061",
+            "formula": "srai(add(in0,in1),15)",
+            "estimated_cycle_only_speedup": 1.0050179663382128,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "81e76a8c1478f91fd3362b7031f81c8c4da976e51a7a1aff08571961231111d8",
+            "formula": "add(srai(in0,15),in1)",
+            "estimated_cycle_only_speedup": 1.0040103483120035,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "355c5df3f365305c1e2e966e8fdb48b79d348075732fd6776b8c50f11d3b8eb0",
+            "formula": "srai(slli(add(in0,in1),16),16)",
+            "estimated_cycle_only_speedup": 1.003366532427261,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "6f0146f618adabe3ed595b950f69cb9e7a46524b9b83adc0d099f5faf4478654",
+            "formula": "add(slli(in0,1),in0)",
+            "estimated_cycle_only_speedup": 1.0011246686751938,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "e32bc1b8c7371b4c3a6fd00e92385d0ec03ae68f53451da40ea56e27ee72eb0b",
+            "formula": "srai(slli(in0,16),16)",
+            "estimated_cycle_only_speedup": 1.003970085614622,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "f3d2e0dc70a1f254930dad735c0259bdfdc866e952cdecccf763189b998a3507",
+            "formula": "sra(srai(slli(in0,16),16),in1)",
+            "estimated_cycle_only_speedup": 1.0040103483120035,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "07e8250c4eb804536630b11d930223cf08597a2e26ec8bbc643c02367b3061b7",
+            "formula": "slli(add(in0,in1),16)",
+            "estimated_cycle_only_speedup": 1.0016804375898114,
+            "incumbent_speedup": 1.006
+          },
+          {
+            "candidate_id": "d287f47dc19118a0ab9c44b0eed298d539eb41f3859ebdb64c239203ea99ddb7",
+            "formula": "add(srai(in0,16),in1)",
+            "estimated_cycle_only_speedup": 1.0014850971287663,
+            "incumbent_speedup": 1.006
+          }
+        ],
+        "spent": 1,
+        "covered": 1,
+        "complete": true,
+        "failed": 0,
+        "infeasible": 0,
+        "speedup": 1.006,
+        "observed_best_speedup": 1.006,
+        "selected": "6025c157f363be1e037b0ae54d22de2c57168abac3562bbced3b082f4fc4b2fa",
+        "oracle_gap": 0.0
+      }
+    }
+  ],
+  "staged_costs": {
+    "1": {
+      "before": {
+        "scenarios": 32,
+        "charged_attempts": 28,
+        "mappings": 28,
+        "route_batches_started": 28,
+        "route_batches_completed": 24,
+        "after_cycle_stage_seeds": 280,
+        "after_area_stage_seeds": 280,
+        "seeds_opened": 271,
+        "exhaustive_seeds": 280
+      },
+      "after": {
+        "scenarios": 32,
+        "charged_attempts": 28,
+        "mappings": 28,
+        "route_batches_started": 28,
+        "route_batches_completed": 24,
+        "after_cycle_stage_seeds": 280,
+        "after_area_stage_seeds": 280,
+        "seeds_opened": 271,
+        "exhaustive_seeds": 280
+      }
+    },
+    "3": {
+      "before": {
+        "scenarios": 32,
+        "charged_attempts": 67,
+        "mappings": 64,
+        "route_batches_started": 55,
+        "route_batches_completed": 33,
+        "after_cycle_stage_seeds": 640,
+        "after_area_stage_seeds": 550,
+        "seeds_opened": 494,
+        "exhaustive_seeds": 670
+      },
+      "after": {
+        "scenarios": 32,
+        "charged_attempts": 64,
+        "mappings": 64,
+        "route_batches_started": 55,
+        "route_batches_completed": 33,
+        "after_cycle_stage_seeds": 640,
+        "after_area_stage_seeds": 550,
+        "seeds_opened": 494,
+        "exhaustive_seeds": 640
+      }
+    }
+  },
+  "qrduino": {
+    "before": {
+      "attempted": [
+        {
+          "candidate_id": "2b31afa352aa15c02016f4423de9a189e8ee462a193ced8abaa8d7107ea30b2f",
+          "formula": "andi(sra(in0,in1),1)",
+          "build": "85c5c0cc1dbc",
+          "outcome": "feasible_faster",
+          "speedup": 1.0239,
+          "lut_delta": 73,
+          "best_verified_so_far": 1.0239
+        },
+        {
+          "candidate_id": "9220bbfd385ba44ecde44aad5d07ceb70976bd33a7c4a55ea9520e8e1c5e00cf",
+          "formula": "andi(sra(in0,andi(xori(in1,-1),7)),1)",
+          "outcome": "unmeasured"
+        }
+      ],
+      "skipped": [
+        {
+          "candidate_id": "15481270c3a01ebb2ce15e36c89bb7c28c099b2e48ca57acdf56ec3cd4b903f3",
+          "formula": "andi(addi(in0,1),255)",
+          "estimated_cycle_only_speedup": 1.004885933869317,
+          "incumbent_speedup": 1.0239
+        },
+        {
+          "candidate_id": "e632422bd00eaf2668994dae94109e9468c45347305cf4a2c274363785c96aaf",
+          "formula": "add(in0,srli(andi(in1,255),3))",
+          "estimated_cycle_only_speedup": 1.0136109478335613,
+          "incumbent_speedup": 1.0239
+        },
+        {
+          "candidate_id": "51294af17e785e38652490b2696ce04f80d7ef874d6830b04a893b8dae632750",
+          "formula": "andi(xori(in0,-1),7)",
+          "estimated_cycle_only_speedup": 1.0032202188228587,
+          "incumbent_speedup": 1.0239
+        }
+      ],
+      "spent": 2,
+      "covered": 1,
+      "complete": false,
+      "failed": 0,
+      "infeasible": 0,
+      "speedup": null,
+      "observed_best_speedup": 1.0239,
+      "selected": null
+    },
+    "after": {
+      "attempted": [
+        {
+          "candidate_id": "2b31afa352aa15c02016f4423de9a189e8ee462a193ced8abaa8d7107ea30b2f",
+          "formula": "andi(sra(in0,in1),1)",
+          "build": "85c5c0cc1dbc",
+          "outcome": "feasible_faster",
+          "speedup": 1.0239,
+          "lut_delta": 73,
+          "best_verified_so_far": 1.0239
+        },
+        {
+          "candidate_id": "bede3b25b0e0605f0defc86bd742fd707b116c66530d64f982216f244891a1f6",
+          "formula": "srli(add(mul(in0,in0),in0),1)",
+          "outcome": "unmeasured"
+        }
+      ],
+      "skipped": [
+        {
+          "candidate_id": "15481270c3a01ebb2ce15e36c89bb7c28c099b2e48ca57acdf56ec3cd4b903f3",
+          "formula": "andi(addi(in0,1),255)",
+          "estimated_cycle_only_speedup": 1.004885933869317,
+          "incumbent_speedup": 1.0239
+        },
+        {
+          "candidate_id": "e632422bd00eaf2668994dae94109e9468c45347305cf4a2c274363785c96aaf",
+          "formula": "add(in0,srli(andi(in1,255),3))",
+          "estimated_cycle_only_speedup": 1.0136109478335613,
+          "incumbent_speedup": 1.0239
+        },
+        {
+          "candidate_id": "51294af17e785e38652490b2696ce04f80d7ef874d6830b04a893b8dae632750",
+          "formula": "andi(xori(in0,-1),7)",
+          "estimated_cycle_only_speedup": 1.0032202188228587,
+          "incumbent_speedup": 1.0239
+        },
+        {
+          "candidate_id": "9220bbfd385ba44ecde44aad5d07ceb70976bd33a7c4a55ea9520e8e1c5e00cf",
+          "formula": "andi(sra(in0,andi(xori(in1,-1),7)),1)",
+          "estimated_cycle_only_speedup": 1.0182193127236987,
+          "incumbent_speedup": 1.0239
+        },
+        {
+          "candidate_id": "1295649840c2e23409fa1520100a520d85071a8e681a620cd978bca2cbad3b0b",
+          "formula": "add(in0,srli(in1,3))",
+          "estimated_cycle_only_speedup": 1.0139051906063696,
+          "incumbent_speedup": 1.0239
+        },
+        {
+          "candidate_id": "bfac748f26e32dec1ce89823f659f505081c52a1959f14708f88373dd5293e73",
+          "formula": "andi(sra(in0,andi(in1,7)),1)",
+          "estimated_cycle_only_speedup": 1.0151367969302643,
+          "incumbent_speedup": 1.0239
+        },
+        {
+          "candidate_id": "7876848bc82cf4a0c2535fee36544f9a685c3355fb0c6e5c7a5bb947b44c4fe4",
+          "formula": "sra(in0,andi(xori(in1,-1),7))",
+          "estimated_cycle_only_speedup": 1.0151367969302643,
+          "incumbent_speedup": 1.0239
+        }
+      ],
+      "spent": 2,
+      "covered": 1,
+      "complete": false,
+      "failed": 0,
+      "infeasible": 0,
+      "speedup": null,
+      "observed_best_speedup": 1.0239,
+      "selected": null
+    }
+  },
+  "post_replay_measurement_check": {
+    "measured": 73,
+    "matched": 70,
+    "above_bound": 0,
+    "unequal": [
+      {
+        "program": "edn",
+        "formula": "sra(srai(slli(in0,16),16),in1)",
+        "actual_cycles_saved": 105792,
+        "modeled_upper": 139200
+      },
+      {
+        "program": "huffbench",
+        "formula": "sll(in0,addi(in1,-1))",
+        "actual_cycles_saved": 1144,
+        "modeled_upper": 4224
+      },
+      {
+        "program": "qrduino",
+        "formula": "andi(sra(in0,in1),1)",
+        "actual_cycles_saved": 534835,
+        "modeled_upper": 1589580
+      }
+    ]
+  }
+}

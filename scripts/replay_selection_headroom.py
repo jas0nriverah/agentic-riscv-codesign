@@ -26,20 +26,20 @@ SHIFT_OPS = {"sll", "srl", "sra", "slli", "srli", "srai"}
 
 
 @lru_cache(maxsize=4096)
-def optimistic_speedup(formula, size, saved, stock_cycles):
+def optimistic_speedup(formula, size, saved, stock_cycles, *, upper_bound=False):
     """Return the estimated cycle-only endpoint, or None when gating is disabled."""
     if stock_cycles is None or stock_cycles <= 0:
         return None
-    if any(node.value in SHIFT_OPS and depends_on_input(node.children[1])
+    if not upper_bound and any(node.value in SHIFT_OPS and depends_on_input(node.children[1])
            for node in operations(archive.parse_formula(formula))):
         return None
-    gain = estimated_cycles_saved(formula, size, saved)
+    gain = estimated_cycles_saved(formula, size, saved, upper_bound=upper_bound)
     if not 0 <= gain < stock_cycles:
         return None
     return stock_cycles / (stock_cycles - gain)
 
 
-def next_build(remaining, stock_cycles, incumbent_speedup):
+def next_build(remaining, stock_cycles, incumbent_speedup, *, upper_bound=False):
     """Take the first potential improvement in the screened order.
 
     Supply only unattempted, unskipped candidates in current screen order. The
@@ -50,7 +50,7 @@ def next_build(remaining, stock_cycles, incumbent_speedup):
     for candidate in remaining:
         if incumbent_speedup <= 1:
             return candidate, skipped
-        ceiling = optimistic_speedup(candidate.formula, candidate.size, candidate.saved, stock_cycles)
+        ceiling = optimistic_speedup(candidate.formula, candidate.size, candidate.saved, stock_cycles, upper_bound=upper_bound)
         if ceiling is None or ceiling >= incumbent_speedup:
             return candidate, skipped
         skipped.append({"candidate_id": candidate.identity, "formula": candidate.formula,
@@ -58,13 +58,13 @@ def next_build(remaining, stock_cycles, incumbent_speedup):
     return None, skipped
 
 
-def run_policy(ordered, stock_cycles, cap, allowance, measure, *, adaptive):
+def run_policy(ordered, stock_cycles, cap, allowance, measure, *, adaptive, upper_bound=False):
     remaining = list(ordered)
     attempted, opened, skipped = [], [], []
     winner = None
     for _ in range(allowance):
         best = winner["speedup"] if winner else 1.0
-        candidate, rejected = next_build(remaining, stock_cycles, best if adaptive else 1.0)
+        candidate, rejected = next_build(remaining, stock_cycles, best if adaptive else 1.0, upper_bound=upper_bound)
         skipped.extend(rejected)
         if candidate is None:
             break
@@ -124,7 +124,7 @@ def probe_summary(receipts):
             for formula, row in receipts.items()}
 
 
-def replay_archive(probe):
+def replay_archive(probe, *, upper_bound=False):
     inventory = archive.public_inventory()
     pools = archive.shortlist(inventory)
     sweep = archive.rows(archive.RESULTS / "sweep-top10-placeable.csv")
@@ -150,7 +150,7 @@ def replay_archive(probe):
                 screened, receipts = screen(public, cap, allowance, offset, probe)
                 ordered = archive.ranking(screened, "integrated_cycle", cap)
                 current = run_policy(ordered, stock_cycles, cap, allowance, measure, adaptive=False)
-                adaptive = run_policy(ordered, stock_cycles, cap, allowance, measure, adaptive=True)
+                adaptive = run_policy(ordered, stock_cycles, cap, allowance, measure, adaptive=True, upper_bound=upper_bound)
                 program_decisions.append({
                     "program": program, "cap": cap, "allowance": allowance,
                     "stock_cycles": stock_cycles, "probes": probe_summary(receipts),
@@ -215,7 +215,7 @@ def placement_inventory(path, program):
     return inventory
 
 
-def replay_qrduino(probe):
+def replay_qrduino(probe, *, upper_bound=False):
     spec = json.loads((RESULTS / "pace-hardware-selection/pilot-spec.json").read_text())
     requests = json.loads((NATIVE / "requests.json").read_text())
     stock = json.loads((NATIVE / "stock.json").read_text())
@@ -255,7 +255,7 @@ def replay_qrduino(probe):
                 "build": cycle.singleton_id(candidate.formula)}
 
     current = run_policy(ordered, stock_cycles, cap, allowance, measure, adaptive=False)
-    adaptive = run_policy(ordered, stock_cycles, cap, allowance, measure, adaptive=True)
+    adaptive = run_policy(ordered, stock_cycles, cap, allowance, measure, adaptive=True, upper_bound=upper_bound)
     assert current["speedup"] == pilot["policies"]["integrated_cycle"]["best_verified"]
     return {"program": program, "cap": cap, "allowance": allowance, "stock_cycles": stock_cycles,
             "original_physical_builds": pilot["physical_builds"], "probes": probe_summary(receipts),
@@ -308,7 +308,7 @@ def validate_completed_score(attempt, incumbent, cap):
         raise ValueError("Completed speedup differs from measured cycles and ten seed clocks")
 
 
-def live_decision(ordered, stock_cycles, cap, allowance, history, *, stock_mhz=None):
+def live_decision(ordered, stock_cycles, cap, allowance, history, *, stock_mhz=None, upper_bound=False):
     """Validate the policy prefix and return one action using the supplied outcomes."""
     if not isinstance(history, list) or len(history) > allowance:
         raise ValueError("Attempts must be a chronological JSON list within the build allowance")
@@ -371,7 +371,7 @@ def live_decision(ordered, stock_cycles, cap, allowance, history, *, stock_mhz=N
                 incumbent = max(incumbent, speedup)
         return outcome
 
-    replay = run_policy(ordered, stock_cycles, cap, allowance, measure, adaptive=True)
+    replay = run_policy(ordered, stock_cycles, cap, allowance, measure, adaptive=True, upper_bound=upper_bound)
     if consumed != len(history):
         raise ValueError("History contains an attempt beyond the policy stopping point")
     action = {"status": "complete", "build_allowance": allowance,
@@ -422,7 +422,9 @@ def rank_next(args):
         if stock_cycles is not None and stock_cycles != int(baseline["cycles"]):
             raise ValueError("Explicit stock cycles differ from the matched baseline")
         stock_cycles, stock_mhz = int(baseline["cycles"]), baseline["fmax_mhz"]
-    decision = live_decision(ordered, stock_cycles, args.cap, args.builds, history, stock_mhz=stock_mhz)
+    upper_bound = getattr(args, "cycle_upper_bound", False)
+    decision = live_decision(ordered, stock_cycles, args.cap, args.builds, history, stock_mhz=stock_mhz,
+                             upper_bound=upper_bound)
     matched = {"stock_mhz": stock_mhz} if stock_mhz is not None else {}
     return {"program": args.program, "configuration": archive.CONFIG, "cap": args.cap,
             "stock_cycles": stock_cycles, "median_overhead": offset, **matched,
@@ -447,12 +449,15 @@ def main(argv=None):
     live.add_argument("--attempts", type=Path, help="Chronological JSON array of requested builds and their outcomes")
     live.add_argument("--probe-cache", type=Path, default=TARGETED / "probes")
     live.add_argument("--output", type=Path, help="Write a new file or print to stdout when omitted")
+    for command in (replay, live):
+        command.add_argument("--cycle-upper-bound", action="store_true",
+                             help="Use the maximum straight-line cycle estimate over shift operands and duplicated operations")
     args = parser.parse_args(argv)
     if args.mode == "replay":
         probe = ProbeCache(TARGETED / "probes")
-        decisions = replay_archive(probe)
+        decisions = replay_archive(probe, upper_bound=args.cycle_upper_bound)
         payload = {"configuration": archive.CONFIG, "summary": summarize(decisions),
-                   "decisions": decisions, "qrduino": replay_qrduino(probe)}
+                   "decisions": decisions, "qrduino": replay_qrduino(probe, upper_bound=args.cycle_upper_bound)}
     else:
         if args.cap < 0:
             parser.error("cap must be nonnegative")
@@ -462,6 +467,8 @@ def main(argv=None):
             payload = rank_next(args)
         except (OSError, ValueError, OverflowError) as error:
             parser.error(str(error))
+    if args.cycle_upper_bound:
+        payload["headroom_rule"] = "Maximum savings in the straight-line PicoRV32 cycle model; clock ratio clamped at one"
     document = json.dumps(payload, indent=1, allow_nan=False)
     if args.output is None:
         print(document)
