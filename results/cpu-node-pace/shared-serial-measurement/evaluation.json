@@ -1,0 +1,281 @@
+{
+  "schema": "isaforge-shared-serial-evaluation-v1",
+  "status": "complete",
+  "additional_candidate_builds": 0,
+  "physical": {
+    "status": "complete",
+    "receipt_sha256": "7a303f883d8921ebfde22b00432a51e821646d62a4a8e95ecb10986049cd0b14",
+    "trusted_receipt_pin_checked": true,
+    "manifest_sha256": "8d62acdb6d7dda02f227944fdf620df0c19a60cda347daa3249cb4fd3d14d176",
+    "candidate_builds_spent": 1,
+    "cap_integrated_lut4": 250,
+    "delta_integrated_lut4": 170,
+    "route_seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "constraint_mhz": 12,
+    "fpga": "iCE40 HX8K CT256",
+    "retained_clock_ratio": 0.7232454622963852,
+    "cores": {
+      "stock": {
+        "luts": 2439,
+        "median_mhz": 62.915931701660156,
+        "seed_mhz": {
+          "1": 62.47657012939453,
+          "2": 61.327117919921875,
+          "3": 61.98859405517578,
+          "4": 64.88871765136719,
+          "5": 63.44775390625,
+          "6": 61.34592819213867,
+          "7": 63.35529327392578,
+          "8": 65.4193344116211,
+          "9": 64.48284912109375,
+          "10": 61.56498336791992
+        },
+        "mapped_netlist_sha256": "a7dd333499a3c33f19fafc8d76b449f2122891f4c03a2e1e58b0f973a1cee838",
+        "simulator_sha256": "4d13cd444ecbcca5ed0564135142e895e0f0b09b289da07da359c33210773d6b"
+      },
+      "candidate": {
+        "luts": 2609,
+        "median_mhz": 45.503662109375,
+        "seed_mhz": {
+          "1": 42.589439392089844,
+          "2": 44.17351150512695,
+          "3": 46.097816467285156,
+          "4": 46.097816467285156,
+          "5": 46.8999137878418,
+          "6": 46.097816467285156,
+          "7": 46.097816467285156,
+          "8": 44.909507751464844,
+          "9": 42.75331497192383,
+          "10": 44.349830627441406
+        },
+        "mapped_netlist_sha256": "d59ebb47efde900124d4b21fd33afff0cb4f3746cec755d033bf6f741218d4d3",
+        "simulator_sha256": "5729c72c55b91fff247055b841bd678b0251bae0f22d453a4b07ce3f0c53343b"
+      }
+    }
+  },
+  "candidate_wins_both": true,
+  "workloads": {
+    "edn-fir-unrolled": {
+      "status": "complete",
+      "winner": "candidate",
+      "best_feasible": 1.056376590962683,
+      "scores": {
+        "cycle_only": 1.4606059021906188,
+        "timing_adjusted": 1.056376590962683,
+        "rounded_stock_convention": 1.0563
+      },
+      "stock": {
+        "error": null,
+        "exit_word": 1,
+        "total_cycles": 33305403,
+        "window_cycles": 32912956,
+        "instret": 2945009
+      },
+      "stock_control": {
+        "error": null,
+        "exit_word": 1,
+        "total_cycles": 33305403,
+        "window_cycles": 32912956,
+        "instret": 2945009
+      },
+      "candidate": {
+        "error": null,
+        "exit_word": 1,
+        "total_cycles": 22806915,
+        "window_cycles": 22533769,
+        "instret": 2945009
+      },
+      "run_source": "measurement",
+      "symbols": {
+        "tohost": "0x800012c0",
+        "instret_start": "0x8000130c",
+        "instret_stop": "0x80001308"
+      },
+      "files_sha256": {
+        "edn-fir-stock.bin": "b5bf0eaa86140f8f27dd0eb7d1951453e1cfca50391dd523e21d9972089b0ca2",
+        "edn-fir-signed16.bin": "33ad000459f26010346ef24ceb198c251f90bac9a0fa8723e8c0e8cb3ec2fda5",
+        "edn-fir-stock.elf": "5e9dbbf7fa1f1d9e2e9269a89e19fb2323c7db722152ae6b908bfd811c10878b",
+        "edn-fir-signed16.elf": "12684651bdf40ad629d0c9ef4b7cd7e64fa2437b7e37fc4973973f428daf4cd5"
+      },
+      "fastest_software_comparison": {
+        "matched_software": "edn-fir-unrolled",
+        "matched_stock_cycles": 32912956,
+        "fastest_software": "edn-fir-unrolled",
+        "fastest_software_stock_cycles": 32912956,
+        "candidate_cycles": 22533769,
+        "clamped_candidate_time_in_stock_cycles": 31156460.945434436,
+        "timing_adjusted": 1.056376590962683,
+        "winner": "candidate"
+      }
+    },
+    "matmult-int": {
+      "status": "complete",
+      "winner": "candidate",
+      "best_feasible": 1.0483860855624871,
+      "scores": {
+        "cycle_only": 1.4495577783975915,
+        "timing_adjusted": 1.0483860855624871,
+        "rounded_stock_convention": 1.0483
+      },
+      "stock": {
+        "error": null,
+        "exit_word": 1,
+        "total_cycles": 23218339,
+        "window_cycles": 22545062,
+        "instret": 2418036
+      },
+      "stock_control": {
+        "error": null,
+        "exit_word": 1,
+        "total_cycles": 23218339,
+        "window_cycles": 22545062,
+        "instret": 2418036
+      },
+      "candidate": {
+        "error": null,
+        "exit_word": 1,
+        "total_cycles": 16074339,
+        "window_cycles": 15553062,
+        "instret": 2418036
+      },
+      "run_source": "measurement",
+      "symbols": {
+        "tohost": "0x80000dc0",
+        "instret_start": "0x80000e0c",
+        "instret_stop": "0x80000e08"
+      },
+      "files_sha256": {
+        "matmult-blocked.bin": "6b97c391012240f6d8a58f2f4fe02719b4e93cc1a033024db49d4661294d64d5",
+        "matmult-signed16.bin": "596c6273fa72cedd64417f4059719a03b2e467f4aa0251b23ca35e0624eb2d38"
+      },
+      "fastest_software_comparison": {
+        "matched_software": "matmult-two-column",
+        "matched_stock_cycles": 22545062,
+        "fastest_software": "matmult-four-column",
+        "fastest_software_stock_cycles": 21012342,
+        "candidate_cycles": 15553062,
+        "clamped_candidate_time_in_stock_cycles": 21504541.418921992,
+        "timing_adjusted": 0.9771118384096811,
+        "winner": "stock"
+      }
+    },
+    "matmult-four-column": {
+      "status": "complete",
+      "winner": "candidate",
+      "best_feasible": 1.0839308344774863,
+      "scores": {
+        "cycle_only": 1.498703954582563,
+        "timing_adjusted": 1.0839308344774863,
+        "rounded_stock_convention": 1.0839
+      },
+      "stock": {
+        "error": null,
+        "exit_word": 1,
+        "total_cycles": 21652299,
+        "window_cycles": 21012342,
+        "instret": 2029428
+      },
+      "stock_control": {
+        "error": null,
+        "exit_word": 1,
+        "total_cycles": 21652299,
+        "window_cycles": 21012342,
+        "instret": 2029428
+      },
+      "candidate": {
+        "error": null,
+        "exit_word": 1,
+        "total_cycles": 14508299,
+        "window_cycles": 14020342,
+        "instret": 2029428
+      },
+      "run_source": "measurement",
+      "symbols": {
+        "tohost": "0x80000e40",
+        "instret_start": "0x80000e8c",
+        "instret_stop": "0x80000e88"
+      },
+      "files_sha256": {
+        "matmult-four-column-stock.bin": "921e28432a0fe70c009b287ffd69b130c356ed648f9f57819407e845a1b624c4",
+        "matmult-four-column-signed16.bin": "ee5df8ab47b064584576588aa4f3ff9ab8446983a58cd4e91bb516622f44b4d1"
+      },
+      "fastest_software_comparison": {
+        "matched_software": "matmult-four-column",
+        "matched_stock_cycles": 21012342,
+        "fastest_software": "matmult-four-column",
+        "fastest_software_stock_cycles": 21012342,
+        "candidate_cycles": 14020342,
+        "clamped_candidate_time_in_stock_cycles": 19385316.232035313,
+        "timing_adjusted": 1.0839308344774863,
+        "winner": "candidate"
+      }
+    },
+    "matmult-four-column-typed": {
+      "status": "complete",
+      "winner": "candidate",
+      "best_feasible": 1.0839308344774863,
+      "scores": {
+        "cycle_only": 1.498703954582563,
+        "timing_adjusted": 1.0839308344774863,
+        "rounded_stock_convention": 1.0839
+      },
+      "stock": {
+        "error": null,
+        "exit_word": 1,
+        "total_cycles": 21652299,
+        "window_cycles": 21012342,
+        "instret": 2029428
+      },
+      "stock_control": {
+        "error": null,
+        "exit_word": 1,
+        "total_cycles": 21652299,
+        "window_cycles": 21012342,
+        "instret": 2029428
+      },
+      "candidate": {
+        "error": null,
+        "exit_word": 1,
+        "total_cycles": 14508299,
+        "window_cycles": 14020342,
+        "instret": 2029428
+      },
+      "run_source": "measurement",
+      "symbols": {
+        "tohost": "0x80000e40",
+        "instret_start": "0x80000e8c",
+        "instret_stop": "0x80000e88"
+      },
+      "files_sha256": {
+        "matmult-typed-stock.bin": "6ec66f1dc82d23a90d610c200aba5d0406f8e6cfe2d8039dc3b8c5c006ea375e",
+        "matmult-typed-signed16.bin": "3dd71787fff500f0497aa1b9d7f01af2d55629628f5ba6dc8be8e1f3e6029176"
+      },
+      "fastest_software_comparison": {
+        "matched_software": "matmult-four-column-typed",
+        "matched_stock_cycles": 21012342,
+        "fastest_software": "matmult-four-column-typed",
+        "fastest_software_stock_cycles": 21012342,
+        "candidate_cycles": 14020342,
+        "clamped_candidate_time_in_stock_cycles": 19385316.232035313,
+        "timing_adjusted": 1.0839308344774863,
+        "winner": "candidate"
+      }
+    }
+  },
+  "joint_comparison_workloads": [
+    "edn-fir-unrolled",
+    "matmult-four-column-typed"
+  ],
+  "supplied_candidates_beat_fastest_software_on_both": true
+}
