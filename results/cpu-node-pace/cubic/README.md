@@ -1,6 +1,8 @@
 # Cubic stock qualification
 
-An object-level follow-up identified eight of the hottest formula's sites in GCC's soft-float runtime, accounting for 78,720 stock executions. Even covering all 57 sites requires retaining 96.117% of the stock clock. The same instruction previously retained 95.527% on the archived core. Cubic's own modified clock remains unmeasured. [Object, linked PCs and timing sensitivity](library-object-identity.md)
+A source-level follow-up reproduced the complete stock image and executed eight custom instructions in GCC’s soft-float library. These sites removed 78,720 retired instructions in Spike. The provisional core would have to retain 98.080% of its stock clock to convert their projected cycle savings into a speedup. [Measured source-rewrite replication](source-rewrite.md)
+
+An earlier object-level follow-up identified eight of the hottest formula's sites in GCC's soft-float runtime, accounting for 78,720 stock executions. Even covering all 57 sites requires retaining 96.117% of the stock clock. The same instruction previously retained 95.527% on the archived core. Cubic's own modified clock remains unmeasured. [Object, linked PCs and timing sensitivity](library-object-identity.md)
 
 Cubic is a weak choice for the next hardware experiment. At +250 integrated LUT4 the frequency policy and frozen structural-budget plus cycle policy select the same singleton for both the one- and three-build allowances. The stock comparison charges zero hardware opportunities. The strongest unfiltered cycle projection is 1.04040× at stock clock, but its 57 sites are outside the current assembly rewriter's scope. The only executable placement yields a modeled ceiling of **1.000000665×** at stock clock. [Frozen protocol](protocol.json) · [Qualification receipt](qualification.json)
 
