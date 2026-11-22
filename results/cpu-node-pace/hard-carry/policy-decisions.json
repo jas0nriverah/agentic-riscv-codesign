@@ -1,0 +1,193 @@
+{
+  "schema": "isaforge-shared-carry-policy-v1",
+  "configuration_sha256": "3812ed2bed77450d52f2c57b938d886feec38e2b00924cd554edaabbcb1b0b27",
+  "cap_integrated_lut4": 250,
+  "formula": "mul(srai(slli(in0,16),16),srai(slli(in1,16),16))",
+  "new_hardware_builds": 0,
+  "hardware_receipt_sha256": "84431b3adc4bc838320e98359d441d003f0a78fb273ecae6090739da7f78857d",
+  "baseline_receipt_sha256": "7a303f883d8921ebfde22b00432a51e821646d62a4a8e95ecb10986049cd0b14",
+  "stock_service_cycles": 40,
+  "serial_service_cycles": 21,
+  "workloads": {
+    "edn": {
+      "workload": {
+        "name": "edn",
+        "stock_cycles": 34823302,
+        "proved_executions": 546273,
+        "stock_flat_sha256": "d6fd527d090bf01d8cea7957007386885a9c915f64b94d9845cdc4d3886cb773",
+        "proved_stock_trace_sha256": "0d48d3e08aaef1d10c5129c02c56da4e4c5235e1247928e8990b35d4eb763edd",
+        "evidence_sha256": "f882bd0ae4e600f213f3ee6d10456a6909db6874c708413c39303b8136ce4a50",
+        "scope": "original EDN control"
+      },
+      "selected": "hard-carry",
+      "selected_implementation_id": "4521c9580d825de61569887e04e21c27900285a767829eb2a8d8c51b5ecac0ba",
+      "ranking": [
+        {
+          "core": "hard-carry",
+          "implementation_id": "4521c9580d825de61569887e04e21c27900285a767829eb2a8d8c51b5ecac0ba",
+          "projected_cycles": 24444115,
+          "integrated_lut4_delta": 154,
+          "median_mhz": 61.97515106201172,
+          "timing_adjusted_projection": 1.4033066804661467,
+          "within_cap": true,
+          "eligible": true
+        },
+        {
+          "core": "lut-carry",
+          "implementation_id": "16383da7c922f1b64cfbf17d01b2f5fb788263d5b3fdcb42e49b3f23db47f52b",
+          "projected_cycles": 24444115,
+          "integrated_lut4_delta": 170,
+          "median_mhz": 45.503662109375,
+          "timing_adjusted_projection": 1.03034186975788,
+          "within_cap": true,
+          "eligible": true
+        },
+        {
+          "core": "stock",
+          "implementation_id": "a7dd333499a3c33f19fafc8d76b449f2122891f4c03a2e1e58b0f973a1cee838",
+          "projected_cycles": 34823302,
+          "integrated_lut4_delta": 0,
+          "median_mhz": 62.915931701660156,
+          "timing_adjusted_projection": 1.0,
+          "within_cap": true,
+          "eligible": true
+        }
+      ]
+    },
+    "edn-fir-unrolled": {
+      "workload": {
+        "name": "edn-fir-unrolled",
+        "stock_cycles": 32912956,
+        "proved_executions": 546273,
+        "stock_flat_sha256": "b5bf0eaa86140f8f27dd0eb7d1951453e1cfca50391dd523e21d9972089b0ca2",
+        "proved_stock_trace_sha256": "bd12eab511010e340a91c88152c2f6a307abab940b792836fb293abb05011b9b",
+        "evidence_sha256": "f882bd0ae4e600f213f3ee6d10456a6909db6874c708413c39303b8136ce4a50",
+        "scope": "FIR-unrolled"
+      },
+      "selected": "hard-carry",
+      "selected_implementation_id": "4521c9580d825de61569887e04e21c27900285a767829eb2a8d8c51b5ecac0ba",
+      "ranking": [
+        {
+          "core": "hard-carry",
+          "implementation_id": "4521c9580d825de61569887e04e21c27900285a767829eb2a8d8c51b5ecac0ba",
+          "projected_cycles": 22533769,
+          "integrated_lut4_delta": 154,
+          "median_mhz": 61.97515106201172,
+          "timing_adjusted_projection": 1.438765492015132,
+          "within_cap": true,
+          "eligible": true
+        },
+        {
+          "core": "lut-carry",
+          "implementation_id": "16383da7c922f1b64cfbf17d01b2f5fb788263d5b3fdcb42e49b3f23db47f52b",
+          "projected_cycles": 22533769,
+          "integrated_lut4_delta": 170,
+          "median_mhz": 45.503662109375,
+          "timing_adjusted_projection": 1.056376590962683,
+          "within_cap": true,
+          "eligible": true
+        },
+        {
+          "core": "stock",
+          "implementation_id": "a7dd333499a3c33f19fafc8d76b449f2122891f4c03a2e1e58b0f973a1cee838",
+          "projected_cycles": 32912956,
+          "integrated_lut4_delta": 0,
+          "median_mhz": 62.915931701660156,
+          "timing_adjusted_projection": 1.0,
+          "within_cap": true,
+          "eligible": true
+        }
+      ]
+    },
+    "h264": {
+      "workload": {
+        "name": "h264",
+        "stock_cycles": 203300,
+        "proved_executions": 132,
+        "stock_flat_sha256": "6dca382810deba339111e80d693d166be06bd5042fdd85c5db1adb884e1b432f",
+        "proved_stock_trace_sha256": "e84caca8e725a608f184f98097250c596f050c9162700546fa55a232bdb6ca6c",
+        "evidence_sha256": "488f5e4cb4f33730e2bb46966750ab8da9e9fcb68d4bc8cfa23976aa21b1bf6f",
+        "scope": "post-holdout three-site development diagnostic"
+      },
+      "selected": "stock",
+      "selected_implementation_id": "a7dd333499a3c33f19fafc8d76b449f2122891f4c03a2e1e58b0f973a1cee838",
+      "ranking": [
+        {
+          "core": "stock",
+          "implementation_id": "a7dd333499a3c33f19fafc8d76b449f2122891f4c03a2e1e58b0f973a1cee838",
+          "projected_cycles": 203300,
+          "integrated_lut4_delta": 0,
+          "median_mhz": 62.915931701660156,
+          "timing_adjusted_projection": 1.0,
+          "within_cap": true,
+          "eligible": true
+        },
+        {
+          "core": "hard-carry",
+          "implementation_id": "4521c9580d825de61569887e04e21c27900285a767829eb2a8d8c51b5ecac0ba",
+          "projected_cycles": 200792,
+          "integrated_lut4_delta": 154,
+          "median_mhz": 61.97515106201172,
+          "timing_adjusted_projection": 0.9973507871775641,
+          "within_cap": true,
+          "eligible": true
+        },
+        {
+          "core": "lut-carry",
+          "implementation_id": "16383da7c922f1b64cfbf17d01b2f5fb788263d5b3fdcb42e49b3f23db47f52b",
+          "projected_cycles": 200792,
+          "integrated_lut4_delta": 170,
+          "median_mhz": 45.503662109375,
+          "timing_adjusted_projection": 0.7322791868443719,
+          "within_cap": true,
+          "eligible": true
+        }
+      ]
+    },
+    "matmult-four-column-typed": {
+      "workload": {
+        "name": "matmult-four-column-typed",
+        "stock_cycles": 21012342,
+        "proved_executions": 368000,
+        "stock_flat_sha256": "6ec66f1dc82d23a90d610c200aba5d0406f8e6cfe2d8039dc3b8c5c006ea375e",
+        "proved_stock_trace_sha256": "acb78bd0fa04e91aba7b1f293a10ba5e6f90b1414dd67389bdaa2200f7ed9a41",
+        "evidence_sha256": "701c99fffa4607100c600e9c20348cfadd0dd7bd744454de76f6331a682d8a6f",
+        "scope": "typed four-column"
+      },
+      "selected": "hard-carry",
+      "selected_implementation_id": "4521c9580d825de61569887e04e21c27900285a767829eb2a8d8c51b5ecac0ba",
+      "ranking": [
+        {
+          "core": "hard-carry",
+          "implementation_id": "4521c9580d825de61569887e04e21c27900285a767829eb2a8d8c51b5ecac0ba",
+          "projected_cycles": 14020342,
+          "integrated_lut4_delta": 154,
+          "median_mhz": 61.97515106201172,
+          "timing_adjusted_projection": 1.4762938650090405,
+          "within_cap": true,
+          "eligible": true
+        },
+        {
+          "core": "lut-carry",
+          "implementation_id": "16383da7c922f1b64cfbf17d01b2f5fb788263d5b3fdcb42e49b3f23db47f52b",
+          "projected_cycles": 14020342,
+          "integrated_lut4_delta": 170,
+          "median_mhz": 45.503662109375,
+          "timing_adjusted_projection": 1.0839308344774865,
+          "within_cap": true,
+          "eligible": true
+        },
+        {
+          "core": "stock",
+          "implementation_id": "a7dd333499a3c33f19fafc8d76b449f2122891f4c03a2e1e58b0f973a1cee838",
+          "projected_cycles": 21012342,
+          "integrated_lut4_delta": 0,
+          "median_mhz": 62.915931701660156,
+          "timing_adjusted_projection": 1.0,
+          "within_cap": true,
+          "eligible": true
+        }
+      ]
+    }
+  }
+}
