@@ -38,7 +38,10 @@ receipt from `scripts/pace-research/exact_source_sha.py --candidates request.jso
 the same ordered request file. The request must cover the selected program's eligible
 shortlist. The added `base217_mixed_shadow` policy preserves each selected descriptor's
 origin and any release comparator. Linux-only points have a null comparator. Existing
-policies continue to use their original inputs.
+policies continue to use their original inputs. To share input verification across budgets,
+repeat the flags, e.g. `--cap 100 --cap 250 --cap 500 --cap 750 --builds 1 --builds 3`.
+A multi-scenario run returns the cap-major ordered array in `decisions`. Each entry
+has the same schema and contents as a separate invocation.
 
 
 ## Partial make targets

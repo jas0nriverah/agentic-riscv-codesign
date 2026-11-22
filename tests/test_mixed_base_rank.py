@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import pytest
 
@@ -140,14 +142,15 @@ def test_rank_cli_replays_real_crc32_prefixes_without_changing_other_policies(tm
     original.write_text("[]")
 
     output = tmp_path / "out.json"
+    common = [sys.executable, "-B", str(ROOT / "scripts/replay_cycle_selection.py"), "rank",
+              "--program", "crc32", "--placement", str(placement_path), "--original-points", str(original),
+              "--resource-points", str(resource), "--output", str(output)]
+    mixed_flags = ["--base-mixed-request", str(request_path), "--base-mixed-diagnostics", str(receipt_path)]
     for cap in (500, 750):
-        command = [sys.executable, "-B", str(ROOT / "scripts/replay_cycle_selection.py"), "rank",
-                   "--program", "crc32", "--placement", str(placement_path), "--original-points", str(original),
-                   "--resource-points", str(resource), "--cap", str(cap), "--builds", "3", "--output", str(output)]
+        command = common + ["--cap", str(cap), "--builds", "3"]
         subprocess.run(command, check=True)
         baseline = read(output)
-        subprocess.run(command + ["--base-mixed-request", str(request_path),
-                                  "--base-mixed-diagnostics", str(receipt_path)], check=True)
+        subprocess.run(command + mixed_flags, check=True)
         added = read(output)
         assert added["retained_input_root"] is True
         expected = reference["three_request_prefixes"]["retained"]
@@ -167,3 +170,25 @@ def test_rank_cli_replays_real_crc32_prefixes_without_changing_other_policies(tm
             assert mixed[0]["descriptor_source"] == "exact_source_linux_diagnostic"
             assert mixed[0]["release_reference_isolated_lut4"] is None
             assert mixed[0]["integrated_point"] == 650.85
+
+    # Observe the loader directly on the shared path, then validate the normal CLI output.
+    args = SimpleNamespace(program="crc32", placement=placement_path, original_points=original,
+                           resource_points=resource, base_mixed_diagnostics=receipt_path,
+                           base_mixed_request=request_path)
+    grid_flags = ["--cap", "500", "--cap", "750", "--builds", "1", "--builds", "3"]
+    with patch.object(selection, "release_descriptor_hashes", wraps=selection.release_descriptor_hashes) as loader:
+        grid = {"decisions": selection.rank_decisions(args, (500, 750), (1, 3))}
+        assert loader.call_count == 1
+    subprocess.run(common + mixed_flags + grid_flags, check=True)
+    assert read(output) == grid
+    for decision in grid["decisions"]:
+        subprocess.run(common + mixed_flags + ["--cap", str(decision["cap"]),
+                                               "--builds", str(decision["allowance"])], check=True)
+        assert output.read_text() == json.dumps(decision, indent=1, allow_nan=False) + "\n"
+
+    # A fresh CLI process must still reject a modified receipt.
+    receipt["diagnostics"][1]["descriptor_sha256"] = "1" * 64
+    receipt_path.write_text(json.dumps(receipt))
+    rejected = subprocess.run(common + mixed_flags + grid_flags, capture_output=True, text=True)
+    assert rejected.returncode != 0
+    assert "source or release comparator" in rejected.stderr

@@ -514,7 +514,8 @@ def retained_input_placement(rows):
     return modes == {"True"}
 
 
-def rank(args):
+def rank_decisions(args, caps, allowances):
+    """Verify one set of inputs and rank its cap and allowance grid."""
     profile_path = getattr(args, "stock_cycle_profile", None)
     profile_source = getattr(args, "stock_profile_receipt", None)
     if profile_source is not None and profile_path is None:
@@ -561,7 +562,35 @@ def rank(args):
     ]
     pool = corrected(pool, resource, offset)
 
-    def picks(candidates, policy, cycle_estimate=None):
+    methods = {policy: (pool, policy, None, {}) for policy in POLICIES}
+    extra = {}
+    if retained_input_placement(placement.values()):
+        extra["retained_input_root"] = True
+    if profile_path is not None:
+        estimates, source = stock_cycle_profile(
+            profile_path, profile_source, args.program, archive.digest(placement_payload),
+            placement, inventory, pool,
+        )
+        methods[PROFILE_POLICY] = (pool, "integrated_cycle", lambda c: estimates[c.identity], {})
+        extra["stock_cycle_profile_input"] = source
+    if getattr(args, "base_shadow_predictions", None) is not None:
+        points, fingerprint = base_shadow_points(args.base_shadow_predictions, args.program, inventory)
+        annotations = {c.identity: {"base_isolated_lut4": points.get(c.identity)} for c in pool}
+        methods["base217_shadow"] = (corrected(pool, points, offset), "integrated_cycle", None, annotations)
+        extra["base_shadow_input"] = {
+            "receipt_sha256": fingerprint,
+            "shortlist_count": len(pool),
+            "missing_shortlist_predictions": [c.identity for c in pool if c.identity not in points],
+        }
+    if mixed_path is not None:
+        points, origins, source = mixed_base_points(mixed_path, mixed_request, args.program, inventory, pool)
+        methods[MIXED_BASE_POLICY] = (corrected(pool, points, offset), "integrated_cycle", None, origins)
+        extra["base_mixed_shadow_input"] = source
+    stock_cycles = getattr(args, "stock_cycles", None)
+    if stock_cycles is not None and stock_cycles <= 0:
+        raise ValueError("Stock cycles must be positive")
+
+    def picks(candidates, policy, cap, allowance, cycle_estimate, annotations):
         return [
             {
                 "candidate_id": c.identity,
@@ -574,79 +603,55 @@ def rank(args):
                 ),
                 "original_point": c.isolated_prediction,
                 "integrated_point": c.integrated_prediction,
+                **annotations.get(c.identity, {}),
             }
-            for c in archive.ranking(candidates, policy, args.cap, cycle_estimate=cycle_estimate)[: args.builds]
+            for c in archive.ranking(candidates, policy, cap, cycle_estimate=cycle_estimate)[:allowance]
         ]
 
-    ordered = {policy: picks(pool, policy) for policy in POLICIES}
-    extra = {}
-    if retained_input_placement(placement.values()):
-        extra["retained_input_root"] = True
-    if profile_path is not None:
-        estimates, source = stock_cycle_profile(
-            profile_path, profile_source, args.program, archive.digest(placement_payload),
-            placement, inventory, pool,
-        )
-        ordered[PROFILE_POLICY] = picks(pool, "integrated_cycle", lambda c: estimates[c.identity])
-        extra["stock_cycle_profile_input"] = source
-    if getattr(args, "base_shadow_predictions", None) is not None:
-        points, fingerprint = base_shadow_points(args.base_shadow_predictions, args.program, inventory)
-        ordered["base217_shadow"] = picks(corrected(pool, points, offset), "integrated_cycle")
-        for choice in ordered["base217_shadow"]:
-            choice["base_isolated_lut4"] = points.get(choice["candidate_id"])
-        extra["base_shadow_input"] = {
-            "receipt_sha256": fingerprint,
-            "shortlist_count": len(pool),
-            "missing_shortlist_predictions": [c.identity for c in pool if c.identity not in points],
-        }
-    if mixed_path is not None:
-        points, origins, source = mixed_base_points(mixed_path, mixed_request, args.program, inventory, pool)
-        ordered[MIXED_BASE_POLICY] = picks(corrected(pool, points, offset), "integrated_cycle")
-        for choice in ordered[MIXED_BASE_POLICY]:
-            choice.update(origins[choice["candidate_id"]])
-        extra["base_mixed_shadow_input"] = source
-    if getattr(args, "probe_cache", None) is not None:
-        screened, receipts = screen(
-            pool, args.cap, args.builds, offset, ProbeCache(args.probe_cache, args.yosys)
-        )
-        ordered["targeted_mapping"] = picks(screened, "integrated_cycle")
-        extra["isolated_mapping_probes"] = receipts
-    if getattr(args, "software_alternatives", False):
-        from isaforge.software_dominance import direct_input
+    def decide(cap, allowance):
+        ordered = {name: picks(candidates, policy, cap, allowance, estimate, annotations)
+                   for name, (candidates, policy, estimate, annotations) in methods.items()}
+        details = extra.copy()
+        if getattr(args, "probe_cache", None) is not None:
+            screened, receipts = screen(pool, cap, allowance, offset, ProbeCache(args.probe_cache, args.yosys))
+            ordered["targeted_mapping"] = picks(screened, "integrated_cycle", cap, allowance, None, {})
+            details["isolated_mapping_probes"] = receipts
+        if getattr(args, "software_alternatives", False):
+            from isaforge.software_dominance import direct_input
 
-        for candidates in ordered.values():
-            for entry in candidates:
-                projection = direct_input(entry["formula"])
-                if projection is not None:
-                    entry["software_alternative"] = {
-                        "direct_input": projection,
-                        "local_site_check": "Verify placement, intermediate liveness and both register bindings in the assembly.",
-                    }
-    stock_cycles = getattr(args, "stock_cycles", None)
-    if stock_cycles is not None:
-        if stock_cycles <= 0:
-            raise ValueError("Stock cycles must be positive")
-        extra["stock_cycles"] = stock_cycles
-        for candidates in ordered.values():
-            for entry in candidates:
-                saved = entry["estimated_cycles_saved"]
-                # S = (B / (B - saved)) * min(1, F_candidate / F_stock).
-                entry["break_even_clock_drop_fraction"] = (
-                    saved / stock_cycles if 0 <= saved < stock_cycles else None
-                )
-    write_json(
-        args.output,
-        {
+            for candidates in ordered.values():
+                for entry in candidates:
+                    projection = direct_input(entry["formula"])
+                    if projection is not None:
+                        entry["software_alternative"] = {
+                            "direct_input": projection,
+                            "local_site_check": "Verify placement, intermediate liveness and both register bindings in the assembly.",
+                        }
+        if stock_cycles is not None:
+            details["stock_cycles"] = stock_cycles
+            for candidates in ordered.values():
+                for entry in candidates:
+                    saved = entry["estimated_cycles_saved"]
+                    # S = (B / (B - saved)) * min(1, F_candidate / F_stock).
+                    entry["break_even_clock_drop_fraction"] = (
+                        saved / stock_cycles if 0 <= saved < stock_cycles else None
+                    )
+        return {
             "program": args.program,
             "config": archive.CONFIG,
-            "cap": args.cap,
-            "allowance": args.builds,
+            "cap": cap,
+            "allowance": allowance,
             "median_offset": offset,
             "calibration_builds": [r["build"] for r in support],
             "policies": ordered,
-            **extra,
-        },
-    )
+            **details,
+        }
+
+    return [decide(cap, allowance) for cap in caps for allowance in allowances]
+
+
+def rank(args):
+    write_json(args.output, rank_decisions(args, (args.cap,), (args.builds,))[0])
 
 
 if __name__ == "__main__":
@@ -659,8 +664,10 @@ if __name__ == "__main__":
     live.add_argument("--program", required=True)
     live.add_argument("--original-points", type=Path, required=True)
     live.add_argument("--resource-points", type=Path, required=True)
-    live.add_argument("--cap", type=int, required=True)
-    live.add_argument("--builds", type=int, choices=(1, 2, 3), required=True)
+    live.add_argument("--cap", type=int, action="append", required=True,
+                      help="Integrated LUT4 cap. Repeat to request a grid.")
+    live.add_argument("--builds", type=int, choices=(1, 2, 3), action="append", required=True,
+                      help="Build allowance. Repeat to request a grid.")
     live.add_argument("--output", type=Path, required=True)
     live.add_argument(
         "--base-shadow-predictions", type=Path,
@@ -700,6 +707,7 @@ if __name__ == "__main__":
     elif args.mode == "screen-replay":
         replay_screen(args.output, ProbeCache(args.probe_cache, args.yosys))
     else:
-        if args.cap < 0:
+        if any(cap < 0 for cap in args.cap):
             parser.error("cap must be nonnegative")
-        rank(args)
+        decisions = rank_decisions(args, args.cap, args.builds)
+        write_json(args.output, decisions[0] if len(decisions) == 1 else {"decisions": decisions})
