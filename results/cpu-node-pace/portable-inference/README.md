@@ -26,3 +26,35 @@ taskset -c "$cpu" "$research_python" scripts/pace-research/portable_descriptors.
 ```
 
 Compare fresh vector values and points. The extractor embeds timing and paths in some raw manifests, so their byte hashes may differ on another cold run. No new mapping, routing, calibration, or fitting was performed.
+
+## Exact release cache
+
+The exact resolver verifies archived tool-context keys and all 336 columns before serving a row. It joins canonical formula text to the workload-specific candidate ID, preserves request order, and rejects repeated request IDs. Any missing descriptor or disagreement between archived vectors rejects the request. The resolver emits the format accepted by the normal predictor's explicit feature input.
+
+| Workload | Archived placement coverage | Executed archive coverage | Original finder coverage | Extended finder coverage | Frozen base replay |
+|---|---:|---:|---:|---:|---|
+| SHA-256 | 67/67 | 57/57 | 67/67 | 67/75 | Fragment vector exactly reproduced, 32 isolated LUT4 |
+| PicoJPEG | 123/123 | 100/100 | 123/125 | 123/125 | All 123 prediction rows and both picks reproduced |
+| SGLIB combined | 20/20 | 20/20 | 20/23 | 20/23 | All 20 prediction rows and both picks reproduced |
+
+The PicoJPEG and SGLIB matrices match the original serialized input SHA-256s. Resolving the newer SHA-256 pair stops on Sum1 before emitting a matrix. A fragment-only request works. This improves verification for existing cache hits and leaves the candidate decisions unchanged. The audit covers the archived placement pools and the frozen SHA-256 pair. [Exact cache audit](exact-cache.json)
+
+Each of the six full inventories matched its archived PACE digest when replayed from the retained stock ELF and ROI PCs. All eight new SHA-256 formulas miss the release cache. The PicoJPEG and SGLIB finder inventories were byte-identical before and after extension and contain two and three misses, respectively. The audit lists the 13 distinct misses and the digests used to verify each input.
+
+```sh
+"$research_python" scripts/pace-research/exact_cache.py \
+  --candidates "$work/candidates.json" > "$work/features.json"
+"$research_python" scripts/predict.py --model base \
+  --candidates "$work/candidates.json" --features "$work/features.json" \
+  --output "$work/predictions.json"
+"$research_python" scripts/pace-research/exact_cache.py --audit --inventories "$work/inventories" \
+  | cmp - results/cpu-node-pace/portable-inference/exact-cache.json
+```
+
+Create the scratch inventories for that final command using the PACE scratch root from the SHA-256 measurement and the pinned xPack objdump:
+
+```sh
+taskset -c "$cpu" "$research_python" scripts/pace-research/exact_cache.py \
+  --replay-stock "$pace_scratch" --objdump "${RISCV_PREFIX}objdump" \
+  --inventories "$work/inventories"
+```
