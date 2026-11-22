@@ -1,0 +1,58 @@
+{
+  "source_commit": "2425b99e8ee55f14161b6a89a31eab90c0e12b7b",
+  "branch": "cpu-node-pace-result",
+  "program": "nettle-sha256",
+  "mode": "SHA development replication; singleton per modified core",
+  "policies": [
+    {
+      "name": "incumbent",
+      "formula": "xor(add(srli(in0,2),slli(in0,30)),in1)",
+      "size": 4,
+      "build": "94f7746af1cc",
+      "attempts": 1
+    },
+    {
+      "name": "bounded_unary",
+      "formula": "xor(xor(add(srli(in0,6),slli(in0,26)),add(srli(in0,11),slli(in0,21))),add(srli(in0,25),slli(in0,7)))",
+      "size": 11,
+      "build": "9af0630fa595",
+      "attempts": 1
+    }
+  ],
+  "common_stock_attempts": 1,
+  "stock_flat_image_sha256": "3b57315dfb6ad13beb4dde69ba9d5d3f26cd7e997b506cc4f9f27a3f5793b89c",
+  "stock_trace_sha256": "3572825d92291a783d6f5157216c1aad5bb91b43c6469a7b9f8cb689f30ca783",
+  "expected_stock_cycles": 20276586,
+  "expected_stock_instret": 3854209,
+  "projected_sum1_cycles_for_diagnosis_only": 16202986,
+  "integrated_lut4_cap": 250,
+  "fallback": 1.0,
+  "configuration": "PicoRV32 ENABLE_MUL=1 ENABLE_DIV=1 ENABLE_FAST_MUL=0, iterative two-stage shifts, registered 5-cycle PCPI; FUSED=0 stock, FUSED=2 with one custom instruction each",
+  "fpga": "iCE40 HX8K CT256",
+  "constraint_MHz": 12,
+  "pcf_sha256": "d4a9b07d12829cb980e5bcc58a7077941c0fbbae95c2d8f06d8ba4b720f490be",
+  "routing_seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "completion_rule": "Run ten seeds for stock and each semantically verified under-cap core. Failed or over-budget candidate spends the attempt; preserve missing outcomes. No substitutions.",
+  "score": "Baseline cycles / modified cycles * min(1, modified ten-seed median MHz / stock ten-seed median MHz). Report raw medians and scores plus archive-compatible rounded-stock convention. Positive decision requires strict gain at matched cap; otherwise retain incumbent or stock.",
+  "native_budget": {
+    "allocation_id": "7241215",
+    "additional_jobs": 0,
+    "native_measurement_workers": 1,
+    "additional_setup_workers_max": 1,
+    "measurement_total_timeout_seconds": 1200,
+    "stage_timeout_seconds": 180
+  },
+  "tie_break": "Fixed single pick for each policy; retain incumbent at equal verified score.",
+  "fixed_before_new_hardware_outcomes": true
+}
