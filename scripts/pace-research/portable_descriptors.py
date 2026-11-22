@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
@@ -36,6 +37,25 @@ def json_sha(value):
     return hashlib.sha256(json.dumps(value, separators=(",", ":")).encode()).hexdigest()
 
 
+def linked_library_hashes(executable):
+    output = subprocess.run(["ldd", str(executable)], capture_output=True, text=True, check=True).stdout
+    libraries = {}
+    for line in output.splitlines():
+        fields = line.split()
+        if not fields or fields[0].startswith("linux-vdso."):
+            continue
+        if len(fields) >= 3 and fields[1] == "=>":
+            name, path = fields[0], Path(fields[2])
+        else:
+            path = Path(fields[0])
+            name = path.name
+        require(path.is_absolute() and path.is_file() and name not in libraries,
+                f"Unexpected ldd result: {line}")
+        libraries[name] = sha(path)
+    require(bool(libraries), "Missing linked library identities")
+    return libraries
+
+
 def verify_tool(cad, pin):
     for relative, expected in pin["files_sha256"].items():
         require(sha(cad / relative) == expected, f"Linux descriptor tool file differs: {relative}")
@@ -46,6 +66,9 @@ def verify_tool(cad, pin):
         "Linux descriptor share/yosys content differs",
     )
     require(not (os.getenv("YOSYS_DATDIR") or os.getenv("LD_PRELOAD")), "Unexpected tool environment override")
+    if "ldd_sha256" in pin:
+        require(linked_library_hashes(cad / "bin/yosys") == pin["ldd_sha256"],
+                "Linked runtime differs from the source-build receipt")
     actual = tool_identity(str(cad / "bin/yosys"))
     expected = pin["frozen_tool"]
     require(Path(actual["executable"]) == (cad / "bin/yosys").resolve()
@@ -198,13 +221,28 @@ def audit(protocol, cad, descriptors):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--cad", type=Path, help="Run cold extraction with this pinned OSS CAD Suite")
+    mode.add_argument("--cad", type=Path, help="Run cold extraction with the selected pinned installation")
     mode.add_argument("--replay", action="store_true", help="Read retained Linux descriptors without invoking Yosys")
+    parser.add_argument("--exact-source", action="store_true", help="Use the independent exact-source build receipt")
     parser.add_argument("--descriptors", required=True, type=Path, help="Linux diagnostic feature JSON")
     args = parser.parse_args()
     protocol = json.loads((RESULTS / "protocol.json").read_text())
     cad = args.cad.resolve() if args.cad else None
-    print(json.dumps(audit(protocol, cad, args.descriptors), indent=2, allow_nan=False))
+    if args.exact_source:
+        plan_path = RESULTS / "exact-source/protocol.json"
+        build_path = RESULTS / "exact-source/build.json"
+        plan = json.loads(plan_path.read_text())
+        pin = json.loads(build_path.read_text())["pin"]
+        require(sha(RESULTS / "protocol.json") == plan["panel_protocol_sha256"], "Changed control panel")
+        require(pin["source_commit"] == plan["source_commit"] and bool(pin["ldd_sha256"])
+                and pin["files_sha256"]["bin/yosys"] == pin["frozen_tool"]["executable_sha256"],
+                "Incomplete or inconsistent exact-source tool pin")
+        protocol["tool"] = pin
+    result = audit(protocol, cad, args.descriptors)
+    if args.exact_source:
+        result["exact_source_protocol_sha256"] = sha(plan_path)
+        result["exact_source_build_sha256"] = sha(build_path)
+    print(json.dumps(result, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":

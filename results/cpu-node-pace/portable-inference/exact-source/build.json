@@ -1,0 +1,302 @@
+{
+  "schema": "isaforge-yosys-exact-source-linux-v1",
+  "purpose": "Separate Linux same-commit descriptor diagnostic with the original deployed model executable pin intact.",
+  "upstream_search": {
+    "exact_commit": "143eb14f9cc55d6f8927e68523b0c9d2166ed02c",
+    "source_tree": "317150ba390fa31159bb3bbafb5d8bac7efb32e2",
+    "synthetic_merge_commit_url": "https://github.com/YosysHQ/yosys/commit/143eb14f9cc55d6f8927e68523b0c9d2166ed02c",
+    "release_pull_request_url": "https://github.com/YosysHQ/yosys/pull/6185",
+    "release_tag_commit": "9f75ca1f9834a39a863915b5dae0c7b1e33533bc",
+    "release_tag_tree_matches": true,
+    "release_asset_url": "https://github.com/YosysHQ/yosys/releases/download/v0.69/yosys.tar.gz",
+    "release_asset_kind": "Source archive",
+    "release_asset_sha256": "6dad6412cae417f5a53e2c943c2aee160162cfc1bdd31669230da1b7e3522571",
+    "pull_request_ci_linux_url": "https://github.com/YosysHQ/yosys/actions/runs/34314999842/job/102349282445",
+    "pull_request_ci_artifacts_api": "https://api.github.com/repos/YosysHQ/yosys/actions/runs/34314999842/artifacts",
+    "pull_request_ci_visible_artifacts": 0,
+    "oss_cad_yosys_rule_url": "https://github.com/YosysHQ/oss-cad-suite-build/blob/695ed6ce3a61d10332578d96eb40371dc94dfb3c/default/rules/yosys.py",
+    "oss_cad_yosys_source_ref": "origin/main",
+    "official_binary_distributions_downloaded": 0,
+    "oss_cad_release_metadata": [
+      {
+        "release": "2026-09-09",
+        "url": "https://github.com/YosysHQ/oss-cad-suite-build/releases/tag/2026-09-09",
+        "linux_x64_sha256": "9f09730c7a168c5a0b829354e36f2fd517ed63f32aecebc43c4691528b5c04a8",
+        "ci_started_utc": "2026-09-09T05:03:45Z",
+        "reason": "Build preceded synthetic release PR merge."
+      },
+      {
+        "release": "2026-09-10",
+        "url": "https://github.com/YosysHQ/oss-cad-suite-build/releases/tag/2026-09-10",
+        "linux_x64_sha256": "2c4f7d8b0154d34ac90ed1eb2515d90c9ba138a87293e3e0ad008ddd0dd3f47e",
+        "reason": "Nightly source selector tracks origin/main. PR integrated through a different commit."
+      }
+    ],
+    "tag_wheel_ci": "https://github.com/YosysHQ/yosys/actions/runs/34316899521",
+    "tag_wheel_ci_head": "9f75ca1f9834a39a863915b5dae0c7b1e33533bc",
+    "tag_wheel_linux_ci_artifact_sha256": "e034ba8633f30ee17e588bd35ce417efb828d312950208004dea30874f5e457f"
+  },
+  "build_recipe": [
+    "module load gcc/12.3.0 ninja/1.12.1",
+    "git init -q source",
+    "git -C source fetch -q --depth 1 https://github.com/YosysHQ/yosys.git 143eb14f9cc55d6f8927e68523b0c9d2166ed02c",
+    "git -C source checkout -q --detach FETCH_HEAD",
+    "git -C source submodule update --init --depth 1 abc libs/cxxopts libs/fmt libs/tomlplusplus libs/boost_regex libs/symfpu",
+    "cmake -S source -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=\"$PWD/install\" -DYOSYS_ENABLE_UNIT_TESTS=OFF -DYOSYS_ENABLE_FUNCTIONAL_TESTS=OFF -DYOSYS_WITHOUT_SLANG=ON -DYOSYS_USE_BUNDLED_LIBS=ON",
+    "OMP_NUM_THREADS=1 taskset -c \"$TWO_CPUS\" timeout -k 10 3900 cmake --build build --parallel 2",
+    "cmake --install build",
+    "install/bin/yosys -V"
+  ],
+  "status": "installed-and-verified",
+  "source_checkout": {
+    "commit": "143eb14f9cc55d6f8927e68523b0c9d2166ed02c",
+    "tree": "317150ba390fa31159bb3bbafb5d8bac7efb32e2",
+    "shallow": true,
+    "clean": true,
+    "submodules": {
+      "abc": {
+        "commit": "a51bf4a7bb38ce06ea3a544b1463b40832213917",
+        "checked_out": true
+      },
+      "frontends/slang/lib": {
+        "commit": "b4fd362f4c53dc8ffab6946b9f866a6ea89e366d",
+        "checked_out": false
+      },
+      "libs/boost_regex": {
+        "commit": "2b3ac0834f31086c6e3c0e0ceb8516e427d5c39d",
+        "checked_out": true
+      },
+      "libs/cxxopts": {
+        "commit": "4bf61f08697b110d9e3991864650a405b3dd515d",
+        "checked_out": true
+      },
+      "libs/fmt": {
+        "commit": "a00f82c6b66dcae15503ba19c1598b2733057dea",
+        "checked_out": true
+      },
+      "libs/slang": {
+        "commit": "e222e7dc0250231312f14c37d47404a49df00fe2",
+        "checked_out": false
+      },
+      "libs/symfpu": {
+        "commit": "5d5e50867437fe5cabd6ab5aad3b3808ec86701f",
+        "checked_out": true
+      },
+      "libs/tomlplusplus": {
+        "commit": "a43ad3787293f4a46b1d70c0924b5a25d10e79fc",
+        "checked_out": true
+      }
+    }
+  },
+  "scope": "Same upstream source on Linux/GCC. The archive authenticates an AppleClang binary; this tool has a distinct executable digest. Slang was disabled and no evaluation or label was generated during this build.",
+  "pace_modules": [
+    "gmp/6.2.1",
+    "mpfr/4.2.0",
+    "mpc/1.3.1",
+    "zlib/1.2.13",
+    "gcc/12.3.0",
+    "libpciaccess/0.17",
+    "pmix/4.2.6",
+    "slurm/23.11.1",
+    "mvapich2/2.3.7-1",
+    "glibc/2.34-mjdysad",
+    "gcc-runtime/12.3.0",
+    "ninja/1.12.1",
+    "python/3.14.0-bjksven"
+  ],
+  "toolchain": {
+    "cmake": {
+      "path": "/usr/bin/cmake",
+      "sha256": "1595178000979d0b735d82d993ff8411835fba8f8fbe7e340bdfaf7ae6ab700d",
+      "version": "cmake version 3.31.8"
+    },
+    "ninja": {
+      "path": "/storage/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/ninja-1.12.1-kc6a4mnt2l6sl6bwezw2cwwexdxz2ddb/bin/ninja",
+      "sha256": "9912e9ff0ce06e02b8ed00d0f27d0dc49c36e11c86e1474b5471e3ecdc4c36b4",
+      "version": "1.12.1"
+    },
+    "gcc": {
+      "path": "/storage/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-11.3.1/gcc-12.3.0-ukkkutsxfl5kpnnaxflpkq2jtliwthfz/bin/gcc",
+      "sha256": "1c1499b12287fbeb028b8d8119fabbbacc0bf8bb53174e219a571b9966b6f259",
+      "version": "gcc (Spack GCC) 12.3.0"
+    },
+    "g++": {
+      "path": "/storage/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-11.3.1/gcc-12.3.0-ukkkutsxfl5kpnnaxflpkq2jtliwthfz/bin/g++",
+      "sha256": "4b718d6c29de4a6066a9f4b8b3dcd0a58b66852e97e3bedd3d1daa711a73eacb",
+      "version": "g++ (Spack GCC) 12.3.0"
+    },
+    "flex": {
+      "path": "/usr/bin/flex",
+      "sha256": "0bb004b2b6e6807da4461d8b9cc1d12210eaa9d7e34da87738539c9c7db90bf3",
+      "version": "flex 2.6.4"
+    },
+    "bison": {
+      "path": "/usr/bin/bison",
+      "sha256": "f73cbfa3fef0f7f4cbb94ab64272045c1bb3862ae394e80bbf627e1508198982",
+      "version": "bison (GNU Bison) 3.7.4"
+    },
+    "ld": {
+      "path": "/usr/bin/ld.bfd",
+      "sha256": "ac6bbc7393b95278ffa294cbdf18c65b5003d4e15dc805ce24a8146a8a154c42",
+      "version": "GNU ld version 2.35.2-72.el9"
+    }
+  },
+  "configuration": {
+    "generator": "Ninja",
+    "build_type": "Release",
+    "language": "C++20",
+    "abc": "Bundled, separate installed executable",
+    "enabled": [
+      "ABC",
+      "Zlib",
+      "LibFFI",
+      "Readline",
+      "threads",
+      "plugins"
+    ],
+    "disabled": [
+      "Slang",
+      "Tcl",
+      "Editline",
+      "Python integration",
+      "Verific",
+      "unit tests",
+      "functional tests"
+    ]
+  },
+  "config_sha256": {
+    "CMakeCache.txt": "b357421dc0ba8cc2502d61614d65882b3645e63cecc306337105612150b67591",
+    "build.ninja": "2dda8e59f4f6957a29b35ac3c5eaf04d4867fdd7bddace8db8804308266d37e6",
+    "kernel/version.cc": "3ab4ef2c10850c7a78086e32625de0daa884fcce4f174882cf8d660616054b17",
+    "configure.log": "f540c670c95556b41e70f889dd1a801b2b30e0839f1c64334377704763dc18ab"
+  },
+  "elf_identity": "/tmp/isaforge-yosys-exact-qg6H3P/install/bin/yosys: ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, not stripped",
+  "deployed_model_tool": {
+    "version": "Yosys 0.69+post (git sha1 143eb14f9cc55d6f8927e68523b0c9d2166ed02c, Release, AppleClang clang++ 21.0.0.21000334)",
+    "executable_sha256": "1222a95c90c84f66238b0a5ecb8b228bf787318cf1c412b41363e26ace5544cf"
+  },
+  "binary_reproducibility": "The recipe pins source and configuration. Embedded build date and machine-local paths can change the linked ELF digest on another build.",
+  "runtime_libraries": {
+    "bin/yosys": {
+      "libffi.so.8": {
+        "path": "/lib64/libffi.so.8",
+        "sha256": "c575bec3faae030f61b7dd26a40480e60e6f0060e2b4d3a6f3cacd6da9fc01ff"
+      },
+      "libz.so.1": {
+        "path": "/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/zlib-1.2.13-3qhjpij2pji47kfanmlflvwk5ljcn5lh/lib/libz.so.1",
+        "sha256": "350d4d7fec3ec669451562348dc11124a230b449ef2058db475532426710c5d4"
+      },
+      "libreadline.so.8": {
+        "path": "/lib64/libreadline.so.8",
+        "sha256": "cd005d15fd3c6546b1ce73e629e516a421c9b0776cb7a0609f45c5c2f8d395bb"
+      },
+      "libstdc++.so.6": {
+        "path": "/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-11.3.1/gcc-12.3.0-ukkkutsxfl5kpnnaxflpkq2jtliwthfz/lib64/libstdc++.so.6",
+        "sha256": "4a97b3727e4109bb2edb6c6f9beaed92b16d6fb73de1619eb563a85fd9b9356d"
+      },
+      "libm.so.6": {
+        "path": "/lib64/libm.so.6",
+        "sha256": "067525a10bb72858396869f463afa1039c5b70a7a35cdfed9377e8ff19548c52"
+      },
+      "libgcc_s.so.1": {
+        "path": "/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-11.3.1/gcc-12.3.0-ukkkutsxfl5kpnnaxflpkq2jtliwthfz/lib64/libgcc_s.so.1",
+        "sha256": "5239adaa477aadf8f1fa491068183514d54d6215c586982b192f80cea7f20f47"
+      },
+      "libc.so.6": {
+        "path": "/lib64/libc.so.6",
+        "sha256": "d22049a476e93b6b2eea08a93d34e9994d4f2dfd9f38f034c3d4e92e47701e06"
+      },
+      "ld-linux-x86-64.so.2": {
+        "path": "/lib64/ld-linux-x86-64.so.2",
+        "sha256": "0e5b073a1f09912387f5e03730e5c6eb6ad49a5b4b18c07b9f0473bb860e83e6"
+      },
+      "libtinfo.so.6": {
+        "path": "/lib64/libtinfo.so.6",
+        "sha256": "7f6e6b4b437315880fb459256f663fe1cf96ffd437f9bdcdddc5c5104b89c3ff"
+      }
+    },
+    "bin/yosys-abc": {
+      "libreadline.so.8": {
+        "path": "/lib64/libreadline.so.8",
+        "sha256": "cd005d15fd3c6546b1ce73e629e516a421c9b0776cb7a0609f45c5c2f8d395bb"
+      },
+      "libstdc++.so.6": {
+        "path": "/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-11.3.1/gcc-12.3.0-ukkkutsxfl5kpnnaxflpkq2jtliwthfz/lib64/libstdc++.so.6",
+        "sha256": "4a97b3727e4109bb2edb6c6f9beaed92b16d6fb73de1619eb563a85fd9b9356d"
+      },
+      "libm.so.6": {
+        "path": "/lib64/libm.so.6",
+        "sha256": "067525a10bb72858396869f463afa1039c5b70a7a35cdfed9377e8ff19548c52"
+      },
+      "libgcc_s.so.1": {
+        "path": "/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-11.3.1/gcc-12.3.0-ukkkutsxfl5kpnnaxflpkq2jtliwthfz/lib64/libgcc_s.so.1",
+        "sha256": "5239adaa477aadf8f1fa491068183514d54d6215c586982b192f80cea7f20f47"
+      },
+      "libc.so.6": {
+        "path": "/lib64/libc.so.6",
+        "sha256": "d22049a476e93b6b2eea08a93d34e9994d4f2dfd9f38f034c3d4e92e47701e06"
+      },
+      "ld-linux-x86-64.so.2": {
+        "path": "/lib64/ld-linux-x86-64.so.2",
+        "sha256": "0e5b073a1f09912387f5e03730e5c6eb6ad49a5b4b18c07b9f0473bb860e83e6"
+      },
+      "libtinfo.so.6": {
+        "path": "/lib64/libtinfo.so.6",
+        "sha256": "7f6e6b4b437315880fb459256f663fe1cf96ffd437f9bdcdddc5c5104b89c3ff"
+      }
+    }
+  },
+  "runtime_environment": {
+    "LD_LIBRARY_PATH": "/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/python-3.14.0-bjksven36cynnqmznpdp3wl4xdvca3nd/lib:/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/gcc-runtime-12.3.0-flxyqgciv66heqttslvvbmttcsc63i2t/lib:/opt/slurm/current/lib:/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/mvapich2-2.3.7-1-qv3gjagtbx5e3rlbdy6iy2sfczryftyt/lib:/opt/pmix/4.2.6/lib:/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/libpciaccess-0.17-pjfe4ct4gfm5k26s36hmewhbz4k232dl/lib:/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-11.3.1/gcc-12.3.0-ukkkutsxfl5kpnnaxflpkq2jtliwthfz/lib64:/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-11.3.1/gcc-12.3.0-ukkkutsxfl5kpnnaxflpkq2jtliwthfz/lib:/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/zlib-1.2.13-3qhjpij2pji47kfanmlflvwk5ljcn5lh/lib:/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/mpc-1.3.1-3zvixith5i243hwiill4exyu3lf2q6ad/lib:/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/mpfr-4.2.0-tox4bdsc25zr763rnq5gzlukfbvw7uj7/lib:/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/gmp-6.2.1-n7dzsse5e3f6w5z6q6cuqursydg6yypo/lib::",
+    "YOSYS_DATDIR": null,
+    "LD_PRELOAD": null
+  },
+  "execution": {
+    "host": "atl1-1-03-007-28-1.pace.gatech.edu",
+    "allocation": "7241215",
+    "affinity": [
+      4,
+      5
+    ],
+    "build_workers": 2,
+    "timeout_s": 3900,
+    "started_utc": "2026-11-22T15:48:02Z",
+    "finished_utc": "2026-11-22T16:18:14Z",
+    "build_tasks": 2036,
+    "runtime": {
+      "wall_s": 1811.92,
+      "user_s": 3432.67,
+      "system_s": 111.75,
+      "max_rss_kb": 671436.0
+    },
+    "configure_log_sha256": "f540c670c95556b41e70f889dd1a801b2b30e0839f1c64334377704763dc18ab",
+    "build_log_sha256": "076f53cdf319b5b284d545b4025697bb1713b81a20068638cf44e6405b3e9a37",
+    "install_log_sha256": "dcf94ca80a907c8479d4491b6a52eb435077ae8f9b423df43de7327fa81d6e2e"
+  },
+  "pin": {
+    "source_commit": "143eb14f9cc55d6f8927e68523b0c9d2166ed02c",
+    "frozen_tool": {
+      "version": "Yosys 0.69+ (git sha1 143eb14f9, Release, GNU /usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-11.3.1/gcc-12.3.0-ukkkutsxfl5kpnnaxflpkq2jtliwthfz/bin/g++ 12.3.0)",
+      "executable_sha256": "8d310b584840fbd5f7ca516335beb223a4a717cef2c637cda96e957f8ba03436"
+    },
+    "files_sha256": {
+      "bin/yosys": "8d310b584840fbd5f7ca516335beb223a4a717cef2c637cda96e957f8ba03436",
+      "bin/yosys-abc": "9537dc84c0f2dd4729938c7f420bdd9bd8c4754fec5caedf444b3a58b53644aa"
+    },
+    "ldd_sha256": {
+      "libffi.so.8": "c575bec3faae030f61b7dd26a40480e60e6f0060e2b4d3a6f3cacd6da9fc01ff",
+      "libz.so.1": "350d4d7fec3ec669451562348dc11124a230b449ef2058db475532426710c5d4",
+      "libreadline.so.8": "cd005d15fd3c6546b1ce73e629e516a421c9b0776cb7a0609f45c5c2f8d395bb",
+      "libstdc++.so.6": "4a97b3727e4109bb2edb6c6f9beaed92b16d6fb73de1619eb563a85fd9b9356d",
+      "libm.so.6": "067525a10bb72858396869f463afa1039c5b70a7a35cdfed9377e8ff19548c52",
+      "libgcc_s.so.1": "5239adaa477aadf8f1fa491068183514d54d6215c586982b192f80cea7f20f47",
+      "libc.so.6": "d22049a476e93b6b2eea08a93d34e9994d4f2dfd9f38f034c3d4e92e47701e06",
+      "ld-linux-x86-64.so.2": "0e5b073a1f09912387f5e03730e5c6eb6ad49a5b4b18c07b9f0473bb860e83e6",
+      "libtinfo.so.6": "7f6e6b4b437315880fb459256f663fe1cf96ffd437f9bdcdddc5c5104b89c3ff"
+    },
+    "share_yosys": {
+      "files": 316,
+      "relative_files_and_hashes_sha256": "9277d6caa977c7a1ce9938164204c2e067f2a43828cb25fca3d5dffe129ab9cf"
+    }
+  }
+}
