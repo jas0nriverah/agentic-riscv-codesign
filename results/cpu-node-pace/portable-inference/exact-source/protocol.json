@@ -1,0 +1,9 @@
+{
+  "purpose": "Test whether building the descriptor generator from the original Yosys source commit on Linux improves agreement on the previously fixed panel.",
+  "source_commit": "143eb14f9cc55d6f8927e68523b0c9d2166ed02c",
+  "panel_protocol_sha256": "421716b3471bf19a473dd8281be6d0df96de6ef4aa8f550672e1fb706322fb0a",
+  "inputs": "Same 15 controls, same unseen Sum1, same input order, source data, feature schema, Python environment, estimators and original point comparisons as the October Linux suite diagnostic.",
+  "execution": "Use a fresh feature directory, one pinned CPU, and the unchanged generic graph extractor. Verify Linux binary, linked libraries and installed Yosys data against the independent build receipt before and after extraction.",
+  "comparison": "Count exact full vectors, selected vectors and frozen-model outputs against the archived controls. Compare the two Linux extractors on identical formulas. No changes to training or feature input to repair disagreement.",
+  "interpretation": "Even 15 exact controls cannot verify the missing original-platform Sum1 vector. Treat any inferred unseen point as a separate diagnostic. No target maps, routing or new integrated measurements."
+}
