@@ -8,6 +8,8 @@ The stock and edited runs use the same retained stock PicoRV32 observer and pinn
 
 The two unmeasured singleton requests had original-software cycle ceilings of 1.04465× and 1.04792× at stock frequency. The table is 920 cycles short of the smaller modeled saving and 41,855 short of the larger. Both ceilings apply to the original firmware. The table timing measures stock PicoRV32 and the original pilot score measures different firmware on its routed core. Fused timing on the edited program remains unmeasured. The paired verification took 47.14 seconds on one allocated CPU and used no candidate simulations, maps, or routes. [QR pilot replay and original cycle ceilings](qr-transfer.json)
 
+A subsequent frozen reconstruction recovered the same core's software simulator and measured the combined implementation at 1.02580× over the stock table program. [Measured follow-up](qr-simulator-replay.md)
+
 ## Reproduce
 
 Use the pinned Embench and xPack cross tools, retained stock observer, and pinned Spike with its device-tree compiler and runtime dependencies on the allocated CPU.
