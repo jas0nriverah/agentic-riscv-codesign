@@ -1,0 +1,1191 @@
+{
+  "configuration": "PicoRV32 ENABLE_MUL=1 ENABLE_DIV=1 FAST_MUL=0",
+  "inputs": [
+    "hw/engine/results/sweep-top10-placeable.csv",
+    "hw/results/baseline.csv",
+    "results/selection-iterations/routing/decisions.json",
+    "results/pace-targeted-area/decisions.json",
+    "results/selection-iterations/headroom/replay.json",
+    "results/cpu-node-pace/stock-shifts/headroom.json",
+    "hw/engine/results/builds"
+  ],
+  "protocol": {
+    "archive": "One actual build receipt per core. Program sweep rows repeat its LUT count and clock summaries. The ten seed values are shared measurements without independent cross-program replicates.",
+    "workload": "Each policy, allowance and cap starts cold and processes the programs in lexicographic order. The matched baseline resets cache for every program. Both replays use the same recorded candidate order, stage decisions and logical seed prefixes. Reused prefixes fill the same requests, and any additional seeds extend the cached prefix.",
+    "policy_sources": "Fixed requests use the targeted-area after-prefix. The prior adaptive requests use the committed headroom replay. Bounded adaptive substitutes the published changed prefixes and verifies that all mapped attempts and their exact seed prefixes agree with the prior adaptive replay.",
+    "cache_identity": "Archive build ID hashes the ordered formula list within one archived protocol. Across build sessions, reuse requires matching generated and base RTL, slot layout, core configuration, device/package, synthesis and routing tool binaries and flags, timing/pin constraints and seed schedule. Each cached route also binds the mapped netlist and seed. Integrated LUT delta binds the stock area reference. Archive receipts lack integrated tool binary hashes, so the evidence applies within this archive.",
+    "cost_scope": "Counts are integrated mappings, seed routes and candidate-program simulation attempts. The simulator binary and core microtests can also be shared for an identical simulator build. Rewriting, fused image execution and output, stock-equivalence and cycle verification remain program-specific. The archive already deduplicated core builds. Policy counts are retrospective and elapsed time was unmeasured."
+  },
+  "sweep": {
+    "memberships": 70,
+    "unique_cores": 60,
+    "shared_cores": 9,
+    "duplicate_memberships": 10,
+    "shared_cores_with_different_program_cycles": 9,
+    "no_reuse": {
+      "mappings": 70,
+      "seed_routes": 700
+    },
+    "shared": {
+      "mappings": 60,
+      "seed_routes": 600
+    },
+    "shared_receipts": [
+      {
+        "core": "0691381614c6",
+        "formula": "srli(slli(in0,1),1)",
+        "luts": {
+          "baseline": 2439,
+          "engine": 2481,
+          "delta": 42
+        },
+        "fmax_mhz": {
+          "per_seed": {
+            "1": 57.64,
+            "2": 60.54,
+            "3": 59.61,
+            "4": 56.43,
+            "5": 63.84,
+            "6": 60.34,
+            "7": 59.73,
+            "8": 58.27,
+            "9": 57.2,
+            "10": 58.9
+          },
+          "median": 59.25,
+          "min": 56.43,
+          "max": 63.84
+        },
+        "memberships": [
+          {
+            "program": "crc32",
+            "candidate_id": "5f9d49b3a4ea252751e7a4c4516bfecd38f2723984f6cf53420fc08e5ae481ea",
+            "cycles": 21590991,
+            "stock_cycles": 22461391,
+            "speedup": 1.0026
+          },
+          {
+            "program": "wikisort",
+            "candidate_id": "74eb4cfe120742248244b055a3818af5ae16343b6fd25abb23ae9eea895bc30e",
+            "cycles": 6906129,
+            "stock_cycles": 6916129,
+            "speedup": 0.9652
+          }
+        ]
+      },
+      {
+        "core": "094e75b73f62",
+        "formula": "srli(slli(add(in0,in1),1),1)",
+        "luts": {
+          "baseline": 2439,
+          "engine": 2490,
+          "delta": 51
+        },
+        "fmax_mhz": {
+          "per_seed": {
+            "1": 61.27,
+            "2": 63.45,
+            "3": 60.6,
+            "4": 65.99,
+            "5": 59.98,
+            "6": 65.75,
+            "7": 60.11,
+            "8": 63.5,
+            "9": 58.9,
+            "10": 63.2
+          },
+          "median": 62.23,
+          "min": 58.9,
+          "max": 65.99
+        },
+        "memberships": [
+          {
+            "program": "crc32",
+            "candidate_id": "1f985577a27fad6c38561b578767de408cf6014a88e76aeb9a2d93989d575489",
+            "cycles": 21068751,
+            "stock_cycles": 22461391,
+            "speedup": 1.0661
+          },
+          {
+            "program": "wikisort",
+            "candidate_id": "9c72bc327b6ddfd581a7ed23cd1e016c55a069e62f5748ba5374db363a0e9b63",
+            "cycles": 6900129,
+            "stock_cycles": 6916129,
+            "speedup": 1.0023
+          }
+        ]
+      },
+      {
+        "core": "235506ca168e",
+        "formula": "add(in0,slli(andi(in1,255),2))",
+        "luts": {
+          "baseline": 2439,
+          "engine": 2515,
+          "delta": 76
+        },
+        "fmax_mhz": {
+          "per_seed": {
+            "1": 63.62,
+            "2": 60.52,
+            "3": 62.54,
+            "4": 59.21,
+            "5": 61.88,
+            "6": 59.94,
+            "7": 63.42,
+            "8": 60.52,
+            "9": 62.07,
+            "10": 62.67
+          },
+          "median": 61.98,
+          "min": 59.21,
+          "max": 63.62
+        },
+        "memberships": [
+          {
+            "program": "crc32",
+            "candidate_id": "53763563a69cd72d9b2c13b33b9157c1c9d83394c639932422c9969c3f780d39",
+            "cycles": 21242831,
+            "stock_cycles": 22461391,
+            "speedup": 1.0574
+          },
+          {
+            "program": "nettle-aes",
+            "candidate_id": "f171e6aab05612bdaa8b46da434eec65e3746bd99e393ce78b71d54bf5c9b6a5",
+            "cycles": 17751800,
+            "stock_cycles": 18773912,
+            "speedup": 1.0576
+          }
+        ]
+      },
+      {
+        "core": "4cf14d0469cc",
+        "formula": "slli(add(in0,in1),1)",
+        "luts": {
+          "baseline": 2439,
+          "engine": 2480,
+          "delta": 41
+        },
+        "fmax_mhz": {
+          "per_seed": {
+            "1": 62.42,
+            "2": 62.3,
+            "3": 61.38,
+            "4": 61.14,
+            "5": 61.6,
+            "6": 63.9,
+            "7": 64.19,
+            "8": 63.05,
+            "9": 64.98,
+            "10": 63.22
+          },
+          "median": 62.74,
+          "min": 61.14,
+          "max": 64.98
+        },
+        "memberships": [
+          {
+            "program": "crc32",
+            "candidate_id": "61257d900b1674c142bb6e0bff88c8ac0f594b7f585a8c79a43f4bb832746d5c",
+            "cycles": 21939151,
+            "stock_cycles": 22461391,
+            "speedup": 1.0238
+          },
+          {
+            "program": "wikisort",
+            "candidate_id": "54e8c321dc2024994089adbcbaadc9917838b3575616499a8b7461e6f61ee772",
+            "cycles": 6910129,
+            "stock_cycles": 6916129,
+            "speedup": 1.0009
+          }
+        ]
+      },
+      {
+        "core": "8157fa297620",
+        "formula": "mul(in0,addi(lui(1103515648),-403))",
+        "luts": {
+          "baseline": 2439,
+          "engine": 3063,
+          "delta": 624
+        },
+        "fmax_mhz": {
+          "per_seed": {
+            "1": 62.59,
+            "2": 59.81,
+            "3": 59.86,
+            "4": 61.17,
+            "5": 60.93,
+            "6": 57.71,
+            "7": 58.32,
+            "8": 61.38,
+            "9": 60.49,
+            "10": 60.21
+          },
+          "median": 60.35,
+          "min": 57.71,
+          "max": 62.59
+        },
+        "memberships": [
+          {
+            "program": "crc32",
+            "candidate_id": "ebcf90962755d0587ccb35478e71f83446d6629afebef7b02824bc8a88ddd0e0",
+            "cycles": 15324111,
+            "stock_cycles": 22461391,
+            "speedup": 1.4388
+          },
+          {
+            "program": "wikisort",
+            "candidate_id": "d055693dad0de5528714cf28e0f757f215571503e15ae542384fc7d69f63493b",
+            "cycles": 6834129,
+            "stock_cycles": 6916129,
+            "speedup": 0.9934
+          }
+        ]
+      },
+      {
+        "core": "83d544799261",
+        "formula": "add(in0,slli(in1,2))",
+        "luts": {
+          "baseline": 2439,
+          "engine": 2515,
+          "delta": 76
+        },
+        "fmax_mhz": {
+          "per_seed": {
+            "1": 59.05,
+            "2": 59.53,
+            "3": 61.93,
+            "4": 59.44,
+            "5": 62.15,
+            "6": 59.86,
+            "7": 60.52,
+            "8": 60.23,
+            "9": 61.39,
+            "10": 60.62
+          },
+          "median": 60.37,
+          "min": 59.05,
+          "max": 62.15
+        },
+        "memberships": [
+          {
+            "program": "crc32",
+            "candidate_id": "ac98825f74c3e11371b91436dc8d5f0729b9d6f836fbe2ed6909fd63f4e2082b",
+            "cycles": 21765071,
+            "stock_cycles": 22461391,
+            "speedup": 1.0134
+          },
+          {
+            "program": "huffbench",
+            "candidate_id": "75bd731c0afddc214a21eb943c65f8cd7bcd8e42352e5a74bfbdeca3b4142bdc",
+            "cycles": 8451467,
+            "stock_cycles": 8638203,
+            "speedup": 1.0037
+          },
+          {
+            "program": "nettle-aes",
+            "candidate_id": "7a09bf0787d3335e488ae4a734ca6a7e214610cb27fd90aa62d3b6e4ed077ea3",
+            "cycles": 16664168,
+            "stock_cycles": 18773912,
+            "speedup": 1.1063
+          }
+        ]
+      },
+      {
+        "core": "906b61f85b78",
+        "formula": "mul(in0,addi(in1,-403))",
+        "luts": {
+          "baseline": 2439,
+          "engine": 3897,
+          "delta": 1458
+        },
+        "fmax_mhz": {
+          "per_seed": {
+            "1": 48.28,
+            "2": 47.59,
+            "3": 48.06,
+            "4": 49.98,
+            "5": 49.63,
+            "6": 48.1,
+            "7": 46.51,
+            "8": 48.54,
+            "9": 48.74,
+            "10": 51.51
+          },
+          "median": 48.41,
+          "min": 46.51,
+          "max": 51.51
+        },
+        "memberships": [
+          {
+            "program": "crc32",
+            "candidate_id": "78690b79edd929868a0af3fb7be28140c40cff9b7c77ee8be45bd27458579629",
+            "cycles": 15846351,
+            "stock_cycles": 22461391,
+            "speedup": 1.1161
+          },
+          {
+            "program": "wikisort",
+            "candidate_id": "7a5c61ff9739db5ba2d99654baee44eba93b5ca9a630fbeb72e038c3c1974026",
+            "cycles": 6840129,
+            "stock_cycles": 6916129,
+            "speedup": 0.7961
+          }
+        ]
+      },
+      {
+        "core": "a43a3b0f63bb",
+        "formula": "addi(lui(12288),57)",
+        "luts": {
+          "baseline": 2439,
+          "engine": 2482,
+          "delta": 43
+        },
+        "fmax_mhz": {
+          "per_seed": {
+            "1": 62.75,
+            "2": 61.96,
+            "3": 57.51,
+            "4": 61.09,
+            "5": 60.6,
+            "6": 61.67,
+            "7": 60.78,
+            "8": 60.69,
+            "9": 61.16,
+            "10": 62.04
+          },
+          "median": 61.12,
+          "min": 57.51,
+          "max": 62.75
+        },
+        "memberships": [
+          {
+            "program": "crc32",
+            "candidate_id": "1406ce693b39b5ef70e69e78ba166ab4d3ce767139e865095a0dd5e93e4ce277",
+            "cycles": 22287311,
+            "stock_cycles": 22461391,
+            "speedup": 1.002
+          },
+          {
+            "program": "wikisort",
+            "candidate_id": "29ccc9cbb0f6c6690c6e968c4f622462909a74b8a80fa79df17433f07ea1945f",
+            "cycles": 6914129,
+            "stock_cycles": 6916129,
+            "speedup": 0.9945
+          }
+        ]
+      },
+      {
+        "core": "f6555dc9fdce",
+        "formula": "addi(lui(1103515648),-403)",
+        "luts": {
+          "baseline": 2439,
+          "engine": 2482,
+          "delta": 43
+        },
+        "fmax_mhz": {
+          "per_seed": {
+            "1": 60.57,
+            "2": 63.45,
+            "3": 61.46,
+            "4": 65.58,
+            "5": 62.29,
+            "6": 60.57,
+            "7": 61.91,
+            "8": 59.9,
+            "9": 63.67,
+            "10": 62.54
+          },
+          "median": 62.1,
+          "min": 59.9,
+          "max": 65.58
+        },
+        "memberships": [
+          {
+            "program": "crc32",
+            "candidate_id": "4028babb15b5463316507ac510af23f9e59e3bd98999ef83afe9a8bb7fb30f4d",
+            "cycles": 22287311,
+            "stock_cycles": 22461391,
+            "speedup": 1.0078
+          },
+          {
+            "program": "wikisort",
+            "candidate_id": "04c40a401a815ab069e9e182b3e3a8c2d994364bb74a174494d1f2ee141fe74d",
+            "cycles": 6914129,
+            "stock_cycles": 6916129,
+            "speedup": 1.0003
+          }
+        ]
+      }
+    ]
+  },
+  "staged_policies": {
+    "fixed": {
+      "totals_by_allowance": {
+        "1": {
+          "no_reuse": {
+            "mappings": 28,
+            "seed_routes": 271,
+            "program_simulations": 28
+          },
+          "reuse": {
+            "mappings": 23,
+            "seed_routes": 221,
+            "program_simulations": 28
+          }
+        },
+        "3": {
+          "no_reuse": {
+            "mappings": 53,
+            "seed_routes": 476,
+            "program_simulations": 84
+          },
+          "reuse": {
+            "mappings": 45,
+            "seed_routes": 397,
+            "program_simulations": 84
+          }
+        }
+      },
+      "workloads": [
+        {
+          "allowance": 1,
+          "cap": 100,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 7,
+            "seed_routes": 67,
+            "program_simulations": 7
+          },
+          "reuse": {
+            "mappings": 5,
+            "seed_routes": 47,
+            "program_simulations": 7
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "094e75b73f62",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 10
+            }
+          ]
+        },
+        {
+          "allowance": 1,
+          "cap": 250,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 7,
+            "seed_routes": 68,
+            "program_simulations": 7
+          },
+          "reuse": {
+            "mappings": 6,
+            "seed_routes": 58,
+            "program_simulations": 7
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            }
+          ]
+        },
+        {
+          "allowance": 1,
+          "cap": 500,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 7,
+            "seed_routes": 68,
+            "program_simulations": 7
+          },
+          "reuse": {
+            "mappings": 6,
+            "seed_routes": 58,
+            "program_simulations": 7
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            }
+          ]
+        },
+        {
+          "allowance": 1,
+          "cap": 750,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 7,
+            "seed_routes": 68,
+            "program_simulations": 7
+          },
+          "reuse": {
+            "mappings": 6,
+            "seed_routes": 58,
+            "program_simulations": 7
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            }
+          ]
+        },
+        {
+          "allowance": 3,
+          "cap": 100,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 13,
+            "seed_routes": 116,
+            "program_simulations": 21
+          },
+          "reuse": {
+            "mappings": 11,
+            "seed_routes": 96,
+            "program_simulations": 21
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "094e75b73f62",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 10
+            }
+          ]
+        },
+        {
+          "allowance": 3,
+          "cap": 250,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 13,
+            "seed_routes": 117,
+            "program_simulations": 21
+          },
+          "reuse": {
+            "mappings": 11,
+            "seed_routes": 97,
+            "program_simulations": 21
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "094e75b73f62",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 10
+            }
+          ]
+        },
+        {
+          "allowance": 3,
+          "cap": 500,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 13,
+            "seed_routes": 117,
+            "program_simulations": 21
+          },
+          "reuse": {
+            "mappings": 11,
+            "seed_routes": 97,
+            "program_simulations": 21
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "094e75b73f62",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 10
+            }
+          ]
+        },
+        {
+          "allowance": 3,
+          "cap": 750,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 14,
+            "seed_routes": 126,
+            "program_simulations": 21
+          },
+          "reuse": {
+            "mappings": 12,
+            "seed_routes": 107,
+            "program_simulations": 21
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "8157fa297620",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 9
+            }
+          ]
+        }
+      ]
+    },
+    "adaptive": {
+      "totals_by_allowance": {
+        "1": {
+          "no_reuse": {
+            "mappings": 28,
+            "seed_routes": 271,
+            "program_simulations": 28
+          },
+          "reuse": {
+            "mappings": 23,
+            "seed_routes": 221,
+            "program_simulations": 28
+          }
+        },
+        "3": {
+          "no_reuse": {
+            "mappings": 64,
+            "seed_routes": 494,
+            "program_simulations": 67
+          },
+          "reuse": {
+            "mappings": 53,
+            "seed_routes": 415,
+            "program_simulations": 67
+          }
+        }
+      },
+      "workloads": [
+        {
+          "allowance": 1,
+          "cap": 100,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 7,
+            "seed_routes": 67,
+            "program_simulations": 7
+          },
+          "reuse": {
+            "mappings": 5,
+            "seed_routes": 47,
+            "program_simulations": 7
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "094e75b73f62",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 10
+            }
+          ]
+        },
+        {
+          "allowance": 1,
+          "cap": 250,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 7,
+            "seed_routes": 68,
+            "program_simulations": 7
+          },
+          "reuse": {
+            "mappings": 6,
+            "seed_routes": 58,
+            "program_simulations": 7
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            }
+          ]
+        },
+        {
+          "allowance": 1,
+          "cap": 500,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 7,
+            "seed_routes": 68,
+            "program_simulations": 7
+          },
+          "reuse": {
+            "mappings": 6,
+            "seed_routes": 58,
+            "program_simulations": 7
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            }
+          ]
+        },
+        {
+          "allowance": 1,
+          "cap": 750,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 7,
+            "seed_routes": 68,
+            "program_simulations": 7
+          },
+          "reuse": {
+            "mappings": 6,
+            "seed_routes": 58,
+            "program_simulations": 7
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            }
+          ]
+        },
+        {
+          "allowance": 3,
+          "cap": 100,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 18,
+            "seed_routes": 134,
+            "program_simulations": 18
+          },
+          "reuse": {
+            "mappings": 15,
+            "seed_routes": 114,
+            "program_simulations": 18
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "094e75b73f62",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "8157fa297620",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 0
+            }
+          ]
+        },
+        {
+          "allowance": 3,
+          "cap": 250,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 16,
+            "seed_routes": 117,
+            "program_simulations": 17
+          },
+          "reuse": {
+            "mappings": 13,
+            "seed_routes": 97,
+            "program_simulations": 17
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "094e75b73f62",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "8157fa297620",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 0
+            }
+          ]
+        },
+        {
+          "allowance": 3,
+          "cap": 500,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 16,
+            "seed_routes": 117,
+            "program_simulations": 17
+          },
+          "reuse": {
+            "mappings": 13,
+            "seed_routes": 97,
+            "program_simulations": 17
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "094e75b73f62",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "8157fa297620",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 0
+            }
+          ]
+        },
+        {
+          "allowance": 3,
+          "cap": 750,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 14,
+            "seed_routes": 126,
+            "program_simulations": 15
+          },
+          "reuse": {
+            "mappings": 12,
+            "seed_routes": 107,
+            "program_simulations": 15
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "8157fa297620",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 9
+            }
+          ]
+        }
+      ]
+    },
+    "bounded_adaptive": {
+      "totals_by_allowance": {
+        "1": {
+          "no_reuse": {
+            "mappings": 28,
+            "seed_routes": 271,
+            "program_simulations": 28
+          },
+          "reuse": {
+            "mappings": 23,
+            "seed_routes": 221,
+            "program_simulations": 28
+          }
+        },
+        "3": {
+          "no_reuse": {
+            "mappings": 64,
+            "seed_routes": 494,
+            "program_simulations": 64
+          },
+          "reuse": {
+            "mappings": 53,
+            "seed_routes": 415,
+            "program_simulations": 64
+          }
+        }
+      },
+      "workloads": [
+        {
+          "allowance": 1,
+          "cap": 100,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 7,
+            "seed_routes": 67,
+            "program_simulations": 7
+          },
+          "reuse": {
+            "mappings": 5,
+            "seed_routes": 47,
+            "program_simulations": 7
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "094e75b73f62",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 10
+            }
+          ]
+        },
+        {
+          "allowance": 1,
+          "cap": 250,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 7,
+            "seed_routes": 68,
+            "program_simulations": 7
+          },
+          "reuse": {
+            "mappings": 6,
+            "seed_routes": 58,
+            "program_simulations": 7
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            }
+          ]
+        },
+        {
+          "allowance": 1,
+          "cap": 500,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 7,
+            "seed_routes": 68,
+            "program_simulations": 7
+          },
+          "reuse": {
+            "mappings": 6,
+            "seed_routes": 58,
+            "program_simulations": 7
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            }
+          ]
+        },
+        {
+          "allowance": 1,
+          "cap": 750,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 7,
+            "seed_routes": 68,
+            "program_simulations": 7
+          },
+          "reuse": {
+            "mappings": 6,
+            "seed_routes": 58,
+            "program_simulations": 7
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            }
+          ]
+        },
+        {
+          "allowance": 3,
+          "cap": 100,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 18,
+            "seed_routes": 134,
+            "program_simulations": 18
+          },
+          "reuse": {
+            "mappings": 15,
+            "seed_routes": 114,
+            "program_simulations": 18
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "094e75b73f62",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "8157fa297620",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 0
+            }
+          ]
+        },
+        {
+          "allowance": 3,
+          "cap": 250,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 16,
+            "seed_routes": 117,
+            "program_simulations": 16
+          },
+          "reuse": {
+            "mappings": 13,
+            "seed_routes": 97,
+            "program_simulations": 16
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "094e75b73f62",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "8157fa297620",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 0
+            }
+          ]
+        },
+        {
+          "allowance": 3,
+          "cap": 500,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 16,
+            "seed_routes": 117,
+            "program_simulations": 16
+          },
+          "reuse": {
+            "mappings": 13,
+            "seed_routes": 97,
+            "program_simulations": 16
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "094e75b73f62",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "8157fa297620",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 0
+            }
+          ]
+        },
+        {
+          "allowance": 3,
+          "cap": 750,
+          "endpoints_reproduced": 8,
+          "no_reuse": {
+            "mappings": 14,
+            "seed_routes": 126,
+            "program_simulations": 14
+          },
+          "reuse": {
+            "mappings": 12,
+            "seed_routes": 107,
+            "program_simulations": 14
+          },
+          "cross_program_mapping_hits": [
+            {
+              "program": "nettle-aes",
+              "core": "83d544799261",
+              "first_mapped_by": "huffbench",
+              "saved_seed_routes": 10
+            },
+            {
+              "program": "wikisort",
+              "core": "8157fa297620",
+              "first_mapped_by": "crc32",
+              "saved_seed_routes": 9
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
