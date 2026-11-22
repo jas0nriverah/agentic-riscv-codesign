@@ -1,0 +1,139 @@
+{
+  "schema": "isaforge.stock_double.v1",
+  "program": "huffbench",
+  "configuration": "Retained PicoRV32 stock FUSED=0, ENABLE_MUL=1 ENABLE_DIV=1 FAST_MUL=0",
+  "scope": "Identical linked layout with each executable SLLI by one replaced by ADD rd,rs,rs. Both instructions write identical low 32 bits for every source value, preserve x0, access no data memory, and continue at PC+4. The observer verifies benchmark exit and ordered ROI PCs, with no store-data capture. The PC stream is little-endian uint32 addresses strictly between the two rdinstret instructions, with no header.",
+  "provenance": {
+    "receipt_sha256": "0eeaf2ec34818317bdb10fb993b14443691fd492865335edcef2bd5d2e9aa779",
+    "linked_spike_elf_sha256": "e1a37b194413da65fca54813485ce51902ae9b06a1a53604a5cc1d9cfe030609",
+    "linked_spike_flat_sha256": "c923255f19240d60b50dab8fc08bd3f6100d096132c5d801c1b93c9daf6ad4e7",
+    "stock_pico_flat_sha256": "0929ebd2df829f7dbce6ab8e2f02470c66bb3e3385351e09ab2fb3ece81a985b",
+    "control_pico_flat_sha256": "52795eb9415cca10b7ef71d7d67a00a92654768055c34bb35cc2e66a16497681",
+    "control_spike_elf_sha256": "c215a1019b315cd19119cb0c2cc5ec6254c3ec76e25b52269500293eaa00364e",
+    "observer_receipt_sha256": "3e71ef539f56f606ed671068a463da61338ad9e9b18469883a60a550115150e3",
+    "observer_executable_sha256": "cd91d61546243b04bdfa7da438b12d753e2878668080bdeca8129a727d59e3df",
+    "historical_baseline_receipt_sha256": "07a303fee3cd2131143aef8a5789cde5aaff86b1a5780b16f09346660eb610c6",
+    "archived_spike_commit_log_sha256": "dfb46a49a8cdebd2f257e2a7cb1a62c12e84a4b6b134d5515ec8ceeb42b00dcd"
+  },
+  "stock_pico_startup_change_from_spike": {
+    "offset": 8,
+    "spike_word": "0x30529073",
+    "pico_word": "0x00000013"
+  },
+  "stock": {
+    "error": null,
+    "exit_word": 1,
+    "total_cycles": 9457686,
+    "window_cycles": 8638203,
+    "instret": 2131016
+  },
+  "control": {
+    "error": null,
+    "exit_word": 1,
+    "total_cycles": 9330580,
+    "window_cycles": 8521691,
+    "instret": 2131016
+  },
+  "sites": [
+    {
+      "pc": "0x80000040",
+      "stock_word": "0x00151513",
+      "control_word": "0x00a50533",
+      "rd": 10,
+      "rs": 10,
+      "roi_hits": 0
+    },
+    {
+      "pc": "0x800000ec",
+      "stock_word": "0x00151513",
+      "control_word": "0x00a50533",
+      "rd": 10,
+      "rs": 10,
+      "roi_hits": 0
+    },
+    {
+      "pc": "0x80000294",
+      "stock_word": "0x00169713",
+      "control_word": "0x00d68733",
+      "rd": 14,
+      "rs": 13,
+      "roi_hits": 2299
+    },
+    {
+      "pc": "0x80000594",
+      "stock_word": "0x00171713",
+      "control_word": "0x00e70733",
+      "rd": 14,
+      "rs": 14,
+      "roi_hits": 1782
+    },
+    {
+      "pc": "0x80000628",
+      "stock_word": "0x00169693",
+      "control_word": "0x00d686b3",
+      "rd": 13,
+      "rs": 13,
+      "roi_hits": 24013
+    },
+    {
+      "pc": "0x800006ec",
+      "stock_word": "0x00179793",
+      "control_word": "0x00f787b3",
+      "rd": 15,
+      "rs": 15,
+      "roi_hits": 1782
+    },
+    {
+      "pc": "0x800006f8",
+      "stock_word": "0x00189793",
+      "control_word": "0x011887b3",
+      "rd": 15,
+      "rs": 17,
+      "roi_hits": 946
+    },
+    {
+      "pc": "0x80000844",
+      "stock_word": "0x00161613",
+      "control_word": "0x00c60633",
+      "rd": 12,
+      "rs": 12,
+      "roi_hits": 14674
+    },
+    {
+      "pc": "0x800008fc",
+      "stock_word": "0x00161613",
+      "control_word": "0x00c60633",
+      "rd": 12,
+      "rs": 12,
+      "roi_hits": 12760
+    }
+  ],
+  "ordered_roi_pc_traces_equal": true,
+  "roi_pc_sha256": "476d24de11673c313cc589de53ebc40076a33a292e8f5612597af89f127ce06b",
+  "roi_pc_count": 2131015,
+  "roi_shift_executions": 58256,
+  "stock_cycles_per_shift": 5,
+  "stock_cycles_per_doubled_add": 3,
+  "expected_roi_cycles_saved": 116512,
+  "measured_roi_cycles_saved": 116512,
+  "roi_cycle_reduction_fraction": 0.013487990499875958,
+  "speedup_at_unchanged_clock": 1.0136724037517906,
+  "hardware_builds": 0,
+  "lut_delta": 0,
+  "native_limits": {
+    "cpus": 1,
+    "timeout_seconds_per_run": 120,
+    "max_cycles_per_run": 100000000
+  },
+  "text": {
+    "base": "0x80000000",
+    "size": 2944,
+    "elf_file_offset": 4096
+  },
+  "observer_symbols": {
+    "tohost": "0x80000f80",
+    "instret_start": "0x80000fcc",
+    "instret_stop": "0x80000fc8"
+  },
+  "ordered_roi_matches_archived_spike": true
+}

@@ -1,0 +1,400 @@
+{
+  "scope": "Retrospective verified hardware on original matched PicoRV32. Each port binds only the variable or x0. Constant result and identity excluded. Arithmetic proof uses the ring of 32-bit integers; unsupported operators abstain. Areas and clocks describe those original physical cores. Short stock alternatives assume a temporary when necessary and are modeled straight-line costs. A new program still requires verified placement, outputs, cycles and matched clock.",
+  "sweep_sha256": "8045d401b5e09e6c31322a1b27ae2ed77e0305fe6d0215ede6c0f5b1531d4155",
+  "archive_members": 70,
+  "archive_cores": 60,
+  "products": {
+    "2": {
+      "constant": 2,
+      "short_stock": {
+        "cycles": 3,
+        "operations": [
+          "add x,x"
+        ],
+        "cycles_over_five_cycle_custom": -2
+      },
+      "cores": [
+        {
+          "core": "9ad021bc7a67",
+          "formula": "add(in0,slli(in1,1))",
+          "rs1_rs2": [
+            [
+              "zero",
+              "x"
+            ]
+          ],
+          "source_programs": [
+            "aha-mont64"
+          ],
+          "integrated_delta": 78,
+          "archived_median_mhz": 60.79
+        },
+        {
+          "core": "4cf14d0469cc",
+          "formula": "slli(add(in0,in1),1)",
+          "rs1_rs2": [
+            [
+              "x",
+              "zero"
+            ],
+            [
+              "zero",
+              "x"
+            ]
+          ],
+          "source_programs": [
+            "crc32",
+            "wikisort"
+          ],
+          "integrated_delta": 41,
+          "archived_median_mhz": 62.74
+        }
+      ]
+    },
+    "3": {
+      "constant": 3,
+      "short_stock": {
+        "cycles": 6,
+        "operations": [
+          "add x,x",
+          "add t,x"
+        ],
+        "cycles_over_five_cycle_custom": 1
+      },
+      "cores": [
+        {
+          "core": "9ad021bc7a67",
+          "formula": "add(in0,slli(in1,1))",
+          "rs1_rs2": [
+            [
+              "x",
+              "x"
+            ]
+          ],
+          "source_programs": [
+            "aha-mont64"
+          ],
+          "integrated_delta": 78,
+          "archived_median_mhz": 60.79
+        },
+        {
+          "core": "eb61ac1d8e7c",
+          "formula": "add(slli(in0,1),in0)",
+          "rs1_rs2": [
+            [
+              "x",
+              "zero"
+            ]
+          ],
+          "source_programs": [
+            "edn"
+          ],
+          "integrated_delta": 78,
+          "archived_median_mhz": 61.96
+        }
+      ]
+    },
+    "4": {
+      "constant": 4,
+      "short_stock": {
+        "cycles": 6,
+        "operations": [
+          "slli x,2"
+        ],
+        "cycles_over_five_cycle_custom": 1
+      },
+      "cores": [
+        {
+          "core": "83d544799261",
+          "formula": "add(in0,slli(in1,2))",
+          "rs1_rs2": [
+            [
+              "zero",
+              "x"
+            ]
+          ],
+          "source_programs": [
+            "crc32",
+            "huffbench",
+            "nettle-aes"
+          ],
+          "integrated_delta": 76,
+          "archived_median_mhz": 60.37
+        },
+        {
+          "core": "4cf14d0469cc",
+          "formula": "slli(add(in0,in1),1)",
+          "rs1_rs2": [
+            [
+              "x",
+              "x"
+            ]
+          ],
+          "source_programs": [
+            "crc32",
+            "wikisort"
+          ],
+          "integrated_delta": 41,
+          "archived_median_mhz": 62.74
+        }
+      ]
+    },
+    "5": {
+      "constant": 5,
+      "short_stock": {
+        "cycles": 9,
+        "operations": [
+          "slli x,2",
+          "add t,x"
+        ],
+        "cycles_over_five_cycle_custom": 4
+      },
+      "cores": [
+        {
+          "core": "83d544799261",
+          "formula": "add(in0,slli(in1,2))",
+          "rs1_rs2": [
+            [
+              "x",
+              "x"
+            ]
+          ],
+          "source_programs": [
+            "crc32",
+            "huffbench",
+            "nettle-aes"
+          ],
+          "integrated_delta": 76,
+          "archived_median_mhz": 60.37
+        }
+      ]
+    },
+    "8": {
+      "constant": 8,
+      "short_stock": {
+        "cycles": 7,
+        "operations": [
+          "slli x,3"
+        ],
+        "cycles_over_five_cycle_custom": 2
+      },
+      "cores": [
+        {
+          "core": "a5988a2fb4aa",
+          "formula": "add(in0,slli(in1,3))",
+          "rs1_rs2": [
+            [
+              "zero",
+              "x"
+            ]
+          ],
+          "source_programs": [
+            "huffbench"
+          ],
+          "integrated_delta": 73,
+          "archived_median_mhz": 58.86
+        }
+      ]
+    },
+    "9": {
+      "constant": 9,
+      "short_stock": {
+        "cycles": 10,
+        "operations": [
+          "slli x,3",
+          "add t,x"
+        ],
+        "cycles_over_five_cycle_custom": 5
+      },
+      "cores": [
+        {
+          "core": "a5988a2fb4aa",
+          "formula": "add(in0,slli(in1,3))",
+          "rs1_rs2": [
+            [
+              "x",
+              "x"
+            ]
+          ],
+          "source_programs": [
+            "huffbench"
+          ],
+          "integrated_delta": 73,
+          "archived_median_mhz": 58.86
+        }
+      ]
+    },
+    "65536": {
+      "constant": 65536,
+      "short_stock": {
+        "cycles": 8,
+        "operations": [
+          "slli x,16"
+        ],
+        "cycles_over_five_cycle_custom": 3
+      },
+      "cores": [
+        {
+          "core": "350c828a91a5",
+          "formula": "slli(add(in0,in1),16)",
+          "rs1_rs2": [
+            [
+              "x",
+              "zero"
+            ],
+            [
+              "zero",
+              "x"
+            ]
+          ],
+          "source_programs": [
+            "edn"
+          ],
+          "integrated_delta": 46,
+          "archived_median_mhz": 62.35
+        }
+      ]
+    },
+    "131072": {
+      "constant": 131072,
+      "short_stock": {
+        "cycles": 9,
+        "operations": [
+          "slli x,17"
+        ],
+        "cycles_over_five_cycle_custom": 4
+      },
+      "cores": [
+        {
+          "core": "350c828a91a5",
+          "formula": "slli(add(in0,in1),16)",
+          "rs1_rs2": [
+            [
+              "x",
+              "x"
+            ]
+          ],
+          "source_programs": [
+            "edn"
+          ],
+          "integrated_delta": 46,
+          "archived_median_mhz": 62.35
+        }
+      ]
+    },
+    "1103515245": {
+      "constant": 1103515245,
+      "short_stock": null,
+      "cores": [
+        {
+          "core": "8157fa297620",
+          "formula": "mul(in0,addi(lui(1103515648),-403))",
+          "rs1_rs2": [
+            [
+              "x",
+              "zero"
+            ]
+          ],
+          "source_programs": [
+            "crc32",
+            "wikisort"
+          ],
+          "integrated_delta": 624,
+          "archived_median_mhz": 60.35
+        }
+      ]
+    },
+    "2147483648": {
+      "constant": 2147483648,
+      "short_stock": {
+        "cycles": 14,
+        "operations": [
+          "slli x,31"
+        ],
+        "cycles_over_five_cycle_custom": 9
+      },
+      "cores": [
+        {
+          "core": "c582b2bdcb79",
+          "formula": "add(slli(in0,31),in1)",
+          "rs1_rs2": [
+            [
+              "x",
+              "zero"
+            ]
+          ],
+          "source_programs": [
+            "aha-mont64"
+          ],
+          "integrated_delta": 43,
+          "archived_median_mhz": 58.52
+        },
+        {
+          "core": "806b7c924416",
+          "formula": "sll(in0,addi(in1,-1))",
+          "rs1_rs2": [
+            [
+              "x",
+              "zero"
+            ]
+          ],
+          "source_programs": [
+            "huffbench"
+          ],
+          "integrated_delta": 209,
+          "archived_median_mhz": 60.09
+        }
+      ]
+    },
+    "2147483649": {
+      "constant": 2147483649,
+      "short_stock": {
+        "cycles": 17,
+        "operations": [
+          "slli x,31",
+          "add t,x"
+        ],
+        "cycles_over_five_cycle_custom": 12
+      },
+      "cores": [
+        {
+          "core": "c582b2bdcb79",
+          "formula": "add(slli(in0,31),in1)",
+          "rs1_rs2": [
+            [
+              "x",
+              "x"
+            ]
+          ],
+          "source_programs": [
+            "aha-mont64"
+          ],
+          "integrated_delta": 43,
+          "archived_median_mhz": 58.52
+        }
+      ]
+    },
+    "4294966893": {
+      "constant": 4294966893,
+      "short_stock": null,
+      "cores": [
+        {
+          "core": "906b61f85b78",
+          "formula": "mul(in0,addi(in1,-403))",
+          "rs1_rs2": [
+            [
+              "x",
+              "zero"
+            ]
+          ],
+          "source_programs": [
+            "crc32",
+            "wikisort"
+          ],
+          "integrated_delta": 1458,
+          "archived_median_mhz": 48.41
+        }
+      ]
+    }
+  }
+}

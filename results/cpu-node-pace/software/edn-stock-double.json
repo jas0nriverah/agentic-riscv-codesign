@@ -1,0 +1,99 @@
+{
+  "schema": "isaforge.stock_double.v1",
+  "program": "edn",
+  "configuration": "Retained PicoRV32 stock FUSED=0, ENABLE_MUL=1 ENABLE_DIV=1 FAST_MUL=0",
+  "scope": "Identical linked layout with each executable SLLI by one replaced by ADD rd,rs,rs. Both instructions write identical low 32 bits for every source value, preserve x0, access no data memory, and continue at PC+4. The observer verifies benchmark exit and ordered ROI PCs, with no store-data capture. The PC stream is little-endian uint32 addresses strictly between the two rdinstret instructions, with no header.",
+  "provenance": {
+    "receipt_sha256": "6b82ef003b24e7b53d34a184149c7bc5727e167f59c7c96bcd5cff63d3733ca1",
+    "linked_spike_elf_sha256": "ee79f85e14f3d237a7ca4436969a324a4de7aec12c9cc7e858c3063de935bfae",
+    "linked_spike_flat_sha256": "af7249e888505eb5a6e8c5ca15c30a23b39f61ba0fe6b60e4a73a9d52440eef5",
+    "stock_pico_flat_sha256": "534b00ac6a324cb86146d07742d4b7f2f51fbb61e0ce742e7acfac4f6f30662d",
+    "control_pico_flat_sha256": "d6fd527d090bf01d8cea7957007386885a9c915f64b94d9845cdc4d3886cb773",
+    "control_spike_elf_sha256": "c8f41d910d4c366f63e24476f55233ab6a9d1ab3fe73b35fa01d1c3ff39a1a21",
+    "observer_receipt_sha256": "3e71ef539f56f606ed671068a463da61338ad9e9b18469883a60a550115150e3",
+    "observer_executable_sha256": "cd91d61546243b04bdfa7da438b12d753e2878668080bdeca8129a727d59e3df",
+    "historical_baseline_receipt_sha256": "07a303fee3cd2131143aef8a5789cde5aaff86b1a5780b16f09346660eb610c6",
+    "archived_spike_commit_log_sha256": "02cf0d5afc3f36c04b3a65e648317cebc89ef0700ef0a10aa1bc1ed372bc54d7"
+  },
+  "stock_pico_startup_change_from_spike": {
+    "offset": 8,
+    "spike_word": "0x30529073",
+    "pico_word": "0x00000013"
+  },
+  "stock": {
+    "error": null,
+    "exit_word": 1,
+    "total_cycles": 35264109,
+    "window_cycles": 34849402,
+    "instret": 3466139
+  },
+  "control": {
+    "error": null,
+    "exit_word": 1,
+    "total_cycles": 35237707,
+    "window_cycles": 34823302,
+    "instret": 3466139
+  },
+  "sites": [
+    {
+      "pc": "0x80000040",
+      "stock_word": "0x00151513",
+      "control_word": "0x00a50533",
+      "rd": 10,
+      "rs": 10,
+      "roi_hits": 0
+    },
+    {
+      "pc": "0x800000ec",
+      "stock_word": "0x00151513",
+      "control_word": "0x00a50533",
+      "rd": 10,
+      "rs": 10,
+      "roi_hits": 0
+    },
+    {
+      "pc": "0x80000374",
+      "stock_word": "0x00161713",
+      "control_word": "0x00c60733",
+      "rd": 14,
+      "rs": 12,
+      "roi_hits": 0
+    },
+    {
+      "pc": "0x80000894",
+      "stock_word": "0x00161793",
+      "control_word": "0x00c607b3",
+      "rd": 15,
+      "rs": 12,
+      "roi_hits": 13050
+    }
+  ],
+  "ordered_roi_pc_traces_equal": true,
+  "roi_pc_sha256": "0d48d3e08aaef1d10c5129c02c56da4e4c5235e1247928e8990b35d4eb763edd",
+  "roi_pc_count": 3466138,
+  "roi_shift_executions": 13050,
+  "stock_cycles_per_shift": 5,
+  "stock_cycles_per_doubled_add": 3,
+  "expected_roi_cycles_saved": 26100,
+  "measured_roi_cycles_saved": 26100,
+  "roi_cycle_reduction_fraction": 0.000748936811024763,
+  "speedup_at_unchanged_clock": 1.00074949813777,
+  "hardware_builds": 0,
+  "lut_delta": 0,
+  "native_limits": {
+    "cpus": 1,
+    "timeout_seconds_per_run": 120,
+    "max_cycles_per_run": 100000000
+  },
+  "text": {
+    "base": "0x80000000",
+    "size": 3040,
+    "elf_file_offset": 4096
+  },
+  "observer_symbols": {
+    "tohost": "0x80001240",
+    "instret_start": "0x8000128c",
+    "instret_stop": "0x80001288"
+  },
+  "ordered_roi_matches_archived_spike": true
+}

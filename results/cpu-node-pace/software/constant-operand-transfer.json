@@ -1,0 +1,2846 @@
+{
+  "schema": "isaforge.constant_operand_transfer.v1",
+  "input_path": "results/cpu-node-pace/software/constant-operand-stock-inputs.json.xz",
+  "input_sha256": "e3a47e07b2c4261e3d3b8bcff8ec8476c1bf49f7fda5f6edb4d0b624712a739c",
+  "scope": [
+    "Existing linked RV32IM stock-core artifacts only. CRC32 is the prior joint software baseline.",
+    "PC hits are retire counts strictly between the two markers. Null means unavailable or unproved.",
+    "The stock input bundle preserves the flat images and the corresponding linked ELFs.",
+    "The generic proof assumes immutable text, conventional returns, and the ELF entry, function and trap symbols.",
+    "An identical memset body and its static entry guard certify the two computed dispatch target sets.",
+    "The remaining uncertified transfers or unknown words suppress generic proofs.",
+    "The two-cycle SLLI-by-one estimates count instruction occurrences before software rewrite or timing validation.",
+    "No new kernel compilation, integrated simulation, hardware build, or hardware measurement."
+  ],
+  "programs": [
+    {
+      "program": "aha-mont64",
+      "coverage": "unavailable",
+      "historical_elf_sha256": "92067a1f11c7c431d613ccc0e03e23483898abd7602bc98292af84426fbfaa1b",
+      "historical_receipt": "b64716a2b94b332fdbced677869620bb949c073d:results/2026-10-13/benchmarks.json",
+      "reason": "No hash-matched stock firmware found in the bounded inventory"
+    },
+    {
+      "program": "crc32",
+      "variant": "Stock Spike joint-software firmware",
+      "coverage": "trace_matched",
+      "receipt": "results/cpu-node-pace/software/crc32-invariant-multiply.json",
+      "receipt_sha256": "eb6f0415922d49b82185732df6d53b9f4150ebfb5dcadf3e94420a09596768b1",
+      "firmware": {
+        "input_member": "crc32.flat_image",
+        "flat_sha256": "569b4d05061998cf6755e8667c3c52bd65fcab958051242de52c9ed1d7f4ef7e",
+        "elf_input_member": "crc32.linked_elf",
+        "source_elf_sha256": "b964bb67f7beb8f0f8b5ea91b4648aa579c013a5ffcd768ec3ec2bca56ead525",
+        "source_elf_identity": "collected_in_audit",
+        "source_elf_receipt": null,
+        "text": {
+          "base": 2147483648,
+          "offset": 0,
+          "size": 1020
+        },
+        "text_sha256": "c082a27b4e4da02db77b357f1cabfdc9c07562d007cc42f455d756a5706549c5"
+      },
+      "stock_trace": {
+        "input_member": "crc32.trace.counts",
+        "instret_markers": [
+          13398,
+          2279523
+        ],
+        "raw_commit_log_retained_in_repository": false,
+        "kind": "bundled_spike_histogram",
+        "uncompressed_source_sha256": "b3282ec03311d5dad17819f209d702fb7511781e26ecd64af44090ad87b087b2",
+        "digest_anchor": "audit_input",
+        "instructions_between_markers": 2266124
+      },
+      "static_mul_sites": 3,
+      "roi_mul_hits": 174080,
+      "slli_by_one": {
+        "static_sites": 2,
+        "roi_hits": 0,
+        "projected_cycles_saved_at_two_per_hit": 0
+      },
+      "generic_analysis": "completed",
+      "generic_proved_sites": 1,
+      "generic_proved_roi_hits": 0,
+      "matched_memset_dispatch_sites": [
+        2147484532,
+        2147484640
+      ],
+      "control_flow_gaps": [],
+      "sites": [
+        {
+          "pc": 2147483868,
+          "word": 49612083,
+          "status": "proved",
+          "roi_hits": 0,
+          "proof": [
+            {
+              "constant": 1103515245,
+              "constant_reg": 15,
+              "variable_reg": 10,
+              "constant_writers": [
+                2147483860,
+                2147483864
+              ],
+              "formula": "mul(in0,addi(lui(1103515648),-403))"
+            }
+          ]
+        },
+        {
+          "pc": 2147484024,
+          "word": 45418035,
+          "status": "no_constant_operand",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484256,
+          "word": 51873715,
+          "status": "no_constant_operand",
+          "roi_hits": 174080
+        }
+      ],
+      "prior_specialized_proof": {
+        "receipt": "results/cpu-node-pace/software/crc32-invariant-multiply.json",
+        "pc": 2147484256,
+        "constant": 1103515245,
+        "formula": "mul(in0,addi(lui(1103515648),-403))",
+        "roi_hits": 174080
+      }
+    },
+    {
+      "program": "crc32-original",
+      "coverage": "unavailable",
+      "historical_elf_sha256": "af7b9b513d78aa3f81c6c3c59f721fdea4dc8c41e61e31e91925cd48010d97ca",
+      "historical_receipt": "b64716a2b94b332fdbced677869620bb949c073d:results/2026-10-13/benchmarks.json",
+      "reason": "Audited CRC32 firmware is the previous joint software baseline"
+    },
+    {
+      "program": "cubic",
+      "variant": "PicoRV32 stock firmware",
+      "coverage": "trace_matched",
+      "receipt": "results/cpu-node-pace/cubic/cubic-stock-and-sites.json",
+      "receipt_sha256": "3e71ef539f56f606ed671068a463da61338ad9e9b18469883a60a550115150e3",
+      "firmware": {
+        "input_member": "cubic.flat_image",
+        "flat_sha256": "23cc64283f579bbf7c5777b4dd4b563e8d90c3e458f6c1643c9db84f9d86e636",
+        "elf_input_member": "cubic.linked_elf",
+        "source_elf_sha256": "c15498af38e72ba0a399dce21af52509481dfbb49eabc44f31174e1010dab38d",
+        "source_elf_identity": "collected_in_audit",
+        "source_elf_receipt": null,
+        "text": {
+          "base": 2147483648,
+          "offset": 0,
+          "size": 64428
+        },
+        "text_sha256": "2ead5207acff4fa089d6dec64d97463efde96a48d4081406fcbd9735e598c71c"
+      },
+      "stock_trace": {
+        "pc_stream_path": "results/cpu-node-pace/cubic/cubic-stock-window-pcs.u32.xz",
+        "pc_stream_sha256": "2fd435908055c94630aca1d449a50de721803a211f95b02c69275f776c8aaa09",
+        "kind": "tracked_pc_stream",
+        "uncompressed_source_sha256": "9d5844c51745a765736d01e2454f9109ae7a95771516664336e7869bf71d30db",
+        "digest_anchor": "prior_receipt",
+        "instructions_between_markers": 6605927
+      },
+      "static_mul_sites": 108,
+      "roi_mul_hits": 338120,
+      "slli_by_one": {
+        "static_sites": 42,
+        "roi_hits": 103360,
+        "projected_cycles_saved_at_two_per_hit": 206720
+      },
+      "generic_analysis": "abstained_unresolved_control_flow",
+      "generic_proved_sites": null,
+      "generic_proved_roi_hits": null,
+      "matched_memset_dispatch_sites": [
+        2147540532,
+        2147540640
+      ],
+      "control_flow_gaps": [
+        {
+          "pc": 2147508836,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147523516,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147541928,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147542628,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147546308,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147546688,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147546756,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147546992,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147547700,
+          "reason": "unknown_instruction"
+        },
+        {
+          "pc": 2147547764,
+          "reason": "unknown_instruction"
+        },
+        {
+          "pc": 2147547828,
+          "reason": "unknown_instruction"
+        },
+        {
+          "pc": 2147547920,
+          "reason": "unknown_instruction"
+        },
+        {
+          "pc": 2147547948,
+          "reason": "unknown_instruction"
+        },
+        {
+          "pc": 2147548016,
+          "reason": "unknown_instruction"
+        }
+      ],
+      "sites": [
+        {
+          "pc": 2147483856,
+          "word": 49612083,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484000,
+          "word": 45418035,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147509604,
+          "word": 39749427,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1730
+        },
+        {
+          "pc": 2147509656,
+          "word": 46040627,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1730
+        },
+        {
+          "pc": 2147509724,
+          "word": 63407027,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1730
+        },
+        {
+          "pc": 2147509728,
+          "word": 63308851,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1730
+        },
+        {
+          "pc": 2147509736,
+          "word": 50300851,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1730
+        },
+        {
+          "pc": 2147509748,
+          "word": 66455475,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1730
+        },
+        {
+          "pc": 2147509956,
+          "word": 49185459,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1730
+        },
+        {
+          "pc": 2147510008,
+          "word": 46042803,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1730
+        },
+        {
+          "pc": 2147510052,
+          "word": 63082291,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1730
+        },
+        {
+          "pc": 2147510060,
+          "word": 46009907,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1730
+        },
+        {
+          "pc": 2147510064,
+          "word": 46108339,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1730
+        },
+        {
+          "pc": 2147510080,
+          "word": 39817139,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1730
+        },
+        {
+          "pc": 2147511868,
+          "word": 66553267,
+          "status": "unresolved_control_flow",
+          "roi_hits": 9840
+        },
+        {
+          "pc": 2147511876,
+          "word": 66457139,
+          "status": "unresolved_control_flow",
+          "roi_hits": 9840
+        },
+        {
+          "pc": 2147511884,
+          "word": 50235571,
+          "status": "unresolved_control_flow",
+          "roi_hits": 9840
+        },
+        {
+          "pc": 2147511896,
+          "word": 64357043,
+          "status": "unresolved_control_flow",
+          "roi_hits": 9840
+        },
+        {
+          "pc": 2147511936,
+          "word": 41389875,
+          "status": "unresolved_control_flow",
+          "roi_hits": 9840
+        },
+        {
+          "pc": 2147511940,
+          "word": 41291315,
+          "status": "unresolved_control_flow",
+          "roi_hits": 9840
+        },
+        {
+          "pc": 2147511948,
+          "word": 49809331,
+          "status": "unresolved_control_flow",
+          "roi_hits": 9840
+        },
+        {
+          "pc": 2147511960,
+          "word": 50727091,
+          "status": "unresolved_control_flow",
+          "roi_hits": 9840
+        },
+        {
+          "pc": 2147512000,
+          "word": 47091251,
+          "status": "unresolved_control_flow",
+          "roi_hits": 9840
+        },
+        {
+          "pc": 2147512020,
+          "word": 66455731,
+          "status": "unresolved_control_flow",
+          "roi_hits": 9840
+        },
+        {
+          "pc": 2147512024,
+          "word": 66523059,
+          "status": "unresolved_control_flow",
+          "roi_hits": 9840
+        },
+        {
+          "pc": 2147512040,
+          "word": 49188531,
+          "status": "unresolved_control_flow",
+          "roi_hits": 9840
+        },
+        {
+          "pc": 2147512080,
+          "word": 41355443,
+          "status": "unresolved_control_flow",
+          "roi_hits": 9840
+        },
+        {
+          "pc": 2147512084,
+          "word": 41291443,
+          "status": "unresolved_control_flow",
+          "roi_hits": 9840
+        },
+        {
+          "pc": 2147512088,
+          "word": 46663219,
+          "status": "unresolved_control_flow",
+          "roi_hits": 9840
+        },
+        {
+          "pc": 2147512104,
+          "word": 48760883,
+          "status": "unresolved_control_flow",
+          "roi_hits": 9840
+        },
+        {
+          "pc": 2147524984,
+          "word": 51120051,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2280
+        },
+        {
+          "pc": 2147525028,
+          "word": 40633907,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2280
+        },
+        {
+          "pc": 2147525080,
+          "word": 61014963,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2280
+        },
+        {
+          "pc": 2147525092,
+          "word": 51187251,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2280
+        },
+        {
+          "pc": 2147525096,
+          "word": 51151539,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2280
+        },
+        {
+          "pc": 2147525112,
+          "word": 59966131,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2280
+        },
+        {
+          "pc": 2147525152,
+          "word": 51055283,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2280
+        },
+        {
+          "pc": 2147525156,
+          "word": 56823347,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2280
+        },
+        {
+          "pc": 2147525164,
+          "word": 51217075,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2280
+        },
+        {
+          "pc": 2147525176,
+          "word": 62063923,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2280
+        },
+        {
+          "pc": 2147525232,
+          "word": 51087923,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2280
+        },
+        {
+          "pc": 2147525236,
+          "word": 57871027,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2280
+        },
+        {
+          "pc": 2147525240,
+          "word": 50661427,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2280
+        },
+        {
+          "pc": 2147525260,
+          "word": 44238131,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2280
+        },
+        {
+          "pc": 2147527932,
+          "word": 60360755,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147527972,
+          "word": 43812403,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147527976,
+          "word": 43222451,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147527992,
+          "word": 41487027,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528040,
+          "word": 50922291,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528056,
+          "word": 43517491,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528060,
+          "word": 44008883,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528076,
+          "word": 66653491,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528124,
+          "word": 59936435,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528136,
+          "word": 60130867,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528140,
+          "word": 45318963,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528156,
+          "word": 39027507,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528196,
+          "word": 57839411,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528204,
+          "word": 45843251,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528208,
+          "word": 46108339,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528224,
+          "word": 39816883,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528280,
+          "word": 43618099,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528296,
+          "word": 43254579,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528300,
+          "word": 42534451,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528316,
+          "word": 54069299,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528372,
+          "word": 60162867,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528380,
+          "word": 46370483,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528388,
+          "word": 60753971,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528400,
+          "word": 65242163,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528512,
+          "word": 43683379,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528588,
+          "word": 43648051,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528644,
+          "word": 56166451,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528744,
+          "word": 55118003,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528800,
+          "word": 60033075,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528808,
+          "word": 60362291,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528816,
+          "word": 56854707,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528828,
+          "word": 52659123,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528868,
+          "word": 45714995,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528872,
+          "word": 59081651,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528876,
+          "word": 58886323,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528892,
+          "word": 53643315,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528932,
+          "word": 47154099,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528944,
+          "word": 46894643,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528948,
+          "word": 58656947,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147528964,
+          "word": 66029619,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529148,
+          "word": 59704371,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529192,
+          "word": 46924595,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529200,
+          "word": 46761011,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529216,
+          "word": 65635379,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529264,
+          "word": 55739187,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529268,
+          "word": 45777843,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529272,
+          "word": 45745587,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529288,
+          "word": 54690483,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529328,
+          "word": 58393267,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529340,
+          "word": 57640371,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529348,
+          "word": 58262451,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529360,
+          "word": 53448627,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529400,
+          "word": 56558259,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529404,
+          "word": 46826931,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529408,
+          "word": 46794291,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529424,
+          "word": 55512883,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529464,
+          "word": 59442227,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529476,
+          "word": 59311667,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529484,
+          "word": 57249587,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529496,
+          "word": 53052851,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529644,
+          "word": 57313459,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529684,
+          "word": 56168371,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529724,
+          "word": 57279539,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147529736,
+          "word": 53085107,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        }
+      ]
+    },
+    {
+      "program": "edn",
+      "variant": "Stock Spike reference firmware",
+      "coverage": "trace_matched",
+      "receipt": "results/cpu-node-pace/stock-shifts/edn-source.json",
+      "receipt_sha256": "6b82ef003b24e7b53d34a184149c7bc5727e167f59c7c96bcd5cff63d3733ca1",
+      "firmware": {
+        "input_member": "edn.flat_image",
+        "flat_sha256": "af7249e888505eb5a6e8c5ca15c30a23b39f61ba0fe6b60e4a73a9d52440eef5",
+        "elf_input_member": "edn.linked_elf",
+        "source_elf_sha256": "ee79f85e14f3d237a7ca4436969a324a4de7aec12c9cc7e858c3063de935bfae",
+        "source_elf_identity": "prior_receipt",
+        "source_elf_receipt": "results/cpu-node-pace/stock-shifts/edn-source.json",
+        "text": {
+          "base": 2147483648,
+          "offset": 0,
+          "size": 3040
+        },
+        "text_sha256": "867ee02ebd9f567a43d441f0a71177345513edeb3919d645796cd69ddabc5ef9"
+      },
+      "stock_trace": {
+        "input_member": "edn.trace.counts",
+        "instret_markers": [
+          41548,
+          3507687
+        ],
+        "raw_commit_log_retained_in_repository": false,
+        "kind": "bundled_spike_histogram",
+        "uncompressed_source_sha256": "02cf0d5afc3f36c04b3a65e648317cebc89ef0700ef0a10aa1bc1ed372bc54d7",
+        "digest_anchor": "prior_receipt",
+        "instructions_between_markers": 3466138
+      },
+      "static_mul_sites": 34,
+      "roi_mul_hits": 573417,
+      "slli_by_one": {
+        "static_sites": 4,
+        "roi_hits": 13050,
+        "projected_cycles_saved_at_two_per_hit": 26100
+      },
+      "generic_analysis": "completed",
+      "generic_proved_sites": 1,
+      "generic_proved_roi_hits": 0,
+      "matched_memset_dispatch_sites": [
+        2147486552,
+        2147486660
+      ],
+      "control_flow_gaps": [],
+      "sites": [
+        {
+          "pc": 2147483868,
+          "word": 49612083,
+          "status": "proved",
+          "roi_hits": 0,
+          "proof": [
+            {
+              "constant": 1103515245,
+              "constant_reg": 15,
+              "variable_reg": 10,
+              "constant_writers": [
+                2147483860,
+                2147483864
+              ],
+              "formula": "mul(in0,addi(lui(1103515648),-403))"
+            }
+          ]
+        },
+        {
+          "pc": 2147484024,
+          "word": 45418035,
+          "status": "no_constant_operand",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484228,
+          "word": 46630835,
+          "status": "no_constant_operand",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484284,
+          "word": 48694835,
+          "status": "no_constant_operand",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484292,
+          "word": 48727987,
+          "status": "no_constant_operand",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484360,
+          "word": 44500787,
+          "status": "no_constant_operand",
+          "roi_hits": 217500
+        },
+        {
+          "pc": 2147484448,
+          "word": 46337587,
+          "status": "no_constant_operand",
+          "roi_hits": 69600
+        },
+        {
+          "pc": 2147484464,
+          "word": 47580723,
+          "status": "no_constant_operand",
+          "roi_hits": 69600
+        },
+        {
+          "pc": 2147484472,
+          "word": 48662195,
+          "status": "no_constant_operand",
+          "roi_hits": 69600
+        },
+        {
+          "pc": 2147484480,
+          "word": 48432947,
+          "status": "no_constant_operand",
+          "roi_hits": 69600
+        },
+        {
+          "pc": 2147484560,
+          "word": 51873715,
+          "status": "no_constant_operand",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484604,
+          "word": 49678387,
+          "status": "no_constant_operand",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484616,
+          "word": 50825139,
+          "status": "no_constant_operand",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484696,
+          "word": 51840819,
+          "status": "no_constant_operand",
+          "roi_hits": 4350
+        },
+        {
+          "pc": 2147484712,
+          "word": 63111987,
+          "status": "no_constant_operand",
+          "roi_hits": 4350
+        },
+        {
+          "pc": 2147484716,
+          "word": 63440947,
+          "status": "no_constant_operand",
+          "roi_hits": 4350
+        },
+        {
+          "pc": 2147484736,
+          "word": 51873715,
+          "status": "no_constant_operand",
+          "roi_hits": 4350
+        },
+        {
+          "pc": 2147485048,
+          "word": 50529075,
+          "status": "no_constant_operand",
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485088,
+          "word": 66455091,
+          "status": "no_constant_operand",
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485148,
+          "word": 42140467,
+          "status": "no_constant_operand",
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485208,
+          "word": 40469299,
+          "status": "no_constant_operand",
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485216,
+          "word": 46728755,
+          "status": "no_constant_operand",
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485228,
+          "word": 53774771,
+          "status": "no_constant_operand",
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485240,
+          "word": 39389491,
+          "status": "no_constant_operand",
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485276,
+          "word": 43254963,
+          "status": "no_constant_operand",
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485288,
+          "word": 66224819,
+          "status": "no_constant_operand",
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485296,
+          "word": 46630835,
+          "status": "no_constant_operand",
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485336,
+          "word": 49842355,
+          "status": "no_constant_operand",
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485368,
+          "word": 49809459,
+          "status": "no_constant_operand",
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485900,
+          "word": 47615795,
+          "status": "no_constant_operand",
+          "roi_hits": 13050
+        },
+        {
+          "pc": 2147485908,
+          "word": 47646515,
+          "status": "no_constant_operand",
+          "roi_hits": 13050
+        },
+        {
+          "pc": 2147485972,
+          "word": 50204211,
+          "status": "no_constant_operand",
+          "roi_hits": 87
+        },
+        {
+          "pc": 2147486004,
+          "word": 49680051,
+          "status": "no_constant_operand",
+          "roi_hits": 8613
+        },
+        {
+          "pc": 2147486016,
+          "word": 64456627,
+          "status": "no_constant_operand",
+          "roi_hits": 8613
+        }
+      ]
+    },
+    {
+      "program": "huffbench",
+      "variant": "Stock Spike reference firmware",
+      "coverage": "trace_matched",
+      "receipt": "results/cpu-node-pace/stock-shifts/huffbench-source.json",
+      "receipt_sha256": "0eeaf2ec34818317bdb10fb993b14443691fd492865335edcef2bd5d2e9aa779",
+      "firmware": {
+        "input_member": "huffbench.flat_image",
+        "flat_sha256": "c923255f19240d60b50dab8fc08bd3f6100d096132c5d801c1b93c9daf6ad4e7",
+        "elf_input_member": "huffbench.linked_elf",
+        "source_elf_sha256": "e1a37b194413da65fca54813485ce51902ae9b06a1a53604a5cc1d9cfe030609",
+        "source_elf_identity": "prior_receipt",
+        "source_elf_receipt": "results/cpu-node-pace/stock-shifts/huffbench-source.json",
+        "text": {
+          "base": 2147483648,
+          "offset": 0,
+          "size": 2944
+        },
+        "text_sha256": "c3151f915e3fcc28e8f529b4e45b22ca8f590b13cc3e47e090acb1c1e852c43f"
+      },
+      "stock_trace": {
+        "input_member": "huffbench.trace.counts",
+        "instret_markers": [
+          202495,
+          2333511
+        ],
+        "raw_commit_log_retained_in_repository": false,
+        "kind": "bundled_spike_histogram",
+        "uncompressed_source_sha256": "dfb46a49a8cdebd2f257e2a7cb1a62c12e84a4b6b134d5515ec8ceeb42b00dcd",
+        "digest_anchor": "prior_receipt",
+        "instructions_between_markers": 2131015
+      },
+      "static_mul_sites": 2,
+      "roi_mul_hits": 0,
+      "slli_by_one": {
+        "static_sites": 9,
+        "roi_hits": 58256,
+        "projected_cycles_saved_at_two_per_hit": 116512
+      },
+      "generic_analysis": "completed",
+      "generic_proved_sites": 1,
+      "generic_proved_roi_hits": 0,
+      "matched_memset_dispatch_sites": [
+        2147486456,
+        2147486564
+      ],
+      "control_flow_gaps": [],
+      "sites": [
+        {
+          "pc": 2147483868,
+          "word": 49612083,
+          "status": "proved",
+          "roi_hits": 0,
+          "proof": [
+            {
+              "constant": 1103515245,
+              "constant_reg": 15,
+              "variable_reg": 10,
+              "constant_writers": [
+                2147483860,
+                2147483864
+              ],
+              "formula": "mul(in0,addi(lui(1103515648),-403))"
+            }
+          ]
+        },
+        {
+          "pc": 2147484024,
+          "word": 45418035,
+          "status": "no_constant_operand",
+          "roi_hits": 0
+        }
+      ]
+    },
+    {
+      "program": "matmult-int",
+      "coverage": "unavailable",
+      "historical_elf_sha256": "b586e18c0178f373ab08c4f1ce7e0aef3a4646e3392d2d27fb6ff43b6750ccc6",
+      "historical_receipt": "b64716a2b94b332fdbced677869620bb949c073d:results/2026-10-13/benchmarks.json",
+      "reason": "No hash-matched stock firmware found in the bounded inventory"
+    },
+    {
+      "program": "minver",
+      "coverage": "unavailable",
+      "family": "matrix inversion (RV32IM software floating point)",
+      "historical_receipt": "results/selection-iterations/workloads/inventory.json",
+      "reason": "No hash-matched stock firmware found in the bounded inventory"
+    },
+    {
+      "program": "nbody",
+      "coverage": "unavailable",
+      "family": "physics (RV32IM software floating point)",
+      "historical_receipt": "results/selection-iterations/workloads/inventory.json",
+      "reason": "No hash-matched stock firmware found in the bounded inventory"
+    },
+    {
+      "program": "nettle-aes",
+      "coverage": "unavailable",
+      "historical_elf_sha256": "de1dc27abcab588f1f99631a5f333b5656a3aa2c7931e12631164c041845a564",
+      "historical_receipt": "b64716a2b94b332fdbced677869620bb949c073d:results/2026-10-13/benchmarks.json",
+      "reason": "No hash-matched stock firmware found in the bounded inventory"
+    },
+    {
+      "program": "nettle-sha256",
+      "variant": "PicoRV32 stock firmware",
+      "coverage": "trace_matched",
+      "receipt": "results/selection-iterations/sha256/sigma.json",
+      "receipt_sha256": "cb0ab9d8e2f7b7f715cb4b52dd76472d3ca346219d84befae75858dc34036804",
+      "firmware": {
+        "input_member": "nettle-sha256.flat_image",
+        "flat_sha256": "3b57315dfb6ad13beb4dde69ba9d5d3f26cd7e997b506cc4f9f27a3f5793b89c",
+        "elf_input_member": "nettle-sha256.linked_elf",
+        "source_elf_sha256": "e43f9241e8501794e1151bea676297e1700979ec5f1329a714cdaccbfd9a96dc",
+        "source_elf_identity": "prior_receipt",
+        "source_elf_receipt": "results/cpu-node-pace/measurement/measurement.json",
+        "text": {
+          "base": 2147483648,
+          "offset": 0,
+          "size": 16384
+        },
+        "text_sha256": "f8a32c415247b914ba33bedf54fe89facd8f1ee7c5415ee192ebfba7d71ba794"
+      },
+      "stock_trace": {
+        "pc_stream_path": "results/selection-iterations/sha256/stock-window-pcs.u32.xz",
+        "pc_stream_sha256": "7a76b220367b2738b71b20d003c8c4635da71f63705eeecda5704d570f7373ff",
+        "kind": "tracked_pc_stream",
+        "uncompressed_source_sha256": "3572825d92291a783d6f5157216c1aad5bb91b43c6469a7b9f8cb689f30ca783",
+        "digest_anchor": "prior_receipt",
+        "instructions_between_markers": 3854208
+      },
+      "static_mul_sites": 2,
+      "roi_mul_hits": 0,
+      "slli_by_one": {
+        "static_sites": 6,
+        "roi_hits": 0,
+        "projected_cycles_saved_at_two_per_hit": 0
+      },
+      "generic_analysis": "abstained_unresolved_control_flow",
+      "generic_proved_sites": null,
+      "generic_proved_roi_hits": null,
+      "matched_memset_dispatch_sites": [
+        2147493704,
+        2147493812
+      ],
+      "control_flow_gaps": [
+        {
+          "pc": 2147491268,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147492564,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147493268,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147494320,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147494468,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147494520,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147497888,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147498272,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147498340,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147498576,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147499340,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147499596,
+          "reason": "unknown_instruction"
+        },
+        {
+          "pc": 2147499660,
+          "reason": "unknown_instruction"
+        },
+        {
+          "pc": 2147499708,
+          "reason": "unknown_instruction"
+        },
+        {
+          "pc": 2147499772,
+          "reason": "unknown_instruction"
+        },
+        {
+          "pc": 2147499864,
+          "reason": "unknown_instruction"
+        },
+        {
+          "pc": 2147499892,
+          "reason": "unknown_instruction"
+        },
+        {
+          "pc": 2147499960,
+          "reason": "unknown_instruction"
+        }
+      ],
+      "sites": [
+        {
+          "pc": 2147483856,
+          "word": 49612083,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484000,
+          "word": 45418035,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        }
+      ]
+    },
+    {
+      "program": "nsichneu",
+      "coverage": "unavailable",
+      "family": "Petri-net/control",
+      "historical_receipt": "results/selection-iterations/workloads/inventory.json",
+      "reason": "No hash-matched stock firmware found in the bounded inventory"
+    },
+    {
+      "program": "picojpeg",
+      "variant": "PicoRV32 stock firmware",
+      "coverage": "trace_matched",
+      "receipt": "results/selection-iterations/workloads/picojpeg-stock-and-sites.json",
+      "receipt_sha256": "2bedae2ed161329ecc1276ef153a7477e0c6f0ffa0db7629e9c8f0a012b050d5",
+      "firmware": {
+        "input_member": "picojpeg.flat_image",
+        "flat_sha256": "853fb964e5eb8e709efb08132ff920303a06c53e5df32f136d16486d01f5271e",
+        "elf_input_member": "picojpeg.linked_elf",
+        "source_elf_sha256": "cbed9f68345818f7a9444d5ae1c6cc72a0674da0f5a0f623ecc85715b43e6a54",
+        "source_elf_identity": "collected_in_audit",
+        "source_elf_receipt": null,
+        "text": {
+          "base": 2147483648,
+          "offset": 0,
+          "size": 15072
+        },
+        "text_sha256": "cbb5f3b280a9176000203336ff43ec7e515752dde35f31e02d428aebadade4f4"
+      },
+      "stock_trace": {
+        "pc_stream_path": "results/selection-iterations/workloads/picojpeg-stock-window-pcs.u32.gz",
+        "pc_stream_sha256": "538466caa41cefb851ea6aeb76514fb946c677cad83e3ee3b9476f0145e403fc",
+        "kind": "tracked_pc_stream",
+        "uncompressed_source_sha256": "9d24a50506098bebf4df3dc41aebcd3bdf9a774c4fff333ed7c2705be0ad9dc2",
+        "digest_anchor": "prior_receipt",
+        "instructions_between_markers": 3369344
+      },
+      "static_mul_sites": 48,
+      "roi_mul_hits": 105528,
+      "slli_by_one": {
+        "static_sites": 23,
+        "roi_hits": 91176,
+        "projected_cycles_saved_at_two_per_hit": 182352
+      },
+      "generic_analysis": "abstained_unresolved_control_flow",
+      "generic_proved_sites": null,
+      "generic_proved_roi_hits": null,
+      "matched_memset_dispatch_sites": [
+        2147498288,
+        2147498396
+      ],
+      "control_flow_gaps": [
+        {
+          "pc": 2147486876,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147490320,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147490520,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147491404,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147491496,
+          "reason": "uncertified_indirect_transfer"
+        }
+      ],
+      "sites": [
+        {
+          "pc": 2147483868,
+          "word": 49612083,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484024,
+          "word": 45418035,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484296,
+          "word": 65243059,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484456,
+          "word": 64194483,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484884,
+          "word": 63144627,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484968,
+          "word": 40077235,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147485212,
+          "word": 40077235,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147485328,
+          "word": 63144627,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147485560,
+          "word": 65472435,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147485724,
+          "word": 64423859,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147486156,
+          "word": 64423859,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147486240,
+          "word": 63375155,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147486496,
+          "word": 63375155,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147486612,
+          "word": 64423859,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147488792,
+          "word": 46630835,
+          "status": "unresolved_control_flow",
+          "roi_hits": 768
+        },
+        {
+          "pc": 2147489192,
+          "word": 46630835,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1008
+        },
+        {
+          "pc": 2147489636,
+          "word": 50496179,
+          "status": "unresolved_control_flow",
+          "roi_hits": 672
+        },
+        {
+          "pc": 2147489720,
+          "word": 59313843,
+          "status": "unresolved_control_flow",
+          "roi_hits": 672
+        },
+        {
+          "pc": 2147489760,
+          "word": 45387315,
+          "status": "unresolved_control_flow",
+          "roi_hits": 672
+        },
+        {
+          "pc": 2147489780,
+          "word": 44500787,
+          "status": "unresolved_control_flow",
+          "roi_hits": 672
+        },
+        {
+          "pc": 2147489796,
+          "word": 45319091,
+          "status": "unresolved_control_flow",
+          "roi_hits": 672
+        },
+        {
+          "pc": 2147490052,
+          "word": 48563507,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1890
+        },
+        {
+          "pc": 2147490780,
+          "word": 44731059,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2496
+        },
+        {
+          "pc": 2147490820,
+          "word": 51840819,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2496
+        },
+        {
+          "pc": 2147490860,
+          "word": 59379251,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2496
+        },
+        {
+          "pc": 2147490900,
+          "word": 50924083,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2496
+        },
+        {
+          "pc": 2147490940,
+          "word": 45060019,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2496
+        },
+        {
+          "pc": 2147491972,
+          "word": 46630451,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147492068,
+          "word": 48727859,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147492180,
+          "word": 46630451,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147492276,
+          "word": 48727859,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147492388,
+          "word": 47679155,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147492448,
+          "word": 48727731,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147492556,
+          "word": 40765363,
+          "status": "unresolved_control_flow",
+          "roi_hits": 21504
+        },
+        {
+          "pc": 2147492600,
+          "word": 51251123,
+          "status": "unresolved_control_flow",
+          "roi_hits": 21504
+        },
+        {
+          "pc": 2147492708,
+          "word": 48727859,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147492896,
+          "word": 48727987,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147493256,
+          "word": 47679155,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147493440,
+          "word": 46630451,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147493928,
+          "word": 48727859,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147494032,
+          "word": 47679155,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147494216,
+          "word": 48727859,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147494320,
+          "word": 47679155,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147494484,
+          "word": 47679155,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147494544,
+          "word": 48727859,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147494712,
+          "word": 63407923,
+          "status": "unresolved_control_flow",
+          "roi_hits": 21504
+        },
+        {
+          "pc": 2147494760,
+          "word": 40339379,
+          "status": "unresolved_control_flow",
+          "roi_hits": 21504
+        },
+        {
+          "pc": 2147496600,
+          "word": 49710899,
+          "status": "unresolved_control_flow",
+          "roi_hits": 6
+        }
+      ]
+    },
+    {
+      "program": "qrduino",
+      "variant": "Stock Spike reference firmware",
+      "coverage": "static_only",
+      "receipt": "results/cpu-node-pace/stock-shifts/qrduino-source.json",
+      "receipt_sha256": "c93f2729633de2f7b7a2de1fb7211d4efc6ea25b5d5c8c59ed948212bc66d29f",
+      "firmware": {
+        "input_member": "qrduino.flat_image",
+        "flat_sha256": "56fb4f52185ba2483fa201fbb079b47928ff00ae48087e418f646c6293d72c47",
+        "elf_input_member": "qrduino.linked_elf",
+        "source_elf_sha256": "68aa4d805cbf6e91e53c5d538d1ef0fc742317bd8275e1d3aea093e8366cd0b1",
+        "source_elf_identity": "prior_receipt",
+        "source_elf_receipt": "results/cpu-node-pace/stock-shifts/qrduino-source.json",
+        "text": {
+          "base": 2147483648,
+          "offset": 0,
+          "size": 12348
+        },
+        "text_sha256": "7e04a7a5a92c479c6495aa74b8a8955ca28afb3adbc0235c78f319d3f7683c7d"
+      },
+      "stock_trace": null,
+      "static_mul_sites": 86,
+      "roi_mul_hits": null,
+      "slli_by_one": {
+        "static_sites": 12,
+        "roi_hits": null,
+        "projected_cycles_saved_at_two_per_hit": null
+      },
+      "generic_analysis": "abstained_unresolved_control_flow",
+      "generic_proved_sites": null,
+      "generic_proved_roi_hits": null,
+      "matched_memset_dispatch_sites": [
+        2147495424,
+        2147495532
+      ],
+      "control_flow_gaps": [
+        {
+          "pc": 2147484800,
+          "reason": "uncertified_indirect_transfer"
+        }
+      ],
+      "sites": [
+        {
+          "pc": 2147483868,
+          "word": 49612083,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147484024,
+          "word": 45418035,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147484900,
+          "word": 41125299,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147484964,
+          "word": 40207795,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147485096,
+          "word": 44369459,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147485160,
+          "word": 40240691,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147485312,
+          "word": 44369459,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147485376,
+          "word": 63309363,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147485600,
+          "word": 44369587,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147485664,
+          "word": 63342259,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147485836,
+          "word": 42206643,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147485900,
+          "word": 63276467,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147486092,
+          "word": 51938867,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147486156,
+          "word": 40240691,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147486272,
+          "word": 44369587,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147486448,
+          "word": 41125299,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147486512,
+          "word": 40207795,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147486724,
+          "word": 50759347,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147486960,
+          "word": 47646515,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147487560,
+          "word": 46499251,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147487620,
+          "word": 46466355,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147487640,
+          "word": 45516467,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147487712,
+          "word": 45483571,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147487724,
+          "word": 44467891,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147487784,
+          "word": 46565043,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147487844,
+          "word": 48662195,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147487880,
+          "word": 48629299,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147487920,
+          "word": 47646515,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147488004,
+          "word": 46466355,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147488080,
+          "word": 48695219,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147488176,
+          "word": 50825139,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147488204,
+          "word": 49677875,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147488544,
+          "word": 61376691,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147488672,
+          "word": 48727987,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147488676,
+          "word": 62752435,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147488784,
+          "word": 46499251,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147488900,
+          "word": 62260787,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147488968,
+          "word": 62260787,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147489136,
+          "word": 47679411,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147489236,
+          "word": 44533683,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147489616,
+          "word": 46532531,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147489808,
+          "word": 46532531,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147490036,
+          "word": 49612723,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147490204,
+          "word": 45582003,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147490332,
+          "word": 42370739,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147490384,
+          "word": 51807923,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147490420,
+          "word": 55019443,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147490452,
+          "word": 41387955,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147490560,
+          "word": 45319603,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147490620,
+          "word": 41256371,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147490680,
+          "word": 41256371,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147490744,
+          "word": 44270515,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147490920,
+          "word": 49612083,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147490980,
+          "word": 49612083,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147491168,
+          "word": 49711027,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147491240,
+          "word": 50660659,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147491300,
+          "word": 47646515,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147491344,
+          "word": 54986547,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147491376,
+          "word": 59180851,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147491456,
+          "word": 46108595,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147491532,
+          "word": 41387955,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147491600,
+          "word": 41322163,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147491676,
+          "word": 41387955,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147491804,
+          "word": 63572531,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147491864,
+          "word": 44402099,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147491900,
+          "word": 54953651,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147491932,
+          "word": 65439411,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147492336,
+          "word": 47679411,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147492448,
+          "word": 50792243,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147492524,
+          "word": 49809459,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147492660,
+          "word": 49480499,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147492740,
+          "word": 40339379,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147492904,
+          "word": 49809459,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147493020,
+          "word": 49612083,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147493148,
+          "word": 47646515,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147493412,
+          "word": 41058995,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147493444,
+          "word": 46301875,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147493572,
+          "word": 44402099,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147493628,
+          "word": 47679411,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147493756,
+          "word": 63375283,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147493860,
+          "word": 58362547,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147493936,
+          "word": 41387955,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147494212,
+          "word": 48727091,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147494324,
+          "word": 50825139,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147494392,
+          "word": 46630835,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        },
+        {
+          "pc": 2147494492,
+          "word": 50825139,
+          "status": "unresolved_control_flow",
+          "roi_hits": null
+        }
+      ],
+      "trace_absence": "The pinned raw Spike trace is referenced by the receipt. Its complete commit bytes were unavailable in the audited workspaces."
+    },
+    {
+      "program": "sglib-combined",
+      "variant": "PicoRV32 stock firmware",
+      "coverage": "trace_matched",
+      "receipt": "results/selection-iterations/workloads/sglib-combined-stock-and-sites.json",
+      "receipt_sha256": "4f622aff17877d3481aaaa66835d59c5702247fcd17225a3e0a002d093d517a6",
+      "firmware": {
+        "input_member": "sglib-combined.flat_image",
+        "flat_sha256": "065283e419cc6040255d77b2eab443787f6912e6ee046f50156ab9e3674cf8b1",
+        "elf_input_member": "sglib-combined.linked_elf",
+        "source_elf_sha256": "bf5c8ea9b4d0561148fdcc6fa816e22d341f903ec9cf9f016e092038a8ef4fe5",
+        "source_elf_identity": "collected_in_audit",
+        "source_elf_receipt": null,
+        "text": {
+          "base": 2147483648,
+          "offset": 0,
+          "size": 10756
+        },
+        "text_sha256": "586da642c4a9801b0655f5a8d228b336ed78196513604a90447a745ae123e131"
+      },
+      "stock_trace": {
+        "pc_stream_path": "results/selection-iterations/workloads/sglib-combined-stock-window-pcs.u32.gz",
+        "pc_stream_sha256": "a1effc5482d0c12792b96a5caaa0003cd5bf79f60a521c5228460fdff3d394bd",
+        "kind": "tracked_pc_stream",
+        "uncompressed_source_sha256": "308f3fa61e3ea16db79fdfb50206b993074f51da3660631eef2a4f30573877f8",
+        "digest_anchor": "prior_receipt",
+        "instructions_between_markers": 2298388
+      },
+      "static_mul_sites": 9,
+      "roi_mul_hits": 5800,
+      "slli_by_one": {
+        "static_sites": 7,
+        "roi_hits": 15109,
+        "projected_cycles_saved_at_two_per_hit": 30218
+      },
+      "generic_analysis": "abstained_unresolved_control_flow",
+      "generic_proved_sites": null,
+      "generic_proved_roi_hits": null,
+      "matched_memset_dispatch_sites": [
+        2147494268,
+        2147494376
+      ],
+      "control_flow_gaps": [
+        {
+          "pc": 2147487404,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147487520,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147487924,
+          "reason": "unknown_instruction"
+        },
+        {
+          "pc": 2147488540,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147488928,
+          "reason": "unknown_instruction"
+        },
+        {
+          "pc": 2147491052,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147493156,
+          "reason": "uncertified_indirect_transfer"
+        }
+      ],
+      "sites": [
+        {
+          "pc": 2147483868,
+          "word": 49612083,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484024,
+          "word": 45418035,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147489616,
+          "word": 46630835,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147489708,
+          "word": 47679411,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147489772,
+          "word": 46630835,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147489824,
+          "word": 47679411,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147489876,
+          "word": 47679411,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147492348,
+          "word": 64456627,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2900
+        },
+        {
+          "pc": 2147492424,
+          "word": 63375155,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2900
+        }
+      ]
+    },
+    {
+      "program": "slre",
+      "coverage": "unavailable",
+      "family": "regular-expression matching",
+      "historical_receipt": "results/selection-iterations/workloads/inventory.json",
+      "reason": "No hash-matched stock firmware found in the bounded inventory"
+    },
+    {
+      "program": "st",
+      "coverage": "unavailable",
+      "family": "floating-point statistics",
+      "historical_receipt": "results/selection-iterations/workloads/inventory.json",
+      "reason": "No hash-matched stock firmware found in the bounded inventory"
+    },
+    {
+      "program": "statemate",
+      "coverage": "unavailable",
+      "family": "state-machine control",
+      "historical_receipt": "results/selection-iterations/workloads/inventory.json",
+      "reason": "No hash-matched stock firmware found in the bounded inventory"
+    },
+    {
+      "program": "ud",
+      "coverage": "unavailable",
+      "family": "integer LU decomposition",
+      "historical_receipt": "results/selection-iterations/workloads/inventory.json",
+      "reason": "No hash-matched stock firmware found in the bounded inventory"
+    },
+    {
+      "program": "wikisort",
+      "variant": "PicoRV32 stock firmware before software rewrite",
+      "coverage": "trace_matched",
+      "receipt": "results/cpu-node-pace/software/wikisort-after-software.json",
+      "receipt_sha256": "418f0e56ba92c1a07e7aff3444a128a887721ed2472889a44e4251ff153ea3f9",
+      "firmware": {
+        "input_member": "wikisort.flat_image",
+        "flat_sha256": "bc51fcd91a142f809ef53e12506e0846bd19914275aec823e27680b86cbdbabd",
+        "elf_input_member": "wikisort.linked_elf",
+        "source_elf_sha256": "4a879e1ebe24b3b8dafaa577715ec68e38439f15590e62737e007a3075221559",
+        "source_elf_identity": "collected_in_audit",
+        "source_elf_receipt": null,
+        "text": {
+          "base": 2147483648,
+          "offset": 0,
+          "size": 28404
+        },
+        "text_sha256": "901b3f58f3d1b602700c21c686d2dccae789b13ce4c11e7a1233dcd1e4cf3fb3"
+      },
+      "stock_trace": {
+        "input_member": "wikisort.trace.pc_stream",
+        "kind": "bundled_pc_stream",
+        "uncompressed_source_sha256": "8d3877ebaa637994a72b7edc9784a565e237685a84813cfa0327d2e02a1b814e",
+        "digest_anchor": "prior_receipt",
+        "instructions_between_markers": 1182159
+      },
+      "static_mul_sites": 30,
+      "roi_mul_hits": 29200,
+      "slli_by_one": {
+        "static_sites": 26,
+        "roi_hits": 6504,
+        "projected_cycles_saved_at_two_per_hit": 13008
+      },
+      "generic_analysis": "abstained_unresolved_control_flow",
+      "generic_proved_sites": null,
+      "generic_proved_roi_hits": null,
+      "matched_memset_dispatch_sites": [
+        2147504212,
+        2147504320
+      ],
+      "control_flow_gaps": [
+        {
+          "pc": 2147484856,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147484920,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147485100,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147485164,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147485396,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147486524,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147486632,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147487372,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147487420,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147487692,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147488132,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147488968,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147488992,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147489172,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147489196,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147489368,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147489392,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147489708,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147489732,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147489844,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147489868,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147489964,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147489988,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147490332,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147490424,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147490644,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147490668,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147490956,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147490980,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147491492,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147495908,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147505904,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147506604,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147510284,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147510664,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147510732,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147510968,
+          "reason": "uncertified_indirect_transfer"
+        },
+        {
+          "pc": 2147511676,
+          "reason": "unknown_instruction"
+        },
+        {
+          "pc": 2147511740,
+          "reason": "unknown_instruction"
+        },
+        {
+          "pc": 2147511804,
+          "reason": "unknown_instruction"
+        },
+        {
+          "pc": 2147511896,
+          "reason": "unknown_instruction"
+        },
+        {
+          "pc": 2147511924,
+          "reason": "unknown_instruction"
+        },
+        {
+          "pc": 2147511992,
+          "reason": "unknown_instruction"
+        }
+      ],
+      "sites": [
+        {
+          "pc": 2147483856,
+          "word": 49612083,
+          "status": "unresolved_control_flow",
+          "roi_hits": 2000
+        },
+        {
+          "pc": 2147484000,
+          "word": 45418035,
+          "status": "unresolved_control_flow",
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147496676,
+          "word": 39749427,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1200
+        },
+        {
+          "pc": 2147496728,
+          "word": 46040627,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1200
+        },
+        {
+          "pc": 2147496796,
+          "word": 63407027,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1200
+        },
+        {
+          "pc": 2147496800,
+          "word": 63308851,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1200
+        },
+        {
+          "pc": 2147496808,
+          "word": 50300851,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1200
+        },
+        {
+          "pc": 2147496820,
+          "word": 66455475,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1200
+        },
+        {
+          "pc": 2147497028,
+          "word": 49185459,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1200
+        },
+        {
+          "pc": 2147497080,
+          "word": 46042803,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1200
+        },
+        {
+          "pc": 2147497124,
+          "word": 63082291,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1200
+        },
+        {
+          "pc": 2147497132,
+          "word": 46009907,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1200
+        },
+        {
+          "pc": 2147497136,
+          "word": 46108339,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1200
+        },
+        {
+          "pc": 2147497152,
+          "word": 39817139,
+          "status": "unresolved_control_flow",
+          "roi_hits": 1200
+        },
+        {
+          "pc": 2147498524,
+          "word": 66553267,
+          "status": "unresolved_control_flow",
+          "roi_hits": 800
+        },
+        {
+          "pc": 2147498532,
+          "word": 66457139,
+          "status": "unresolved_control_flow",
+          "roi_hits": 800
+        },
+        {
+          "pc": 2147498540,
+          "word": 50235571,
+          "status": "unresolved_control_flow",
+          "roi_hits": 800
+        },
+        {
+          "pc": 2147498552,
+          "word": 64357043,
+          "status": "unresolved_control_flow",
+          "roi_hits": 800
+        },
+        {
+          "pc": 2147498592,
+          "word": 41389875,
+          "status": "unresolved_control_flow",
+          "roi_hits": 800
+        },
+        {
+          "pc": 2147498596,
+          "word": 41291315,
+          "status": "unresolved_control_flow",
+          "roi_hits": 800
+        },
+        {
+          "pc": 2147498604,
+          "word": 49809331,
+          "status": "unresolved_control_flow",
+          "roi_hits": 800
+        },
+        {
+          "pc": 2147498616,
+          "word": 50727091,
+          "status": "unresolved_control_flow",
+          "roi_hits": 800
+        },
+        {
+          "pc": 2147498656,
+          "word": 47091251,
+          "status": "unresolved_control_flow",
+          "roi_hits": 800
+        },
+        {
+          "pc": 2147498676,
+          "word": 66455731,
+          "status": "unresolved_control_flow",
+          "roi_hits": 800
+        },
+        {
+          "pc": 2147498680,
+          "word": 66523059,
+          "status": "unresolved_control_flow",
+          "roi_hits": 800
+        },
+        {
+          "pc": 2147498696,
+          "word": 49188531,
+          "status": "unresolved_control_flow",
+          "roi_hits": 800
+        },
+        {
+          "pc": 2147498736,
+          "word": 41355443,
+          "status": "unresolved_control_flow",
+          "roi_hits": 800
+        },
+        {
+          "pc": 2147498740,
+          "word": 41291443,
+          "status": "unresolved_control_flow",
+          "roi_hits": 800
+        },
+        {
+          "pc": 2147498744,
+          "word": 46663219,
+          "status": "unresolved_control_flow",
+          "roi_hits": 800
+        },
+        {
+          "pc": 2147498760,
+          "word": 48760883,
+          "status": "unresolved_control_flow",
+          "roi_hits": 800
+        }
+      ]
+    }
+  ]
+}
