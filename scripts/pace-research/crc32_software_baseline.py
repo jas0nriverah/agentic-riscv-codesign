@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
 import sys
 from tempfile import TemporaryDirectory
 
@@ -88,7 +89,7 @@ def discover(work, prefix, flags, assembly, elf, image, expected_retired, export
         run(prefix + "objcopy", "-O", "binary", linked, binary)
         return linked, binary.read_bytes()
 
-    export_image = None
+    export_image = export_elf = None
     placement, inventory = [], []
     for rank, row in enumerate(found, 1):
         formula, size = row["formula"], row["size"]
@@ -111,7 +112,7 @@ def discover(work, prefix, flags, assembly, elf, image, expected_retired, export
             credited.append(dict(pcs=[hex(pc) for pc in members], runs=counts[members[-1]], function=site["function"]))
         saved = sum(s["runs"] for s in credited) * (size - 1)
         if formula == export_formula and saved > 0:
-            _, export_image = link_rewrite("fused")
+            export_elf, export_image = link_rewrite("fused")
             require(export_image != image, "Requested fusion left the software image unchanged")
         identity = ARCHIVE.candidate_id("crc32", formula)
         inventory.append(ARCHIVE.Candidate("crc32", formula, identity, rank, len(credited), saved, None, size))
@@ -131,7 +132,7 @@ def discover(work, prefix, flags, assembly, elf, image, expected_retired, export
                 str(cap): {name: [{"candidate_id": c.identity, "formula": c.formula,
                                    "integrated_resource_prediction": c.integrated_prediction}
                                   for c in ARCHIVE.ranking(pool, name, cap)[:3]]
-                           for name in ("frequency", "integrated_cycle")} for cap in ARCHIVE.CAPS}}, export_image
+                           for name in ("frequency", "integrated_cycle")} for cap in ARCHIVE.CAPS}}, export_image, export_elf
 
 
 def write_placement(path, ranking):
@@ -148,7 +149,7 @@ def write_placement(path, ranking):
 
 
 def measure(work, prefix, embench, observer, spike, rank_output=None, firmware_output=None, placement_output=None,
-            export_formula=None, candidate_output=None):
+            export_formula=None, candidate_output=None, firmware_elf_output=None, candidate_elf_output=None):
     archived = ROOT / "results/cpu-node-pace"
     stock = json.loads((archived / "retained-crc32.json").read_text())
     run_proof = json.loads((archived / "retained-crc32-execution.json").read_text())
@@ -206,17 +207,22 @@ def measure(work, prefix, embench, observer, spike, rank_output=None, firmware_o
     same_work = rows["joint"]["matches_reference_stream"]
     if same_work:
         if rank_output or placement_output or export_formula:
-            ranking, candidate_image = discover(work, prefix, flags, assembly, elfs["core"], core, obs["instret"], export_formula)
+            ranking, candidate_image, candidate_elf = discover(work, prefix, flags, assembly, elfs["core"], core, obs["instret"], export_formula)
             if candidate_output:
                 candidate_output.write_bytes(candidate_image)
+            if candidate_elf_output:
+                shutil.copyfile(candidate_elf, candidate_elf_output)
             if rank_output:
                 rank_output.write_text(json.dumps(ranking, indent=2) + "\n")
             if placement_output:
                 write_placement(placement_output, ranking)
         if firmware_output:
             firmware_output.write_bytes(core)
+        if firmware_elf_output:
+            shutil.copyfile(elfs["core"], firmware_elf_output)
     else:
-        require(not (rank_output or firmware_output or placement_output or candidate_output), "Workload parity failed for requested firmware or ranking")
+        require(not (rank_output or firmware_output or placement_output or candidate_output
+                     or firmware_elf_output or candidate_elf_output), "Workload parity failed for requested firmware or ranking")
     return {"program": "crc32", "change": "Compile unchanged beebsc.c and crc_32.c in a single translation unit.",
             "flags": FLAGS, "configuration": "Stock PicoRV32 ENABLE_MUL=1 ENABLE_DIV=1 ENABLE_FAST_MUL=0, iterative shifts",
             "source_sha256": {f.name: sha(f.read_bytes()) for f in [hooks, main, support, program, joined]},
@@ -237,11 +243,14 @@ if __name__ == "__main__":
     parser.add_argument("--firmware-output", type=Path, help="Export the validated stock-CPU flat image")
     parser.add_argument("--candidate-formula", help="Optional eligible singleton to assemble for the optimized firmware")
     parser.add_argument("--candidate-output", type=Path, help="Export the singleton firmware with hardware startup")
+    parser.add_argument("--firmware-elf-output", type=Path, help="Export the validated stock ELF with hardware startup")
+    parser.add_argument("--candidate-elf-output", type=Path, help="Export the validated singleton ELF with hardware startup")
     args = parser.parse_args()
-    if bool(args.candidate_formula) != bool(args.candidate_output):
-        parser.error("--candidate-formula and --candidate-output must be supplied together")
+    if bool(args.candidate_formula) != bool(args.candidate_output or args.candidate_elf_output):
+        parser.error("--candidate-formula requires --candidate-output or --candidate-elf-output and vice versa")
     with TemporaryDirectory(prefix="isaforge-crc32-software-") as scratch:
         print(json.dumps(measure(Path(scratch), args.prefix, args.embench.resolve(), args.observer.resolve(),
                                  args.spike.resolve(), args.rank_output, args.firmware_output, args.placement_output,
-                                 args.candidate_formula, args.candidate_output),
+                                 args.candidate_formula, args.candidate_output,
+                                 args.firmware_elf_output, args.candidate_elf_output),
                          indent=2))

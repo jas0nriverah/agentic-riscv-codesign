@@ -34,3 +34,24 @@ The working directory retains both Spike ELFs and logs, plus the firmware linked
 To rebuild the frequency comparison firmware, add `--candidate-formula 'add(in0,slli(andi(in1,255),2))' --candidate-output "$work/frequency.bin"` to the joint software baseline command. To replay the ten-candidate selection without compiling or fitting anything, run `python scripts/pace-research/crc32_joint_cycle_first.py` and compare its JSON with `crc32-cycle-first.json`. [Joint software command](crc32-joint.md)
 
 The final targeted CPU regression run passed **180 tests and 16 subtests**. It covered operand-proof counterexamples, retirement-window reconciliation, hidden outcome isolation, and ranking on both firmware revisions. The complete paired commit logs from Spike had SHA-256 digests `b3282ec03311d5dad17819f209d702fb7511781e26ecd64af44090ad87b087b2` (stock) and `9e070adaab0c0519edf2a756f374c77209c0a33ba4051ce60232c7fa41861464` (custom). Their instruction encodings differ at the one qualified site. The verifier independently compared their PC sequences and architectural effects.
+
+## Matched hardware runner
+
+All three hardware-startup ELF files round-tripped through the pinned objcopy to the frozen flat images. Their simulator marker addresses were recovered with the pinned nm. A separate frequency-pick Spike run verified the result of every one of its 174,080 timed custom writes, matched the ordered CRC table lookup stream and passed the checksum of 11,433. Its retirement reduction was 348,160. Both candidate images now have functional evidence. [ELF identities and marker addresses](crc32-sim-symbols.json) · [Frequency execution](crc32-frequency-execution.json)
+
+The PACE preflight verified the CPU allocation, tool binaries, source revision, pin constraints, model and placement receipts, and all three ELF/flat pairs. The stock simulator, both candidate simulators, the 16 microtest targets per candidate, three netlist targets and all 30 seed targets resolved in a Make dry run. Accounting tests exercise a failed stock check, an over-cap candidate, a partial routing timeout and a complete tie-break comparison. The preflight spent zero integrated builds. [Preflight receipt](crc32-hardware-preflight.json) · [Runner](../../../scripts/pace-research/measure_crc32_joint.py)
+
+Use the pinned GCC/Python modules, xPack `bin` and OSS CAD Suite root from the prior PACE measurement. The firmware directory defaults to the ignored, content-addressed directory named in the frozen specification. Its preparation commands are in the joint-stock report. An allocated CPU and node-local `TMPDIR` are required for the native run. [ELF preparation](crc32-joint.md)
+
+```bash
+module load gcc/12.3.0 python/3.11.9
+taskset -c "$cpu" python3 scripts/pace-research/measure_crc32_joint.py preflight \
+  --cad "$cad" --cross "$cross"
+```
+
+The separate `measure` mode spends the additional build allowance. It uses a fresh private build directory under `TMPDIR` and writes each completed stage to a new durable evidence directory. The exact firmware-specific simulator counters, stock compatibility, candidate microtests, integrated area and all ten seed clocks determine the outcome. After an over-cap result the runner skips routing that candidate. A partial failure retains completed evidence and marks the head-to-head inconclusive.
+
+```bash
+taskset -c "$cpu" timeout -k 4 1800 python3 scripts/pace-research/measure_crc32_joint.py measure \
+  --cad "$cad" --cross "$cross" --output "$durable_new_results_directory"
+```

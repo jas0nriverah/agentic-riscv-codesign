@@ -38,3 +38,39 @@ taskset -c "$cpu" timeout 120 "$model_py" scripts/pace-research/exact_source_sha
 ```
 
 The original paired software run took 36.79 s elapsed and 36.35 worker CPU seconds on CPU 9 of allocation 7241215. A repeat with candidate discovery and verified firmware export gave the same measurement receipt in 37.80 s elapsed and 37.46 worker CPU seconds. Both ran inside the existing allocation with zero extra queue time and zero custom-core builds.
+
+## Authenticate the simulator ELF files
+
+Add the following flags to the stock reproduction command to export both hardware-startup ELFs.
+
+```bash
+--firmware-elf-output "$work/stock.elf" \
+--candidate-formula 'add(in0,slli(andi(in1,255),2))' \
+--candidate-elf-output "$work/frequency.elf"
+```
+
+The invariant-multiply reproduction writes `core-custom.elf` to its working directory. Use the three hardware-startup ELFs and the hash-named flat images from the frozen hardware specification to reproduce the symbol receipt.
+
+```bash
+taskset -c "$cpu" "$py" scripts/pace-research/crc32_firmware_preflight.py symbols \
+  --prefix "$toolchain/bin/riscv-none-elf-" --stock-elf "$work/stock.elf" \
+  --frequency-elf "$work/frequency.elf" --cycle-first-elf "$multiply_work/core-custom.elf" \
+  > "$work/symbols.json"
+```
+
+This verifies the flat bytes and obtains `tohost`, `instret_start`, and `instret_stop` through `nm`. It copies the authenticated ELFs to `generated/pace-tools/crc32-joint-firmware/<flat-sha256>.elf`. [Symbol and image receipt](crc32-sim-symbols.json)
+
+## Frequency firmware check in Spike
+
+The frequency candidate passed the benchmark verifier with checksum 11,433 and produced exactly the same 174,080 ordered timed table indices as joint stock. The log checker verified each custom destination against its pre-instruction operands, covering 174,080 timed executions and 1,024 warmup executions. The timed program retired 1,917,965 instructions, a reduction of 348,160 from joint stock. These are functional results from Spike. [Frequency execution receipt](crc32-frequency-execution.json)
+
+```bash
+taskset -c "$cpu" g++ -std=c++20 -O2 -shared -fPIC \
+  -iquote "$spike_build" -iquote "$spike_src/riscv" -iquote "$spike_src" \
+  -iquote "$spike_src/softfloat" -iquote "$spike_src/disasm" \
+  scripts/pace-research/crc32_frequency_spike.cc -o "$work/frequency.so"
+env -i PATH="$toolchain/bin:$dtc_bin:/usr/bin:/bin" LD_LIBRARY_PATH="$LD_LIBRARY_PATH" \
+  taskset -c "$cpu" timeout -k 5 155 "$py" scripts/pace-research/crc32_firmware_preflight.py frequency \
+  --prefix "$toolchain/bin/riscv-none-elf-" --frequency-elf "$work/frequency.elf" \
+  --spike "$spike_build/spike" --extension "$work/frequency.so" > "$work/frequency-execution.json"
+```
