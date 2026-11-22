@@ -233,30 +233,36 @@ def public_points(path, program, pool):
     return result
 
 
-def base_shadow_points(path, program, inventory):
+def base_shadow_points(path, program, inventory, *, allow_empty_program=False):
     """Read the isolated point estimates emitted by scripts/predict.py --model base."""
     payload = path.read_bytes()
     receipt = json.loads(payload)
-    rows = receipt["predictions"]
-    if (receipt["model"], receipt["fits"], receipt["calibration_status"]) != ("base", 0, "uncalibrated"):
+    if not isinstance(receipt, dict) or (
+        receipt.get("model"), receipt.get("fits"), receipt.get("calibration_status")
+    ) != ("base", 0, "uncalibrated"):
         raise ValueError("Expected the frozen base inference receipt")
-    if len(rows) != receipt["candidate_count"]:
+    rows = receipt.get("predictions")
+    if not isinstance(rows, list) or type(receipt.get("candidate_count")) is not int or len(rows) != receipt["candidate_count"]:
         raise ValueError("Incomplete inference receipt")
     identities = {c.identity for c in inventory}
     points = {}
     for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("benchmark"), str):
+            raise ValueError("Expected a program prediction in the frozen base inference receipt")
         if row["benchmark"] != program:
             continue
+        if not isinstance(row.get("formula"), str):
+            raise ValueError(f"Missing prediction formula for {program}")
         identity = archive.candidate_id(program, row["formula"])
-        value = row["predicted_lut4"]
+        value = row.get("predicted_lut4")
         if (
-            identity != row["candidate_id"] or identity not in identities or identity in points
-            or row["model"] != "mapping_v6" or row["calibration_status"] != "uncalibrated"
+            identity != row.get("candidate_id") or identity not in identities or identity in points
+            or row.get("model") != "mapping_v6" or row.get("calibration_status") != "uncalibrated"
             or type(value) not in (int, float) or not math.isfinite(value) or value < 0
         ):
             raise ValueError(f"Invalid base prediction for {identity}")
         points[identity] = value
-    if rows and not points:
+    if rows and not points and not allow_empty_program:
         raise ValueError(f"No base predictions for {program}")
     return points, archive.digest(payload)
 

@@ -13,10 +13,11 @@ from wikisort_mask import (
 )
 
 
-def observe(log, names, masked):
+def observe(log, names, masked, member_sizes=None, local_sites=()):
     """Read the two-member value streams together from pinned Spike's RV32 commit log."""
-    members = ("muldf3", "divdf3")
-    sites = {(member, i): names[f"{member}_low16_{i}"] for member in members for i in range(len(PAIRS))}
+    member_sizes = member_sizes or {"muldf3": len(PAIRS), "divdf3": len(PAIRS)}
+    members = tuple(member_sizes)
+    sites = {(member, i): names[f"{member}_low16_{i}"] for member in members for i in range(member_sizes[member])}
     values = {site: sha256() for site in sites}
     counts, entries = Counter(), Counter()
     watch = {format(pc, "08x").encode(): site for site, pc in sites.items()}
@@ -48,7 +49,9 @@ def observe(log, names, masked):
                     word = int(raw, 16)
                     require(writes_register and rd == (word >> 7) & 31, "Missing site destination")
                     if site[0] in masked:
-                        require(word & 0xfff0707f == 0x00107033 and registers[1] == 65535 and
+                        mask_reg = rd if site in local_sites else 1
+                        require(word & 0xfe00707f == 0x00007033 and (word >> 20) & 31 == mask_reg and
+                                registers[mask_reg] == 65535 and
                                 value == registers[(word >> 15) & 31] & 65535, "Incorrect masked value")
                     else:
                         require(word & 0xfff0707f == 0x01005013, "Unexpected stock root")
@@ -59,7 +62,7 @@ def observe(log, names, masked):
     require(len(markers) == 2 and markers[1] - markers[0] == retired + 1, "Unreconciled Spike ROI")
     return dict(instret=retired + 1, entries=dict(entries), sites={
         name: [dict(pc=hex(sites[name, i]), executions=counts[name, i],
-                    values_sha256=values[name, i].hexdigest()) for i in range(len(PAIRS))] for name in members})
+                    values_sha256=values[name, i].hexdigest()) for i in range(member_sizes[name])] for name in members})
 
 
 def measure(args):

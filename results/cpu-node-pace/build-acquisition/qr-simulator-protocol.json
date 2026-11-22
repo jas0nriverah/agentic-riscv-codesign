@@ -1,0 +1,33 @@
+{
+  "study": "QR software transfer on one previously paid physical core",
+  "revision": "668c368f707ba41241d8982ba57c851bc6d18e4f",
+  "hardware": "85c5c0cc1dbc",
+  "formula": "andi(sra(in0,in1),1)",
+  "configuration": "PicoRV32 ENABLE_MUL=1, ENABLE_DIV=1, ENABLE_FAST_MUL=0, iterative shifts, original registered PCPI",
+  "nominal_integrated_lut4_cap": 250,
+  "candidate_selection": "Only the verified first pick from the original QR pilot is eligible. No new candidate identity or policy tuning.",
+  "resource_limits": {
+    "new_physical_fpga_builds": 0,
+    "new_maps": 0,
+    "new_routes": 0,
+    "unique_previously_paid_cores_to_reconstruct_in_verilator": 1,
+    "max_simulator_compile_workers": 1,
+    "followup_wall_limit_s": 900,
+    "additional_slurm_jobs": 0
+  },
+  "inputs_sha256": {
+    "results/pace-cycle-selection/native/environment.json": "098d29a2dd35119e84ddf30ca7e17fbf87ddf6e53b2df4cc136010723881b304",
+    "results/pace-cycle-selection/native/85c5c0cc1dbc.json": "4b765bee099ab9d8f5d82eb0edcefa7987f941cb1f022a79dd4ee2badf7c1ec7",
+    "results/pace-cycle-selection/native/stock.json": "d14b825633edfae935179c8562ed79bc60d85137913272d2856ba5e31c0142a4",
+    "results/pace-cycle-selection/native/evidence.tar.gz": "34f10bc96e00e7a09cfbdd5ab1b33ec5f795dc3ec1ce66c938453796a319d950",
+    "results/cpu-node-pace/build-acquisition/qr-table-pilot-transfer.json": "3901218754bcf88f6413782a2b31d77149037b6f2027e7d7240e3b342fcf8b04",
+    "results/cpu-node-pace/build-acquisition/qr-triangular-table.json": "2fc20566755d5ef7c287a9f4c9b0330f14c8dcfee5ccdf43008b444e1e082a58"
+  },
+  "controls": [
+    "Verify the original hardware generator revision, one-slot manifest, stock and candidate RTL sources, loader, simulator tool identity and runtime configuration against the original pilot. Record how generated RTL identity is established.",
+    "Before new performance results, run the original stock image and original fused image on the reconstructed candidate; match original verification, cycles and retirement counts. Check marked image matches the appropriate stock image.",
+    "Run intact table firmware on the reconstructed core; require stock table cycles 13140545 and 2779591 retirements. Run the frozen patched table image on that same core; require verifier success, 2647121 retirements and the frozen firmware hashes."
+  ],
+  "score": "Use stock table cycles divided by measured patched-table cycles times min(1, original ten-seed candidate median MHz / original ten-seed stock median MHz). Also report speedup relative to the original stock firmware. Keep table firmware at 1.0 as fallback. Report reused +73 LUT4 and the ten existing clocks separately from newly simulated cycles.",
+  "missing_pair": "If hardware lineage, tool parity or controls fail, retain failure, measured cycle data if any, and withhold a verified combined timing-adjusted score. Do not remap or reduce seed count."
+}

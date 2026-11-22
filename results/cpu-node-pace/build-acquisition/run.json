@@ -1,0 +1,169 @@
+{
+  "hardware_archive_revision": "668c368f707ba41241d8982ba57c851bc6d18e4f",
+  "allocation_manifest": "../allocation.json",
+  "toolchain_manifest": "../setup/tools.json",
+  "slurm_job_id": "7241215",
+  "allocation_wall_limit_s": 21600,
+  "allocation_queue_s": 1,
+  "additional_queue_s": 0,
+  "partition": "pace-cpu",
+  "account": "ece",
+  "native_cpus": [
+    4,
+    5
+  ],
+  "max_concurrent_native_workers": 2,
+  "protocol_commit": "3d77d13bc5dc9229f6938969af664d92e3ed1a41",
+  "input_commit": "b17a66e203ddbd8f594023b7f83c3915539bf0d1",
+  "gpu_allocation": 0,
+  "new_integrated_candidate_builds": 0,
+  "new_candidate_routes": 0,
+  "new_model_fits": 0,
+  "new_synthetic_labels": 0,
+  "scratch": "Node-local /tmp; durable evidence in the repository.",
+  "stages": {
+    "model_point_export": {
+      "elapsed_s": 5.83,
+      "user_s": 5.25,
+      "system_s": 0.31,
+      "worker_cpu_s": 5.56
+    },
+    "initial_policy_replay": {
+      "elapsed_s": 0.84,
+      "user_s": 0.71,
+      "system_s": 0.05,
+      "worker_cpu_s": 0.76
+    },
+    "live_parity": {
+      "elapsed_s": 4.18,
+      "user_s": 2.42,
+      "system_s": 0.8,
+      "worker_cpu_s": 3.22
+    },
+    "six_documented_reproduction_commands": {
+      "elapsed_s": 14.89,
+      "user_s": 11.2,
+      "system_s": 2.09,
+      "worker_cpu_s": 13.29
+    },
+    "route_bound": {
+      "elapsed_s": 1.62,
+      "user_s": 1.55,
+      "system_s": 0.02,
+      "worker_cpu_s": 1.57
+    },
+    "qr_transfer": {
+      "elapsed_s": 6.36,
+      "user_s": 5.58,
+      "system_s": 0.43,
+      "worker_cpu_s": 6.01
+    },
+    "edn_fir_serial_spike": {
+      "elapsed_s": 57.48,
+      "user_s": 56.54,
+      "system_s": 0.56,
+      "worker_cpu_s": 57.1
+    },
+    "cubic_new_software": {
+      "elapsed_s": 95.11,
+      "user_s": 92.4,
+      "system_s": 1.54,
+      "worker_cpu_s": 93.94
+    },
+    "cubic_remaining_sites": {
+      "elapsed_s": 4.89,
+      "user_s": 4.75,
+      "system_s": 0.1,
+      "worker_cpu_s": 4.85
+    },
+    "qr_software": {
+      "elapsed_s": 47.14,
+      "user_s": 45.99,
+      "system_s": 0.85,
+      "worker_cpu_s": 46.84
+    },
+    "qr_table_same_core_functional": {
+      "elapsed_s": 38.12,
+      "user_s": 36.33,
+      "system_s": 0.69,
+      "worker_cpu_s": 37.02
+    }
+  },
+  "qr_software_earlier_incomplete_elapsed_s": [
+    15.02,
+    15.07
+  ],
+  "timing_scope": "Each entry measures its own run. Some entries rerun the same work. Queue time is separate. No matched cross-host timing was collected.",
+  "regression": {
+    "passed": 370,
+    "subtests_passed": 28,
+    "pytest_reported_s": 34.42,
+    "elapsed_s": 35.73,
+    "user_s": 25.51,
+    "system_s": 5.4,
+    "worker_cpu_s": 30.91,
+    "test_files": [
+      "tests/test_open_inventory.py",
+      "tests/test_early_input_capture.py",
+      "tests/test_capture_headroom.py",
+      "tests/test_formula_equivalence.py",
+      "tests/test_bound_rewrite.py",
+      "tests/test_semantic_site_overlap.py",
+      "tests/test_aha_binding_choices.py",
+      "tests/test_aha_software_control.py",
+      "tests/test_software_incumbent.py",
+      "tests/test_edn_fir_decision.py",
+      "tests/test_edn_fir_trace.py",
+      "tests/test_edn_serial_driver.py",
+      "tests/test_verify_edn_serial.py",
+      "tests/test_edn_narrow_headroom.py",
+      "tests/test_serial_mul16_lut_witness.py",
+      "tests/test_edn_narrow_execution.py",
+      "tests/test_narrow_multiply_sites.py",
+      "tests/test_stock_double.py",
+      "tests/test_constant_operand_sites.py",
+      "tests/test_multiply_core_catalog.py",
+      "tests/test_batch_route_schedule.py",
+      "tests/test_stock_seed_order.py",
+      "tests/test_warm_core_selection.py",
+      "tests/test_crc32_joint_measurement.py",
+      "tests/test_cycle_first_pool.py",
+      "tests/test_invariant_multiply.py",
+      "tests/test_retained_input_root.py",
+      "tests/test_mixed_base_rank.py",
+      "tests/test_model_evidence_audit.py",
+      "tests/test_cycle_selection.py",
+      "tests/test_selection_headroom.py",
+      "tests/test_staged_routing.py",
+      "tests/test_hardware_shortlist_replay.py",
+      "tests/test_candidates.py",
+      "tests/test_tracing.py",
+      "tests/test_stock_shift_profile.py",
+      "tests/test_unary_cones.py",
+      "tests/test_validate_cpu_sha256.py",
+      "tests/test_exact_source_sha.py",
+      "tests/test_exact_cache.py",
+      "tests/test_mapping_features_v6.py",
+      "tests/test_predict.py",
+      "tests/test_build_acquisition.py"
+    ],
+    "command": "taskset -c 4 \"$py\" -m pytest -q \"${test_files[@]}\"",
+    "environment": "gcc/12.3.0 python/3.11.9, retained fold test environment, ISAFORGE_TEST_YOSYS points to setup/tools.json suite Yosys"
+  },
+  "verified": {
+    "reproduced_files": [
+      "points.json",
+      "decisions.json",
+      "stage-costs.json",
+      "cap-edges.json",
+      "route-bound.json",
+      "live-check.json"
+    ],
+    "live_terminal_decisions": 64,
+    "live_charged_requests": 81,
+    "standard_inference_reporting_command": "Regenerated base-predictions.json byte for byte through the production CLI.",
+    "cap_interval_crosscheck": "Independent exhaustive comparison over 10416 combinations (8 programs x 651 integer caps x 2 allowances).",
+    "physical_accounting": "physical-reuse.json; hardware archive reuse within a single campaign, not a physical campaign run",
+    "qr_functional_transfer": "qr-table-pilot-transfer.json reproduced byte for byte; modified hardware simulator unavailable"
+  }
+}

@@ -413,16 +413,36 @@ def rank_next(args):
     rows = [row for row in archive.rows(args.placement) if row["program"] == args.program]
     inventory = placement_rows_inventory(rows, args.program)
     retained = cycle.retained_input_placement(rows)
-    original = cycle.public_points(args.original_points, args.program, inventory)
-    resource = cycle.public_points(args.resource_points, args.program, inventory)
-    pool = archive.shortlist([replace(c, isolated_prediction=original.get(c.identity)) for c in inventory])[args.program]
     sweep = archive.rows(archive.RESULTS / "sweep-top10-placeable.csv")
     offset, _ = cycle.overhead_fold(
         args.program, {c.formula for c in inventory}, sweep, cycle.isolated_training_labels()
     )
-    pool = cycle.corrected(pool, resource, offset)
-    screened, receipts = screen(pool, args.cap, args.builds, offset, ProbeCache(args.probe_cache))
-    ordered = archive.ranking(screened, "integrated_cycle", args.cap)
+    base_path = getattr(args, "base217_budget_screen", None)
+    screen_info = {}
+    if base_path is not None:
+        if args.original_points or args.resource_points:
+            raise ValueError("Choose the base217 budget screen or the original/resource point pair")
+        pool = archive.shortlist(inventory)[args.program]
+        isolated, fingerprint = cycle.base_shadow_points(base_path, args.program, inventory, allow_empty_program=True)
+        corrected = cycle.corrected(pool, isolated, offset)
+        ordered = archive.ranking(corrected, "integrated_cycle_first", args.cap)
+        deferred = [c for c in ordered if c.integrated_prediction is not None and c.integrated_prediction > args.cap]
+        ordered = [c for c in ordered if c.integrated_prediction is None or c.integrated_prediction <= args.cap]
+        receipts = {}
+        screen_info = {"policy": "base217_budget_screen", "base_predictions_sha256": fingerprint,
+                       "missing_points": [c.identity for c in corrected if c.identity not in isolated],
+                       "predicted_over_cap": [
+                           {"candidate_id": c.identity, "formula": c.formula, "integrated_point": c.integrated_prediction}
+                           for c in deferred]}
+    else:
+        if args.original_points is None or args.resource_points is None:
+            raise ValueError("Provide --original-points and --resource-points, or --base217-budget-screen")
+        original = cycle.public_points(args.original_points, args.program, inventory)
+        resource = cycle.public_points(args.resource_points, args.program, inventory)
+        pool = archive.shortlist([replace(c, isolated_prediction=original.get(c.identity)) for c in inventory])[args.program]
+        pool = cycle.corrected(pool, resource, offset)
+        screened, receipts = screen(pool, args.cap, args.builds, offset, ProbeCache(args.probe_cache))
+        ordered = archive.ranking(screened, "integrated_cycle", args.cap)
     history = json.loads(args.attempts.read_text()) if args.attempts else []
     stock_cycles, stock_mhz = args.stock_cycles, None
     stock_baseline = getattr(args, "stock_baseline", None)
@@ -431,7 +451,9 @@ def rank_next(args):
         if stock_cycles is not None and stock_cycles != int(baseline["cycles"]):
             raise ValueError("Explicit stock cycles differ from the matched baseline")
         stock_cycles, stock_mhz = int(baseline["cycles"]), baseline["fmax_mhz"]
-    upper_bound = getattr(args, "cycle_upper_bound", False)
+    if base_path is not None and stock_cycles is None:
+        raise ValueError("The base217 budget screen requires stock cycles or a matched stock baseline")
+    upper_bound = base_path is not None or getattr(args, "cycle_upper_bound", False)
     decision = live_decision(ordered, stock_cycles, args.cap, args.builds, history, stock_mhz=stock_mhz,
                              upper_bound=upper_bound, retained_input_root=retained)
     if retained:
@@ -439,7 +461,7 @@ def rank_next(args):
     matched = {"stock_mhz": stock_mhz} if stock_mhz is not None else {}
     return {"program": args.program, "configuration": archive.CONFIG, "cap": args.cap,
             "stock_cycles": stock_cycles, "median_overhead": offset, **matched,
-            "probes": probe_summary(receipts), **decision}
+            "probes": probe_summary(receipts), **screen_info, **decision}
 
 
 def main(argv=None):
@@ -450,8 +472,10 @@ def main(argv=None):
     live = commands.add_parser("rank-next", help="Request one build from a screened shortlist")
     live.add_argument("--placement", type=Path, required=True)
     live.add_argument("--program", required=True)
-    live.add_argument("--original-points", type=Path, required=True)
-    live.add_argument("--resource-points", type=Path, required=True)
+    live.add_argument("--original-points", type=Path)
+    live.add_argument("--resource-points", type=Path)
+    live.add_argument("--base217-budget-screen", type=Path, metavar="PREDICTIONS",
+                      help="Use frozen base prediction points, defer predicted overshoots, and bound follow-up cycle savings")
     live.add_argument("--cap", type=int, required=True)
     live.add_argument("--builds", type=int, required=True, choices=(1, 2, 3))
     live.add_argument("--stock-cycles", type=int)
@@ -478,7 +502,7 @@ def main(argv=None):
             payload = rank_next(args)
         except (OSError, ValueError, OverflowError) as error:
             parser.error(str(error))
-    if args.cycle_upper_bound:
+    if args.cycle_upper_bound or getattr(args, "base217_budget_screen", None) is not None:
         payload["headroom_rule"] = "Maximum savings in the straight-line PicoRV32 cycle model; clock ratio clamped at one"
     document = json.dumps(payload, indent=1, allow_nan=False)
     if args.output is None:

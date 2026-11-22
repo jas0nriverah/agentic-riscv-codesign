@@ -97,16 +97,18 @@ def shortlist(inventory):
 
 
 def ranking(pool, policy, cap, *, cycle_estimate=None):
-    if policy not in ("frequency", "area_merit", "cycle_tiebreak", "integrated_cycle"):
+    if policy not in ("frequency", "area_merit", "cycle_tiebreak", "integrated_cycle", "integrated_cycle_first"):
         raise ValueError(policy)
 
     def priority(c):
-        area = c.integrated_prediction if policy == "integrated_cycle" else c.isolated_prediction
+        area = c.integrated_prediction if policy in ("integrated_cycle", "integrated_cycle_first") else c.isolated_prediction
         overshoot = max(0, area - cap) if area is not None and policy != "frequency" else 0
         cycles = 0
-        if policy in ("cycle_tiebreak", "integrated_cycle"):
+        if policy in ("cycle_tiebreak", "integrated_cycle", "integrated_cycle_first"):
             cycles = (cycle_estimate(c) if cycle_estimate is not None
                       else estimated_cycles_saved(c.formula, c.size, c.saved))
+        if policy == "integrated_cycle_first":
+            return (overshoot, -cycles, -c.saved, c.formula)
         return (overshoot, -c.saved, -cycles, c.formula)
 
     return sorted(pool, key=priority)

@@ -50,11 +50,7 @@ def summarize_groups(attempts, field, keys):
 
 
 def cycle_prefix(pool, cap, allowance):
-    def priority(c):
-        overshoot = max(0, c.integrated_prediction - cap) if c.integrated_prediction is not None else 0
-        return overshoot, -selection.estimated_cycles_saved(c.formula, c.size, c.saved), -c.saved, c.formula
-
-    return tuple(sorted(pool, key=priority)[:allowance])
+    return tuple(ARCHIVE.ranking(pool, "integrated_cycle_first", cap)[:allowance])
 
 
 def reveal_prefix(prefix, outcomes, cap):

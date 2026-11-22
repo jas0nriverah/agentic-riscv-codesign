@@ -26,7 +26,7 @@ DIV_OBJECT = "53ef608eed70c8b9208427cd6e545344f5943ebb3702271a33e3c592da4ce7f8"
 DIV_PAIRS = ((298, 299), (315, 316), (330, 332), (331, 333), (349, 351), (411, 412), (426, 427), (442, 443))
 
 
-def verify_mask_lifetime(lines, entry, pairs):
+def verify_mask_lifetime(lines, entry, pairs, spill="60(sp)"):
     """Walk the pinned compiler CFG, including the division dispatch table."""
     labels, code = {}, []
     dispatch = set()
@@ -57,10 +57,10 @@ def verify_mask_lifetime(lines, entry, pairs):
         if line in target_lines:
             require(ra == "mask", f"Mask unavailable at source line {line}")
             reached.add(line)
-        if op == "sw" and args == "ra,60(sp)":
+        if op == "sw" and args == "ra," + spill:
             require(ra == "return_address", "Original return address lost")
             saved = True
-        elif op == "lw" and args == "ra,60(sp)":
+        elif op == "lw" and args == "ra," + spill:
             require(saved, "Reload from uninitialized return slot")
             ra = "return_address"
         elif op == "call":
@@ -69,7 +69,7 @@ def verify_mask_lifetime(lines, entry, pairs):
             require(ra == "return_address", "Return address not restored")
             continue
         else:
-            require("ra" not in args.split(",") and "60(sp)" not in args.split(","),
+            require("ra" not in args.split(",") and spill not in args.split(","),
                     "Unexpected return-register or spill-slot access")
         if op == "jr":
             require(args == "a2" and len(dispatch) == 6, "Unexpected indirect jump")

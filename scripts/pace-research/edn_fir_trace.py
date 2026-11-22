@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 from struct import Struct
 
-from edn_narrow_execution import COMMIT, DECODE_MASK, MASK, MUL, PHASES, REG, signed16
+from edn_narrow_execution import COMMIT, CUSTOM, DECODE_MASK, MASK, MUL, PHASES, REG, signed16
 from stock_double import check
 
 
@@ -20,7 +20,7 @@ RDINSTRET = 0xc0202073
 RDINSTRET_MASK = 0xfffff07f
 
 
-def scan(log, fir, tohost, output=None):
+def scan(log, fir, tohost, output=None, *, custom_pcs=()):
     """Check a run and collect the ordered timed MULs by FIR membership."""
     start, stop = fir
     check(start < stop and start % 4 == stop % 4 == 0, "Invalid FIR symbol range")
@@ -64,7 +64,9 @@ def scan(log, fir, tohost, output=None):
             if timed:
                 roi_pc_hash.update(PC_RECORD.pack(pc))
                 fir_roi_commits += in_fir
-            if word & DECODE_MASK == MUL:
+            form = word & DECODE_MASK
+            if form in (MUL, CUSTOM):
+                check((form == CUSTOM) == (pc in custom_pcs), f"Unexpected multiply form at {pc:#x}")
                 rd = (word >> 7) & 31
                 a, b = regs[(word >> 15) & 31], regs[(word >> 20) & 31]
                 product = a * b & MASK
