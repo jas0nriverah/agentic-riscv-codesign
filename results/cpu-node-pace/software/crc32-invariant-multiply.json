@@ -1,0 +1,69 @@
+{
+  "schema": "isaforge.crc32_loop_invariant_constmul.v1",
+  "scope": "Pinned linked RV32IM firmware under conventional return-address behavior, with no out-of-image entries or self-modifying code. The leaf CFG and authenticated memset dispatch exclude alternate entries. Spike functional execution only.",
+  "joint_baseline_receipt_sha256": "ee528cce7272f4aace9d946b141f3ab4a0b13d2a33e711f8338698e33dd4ffed",
+  "core": "8157fa297620",
+  "formula": "mul(in0,addi(lui(1103515648),-403))",
+  "historical_original_firmware_lut4_delta": 624,
+  "stock_flat_sha256": "0d491b43e4de7aaed126061c44ab91472a3b15dbadf9955da7882e2fa133d0b2",
+  "spike_stock_flat_sha256": "569b4d05061998cf6755e8667c3c52bd65fcab958051242de52c9ed1d7f4ef7e",
+  "spike_custom_flat_sha256": "bc9c00c88b009c019778dbb21e47c036e0330ac7273725a5654ff8581e7f57b6",
+  "spike_sha256": "3ed5de061b2019ff87bf65a4edc767c68da4ce05b4629a83ab8a2e36da88eeaf",
+  "spike_isa": "rv32im_zicntr",
+  "core_custom_flat_sha256": "3f538dda342b5c0eb16b0d1234f75bbd14a3225c7bdd3928f8fd3fae39d2da19",
+  "extension_sha256": "cb77b715571e3366c23d85d4568b397fa7e407840b8ff64f065d7d800a88ac6d",
+  "extension_source_sha256": "03c90b14f90e8ca970a8f61ba70e0c16e5a70bbe7737af175b7f4dc6b59ccb7a",
+  "proof": {
+    "entry": 2147484212,
+    "end": 2147484320,
+    "header": 2147484256,
+    "backedge": 2147484304,
+    "external_direct_entries": [
+      2147484360
+    ],
+    "multiply_pc": 2147484256,
+    "rd": 15,
+    "variable_reg": 15,
+    "constant_reg": 17,
+    "constant_writers": [
+      2147484224,
+      2147484236
+    ],
+    "constant": 1103515245
+  },
+  "certified_memset_dispatch_sha256": "9e44be46b0fc8d89513c2d3382b9d0fe23ad571b35572b41ab32ceeb9c7be7f4",
+  "certified_memset_external_entries": [
+    2147484088
+  ],
+  "stock_instruction": "0x031787b3",
+  "custom_instruction": "0x0407878b",
+  "changed_instruction_words": 1,
+  "total_replacements": 175104,
+  "replacements_before_window": 1024,
+  "window_replacements": 174080,
+  "replacements_after_window": 0,
+  "complete_commits_compared": 2280000,
+  "window_retired_instructions": 2266125,
+  "complete_architectural_commit_effects_match": true,
+  "retired_instruction_reduction": 0,
+  "benchmark_exit_statuses": [
+    0,
+    0
+  ],
+  "measured_joint_stock_cycles": 15852102,
+  "stock_mul_cycle_charge": 40,
+  "custom_instruction_cycle_charge": 5,
+  "estimated_cycles_saved": 6092800,
+  "estimated_stock_clock_speedup_over_joint_stock": 1.6243069432629507,
+  "break_even_clock_ratio_over_joint_stock": 0.6156471867264038,
+  "new_hardware_builds": 0,
+  "new_custom_hardware_measurements": 0,
+  "retire_marker_commit_indices": [
+    13399,
+    2279524
+  ],
+  "retire_marker_counters": [
+    13398,
+    2279523
+  ]
+}

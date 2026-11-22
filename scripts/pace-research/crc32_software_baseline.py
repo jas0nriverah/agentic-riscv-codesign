@@ -67,7 +67,7 @@ def check_trace(trace, table, expected):
             "multiply_pc_counts": {hex(pc): n for pc, n in sorted(mul_pcs.items())}}
 
 
-def discover(work, prefix, flags, assembly, elf, image, expected_retired):
+def discover(work, prefix, flags, assembly, elf, image, expected_retired, export_formula=None):
     """Rebuild each singleton’s source labels and join exact finder members to stock PCs."""
     pcs = array("I")
     pcs.frombytes((work / "pc.u32").read_bytes())
@@ -80,6 +80,15 @@ def discover(work, prefix, flags, assembly, elf, image, expected_retired):
     found = finder.extractCandidates(finder.readProgram(elf, prefix + "objdump"), counts, starts, maxSize=5)
     files = [str(p) for p in assembly]
     scanned = {f: scan(f, str(work), prefix, flags) for f in files}
+    def link_rewrite(mode):
+        linked = work / (mode + ".elf")
+        binary = linked.with_suffix(".bin")
+        run(prefix + "gcc", *flags, "-nostartfiles", "-T", ROOT / "src/spike-setup/memory-layout.ld",
+            ROOT / "hw/sw/startup.S", *(work / (p.stem + "." + mode + ".s") for p in assembly), "-lm", "-o", linked)
+        run(prefix + "objcopy", "-O", "binary", linked, binary)
+        return linked, binary.read_bytes()
+
+    export_image = None
     placement, inventory = [], []
     for rank, row in enumerate(found, 1):
         formula, size = row["formula"], row["size"]
@@ -87,11 +96,8 @@ def discover(work, prefix, flags, assembly, elf, image, expected_retired):
         sites, edits, _ = rewrite(files, {"slots": slots}, str(work), prefix, flags, scanned, retained_input_root=True)
         for f in files:
             write(f, str(work), edits)
-        marked = work / "marked.elf"
-        run(prefix + "gcc", *flags, "-nostartfiles", "-T", ROOT / "src/spike-setup/memory-layout.ld",
-            ROOT / "hw/sw/startup.S", *(work / (p.stem + ".marked.s") for p in assembly), "-lm", "-o", marked)
-        run(prefix + "objcopy", "-O", "binary", marked, work / "marked.bin")
-        require((work / "marked.bin").read_bytes() == image, "Labels changed the linked stock image")
+        marked, marked_flat = link_rewrite("marked")
+        require(marked_flat == image, "Labels changed the linked stock image")
         labels, _ = symbols(marked, prefix)
         occurrences = {tuple(int(pc, 16) for pc in site["pcs"]): site for site in row["occurrences"]}
         credited = []
@@ -104,6 +110,9 @@ def discover(work, prefix, flags, assembly, elf, image, expected_retired):
                     f"Executed source placement differs from stock finder for {formula}")
             credited.append(dict(pcs=[hex(pc) for pc in members], runs=counts[members[-1]], function=site["function"]))
         saved = sum(s["runs"] for s in credited) * (size - 1)
+        if formula == export_formula and saved > 0:
+            _, export_image = link_rewrite("fused")
+            require(export_image != image, "Requested fusion left the software image unchanged")
         identity = ARCHIVE.candidate_id("crc32", formula)
         inventory.append(ARCHIVE.Candidate("crc32", formula, identity, rank, len(credited), saved, None, size))
         placement.append(dict(finder_rank=rank, formula=formula, candidate_id=identity, size=size,
@@ -114,6 +123,7 @@ def discover(work, prefix, flags, assembly, elf, image, expected_retired):
                                               ARCHIVE.rows(ARCHIVE.RESULTS / "sweep-top10-placeable.csv"),
                                               selection.isolated_training_labels())
     pool = selection.corrected(ARCHIVE.shortlist(inventory)["crc32"], selection.model_points(), offset)
+    require(export_formula is None or export_image is not None, "Requested singleton has no executed placement")
     return {"maximum_formula_size": 5, "retained_input_root": True, "candidates": placement,
             "stock_flat_sha256": sha(image), "raw_pc_trace_sha256": sha((work / "pc.u32").read_bytes()),
             "calibration_offset_lut4": offset, "calibration_cores": [t["build"] for t in training],
@@ -121,7 +131,7 @@ def discover(work, prefix, flags, assembly, elf, image, expected_retired):
                 str(cap): {name: [{"candidate_id": c.identity, "formula": c.formula,
                                    "integrated_resource_prediction": c.integrated_prediction}
                                   for c in ARCHIVE.ranking(pool, name, cap)[:3]]
-                           for name in ("frequency", "integrated_cycle")} for cap in ARCHIVE.CAPS}}
+                           for name in ("frequency", "integrated_cycle")} for cap in ARCHIVE.CAPS}}, export_image
 
 
 def write_placement(path, ranking):
@@ -137,7 +147,8 @@ def write_placement(path, ranking):
                                  stock_flat_sha256=ranking["stock_flat_sha256"]))
 
 
-def measure(work, prefix, embench, observer, spike, rank_output=None, firmware_output=None, placement_output=None):
+def measure(work, prefix, embench, observer, spike, rank_output=None, firmware_output=None, placement_output=None,
+            export_formula=None, candidate_output=None):
     archived = ROOT / "results/cpu-node-pace"
     stock = json.loads((archived / "retained-crc32.json").read_text())
     run_proof = json.loads((archived / "retained-crc32-execution.json").read_text())
@@ -194,8 +205,10 @@ def measure(work, prefix, embench, observer, spike, rank_output=None, firmware_o
                     "Separate-translation-unit stock control differs from archive")
     same_work = rows["joint"]["matches_reference_stream"]
     if same_work:
-        if rank_output or placement_output:
-            ranking = discover(work, prefix, flags, assembly, elfs["core"], core, obs["instret"])
+        if rank_output or placement_output or export_formula:
+            ranking, candidate_image = discover(work, prefix, flags, assembly, elfs["core"], core, obs["instret"], export_formula)
+            if candidate_output:
+                candidate_output.write_bytes(candidate_image)
             if rank_output:
                 rank_output.write_text(json.dumps(ranking, indent=2) + "\n")
             if placement_output:
@@ -203,7 +216,7 @@ def measure(work, prefix, embench, observer, spike, rank_output=None, firmware_o
         if firmware_output:
             firmware_output.write_bytes(core)
     else:
-        require(not (rank_output or firmware_output or placement_output), "Workload parity failed for requested firmware or ranking")
+        require(not (rank_output or firmware_output or placement_output or candidate_output), "Workload parity failed for requested firmware or ranking")
     return {"program": "crc32", "change": "Compile unchanged beebsc.c and crc_32.c in a single translation unit.",
             "flags": FLAGS, "configuration": "Stock PicoRV32 ENABLE_MUL=1 ENABLE_DIV=1 ENABLE_FAST_MUL=0, iterative shifts",
             "source_sha256": {f.name: sha(f.read_bytes()) for f in [hooks, main, support, program, joined]},
@@ -222,8 +235,13 @@ if __name__ == "__main__":
     parser.add_argument("--rank-output", type=Path, help="Re-run candidate discovery on the validated joint firmware")
     parser.add_argument("--placement-output", type=Path, help="Export the stock placement CSV for the selection CLI")
     parser.add_argument("--firmware-output", type=Path, help="Export the validated stock-CPU flat image")
+    parser.add_argument("--candidate-formula", help="Optional eligible singleton to assemble for the optimized firmware")
+    parser.add_argument("--candidate-output", type=Path, help="Export the singleton firmware with hardware startup")
     args = parser.parse_args()
+    if bool(args.candidate_formula) != bool(args.candidate_output):
+        parser.error("--candidate-formula and --candidate-output must be supplied together")
     with TemporaryDirectory(prefix="isaforge-crc32-software-") as scratch:
         print(json.dumps(measure(Path(scratch), args.prefix, args.embench.resolve(), args.observer.resolve(),
-                                 args.spike.resolve(), args.rank_output, args.firmware_output, args.placement_output),
+                                 args.spike.resolve(), args.rank_output, args.firmware_output, args.placement_output,
+                                 args.candidate_formula, args.candidate_output),
                          indent=2))
