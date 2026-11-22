@@ -1,0 +1,20 @@
+{
+  "schema": "isaforge-pace-addi-fold-v1",
+  "program": "picojpeg",
+  "scope": "Both PicoJPEG workload translation units; stock startup and benchmark harness linked unchanged",
+  "rule": "Visit stock assembly in source order. Fold each pair of linked register addi instructions in a straight-line block to one stock addi when the sum fits signed imm12. Require explicit decoded source and destination registers, no relocation on either member, stable input at the chosen position, conservative block liveness for the intermediate, and disjoint instruction spans across accepted pairs. With a pinned trace, corroborate members and legality in the stock ELF; skip statically legal candidates outside its traced blocks. Apply every qualifying site, without selecting by observed frequency.",
+  "comparison": "Use the same stock FUSED=0 simulator, link order and input for control and edits. Require byte-identical stock C/assembly/marked roundtrips, matching pinned stock counters and trace hash, successful Embench verification in both, and retired-instruction reduction equal to summed stock executions of all accepted roots. Record the exact cycle reduction and retain only if it is positive.",
+  "known_site_before_execution": {
+    "function": "getBit",
+    "immediates": [8, -1],
+    "stock_window_executions": 1056,
+    "expected_retired_instruction_reduction": 1056,
+    "expected_cycle_reduction": 3168
+  },
+  "native_execution": {
+    "workers": 1,
+    "cpu": 5,
+    "seconds_per_stage": 180,
+    "new_modified_cores": 0
+  }
+}

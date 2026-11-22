@@ -101,3 +101,47 @@ def test_stock_parity_rejects_incompatible_image_or_counter_receipt():
         require_stock_parity(original_image, original_image, {**original, "window_cycles": 6916130}, stock, receipt)
     with pytest.raises(SystemExit, match="does not match both archived counters"):
         require_stock_parity(original_image, original_image, original, stock, {**receipt, "baseline_instret": 1182161})
+
+
+@pytest.mark.parametrize(("formula", "imm"), [
+    ("addi(addi(in0,8),-1)", 7),
+    ("addi(addi(in0,-2048),0)", -2048),
+    ("addi(addi(in0,2046),1)", 2047),
+    ("addi(addi(in0,8),-8)", 0),
+    ("addi(addi(in0,2047),1)", None),
+    ("addi(addi(in0,-2048),-1)", None),
+    ("addi(addi(in0,2048),-2048)", None),
+    ("xori(addi(in0,8),-1)", None),
+])
+def test_combined_addi_must_encode_as_one_signed_immediate(formula, imm):
+    from isaforge.software_dominance import combined_addi_immediate
+
+    assert combined_addi_immediate(formula) == imm
+
+
+def test_addi_fold_rejects_intermediate_use_liveness_relocation_and_interference():
+    from hw.engine.asmscan import Line
+    from isaforge.software_dominance import disjoint_addi_folds, find_addi_folds
+
+    def addi(number, rd, rs, imm, relocated=False):
+        line = Line(number, "    addi")
+        line.words = [((imm & 0xfff) << 20) | (rs << 15) | (rd << 7) | 0x13]
+        line.relocated = relocated
+        return line
+
+    first = addi(1, 11, 10, 8)
+    root = addi(3, 12, 11, -1)
+    kill = addi(4, 11, 0, 0)
+    fold, = find_addi_folds([first, root, kill])
+    assert (fold.members, fold.placed_line, fold.assembly) == ((1, 3), 3, "addi a2, a0, 7")
+
+    assert not find_addi_folds([first, addi(2, 13, 11, 1), root, kill])
+    assert not find_addi_folds([first, root])
+    assert not find_addi_folds([addi(1, 11, 10, 8, relocated=True), root, kill])
+    assert not find_addi_folds([first, Line(2, ".word 0x13"), root, kill])
+    assert not find_addi_folds([first, addi(2, 10, 0, 0), root, kill])
+
+    chain = [addi(1, 10, 10, 8), addi(2, 10, 10, -1), addi(3, 10, 10, 5)]
+    folds = find_addi_folds(chain)
+    assert [row.members for row in folds] == [(1, 2), (2, 3)]
+    assert [row.members for row in disjoint_addi_folds(folds)] == [(1, 2)]

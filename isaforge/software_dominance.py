@@ -5,9 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from .area_model_v2 import _symbols
 from .features import Expression, parse_formula
-from .structural_features_v4 import _normalize
 
 
 def direct_input(formula: str) -> str | None:
@@ -18,6 +16,9 @@ def direct_input(formula: str) -> str | None:
     normalization and bit symbols can prove equality without a sample trace.
     A missing result means those rules could not prove a projection.
     """
+    from .area_model_v2 import _symbols
+    from .structural_features_v4 import _normalize
+
     output = _symbols(_normalize(parse_formula(formula)))
     return next((name for name in ("in0", "in1")
                  if output == _symbols(Expression(name))), None)
@@ -63,3 +64,95 @@ def alternative_at_fused_site(site: dict) -> SiteAlternative | None:
     if "zero" in (source, destination):
         raise ValueError("Expected a real register for the source and destination")
     return SiteAlternative(source, destination)
+
+
+@dataclass(frozen=True)
+class AddiFold:
+    """One replacement at a position checked by the stock rewriter."""
+
+    formula: str
+    members: tuple[int, int]
+    placed_line: int
+    assembly: str
+
+
+def combined_addi_immediate(formula: str) -> int | None:
+    """Return the signed imm12 for a syntactic unary chain of two RV32 ADDIs."""
+    root = parse_formula(formula)
+    if root.value != "addi" or len(root.children) != 2:
+        return None
+    inner, outer_imm = root.children
+    if inner.value != "addi" or len(inner.children) != 2:
+        return None
+    source, inner_imm = inner.children
+    if source.children or source.value != "in0":
+        return None
+    immediates = (inner_imm, outer_imm)
+    if any(node.children or not isinstance(node.value, int)
+           or not -2048 <= node.value <= 2047 for node in immediates):
+        return None
+    total = inner_imm.value + outer_imm.value
+    return total if -2048 <= total <= 2047 else None
+
+
+def find_addi_folds(lines) -> list[AddiFold]:
+    """Find locally legal linked pairs in decoded compiler assembly.
+
+    Use the hardware rewriter's relocation, input timing and intermediate
+    liveness rules. Labels, control transfers and assembly directives bound
+    the scan. As in that rewriter, this local proof excludes observations of
+    instruction addresses, timing, interrupts, retirement and debug state.
+    """
+    from hw.engine.asmscan import ABI, blocks
+    from hw.engine.rewrite import check, finderCounts, lastWriter, match
+
+    def transparent_blocks():
+        segment = []
+        for line in lines:
+            if not line.isInstruction and line.stripped.startswith("."):
+                yield from blocks(segment)
+                segment = []
+            else:
+                segment.append(line)
+        yield from blocks(segment)
+
+    folds = []
+    for block in transparent_blocks():
+        for root, line in enumerate(block):
+            if len(line.words) != 1:
+                continue
+            op, destination, intermediate, _, second = line.ops[0]
+            if op != "addi" or not destination or not intermediate:
+                continue
+            first = lastWriter(block, root, intermediate)
+            if first is None or len(block[first].words) != 1:
+                continue
+            op, _, source, _, first_imm = block[first].ops[0]
+            if op != "addi" or not source:
+                continue
+            formula = f"addi(addi(in0,{first_imm}),{second})"
+            immediate = combined_addi_immediate(formula)
+            if immediate is None:
+                continue
+            members, inputs, reasons = match(parse_formula(formula), block, root)
+            if reasons or finderCounts(block, members, inputs, root):
+                continue
+            position, reasons = check(block, members, inputs, root)
+            if reasons:
+                continue
+            folds.append(AddiFold(formula, (block[first].number, line.number),
+                                  block[position].number,
+                                  f"addi {ABI[destination]}, {ABI[source]}, {immediate}"))
+    return folds
+
+
+def disjoint_addi_folds(folds) -> list[AddiFold]:
+    """Accept nonintersecting closed spans in stock assembly source order."""
+    keep = []
+    previous_end = 0
+    for fold in sorted(folds, key=lambda item: item.members[1]):
+        first, last = fold.members
+        if first > previous_end:
+            keep.append(fold)
+            previous_end = last
+    return keep

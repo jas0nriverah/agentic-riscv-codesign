@@ -1,0 +1,54 @@
+{
+  "protocol_sha256": "5971fedd6c0776a86ea718fbae682d3a56eef86ed4b4101a41c4d335ebe31846",
+  "source_sha256": {
+    "src/spike-setup/startup.S": "78df2e67776c4534a8ee37480cb030f8ab45a4e935b87e32af218dc920e36e0b",
+    "src/spike-setup/memory-layout.ld": "c48e0ce8c455d3550463c56b1b315e63427591fa61eac79cf7e1926c33bda4c2",
+    "benchmarks/embench-hooks.c": "09b4e9ead297e2f6a9dc16fe62e69d87c2d7f44b2b9ed0ef31b4d96daa82c10a",
+    "benchmarks/embench/support/beebsc.h": "9a9fdef180978ec3caa6531d3c2dc6823bc5387731b568402c6c65442a2d7c6c",
+    "benchmarks/embench/support/support.h": "3c0862b8279c8d01951b2c8a180f04bd996431c2fb63ffb91773e38895f25e53",
+    "benchmarks/embench/support/main.c": "2227468e1743a037a053f2624b68763ee4c0feb16c4b9bfafc4ba55e29daec23",
+    "benchmarks/embench/support/beebsc.c": "4fa588eefa678fa89b16f2b898970cfed162845bd494fa47e619fa636ff5d1e1",
+    "benchmarks/embench/src/picojpeg/libpicojpeg.c": "72cfb201379ccbb943d10334b941f91413a5bf4213cbf75f1657aa3492e5e103",
+    "benchmarks/embench/src/picojpeg/picojpeg_test.c": "d41425baf9bafd7d07c7a6656d4bf9678d7b85a4b5d4aa93cacda56a3a29d097",
+    "benchmarks/embench/src/picojpeg/picojpeg.h": "50dbd519c3e7b5732cc2e58d9e47195a3e5652f5d14f9d997f102b844e64db36"
+  },
+  "stock_simulator_sha256": "63e2b31c95fed910d4f195f78b13956c60ad6b90bcf8bf80857706bf780a7227",
+  "stock_pc_trace_sha256": "9d24a50506098bebf4df3dc41aebcd3bdf9a774c4fff333ed7c2705be0ad9dc2",
+  "stock_binary_sha256": "853fb964e5eb8e709efb08132ff920303a06c53e5df32f136d16486d01f5271e",
+  "edited_binary_sha256": "a5d925ff31cbd4b03bcbef78c2007f5e483fddb9bdd55adc7b18d3c715c1fe1d",
+  "roundtrip_and_marked_match_stock": true,
+  "stock": {
+    "error": null,
+    "exit_word": 1,
+    "total_cycles": 22013277,
+    "window_cycles": 18859727,
+    "instret": 3369345
+  },
+  "software_only": {
+    "error": null,
+    "exit_word": 1,
+    "total_cycles": 22009581,
+    "window_cycles": 18856559,
+    "instret": 3368289
+  },
+  "local_candidates": 1,
+  "trace_corroborated_candidates": 1,
+  "edits": [
+    {
+      "file": "libpicojpeg.s",
+      "function": "getBit",
+      "formula": "addi(addi(in0,8),-1)",
+      "pcs": [
+        "0x80000ef8",
+        "0x80000f00"
+      ],
+      "placed_at": "first member",
+      "assembly": "addi a5, a5, 7",
+      "runs": 1056
+    }
+  ],
+  "instret_saved": 1056,
+  "cycles_saved": 3168,
+  "cycle_speedup": 1.0001680052017974,
+  "retain": true
+}
