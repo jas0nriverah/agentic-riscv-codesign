@@ -1,0 +1,68 @@
+# A faster SHA-256 instruction on the PACE CPU node
+
+At a budget of +250 integrated LUT4 and one candidate build per policy, bounded one-input discovery selected the full SHA-256 Sum1 function. It achieved **1.2430×** measured timing-adjusted program speedup at **+79 LUT4**. The incumbent fragment used the same area and scored 0.9983×, giving its policy **1.0000×** with the free stock fallback. SHA-256 informed development of the search bound. This is a matched development-workload comparison with two distinct candidate builds and one common baseline. [Frozen protocol](protocol.json) · [Independent validation](measurement/validation.json)
+
+| PicoRV32 core | Program cycles | Integrated LUT4 (delta) | Median routed MHz | Cycle-only speedup | Timing-adjusted speedup | Best verified feasible |
+|---|---:|---:|---:|---:|---:|---:|
+| Stock | 20,276,586 | 2,439 (+0) | 62.9159 | 1.0000× | 1.0000× | 1.0000× |
+| Four-operation incumbent | 19,060,586 | 2,518 (+79) | 59.0406 | 1.0638× | 0.9983× | 1.0000× |
+| Eleven-operation Sum1 | 16,202,986 | 2,518 (+79) | 62.4911 | 1.2514× | **1.2430×** | **1.2430×** |
+
+All three cores used `ENABLE_MUL=1`, `ENABLE_DIV=1`, `ENABLE_FAST_MUL=0` and iterative shifts. Each singleton used the registered five-cycle PCPI interface. Verilator measured program cycles and checked output. Yosys measured integrated LUT4, and nextpnr routed the iCE40 HX8K-CT256 using the same pins, 12 MHz constraint and seeds 1–10. The score multiplies cycle speedup by the ratio of the median clocks, capped at one. Using the older rounded-stock convention gives 1.2429× and 0.9982×. The older archive's 1.0285× incumbent used a different stock clock. [Measurement and build logs](measurement/README.md) · [Raw reports and netlists](measurement/raw-evidence.tar.xz)
+
+**Where the gain came from.** Both substitutions executed 60,800 times across 24 sites. Sum1 removed 4,073,600 cycles and the incumbent removed 1,216,000, matching the pre-build cycle estimates. Clock degradation cost Sum1 0.0084× and the incumbent 0.0655× against their cycle-only scores. Sum1 beat stock in all ten matched single-seed diagnostics (1.104–1.251×). The incumbent beat stock in four of ten. Neither candidate failed the area cap. Sum1 implements the semantics of the standard RISC-V `sha256sum1` operation via the project's custom encoding. [Discovery receipt](../selection-iterations/sha256/README.md) · [RISC-V specification](https://docs.riscv.org/reference/isa/v20240411/unpriv/scalar-crypto.html)
+
+**What the model contributed.** The frozen SHA-excluded structural area model estimated +64.82 and +85.65 integrated LUT4 for the incumbent and Sum1. It admitted both at +250. Ranking the pair by estimated cycles alone also selected Sum1. The build allowance was equal and this comparison establishes zero additional build savings from ML. Frozen ExtraTrees descriptors cover the incumbent. The compatible Sum1 descriptor is missing, so its forest prediction is unavailable. [Feature provenance and model replay](model/README.md)
+
+## How the CPU node was used
+
+The existing ICE OnDemand allocation was Slurm job **7241215** on `pace-cpu`, account `ece`, QOS `coe-ice`. Slurm reserved **12 CPUs and 60 GB**. The hardware measurement used **one pinned Xeon Gold 6226 CPU**, ran serially from node-local scratch and added zero queue time. The allocation itself queued for one second. A second CPU handled independent stock diagnostics. No GPU was allocated. [Allocation receipt](allocation.json) · [PACE services](https://pace.gatech.edu/participation/)
+
+| Hardware measurement | Summed stage wall, seconds | Worker CPU, seconds |
+|---|---:|---:|
+| Stock | 243.32 | 240.77 |
+| Incumbent | 281.66 | 278.24 |
+| Sum1 | 288.01 | 284.94 |
+| **Total** | **812.99** | **803.95** |
+
+The driver took **813.57 seconds elapsed**. Thirty single-thread routes accounted for **692.37 seconds** of stage wall time. Tool provisioning, discovery research and a separate archived smoke check are outside these hardware timings. The smoke matched the earlier 30 isolated LUT4 and all 1,124 RTL comparisons. There is no matched cross-host runtime comparison. [Tool hashes](setup/tools.json) · [Smoke receipt](setup/smoke.json) · [Stage timings](measurement/measurement.json)
+
+## CPU discovery optimization and transfer checks
+
+**Can the better first pick save a hardware build?** In a replay of the existing staged evaluator, choosing Sum1 first established a verified 1.2430× incumbent. After the other candidate's simulation, its 1.0638× best possible score at stock clock could no longer improve the decision. The evaluator stopped before mapping. In reverse order it needed both mappings and all 20 candidate routes. Both orders spent two candidate attempts and retained Sum1. The common stock build was identical. The skipped stages accounted for **248.85 seconds of measured stage wall time** and **246.21 worker CPU seconds** in the exhaustive trial. The stage replay used no new FPGA builds. Its 30.6% saving including stock is an attributed cost, with no separate measurement of elapsed time for the alternative schedule. [Gate replay](measurement/gate-replay.json) · [Executable diagnostic](../../scripts/pace-sha256/replay_gate.py)
+
+The normal finder can supplement the existing five-operation search with one-input dependency groups of up to 11 operations. Both extraction and hardware reconciliation consume the same option. A per-block index of which instructions read each value avoids rescanning the block for every candidate. On one pinned PACE CPU we ran reference, indexed, indexed, reference, using identical stock binaries and traces. Time covers candidate extraction after decoding. Each complete candidate inventory, including site identities and rankings, matched by hash across all four runs. [Implementation](../../src/candidates.py) · [Timing and hashes](discovery/timing.json)
+
+| Program | Formulas with size ≤5 | With unary supplement | Best estimated saved cycles, before → after supplement | Mean extraction wall, before → after indexing, with supplement |
+|---|---:|---:|---:|---:|
+| SHA-256 | 67 | 75 | 1,216,000 → 4,073,600 | **44.64 → 3.43 s** |
+| PicoJPEG | 125 | 125 | 2,644,992 → 2,644,992 | 0.104 → 0.057 s |
+| SGLIB | 23 | 23 | 306,240 → 306,240 | 0.011 → 0.010 s |
+
+The SHA-256 extraction improved **13.0×** in this paired CPU timing. PicoJPEG and SGLIB gained no formulas. The separate capped two-input search added 48 formulas on SHA-256 and three on SGLIB and changed none of the three first picks by estimated cycles. It stays experimental. Many SHA-256 roots reached its state cap. A separate software optimization folded two dependent immediate additions in PicoJPEG, verified the expected RGB output and lowered stock cycles from 18,859,727 to 18,856,559 (**1.000168×**, zero extra LUT4). [Control inventories](discovery/controls.json) · [Two-input search](research/two-input-cuts.md) · [PicoJPEG receipt](software/picojpeg-addi-fold.json)
+
+## Which experiment merits another build?
+
+Cubic had a promising stock-clock projection before placement (1.0404×). A fresh stock trace showed that 586 of its 587 site memberships were in linked library code outside the assembly rewriter's reach. The one eligible instruction would save an estimated **30 of 45,093,132 cycles**. Both frozen policies chose it. The qualification spent zero candidate builds and preserved the historical address-join failure separately from fresh local evidence. [Cubic qualification](cubic/README.md)
+
+**Use the next independent build comparison to test an actual policy disagreement.** At +250 LUT4 on SGLIB, frequency and the structural-area policy share the first candidate. On attempt two, frequency requests a multiply estimated at +2,459 LUT4, while the area-guided candidate is estimated at about +77. The follow-up specification fixes the candidates, binary, cap, policies and ten seeds. It charges over-budget attempts and asks whether second-attempt feasibility changes the best timing-adjusted speedup at two attempts. The cheaper alternative's cycle estimate tolerates only a 0.415% clock loss. Even a correct feasibility prediction may leave both policies tied. SGLIB is independent of the SHA hardware comparison and has previous area-model exposure. [Frozen follow-up](sglib-next.json) · [Original pre-build choices](../selection-iterations/workloads/README.md)
+
+## Reproduce
+
+Use `make candidates CANDIDATE_UNARY_MAX_SIZE=11` to enable the supplement. Pass that setting to `hw-placeability` for exact placement checks. The hardware runner uses the frozen source commit and performs one candidate build per policy. Its reproduction page covers staging and raw evidence. [Measurement commands](measurement/README.md)
+
+```bash
+python3 scripts/validate_cpu_sha256.py | diff -u results/cpu-node-pace/measurement/validation.json -
+python3 scripts/pace-research/two_input_cuts.py self-test
+python3 scripts/pace-sha256/replay_gate.py | cmp - results/cpu-node-pace/measurement/gate-replay.json
+```
+
+The targeted regression run passed 70 tests and 10 subtests covering candidate extraction, software lowering, staged routing, the native receipt validator and stock-workload receipts. The bounded two-input prototype passed 103 exhaustive small-block checks and its state-cap check. The Make target was also exercised by enabling the unary supplement, reusing its inventory and then restoring the original setting.
+
+For the CPU discovery comparison, provision the pinned tools, set `tools` to their directory and `cpu` to one allowed CPU. Run the same command from the reference checkout at `60e73099` and the indexed checkout at `efcfce71`. Compare full inventory hashes before comparing times.
+
+```bash
+taskset -c "$cpu" python3 scripts/pace-sha256/check_discovery.py \
+  --prefix "$tools/xpack-riscv-none-elf-gcc-15.2.0-1/bin/riscv-none-elf-" \
+  --embench "$tools/embench-iot-0466a18e4f6b47e19598d7c6ba72916d54b68f65"
+```

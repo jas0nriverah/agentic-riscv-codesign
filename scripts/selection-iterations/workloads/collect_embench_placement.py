@@ -1,8 +1,9 @@
 """Check archived Embench dynamic finder sites against a fresh stock link.
 
 Uses the unmodified PACE assembly rewriter and an existing stock simulator.
-Each linked marked image must match stock bytes. This works from archived
-occurrences, so static matches absent from the archive retain unknown counts.
+Each linked marked image must match stock bytes. The default checks archived occurrences; without an observer, unmatched static
+sites retain unknown counts. Local-site mode verifies fresh placements when
+absolute library PCs differ across link environments.
 Optionally relinks a stock observer against existing compiled objects. No
 Spike execution, custom simulation, synthesis or routing is dispatched.
 """
@@ -12,6 +13,8 @@ import csv
 import gzip
 import hashlib
 import json
+import lzma
+import re
 import subprocess
 import sys
 from array import array
@@ -103,7 +106,7 @@ def match_occurrences(records, program):
     return result
 
 
-def observe_stock(run, work, model, include, sim_args, expected, program, records):
+def observe_stock(run, work, model, include, sim_args, expected, program, records, *, local_sites=False):
     """Relink a host observer against the existing, unmodified stock model objects."""
     source = (ROOT / "hw/sim/core_sim.cpp").read_text()
     source = source.replace(
@@ -182,10 +185,11 @@ def observe_stock(run, work, model, include, sim_args, expected, program, record
     starts = {pc for i, pc in enumerate(pcs) if i and pc != pcs[i - 1] + 4}
     starts.update((pcs[0], pcs[-1] + 4))
     generated = finder.extractCandidates(program, runs, starts, 4)
-    checked(
-        generated == records,
-        "Full stock observer trace differs from archived finder records",
-    )
+    if not local_sites:
+        checked(
+            generated == records,
+            "Full stock observer trace differs from archived finder records",
+        )
     summary = {
         "stock": stock,
         "roi_pcs_sha256": sha(payload),
@@ -195,13 +199,32 @@ def observe_stock(run, work, model, include, sim_args, expected, program, record
         "observer_executable_sha256": sha(executable.read_bytes()),
         "observer_source_sha256": sha(source.encode()),
         "stock_link_inputs_sha256": {p.name: sha(p.read_bytes()) for p in objects},
-        "reproduced_all_archived_finder_records": True,
+        "reproduced_all_archived_finder_records": generated == records,
     }
-    return runs, summary
+    return runs, summary, generated
+
+
+def formula_comparison(historical, local):
+    old = {row["formula"]: row for row in historical}
+    new = {row["formula"]: row for row in local}
+    shared = old.keys() & new.keys()
+    counts = ("size", "places", "runs", "saved")
+    return {
+        "historical": len(old), "local": len(new), "shared": len(shared),
+        "changed_size_or_counts": sorted(
+            formula for formula in shared
+            if any(old[formula][name] != new[formula][name] for name in counts)
+        ),
+        "historic_only": sorted(old.keys() - new.keys()),
+        "local_only": sorted(new.keys() - old.keys()),
+        "identical_absolute_occurrence_records": sum(
+            old[formula]["occurrences"] == new[formula]["occurrences"] for formula in shared
+        ),
+    }
 
 
 def collect(
-    work, embench, prefix, simulator, output, program, model=None, include=None
+    work, embench, prefix, simulator, output, program, model=None, include=None, *, local_sites=False
 ):
     started = monotonic()
     work.mkdir()
@@ -315,12 +338,19 @@ def collect(
     )
 
     code = finder.readProgram(spike_elf, prefix + "objdump")
-    archived = match_occurrences(records, code)
-    runs, observer = (
-        observe_stock(run, work, model, include, sim_args, stock, code, records)
+    historical_records = records
+    if not local_sites:
+        archived = match_occurrences(records, code)
+    runs, observer, generated = (
+        observe_stock(run, work, model, include, sim_args, stock, code, records,
+                      local_sites=local_sites)
         if model
-        else (None, None)
+        else (None, None, None)
     )
+    if local_sites:
+        records = generated
+        archived = match_occurrences(records, code)
+        (work / "local-candidates.json").write_text(json.dumps(records, indent=2) + "\n")
     assembly = []
     for source in sources:
         path = str(work / (source.stem + ".s"))
@@ -331,13 +361,14 @@ def collect(
     }
     placement = []
     details = {}
+    losses = {}
     for rank, record in enumerate(records, 1):
         formula, size = record["formula"], record["size"]
         plan = {
             "slots": [{"slot": 0, "funct3": 0, "formula": formula, "size": size}],
             "priority": [formula],
         }
-        sites, edits, _ = rewrite(assembly, plan, str(work), prefix, cflags, scanning)
+        sites, edits, defined = rewrite(assembly, plan, str(work), prefix, cflags, scanning)
         for path in assembly:
             write(path, str(work), edits)
         marked = [work / f"{Path(path).stem}.marked.s" for path in assembly]
@@ -357,20 +388,17 @@ def collect(
                 site["root_line"] == site["lines"][-1],
                 f"Unexpected root PC for {formula}",
             )
-            archived_count = archived[formula].get(pcs)
-            count = archived_count if runs is None else runs[pcs[-1]]
-            if archived_count is not None:
-                checked(
-                    count == archived_count,
-                    f"Observer and Spike site counts differ for {formula}",
-                )
+            finder_count = archived[formula].get(pcs)
+            count = finder_count if runs is None else runs[pcs[-1]]
+            if finder_count is not None:
+                checked(count == finder_count, f"Observer and finder site counts differ for {formula}")
             if count:
                 matched.append(
                     {
                         "pcs": [hex(pc) for pc in pcs],
                         "runs": count,
                         "status": site["status"],
-                        "archived_occurrence": archived_count is not None,
+                        ("local_finder_occurrence" if local_sites else "archived_occurrence"): finder_count is not None,
                         "function": site["function"],
                         "reasons": site["reasons"],
                     }
@@ -398,6 +426,27 @@ def collect(
         )
         if matched:
             details[formula] = matched
+        if local_sites:
+            by_pcs = {tuple(int(pc, 16) for pc in site["pcs"]): site for site in matched}
+            for occurrence in record["occurrences"]:
+                pcs = tuple(int(pc, 16) for pc in occurrence["pcs"])
+                site = by_pcs.get(pcs)
+                if site and site["status"] == "fused":
+                    continue
+                function = code[pcs[-1]]["symbol"]
+                if site:
+                    reasons = [re.sub(r"line \d+", "line N", reason) for reason in site["reasons"]]
+                    reason = "; ".join(reasons)
+                elif function not in defined:
+                    reason = "library code outside the assembly rewrite scope"
+                else:
+                    reason = "application site did not match the rewriter"
+                row = losses.setdefault(reason, {"sites": 0, "dynamic_memberships": 0,
+                                                  "finder_instruction_savings": 0, "functions": set()})
+                row["sites"] += 1
+                row["dynamic_memberships"] += occurrence["blockRuns"]
+                row["finder_instruction_savings"] += occurrence["blockRuns"] * (size - 1)
+                row["functions"].add(function)
 
     output.mkdir()
     with (output / f"{program}-placement.csv").open("x", newline="") as stream:
@@ -405,14 +454,19 @@ def collect(
         writer.writeheader()
         writer.writerows(placement)
     if observer is not None:
-        trace = output / f"{program}-stock-window-pcs.u32.gz"
-        with (
-            trace.open("xb") as stream,
-            gzip.GzipFile(
-                filename="", mode="wb", fileobj=stream, mtime=0
-            ) as compressed,
-        ):
-            compressed.write((work / "stock-window-pcs.u32").read_bytes())
+        payload = (work / "stock-window-pcs.u32").read_bytes()
+        if local_sites:
+            trace = output / f"{program}-stock-window-pcs.u32.xz"
+            with lzma.open(trace, "xb", preset=3) as compressed:
+                compressed.write(payload)
+            observer["retained_trace_format"] = "xz (preset 3), little-endian uint32 PCs"
+        else:
+            trace = output / f"{program}-stock-window-pcs.u32.gz"
+            with (
+                trace.open("xb") as stream,
+                gzip.GzipFile(filename="", mode="wb", fileobj=stream, mtime=0) as compressed,
+            ):
+                compressed.write(payload)
         observer["retained_trace_file"] = trace.name
         observer["retained_trace_sha256"] = sha(trace.read_bytes())
     receipt = {
@@ -452,6 +506,16 @@ def collect(
         "fresh_full_spike_trace_executed": False,
         "wall_seconds": monotonic() - started,
     }
+    if local_sites:
+        (output / f"{program}-local-candidates.json").write_bytes(
+            (work / "local-candidates.json").read_bytes()
+        )
+        receipt["local_candidate_source"] = "fresh stock observer, max-size four; no historical PC identity assumed"
+        receipt["historical_to_local_formulas"] = formula_comparison(historical_records, records)
+        receipt["local_placement_losses"] = {
+            reason: {**row, "functions": sorted(row["functions"], key=str)}
+            for reason, row in losses.items()
+        }
     (output / f"{program}-stock-and-sites.json").write_text(
         json.dumps(receipt, indent=2) + "\n"
     )
@@ -459,7 +523,7 @@ def collect(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--program", choices=PROGRAMS, default="picojpeg")
+    parser.add_argument("--program", choices=(*PROGRAMS, "cubic"), default="picojpeg")
     parser.add_argument("--work", type=Path, required=True, help="Fresh work directory")
     parser.add_argument(
         "--embench", type=Path, required=True, help="Pinned Embench source"
@@ -485,11 +549,15 @@ if __name__ == "__main__":
         type=Path,
         help="Headers used to compile the existing stock model",
     )
+    parser.add_argument("--local-sites", action="store_true",
+                        help="Use fresh observer extraction when archived library PCs differ")
     args = parser.parse_args()
     if bool(args.stock_model_directory) != bool(args.verilator_include):
         parser.error(
             "Provide both stock model and Verilator headers to collect a complete stock trace"
         )
+    if args.local_sites and not args.stock_model_directory:
+        parser.error("--local-sites requires a complete stock observer")
     collect(
         args.work.resolve(),
         args.embench.resolve(),
@@ -499,4 +567,5 @@ if __name__ == "__main__":
         args.program,
         args.stock_model_directory,
         args.verilator_include,
+        local_sites=args.local_sites,
     )

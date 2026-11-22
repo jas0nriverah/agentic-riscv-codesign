@@ -56,6 +56,8 @@ MAPE compares each prediction with **measured LUT4 count**; it excludes six zero
 
 **Research status:** base remains the default; newer budget classifiers are not promoted. CPU measurements are a separate, provisional hardware track. [Results and limitations](results/README.md).
 
+On the PACE CPU node, a stock-trace search found a SHA-256 instruction that achieved **1.243× timing-adjusted program speedup at +79 integrated LUT4**. Both policies had one candidate build. The area screen admitted both instructions, and the longer instruction saved more cycles. An index of register uses also reduced SHA-256 candidate extraction from 44.64 to 3.43 seconds on the same CPU. [Matched measurements, CPU accounting and reproduction](results/cpu-node-pace/README.md)
+
 ## Documentation
 
 | I want to… | Guide |

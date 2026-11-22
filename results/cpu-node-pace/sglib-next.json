@@ -1,0 +1,44 @@
+{
+  "status": "prepared; new second-choice integrated outcomes unopened",
+  "program": "sglib-combined",
+  "design_context": "Independent of SHA-256 hardware comparison. Previously used in isolated-area studies. The common first core also has outcomes on other programs.",
+  "primary_endpoint": "Maximum verified matched timing-adjusted program speedup after two attempts at +250 extra mapped LUT4, including stock at 1.0. Report the interim one-attempt result and second-attempt feasibility.",
+  "picks_source": "results/selection-iterations/workloads/sglib-combined-requests.json",
+  "picks_source_sha256": "171bdfe40c39d7a2c7dfc3eefe860359b9cdefe7a1ef17e80d2f0cbc1ce32972",
+  "configuration": "PicoRV32 ENABLE_MUL=1 ENABLE_DIV=1 FAST_MUL=0",
+  "stock_image_sha256": "065283e419cc6040255d77b2eab443787f6912e6ee046f50156ab9e3674cf8b1",
+  "roi_pcs_sha256": "308f3fa61e3ea16db79fdfb50206b993074f51da3660631eef2a4f30573877f8",
+  "cap": 250,
+  "attempts_per_policy": 2,
+  "candidate_build_unit": "One singleton core. Shared picks measured once and charged to both. Over-cap, failed or timed-out attempts spend an opportunity and have no feasible score.",
+  "maximum_new_distinct_candidate_cores": 3,
+  "ordering": "Fixed request order from original receipt; no adaptive substitution after results.",
+  "policies": {
+    "frequency": [
+      {
+        "candidate_id": "9a93bd681fd2393a50a3645bd4288d49520046015258212842e742e55b9103c9",
+        "formula": "add(in0,slli(in1,2))",
+        "size": 2
+      },
+      {
+        "candidate_id": "4dc380886dfd769a7105a5e1b8211ad8c1577592355b5ef64858596a1a22ad31",
+        "formula": "add(slli(srli(mulhu(in0,in1),4),2),srli(mulhu(in0,in1),4))",
+        "size": 4
+      }
+    ],
+    "integrated_cycle": [
+      {
+        "candidate_id": "9a93bd681fd2393a50a3645bd4288d49520046015258212842e742e55b9103c9",
+        "formula": "add(in0,slli(in1,2))",
+        "size": 2
+      },
+      {
+        "candidate_id": "8ce10dbbdd1280b276c8563a7cb4cb109aa9014bd834e99697a907ff51c08623",
+        "formula": "slli(add(slli(srli(in0,4),2),srli(in0,4)),2)",
+        "size": 4
+      }
+    ]
+  },
+  "routing": "Matched stock and viable cores: iCE40 HX8K CT256, frozen PCF, 12 MHz constraint, seeds 1 through 10; ratio of median clocks clamped at 1. Verify original program output and custom semantics.",
+  "decision_rule": "A strict improvement over frequency at the same allowance supports selection utility on this workload. More feasible second attempts with the same final best speedup is a feasibility-screen gain only."
+}

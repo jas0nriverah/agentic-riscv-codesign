@@ -1,0 +1,436 @@
+{
+  "program": "cubic",
+  "config": "PicoRV32 ENABLE_MUL=1 ENABLE_DIV=1 FAST_MUL=0, stock FUSED=0",
+  "historical_git_revision": "b64716a2b94b332fdbced677869620bb949c073d",
+  "embench_revision": "0466a18e4f6b47e19598d7c6ba72916d54b68f65",
+  "flags": [
+    "-march=rv32im",
+    "-mabi=ilp32",
+    "-O2",
+    "-std=gnu17",
+    "-DCPU_MHZ=1",
+    "-DWARMUP_HEAT=1"
+  ],
+  "stock": {
+    "error": null,
+    "exit_word": 1,
+    "total_cycles": 49606502,
+    "window_cycles": 45093132,
+    "instret": 6605928
+  },
+  "simulator_sha256": "63e2b31c95fed910d4f195f78b13956c60ad6b90bcf8bf80857706bf780a7227",
+  "sources": {
+    "src/spike-setup/startup.S": "78df2e67776c4534a8ee37480cb030f8ab45a4e935b87e32af218dc920e36e0b",
+    "src/spike-setup/memory-layout.ld": "c48e0ce8c455d3550463c56b1b315e63427591fa61eac79cf7e1926c33bda4c2",
+    "benchmarks/embench-hooks.c": "09b4e9ead297e2f6a9dc16fe62e69d87c2d7f44b2b9ed0ef31b4d96daa82c10a",
+    "benchmarks/embench/support/beebsc.h": "9a9fdef180978ec3caa6531d3c2dc6823bc5387731b568402c6c65442a2d7c6c",
+    "benchmarks/embench/support/support.h": "3c0862b8279c8d01951b2c8a180f04bd996431c2fb63ffb91773e38895f25e53",
+    "benchmarks/embench/support/main.c": "2227468e1743a037a053f2624b68763ee4c0feb16c4b9bfafc4ba55e29daec23",
+    "benchmarks/embench/support/beebsc.c": "4fa588eefa678fa89b16f2b898970cfed162845bd494fa47e619fa636ff5d1e1",
+    "benchmarks/embench/src/cubic/basicmath_small.c": "9c6e07fef13af99e4c225299ca7623ac6889f35ab70c05d92355a4a48c8c82c2",
+    "benchmarks/embench/src/cubic/libcubic.c": "dfbd2621ed65dbd7313a7ef5b1063799f20839219b298686b7eed2efbcfdee69",
+    "benchmarks/embench/src/cubic/pi.h": "a85e73070dbd8f87d96fb75c189afd96e20f645b7bd93c04e26cf6831aec02ac",
+    "benchmarks/embench/src/cubic/snipmath.h": "d16b9fbcb53bd7ed14bf9b2d04c041ff5e0e47727284ac5175965cc4d09c006e",
+    "benchmarks/embench/src/cubic/sniptype.h": "6e1d83b87f51034d8154f3b0e89d33005cd53e68add6148556ddfb963554c23e"
+  },
+  "stock_image_sha256": "23cc64283f579bbf7c5777b4dd4b563e8d90c3e458f6c1643c9db84f9d86e636",
+  "spike_image_sha256": "7efeefbb9bbc69b597d94f31a69723eadaeca658630e5ab6c8c8db38da3362c9",
+  "startup_difference_byte_offsets": [
+    8,
+    9,
+    10,
+    11
+  ],
+  "archived_finder_sha256": "9f426b66e60996dabb1b4ae424d64352578dcbec0198ad64b5862e3acd0bea1c",
+  "trace_occurrence_rows": 587,
+  "archived_spike_trace": {
+    "trace_sha256": "a3c090d7289c7578a25661b0daba0d7e04d554ed03590ad1f05063a513e6a378",
+    "trace_bytes": 97643361,
+    "instret_delta": 6605928,
+    "trace_instructions": 6605927,
+    "validated": true
+  },
+  "placement_sha256": "f8a06b2ed55f70dc811c73bbf5b3b0087f7a94754b46f7aa86f91bb6ede82565",
+  "linked_marked_images_byte_equal": 195,
+  "verified_placement_detail": {
+    "addi(lui(1048576),-1)": [
+      {
+        "pcs": [
+          "0x800002d0",
+          "0x800002d0"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "function": "benchmark_body.isra.0",
+        "reasons": [
+          "line 66: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 67: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ],
+        "local_finder_occurrence": false
+      }
+    ],
+    "and(in0,addi(in1,-1))": [
+      {
+        "pcs": [
+          "0x80000d3c",
+          "0x80000d40"
+        ],
+        "runs": 30,
+        "status": "fused",
+        "function": "SolveCubic",
+        "reasons": [],
+        "local_finder_occurrence": true
+      }
+    ],
+    "addi(lui(32768),-1)": [
+      {
+        "pcs": [
+          "0x800002d0",
+          "0x800002d0"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "function": "benchmark_body.isra.0",
+        "reasons": [
+          "line 66: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 67: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ],
+        "local_finder_occurrence": false
+      }
+    ],
+    "addi(lui(-16384),1)": [
+      {
+        "pcs": [
+          "0x800002d0",
+          "0x800002d0"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "function": "benchmark_body.isra.0",
+        "reasons": [
+          "line 66: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 67: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ],
+        "local_finder_occurrence": false
+      }
+    ],
+    "addi(lui(-8388608),-1)": [
+      {
+        "pcs": [
+          "0x800002d0",
+          "0x800002d0"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "function": "benchmark_body.isra.0",
+        "reasons": [
+          "line 66: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 67: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ],
+        "local_finder_occurrence": false
+      }
+    ],
+    "addi(lui(16384),-1)": [
+      {
+        "pcs": [
+          "0x800002d0",
+          "0x800002d0"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "function": "benchmark_body.isra.0",
+        "reasons": [
+          "line 66: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 67: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ],
+        "local_finder_occurrence": false
+      }
+    ],
+    "addi(lui(32768),-2)": [
+      {
+        "pcs": [
+          "0x800002d0",
+          "0x800002d0"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "function": "benchmark_body.isra.0",
+        "reasons": [
+          "line 66: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 67: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ],
+        "local_finder_occurrence": false
+      }
+    ],
+    "addi(lui(-16384),1024)": [
+      {
+        "pcs": [
+          "0x800002d0",
+          "0x800002d0"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "function": "benchmark_body.isra.0",
+        "reasons": [
+          "line 66: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 67: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ],
+        "local_finder_occurrence": false
+      }
+    ],
+    "addi(lui(16384),-1024)": [
+      {
+        "pcs": [
+          "0x800002d0",
+          "0x800002d0"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "function": "benchmark_body.isra.0",
+        "reasons": [
+          "line 66: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 67: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ],
+        "local_finder_occurrence": false
+      }
+    ],
+    "addi(lui(-524288),-1)": [
+      {
+        "pcs": [
+          "0x800002d0",
+          "0x800002d0"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "function": "benchmark_body.isra.0",
+        "reasons": [
+          "line 66: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 67: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ],
+        "local_finder_occurrence": false
+      }
+    ],
+    "addi(lui(1072242688),507)": [
+      {
+        "pcs": [
+          "0x800002d0",
+          "0x800002d0"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "function": "benchmark_body.isra.0",
+        "reasons": [
+          "line 66: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 67: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ],
+        "local_finder_occurrence": false
+      }
+    ],
+    "addi(lui(1073930240),-1669)": [
+      {
+        "pcs": [
+          "0x800002d0",
+          "0x800002d0"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "function": "benchmark_body.isra.0",
+        "reasons": [
+          "line 66: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 67: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ],
+        "local_finder_occurrence": false
+      }
+    ],
+    "addi(lui(1094262784),507)": [
+      {
+        "pcs": [
+          "0x800002d0",
+          "0x800002d0"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "function": "benchmark_body.isra.0",
+        "reasons": [
+          "line 66: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 67: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ],
+        "local_finder_occurrence": false
+      }
+    ],
+    "addi(lui(1070804992),818)": [
+      {
+        "pcs": [
+          "0x800002d0",
+          "0x800002d0"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "function": "benchmark_body.isra.0",
+        "reasons": [
+          "line 66: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 67: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ],
+        "local_finder_occurrence": false
+      }
+    ],
+    "addi(lui(1073291264),507)": [
+      {
+        "pcs": [
+          "0x800002d0",
+          "0x800002d0"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "function": "benchmark_body.isra.0",
+        "reasons": [
+          "line 66: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 67: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ],
+        "local_finder_occurrence": false
+      }
+    ],
+    "addi(lui(-2147483648),-1)": [
+      {
+        "pcs": [
+          "0x800002d0",
+          "0x800002d0"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "function": "benchmark_body.isra.0",
+        "reasons": [
+          "line 66: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 67: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ],
+        "local_finder_occurrence": false
+      }
+    ],
+    "addi(lui(1083232256),-1025)": [
+      {
+        "pcs": [
+          "0x800002d0",
+          "0x800002d0"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "function": "benchmark_body.isra.0",
+        "reasons": [
+          "line 66: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 67: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ],
+        "local_finder_occurrence": false
+      }
+    ],
+    "addi(lui(237568),-1906)": [
+      {
+        "pcs": [
+          "0x800002d0",
+          "0x800002d0"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "function": "benchmark_body.isra.0",
+        "reasons": [
+          "line 66: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 67: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ],
+        "local_finder_occurrence": false
+      }
+    ],
+    "addi(lui(765952),1657)": [
+      {
+        "pcs": [
+          "0x800002d0",
+          "0x800002d0"
+        ],
+        "runs": 1,
+        "status": "skipped",
+        "function": "benchmark_body.isra.0",
+        "reasons": [
+          "line 66: immediate is filled in by the linker (address constant; it changes when fused code moves)",
+          "line 67: immediate is filled in by the linker (address constant; it changes when fused code moves)"
+        ],
+        "local_finder_occurrence": false
+      }
+    ]
+  },
+  "count_basis": "Full stock PicoRV32 instruction PC counts after the CSR window matched to marked images",
+  "unmatched_static_legal_sites_have_unknown_runs": false,
+  "stock_observer": {
+    "stock": {
+      "error": null,
+      "exit_word": 1,
+      "total_cycles": 49606502,
+      "window_cycles": 45093132,
+      "instret": 6605928
+    },
+    "roi_pcs_sha256": "9d5844c51745a765736d01e2454f9109ae7a95771516664336e7869bf71d30db",
+    "roi_pcs_bytes": 26423708,
+    "retired_instructions_between_markers": 6605927,
+    "distinct_executed_pcs": 6316,
+    "observer_executable_sha256": "cd91d61546243b04bdfa7da438b12d753e2878668080bdeca8129a727d59e3df",
+    "observer_source_sha256": "80c670873ec1f6b85b4c5692ae84c44f48aa46fdf1ed47f60b7c3fb02ae46f80",
+    "stock_link_inputs_sha256": {
+      "Vcore_top__ALL.a": "6f1e942f1e8f8f880a7f4b241814ad10711dde3c2da345ac60a912c8956c3dc7",
+      "verilated.o": "006332114632800974daed72f6ff19e1172d78969313b9de8a0a964ff6521015",
+      "verilated_threads.o": "5a22d70c3648a9fa93864e576c673cf0abc642d990953adc175832c4264725e2"
+    },
+    "reproduced_all_archived_finder_records": false,
+    "retained_trace_file": "cubic-stock-window-pcs.u32.xz",
+    "retained_trace_sha256": "2fd435908055c94630aca1d449a50de721803a211f95b02c69275f776c8aaa09",
+    "retained_trace_format": "xz (preset 3), little-endian uint32 PCs"
+  },
+  "fresh_full_spike_trace_executed": false,
+  "wall_seconds": 61.863838689168915,
+  "local_candidate_source": "fresh stock observer, max-size four; no historical PC identity assumed",
+  "historical_to_local_formulas": {
+    "historical": 195,
+    "local": 195,
+    "shared": 194,
+    "changed_size_or_counts": [],
+    "historic_only": [
+      "add(addi(in0,1060),in1)"
+    ],
+    "local_only": [
+      "add(addi(in0,-684),in1)"
+    ],
+    "identical_absolute_occurrence_records": 145
+  },
+  "local_placement_losses": {
+    "library code outside the assembly rewrite scope": {
+      "sites": 586,
+      "dynamic_memberships": 1391580,
+      "finder_instruction_savings": 1778710,
+      "functions": [
+        "__adddf3",
+        "__addtf3",
+        "__clzsi2",
+        "__divdf3",
+        "__divtf3",
+        "__eqdf2",
+        "__extenddftf2",
+        "__fixdfsi",
+        "__floatsidf",
+        "__gedf2",
+        "__ieee754_acos",
+        "__ieee754_pow",
+        "__ieee754_rem_pio2",
+        "__ieee754_sqrt",
+        "__kernel_cos",
+        "__kernel_sin",
+        "__ledf2",
+        "__letf2",
+        "__muldf3",
+        "__multf3",
+        "__subdf3",
+        "__subtf3",
+        "__trunctfdf2",
+        "__unorddf2",
+        "cos",
+        "fabs",
+        "finite"
+      ]
+    }
+  }
+}
