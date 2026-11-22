@@ -78,12 +78,12 @@ def test_finder_path_counts_only_proved_sites_and_handles_no_proof(tmp_path):
     stock_row = {name: proof[name] for name in ("program", "stock_flat_sha256", "timed_pcs_sha256")}
     stock_row.update(configuration_sha256=PROTOCOL, stock_cycles=typed_row["stock_after"]["window_cycles"])
 
-    def decide():
+    def decide(stock_csv=None):
         sites.write_text(json.dumps(proof))
         stock_row["sites_sha256"] = hashlib.sha256(sites.read_bytes()).hexdigest()
         stock.write_text(json.dumps(stock_row))
         receipt = (stock, hashlib.sha256(stock.read_bytes()).hexdigest())
-        return replay(prebuild=receipt, sites=sites)["workloads"]["matmult-int"]
+        return replay(prebuild=receipt, sites=sites, stock_csv=stock_csv)["workloads"]["matmult-int"]
 
     proof["sites"] = proof["sites"][:1]
     result = decide()
@@ -96,6 +96,19 @@ def test_finder_path_counts_only_proved_sites_and_handles_no_proof(tmp_path):
     assert result["selected"] == "stock"
     assert result["workload"]["proved_executions"] == 0
     assert result["ranking"][1]["eligible"] is False
+
+    stock_csv = tmp_path / "stock.csv"
+    stock_csv.write_text("benchmark,cycles,fmax_mhz,match\nmatmult-int,21012342,62.915931701660156,True\n")
+    del stock_row["stock_cycles"]
+    stock_row["stock_csv_sha256"] = hashlib.sha256(stock_csv.read_bytes()).hexdigest()
+    assert decide(stock_csv)["workload"]["stock_cycles"] == 21012342
+    stock_csv.write_text("benchmark,cycles,fmax_mhz,match\nmatmult-int,21012342,60.0,True\n")
+    stock_row["stock_csv_sha256"] = hashlib.sha256(stock_csv.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match="clock differs"):
+        decide(stock_csv)
+    stock_csv.write_text("different")
+    with pytest.raises(ValueError, match="Stock CSV does not match"):
+        decide(stock_csv)
 
 
 def test_projection_reads_only_physical_verification(monkeypatch, tmp_path):
@@ -128,3 +141,12 @@ def test_projection_reads_only_physical_verification(monkeypatch, tmp_path):
     assert projection["workloads"]["edn-fir-unrolled"]["selected"] == "hard-carry"
     assert projection["workloads"]["h264"]["selected"] == "stock"
     assert all("verified_outcomes" not in row for row in projection["workloads"].values())
+
+
+def test_released_cache_reproduces_frozen_projection():
+    from shared_carry_policy import RESULTS
+
+    frozen = json.loads((RESULTS / "hard-carry/policy-decisions.json").read_text())
+    assert replay(released_cache=True) == frozen
+    with pytest.raises(ValueError, match="projection-only"):
+        replay(released_cache=True, compare_outcomes=True)

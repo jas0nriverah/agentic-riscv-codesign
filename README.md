@@ -58,6 +58,8 @@ MAPE compares each prediction with **measured LUT4 count**; it excludes six zero
 
 On the PACE CPU node, a stock-trace search found a SHA-256 instruction that achieved **1.243× timing-adjusted program speedup at +79 integrated LUT4**. Both policies had one candidate build. The area screen admitted both instructions, and the longer instruction saved more cycles. An index of register uses also reduced SHA-256 candidate extraction from 44.64 to 3.43 seconds on the same CPU. [Matched measurements, CPU accounting and reproduction](results/cpu-node-pace/README.md)
 
+A shared signed-16 instruction reached **1.4763× on optimized matmult and 1.4388× on optimized EDN** at **+154 integrated LUT4** on the sequential-multiply PicoRV32. A clock-aware selector reused the measured core and correctly kept stock for H.264. [Ten-seed experiment and deployment command](results/cpu-node-pace/hard-carry/README.md)
+
 ## Documentation
 
 | I want to… | Guide |

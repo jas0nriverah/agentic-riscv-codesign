@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "results/cpu-node-pace"
 PROTOCOL = "3812ed2bed77450d52f2c57b938d886feec38e2b00924cd554edaabbcb1b0b27"
 EVALUATION = "b61364021ebbebf77b074aa3c8e7ee6385a3ca33dd3f477d368e7c5e9c979495"
-RELEASED_CACHE_SHA256 = None
+RELEASED_CACHE_SHA256 = "7d279c098c7e1af8135bae32dbed0419c242aa6cdecfd17af8d8afdef3771e85"
 ORIGINAL_EDN = "166c2d6985cad7fc65194bba540aa4f23e932c4d1d50450d5ff41b5d533994c6"
 H264_REPLAY_PROTOCOL = "104b8a1bb360c2700eb2d5b8a875fd693f244b327c7aba31df1130402bfb3fee"
 H264_PROOF = "488f5e4cb4f33730e2bb46966750ab8da9e9fcb68d4bc8cfa23976aa21b1bf6f"
@@ -238,7 +238,7 @@ def verify_hard_outcomes(rankings, workloads, stock, hard):
         )
 
 
-def finder_workload(sites, stock_receipt, stock_csv=None):
+def finder_workload(sites, stock_receipt, stock_core, stock_csv=None):
     """Bind the generic finder output to independent stock trace and cycle evidence."""
     sys.path.insert(0, str(ROOT / "scripts"))
     from replay_selection_headroom import signed16_inventory
@@ -253,6 +253,11 @@ def finder_workload(sites, stock_receipt, stock_csv=None):
         require(cycles is None and digest(stock_csv) == stock["stock_csv_sha256"],
                 "Stock CSV does not match the trusted receipt")
         row = read_stock_baseline(stock_csv, stock["program"])
+        require(float(row["fmax_mhz"]) == stock_core.median_mhz,
+                "Stock baseline clock differs from the measured implementation cache")
+        if row.get("luts"):
+            require(int(row["luts"]) == stock_core.integrated_luts,
+                    "Stock baseline area differs from the measured implementation cache")
         cycles = int(row["cycles"])
     _, details = signed16_inventory(sites, [stock], stock["program"], 0)
     require(details["sites_sha256"] == stock["sites_sha256"], "Signed-16 proof differs from its trusted receipt")
@@ -308,7 +313,6 @@ def replay(evidence=None, prebuild=None, cap=None, *, receipt_sha256=None, compa
     if released_cache:
         require(evidence is None and receipt_sha256 is None and not compare_outcomes,
                 "Released cache accepts projection-only inputs without a raw hardware receipt")
-        require(is_digest(RELEASED_CACHE_SHA256), "The integrated carry cache has not been released")
         hard = pinned_json(RESULTS / "hard-carry/physical.json", RELEASED_CACHE_SHA256)
         receipt_sha256 = hard["receipt_sha256"]
         require(is_digest(receipt_sha256), "Released cache lacks authenticated hardware receipt identity")
@@ -322,7 +326,7 @@ def replay(evidence=None, prebuild=None, cap=None, *, receipt_sha256=None, compa
     stock, alternatives = trusted_cores(protocol, physical, hard)
     if sites is not None:
         require(prebuild is not None, "The finder proof requires a matched stock receipt")
-        workloads = [finder_workload(sites, prebuild, stock_csv)]
+        workloads = [finder_workload(sites, prebuild, stock, stock_csv)]
     elif prebuild is None:
         workloads = archived_workloads()
     else:
