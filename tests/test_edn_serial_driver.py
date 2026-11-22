@@ -24,10 +24,11 @@ def test_preflight_materializes_only_frozen_measurement_inputs(tmp_path):
     assert tools == {} and "tool_sha256" not in receipt
 
 
-def test_allocation_requires_worker_on_allocated_cpu_host(monkeypatch):
+@pytest.mark.parametrize("partition", ["pace-cpu", "ice-bw-cpu"])
+def test_allocation_requires_worker_on_allocated_cpu_host(monkeypatch, partition):
     monkeypatch.setenv("SLURM_JOB_ID", "123")
     monkeypatch.setattr(driver.os, "sched_getaffinity", lambda _: {7})
-    job = ("JobId=123 JobState=RUNNING Account=ece Partition=pace-cpu QOS=coe-ice AllocTRES=cpu=12 "
+    job = (f"JobId=123 JobState=RUNNING Account=ece Partition={partition} QOS=coe-ice AllocTRES=cpu=12 "
            "NodeList=compute[01-02] SubmitTime=2026-11-22T09:00:00 StartTime=2026-11-22T09:00:01")
     hosts = "compute01\n" + driver.os.uname().nodename + "\n"
     monkeypatch.setattr(driver.subprocess, "check_output", lambda args, **kw: job if "job" in args else hosts)

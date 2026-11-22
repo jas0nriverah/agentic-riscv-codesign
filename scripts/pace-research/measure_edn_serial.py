@@ -99,7 +99,7 @@ def allocation():
         ["scontrol", "show", "job", "-o", job], text=True, timeout=15).split() if "=" in field)
     affinity = sorted(os.sched_getaffinity(0))
     check(len(affinity) == 1 and fields.get("JobState") == "RUNNING" and fields.get("Account") == "ece"
-          and fields.get("Partition") == "pace-cpu" and fields.get("QOS") == "coe-ice"
+          and fields.get("Partition") in {"pace-cpu", "ice-bw-cpu"} and fields.get("QOS") == "coe-ice"
           and fields.get("JobId") == job and fields.get("AllocTRES") and "gpu" not in fields["AllocTRES"].lower()
           and fields.get("NodeList"),
           "Expected one pinned worker in the running PACE ICE CPU allocation")
@@ -109,6 +109,8 @@ def allocation():
           "Current host is outside the PACE allocation")
     queued = datetime.fromisoformat(fields["StartTime"]) - datetime.fromisoformat(fields["SubmitTime"])
     return {"allocation": job, "cpu_affinity": affinity, "hostname": hostname,
+            "partition": fields["Partition"], "account": fields["Account"], "qos": fields["QOS"],
+            "allocated_tres": fields["AllocTRES"],
             "allocation_submit": fields["SubmitTime"], "allocation_start": fields["StartTime"],
             "allocation_queue_seconds": queued.total_seconds(), "additional_queue_seconds": 0}
 

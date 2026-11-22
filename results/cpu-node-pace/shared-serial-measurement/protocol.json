@@ -1,0 +1,17 @@
+{
+  "selection_checkpoint": "361e4485de17330d7438ab54b8264add939b5df9",
+  "frozen_hardware_manifest_sha256": "8d62acdb6d7dda02f227944fdf620df0c19a60cda347daa3249cb4fd3d14d176",
+  "allocation": "7243955",
+  "allocation_role": "Existing user-requested ICE OnDemand CPU allocation, ece/coe-ice, ice-bw-cpu. Reuse one pinned CPU and job-local temporary build space.",
+  "opportunities": 1,
+  "primary_cap": 250,
+  "primary_workloads": ["edn-fir-unrolled", "matmult-four-column-typed"],
+  "other_frozen_controls": ["edn", "matmult-int", "matmult-four-column"],
+  "implementation_id": "16383da7c922f1b64cfbf17d01b2f5fb788263d5b3fdcb42e49b3f23db47f52b",
+  "stock_fused": 0,
+  "candidate_fused": 2,
+  "multiply_configuration": "PicoRV32 ENABLE_MUL=1 ENABLE_DIV=1 ENABLE_FAST_MUL=0, iterative shifts",
+  "routing_seed_order": [1,2,3,4,5,6,7,8,9,10],
+  "rule": "One charged singleton plus common stock for both programs. Measure integrated LUT4 and all ten clocks for stock and candidate with identical prior constraints. Per-program verified speedup is stock_cycles/candidate_cycles times min(1,candidate_median_MHz/stock_median_MHz). Retain 1.0 stock if over +250, slower or unsuccessful. Preserve raw stage failures and times. No training.",
+  "limits": {"worker_cpus":1,"driver_seconds":1740,"stage_seconds":240,"slurm_step_minutes":30}
+}
