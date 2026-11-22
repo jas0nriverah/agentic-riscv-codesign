@@ -1,0 +1,42 @@
+{
+  "scope": "Matched PACE CPU throughput of retained Verilator workloads",
+  "receipts": {
+    "crc32": {
+      "path": "results/cpu-node-pace/optimized-transfer/crc32.json",
+      "sha256": "afa343cfcb0025937ef7fd949b819d58f80de01b57940a2c459b00f0991958b4",
+      "max_cycles": 400000000
+    },
+    "aha-mont64": {
+      "path": "results/cpu-node-pace/optimized-transfer/aha-mont64.json",
+      "sha256": "ebc6bf37386605364729f24e568bad655aa7003b6c15e1e8284738455863a7fe",
+      "max_cycles": 100000000
+    }
+  },
+  "scratch_parent": "/tmp",
+  "crc32_firmware_directory": "generated/pace-tools/crc32-joint-firmware",
+  "lane_order": [
+    {
+      "cpu": 4,
+      "jobs": [
+        ["crc32", "frequency"],
+        ["aha-mont64", "optimized_early_capture"]
+      ]
+    },
+    {
+      "cpu": 5,
+      "jobs": [
+        ["crc32", "cycle_first"],
+        ["aha-mont64", "optimized_ordinary"]
+      ]
+    }
+  ],
+  "batches": ["serial", "parallel", "parallel", "serial"],
+  "child_wall_limit_seconds": 60,
+  "wall_limit_seconds": 400,
+  "max_workers": 2,
+  "new_jobs": 0,
+  "simulator_compilations": 0,
+  "fpga_mappings": 0,
+  "fpga_routes": 0,
+  "reporting": "Per-child wall time and wait4 resource use; per-batch wall and RUSAGE_CHILDREN deltas. Aggregate throughput is completed simulator runs over summed batch wall time for each mode. Claim matched allocation throughput only."
+}
