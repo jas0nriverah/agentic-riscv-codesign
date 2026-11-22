@@ -1,0 +1,9 @@
+{
+  "base_git": "8783e003",
+  "hypothesis": "Four adjacent output columns can share one A load and one inner-loop branch across four dot products, reducing the two-column stock PicoRV32 window if compiler register pressure does not offset those savings.",
+  "scope": "Exactly one four-column candidate derived from the committed private two-column kernel. Extend its register accumulators and scalar loads/stores to four columns and step by four. Preserve each output's 20-term index order, generator, input copies, original public functions, startup, build flags, and stock observer. Fixed dimension 20 is divisible by four. No tuning sweep.",
+  "baseline": "Recompile and replay the committed two-column kernel. Require archived flat-image SHA-256, observer record, and ordered ROI PC digest to match.",
+  "correctness": "Require both same-flavor firmware builds to differ between Spike and Pico only at the startup mtvec instruction. Check successful original verifier, all timed retired PCs and markers across engines, two complete input copies and all 400 output words per repetition against independent reference arithmetic, and exactly one product per lane and index in all 46 repetitions. Product order among lanes within a single index is unrestricted. Require the same complete matrix-stream digest for both variants.",
+  "decision": "Keep four-column firmware as the software comparison only if all correctness and identity checks pass and its measured stock-core window cycles are strictly lower. Otherwise retain the committed two-column firmware. Report window cycles, retirement counts, static image sizes, timing and fallback.",
+  "resources": "Existing Slurm allocation 7241215, CPU5 affinity, one native worker, at most 10 minutes, retained stock observer and Spike only. No new candidate simulations, physical builds, maps, routes, probing, GPUs, or separate allocation."
+}
