@@ -1,5 +1,5 @@
 {
-  "validated_engine_commit": "922181ee",
+  "validated_engine_commit": "8ff0a984",
   "environment": "PACE ICE CPU allocation 7241215, Python 3.11.9, one pinned CPU per command, at most two concurrent workers.",
   "pytest": {
     "argv": [
@@ -7,6 +7,7 @@
       "pytest",
       "-q",
       "tests/test_retained_input_root.py",
+      "tests/test_mixed_base_rank.py",
       "tests/test_cycle_selection.py",
       "tests/test_selection_headroom.py",
       "tests/test_staged_routing.py",
@@ -21,9 +22,9 @@
       "tests/test_mapping_features_v6.py",
       "tests/test_predict.py"
     ],
-    "passed_tests": 138,
+    "passed_tests": 155,
     "passed_subtests": 16,
-    "elapsed_seconds": 6.37
+    "elapsed_seconds": 12.49
   },
   "cpu_checks": {
     "crc32_prebuild_ranking": "All 17 candidates rebuilt against identical stock image and ranking reproduced byte for byte.",
@@ -35,6 +36,8 @@
       "system_seconds": 0.44
     },
     "cubic": "Both singleton firmwares passed Spike output and destination-register trace verification.",
-    "adaptive_shortlist_replay": "Default archived replay and cross-program cache replay reproduced original decision receipts."
-  }
+    "adaptive_shortlist_replay": "Default archived replay and cross-program cache replay reproduced original decision receipts.",
+    "rank_cli": "On retained CRC32 firmware at +500 and +750, the regular rank CLI using the ordered mixed input reproduces all three candidate IDs and estimates exactly. The existing policies retain their original output."
+  },
+  "rank_cli_sha256": "ef00260674812a419d30bc83fb16273b63149a914cc7a0a2bca3fc776d987d9b"
 }

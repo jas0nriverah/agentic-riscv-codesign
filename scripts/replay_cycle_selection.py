@@ -31,6 +31,11 @@ PROFILE_POLICY = "integrated_cycle_stock_profile"
 PROFILE_SCHEMA = "isaforge.stock_cycle_profile.v1"
 PROFILE_SOURCE_SCHEMA = "isaforge.stock_cycle_profile_source.v1"
 PROFILE_INPUTS = ("candidates_sha256", "stock_image_sha256", "stock_trace_sha256")
+MIXED_BASE_POLICY = "base217_mixed_shadow"
+MIXED_BASE_SCHEMA = "isaforge-exact-source-mixed-diagnostic-v1"
+PORTABLE_INFERENCE = archive.ROOT / "results/cpu-node-pace/portable-inference"
+# Same base metadata pin as scripts/predict.py. Ranking never imports or loads the model.
+BASE_SCHEMA_SHA256 = "42d21cd093ed9b863668fcc01d12ed4d09ebb1590e0bdffb408fdf66d5f74676"
 
 
 def model_points():
@@ -256,23 +261,135 @@ def base_shadow_points(path, program, inventory):
     return points, archive.digest(payload)
 
 
-def profile_json(path):
+def strict_json(path, kind, context):
     def unique_object(pairs):
         result = {}
         for key, value in pairs:
             if key in result:
-                raise ValueError(f"Duplicate stock profile key {key}")
+                raise ValueError(f"Duplicate {context} key {key}")
             result[key] = value
         return result
 
     def invalid_constant(value):
-        raise ValueError(f"Invalid stock profile JSON constant {value}")
+        raise ValueError(f"Invalid {context} JSON constant {value}")
 
     payload = path.read_bytes()
     data = json.loads(payload, object_pairs_hook=unique_object, parse_constant=invalid_constant)
-    if not isinstance(data, dict):
-        raise ValueError(f"Expected a stock profile object in {path}")
+    if not isinstance(data, kind):
+        raise ValueError(f"Invalid {context} JSON type in {path}")
     return data, archive.digest(payload)
+
+
+def profile_json(path):
+    return strict_json(path, dict, "stock profile")
+
+
+def mixed_base_pins():
+    root = PORTABLE_INFERENCE / "exact-source"
+    protocol = json.loads((root / "sha-extended-protocol.json").read_text())
+    build, build_sha = strict_json(root / "build.json", dict, "Linux build receipt")
+    cache, cache_sha = strict_json(PORTABLE_INFERENCE / "exact-cache.json", dict, "release cache receipt")
+    model, model_sha = strict_json(archive.ROOT / "models/base/model.json", dict, "base model metadata")
+    if (build_sha != protocol["linux_build_receipt_sha256"]
+            or cache_sha != protocol["archive"]["exact_cache_receipt_sha256"]
+            or model_sha != BASE_SCHEMA_SHA256):
+        raise ValueError("Local mixed Base217 provenance differs from its frozen pins")
+    return {
+        "source_build_receipt_sha256": build_sha,
+        "model": {"name": "base", "artifact_sha256": model["artifact_sha256"], "schema_sha256": model_sha},
+        "release_tool": build["deployed_model_tool"],
+        "independent_linux_tool": build["pin"]["frozen_tool"],
+        "frozen_cache_source_sha256": cache["cache_sources_sha256"],
+    }, model["feature_columns"]
+
+
+def release_descriptor_hashes(source_pins, columns, formulas):
+    """Resolve only requested release vectors from the authenticated cache files."""
+    hashes = {}
+    for ref, sha in source_pins.items():
+        payload = subprocess.check_output(["git", "show", ref], cwd=archive.ROOT, timeout=30)
+        if archive.digest(payload) != sha:
+            raise ValueError(f"Frozen descriptor cache source differs: {ref}")
+        document = json.loads(payload)
+        if document["columns"] != columns:
+            raise ValueError(f"Frozen descriptor cache feature order differs: {ref}")
+        for row in document["records"]:
+            formula = row["formula"]
+            if formula not in formulas:
+                continue
+            # The producer serializes a float64 array with compact separators.
+            encoded = json.dumps([float(value) for value in row["values"]],
+                                 separators=(",", ":"), allow_nan=False).encode()
+            descriptor_sha = archive.digest(encoded)
+            if hashes.setdefault(formula, descriptor_sha) != descriptor_sha:
+                raise ValueError(f"Conflicting frozen descriptor for {formula}")
+    return hashes
+
+
+def mixed_base_points(path, request_path, program, inventory, pool):
+    receipt, fingerprint = strict_json(path, dict, "mixed Base217 receipt")
+    requests, request_sha = strict_json(request_path, list, "mixed Base217 request")
+    pins, columns = mixed_base_pins()
+    if (receipt.get("schema") != MIXED_BASE_SCHEMA or receipt.get("request_sha256") != request_sha
+            or any(receipt.get(key) != value for key, value in pins.items())):
+        raise ValueError("Mixed Base217 receipt differs from frozen schema, request or provenance")
+    diagnostics = receipt.get("diagnostics")
+    if not requests or not isinstance(diagnostics, list) or len(requests) != len(diagnostics):
+        raise ValueError("Expected one mixed Base217 diagnostic per request")
+
+    fields = ("benchmark", "candidate_id", "formula")
+    eligible = {c.identity: c.formula for c in inventory}
+    seen = set()
+    for request, row in zip(requests, diagnostics):
+        if (not isinstance(request, dict) or not isinstance(row, dict)
+                or any(row.get(key) != request.get(key) for key in fields)):
+            raise ValueError("Mixed Base217 diagnostic identity or order differs from its request")
+        identity, formula = request.get("candidate_id"), request.get("formula")
+        if (request.get("benchmark") != program or not isinstance(formula, str)
+                or not isinstance(identity, str) or identity in seen
+                or eligible.get(identity) != formula or parse_formula(formula).canonical() != formula
+                or archive.candidate_id(program, formula) != identity):
+            raise ValueError(f"Invalid, duplicate or foreign mixed Base217 candidate: {identity}")
+        seen.add(identity)
+    if any(c.identity not in seen for c in pool):
+        raise ValueError("Mixed Base217 request must cover the eligible shortlist")
+
+    release_hashes = release_descriptor_hashes(
+        pins["frozen_cache_source_sha256"], columns, {row["formula"] for row in requests},
+    )
+    points, origins = {}, {}
+    cold = 0
+    for row in diagnostics:
+        identity = row["candidate_id"]
+        source = row.get("descriptor_source")
+        descriptor_sha = row.get("descriptor_sha256")
+        value = row.get("diagnostic_isolated_lut4")
+        comparator = row.get("release_reference_isolated_lut4")
+        if (not isinstance(descriptor_sha, str) or not re.fullmatch(r"[0-9a-f]{64}", descriptor_sha)
+                or type(value) not in (int, float) or not math.isfinite(value) or value < 0):
+            raise ValueError(f"Invalid mixed Base217 descriptor or prediction for {identity}")
+        release_sha = release_hashes.get(row["formula"])
+        if release_sha is None:
+            valid = (source == "exact_source_linux_diagnostic"
+                     and "release_reference_isolated_lut4" in row and comparator is None)
+            cold += 1
+        else:
+            valid = (source == "release_exact_cache" and descriptor_sha == release_sha
+                     and type(comparator) in (int, float) and comparator == value)
+        if not valid:
+            raise ValueError(f"Mixed Base217 descriptor source or release comparator differs for {identity}")
+        points[identity] = value
+        origins[identity] = {
+            "descriptor_source": source, "descriptor_sha256": descriptor_sha,
+            "diagnostic_isolated_lut4": value, "release_reference_isolated_lut4": comparator,
+        }
+    if type(receipt.get("linux_cold_formula_count")) is not int or receipt["linux_cold_formula_count"] != cold:
+        raise ValueError("Mixed Base217 cold formula count differs from validated origins")
+    return points, origins, {
+        **pins, "schema": receipt["schema"], "request_sha256": request_sha, "receipt_sha256": fingerprint,
+        "diagnostic_count": len(diagnostics), "shortlist_count": len(pool), "linux_cold_formula_count": cold,
+        "calibration_status": "uncalibrated",
+    }
 
 
 def stock_cycle_profile(path, source_path, program, placement_digest, placement, inventory, pool):
@@ -402,6 +519,10 @@ def rank(args):
     profile_source = getattr(args, "stock_profile_receipt", None)
     if profile_source is not None and profile_path is None:
         raise ValueError("--stock-profile-receipt requires --stock-cycle-profile")
+    mixed_path = getattr(args, "base_mixed_diagnostics", None)
+    mixed_request = getattr(args, "base_mixed_request", None)
+    if (mixed_path is None) != (mixed_request is None):
+        raise ValueError("--base-mixed-diagnostics and --base-mixed-request must be supplied together")
     if profile_path is None:
         placement_rows = archive.rows(args.placement)
     else:
@@ -478,6 +599,12 @@ def rank(args):
             "shortlist_count": len(pool),
             "missing_shortlist_predictions": [c.identity for c in pool if c.identity not in points],
         }
+    if mixed_path is not None:
+        points, origins, source = mixed_base_points(mixed_path, mixed_request, args.program, inventory, pool)
+        ordered[MIXED_BASE_POLICY] = picks(corrected(pool, points, offset), "integrated_cycle")
+        for choice in ordered[MIXED_BASE_POLICY]:
+            choice.update(origins[choice["candidate_id"]])
+        extra["base_mixed_shadow_input"] = source
     if getattr(args, "probe_cache", None) is not None:
         screened, receipts = screen(
             pool, args.cap, args.builds, offset, ProbeCache(args.probe_cache, args.yosys)
@@ -538,6 +665,12 @@ if __name__ == "__main__":
     live.add_argument(
         "--base-shadow-predictions", type=Path,
         help="Also rank using the uncalibrated isolated-area receipt from scripts/predict.py --model base",
+    )
+    live.add_argument(
+        "--base-mixed-diagnostics", type=Path, help="Add a research shadow policy using a frozen mixed Base217 receipt"
+    )
+    live.add_argument(
+        "--base-mixed-request", type=Path, help="Original ordered candidate request scored by the mixed receipt"
     )
     live.add_argument(
         "--stock-cycles", type=int, help="Matched stock cycle count for the pre-build clock tolerance"

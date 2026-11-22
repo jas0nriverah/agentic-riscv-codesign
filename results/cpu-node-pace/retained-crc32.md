@@ -32,7 +32,7 @@ The five-operation formula had no exact formula or descriptor match in base217�
 
 ## Reproduce on an allocated CPU
 
-Use the Python, Spike source/build, cross-toolchain, Embench and device-tree compiler paths from the Cubic instructions. Set `observer` to the stock PicoRV32 retirement observer and `cad` to the pinned exact-source Linux Yosys installation. Mixed inference requires the model’s Python dependencies. Use a private scratch directory for the extension and temporary results. [Tool versions](setup/tools.json) · [Stock observer build](cubic/README.md) · [Spike build and environment](cubic/source-rewrite.md) · [Model environment](portable-inference/README.md)
+Use the Python, Spike source/build, cross-toolchain, Embench and device-tree compiler paths from the Cubic instructions. Set `observer` to the stock PicoRV32 retirement observer and `cad` to the pinned exact-source Linux Yosys installation. Mixed inference requires the model’s Python dependencies. The regular pre-build rank command can then read the ordered request and its raw inference receipt using standard Python. [Ranking options](../../hw/README.md) Use a private scratch directory for the extension and temporary results. [Tool versions](setup/tools.json) · [Stock observer build](cubic/README.md) · [Spike build and environment](cubic/source-rewrite.md) · [Model environment](portable-inference/README.md)
 
 ```bash
 prefix="$toolchain/bin/riscv-none-elf-"
@@ -54,4 +54,4 @@ taskset -c "$cpu" timeout 175 "$model_py" scripts/pace-research/crc32_mixed_rank
 cmp "$work/mixed.json" results/cpu-node-pace/retained-crc32-mixed-rank.json
 ```
 
-The 17-candidate model command reproduced its complete result in **7.22 seconds elapsed and 6.88 seconds of worker CPU time** on CPU 9 of PACE job 7241215. The CPU node performed cross-compilation, stock RTL simulation, Spike trace verification and generic descriptor extraction. The command ran within the existing allocation and added zero queue time. This iteration spent zero integrated FPGA builds. The targeted regression suite passed 138 tests and 16 subtests. [Test command and CPU times](retained-validation.json) · [Allocation](allocation.json)
+The 17-candidate model command reproduced its complete result in **7.22 seconds elapsed and 6.88 seconds of worker CPU time** on CPU 9 of PACE job 7241215. The CPU node performed cross-compilation, stock RTL simulation, Spike trace verification and generic descriptor extraction. The command ran within the existing allocation and added zero queue time. This iteration spent zero integrated FPGA builds. The targeted regression suite passed 155 tests and 16 subtests. The regular ranking command reproduced the +500 and +750 three-candidate prefixes using the optional mixed-model input. [Test command and CPU times](retained-validation.json) · [Allocation](allocation.json)

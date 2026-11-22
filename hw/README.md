@@ -32,6 +32,14 @@ fail if every original input still reaches the root after removing the member in
 These runs write to `generated/hw/engine/retained-input-root/` using the same formula-based
 core IDs.
 
+For a pre-build research comparison, add `--base-mixed-diagnostics mixed.json
+--base-mixed-request request.json` to `scripts/replay_cycle_selection.py rank`. Use the
+receipt from `scripts/pace-research/exact_source_sha.py --candidates request.json --cad <pinned-install>` and
+the same ordered request file. The request must cover the selected program's eligible
+shortlist. The added `base217_mixed_shadow` policy preserves each selected descriptor's
+origin and any release comparator. Linux-only points have a null comparator. Existing
+policies continue to use their original inputs.
+
 
 ## Partial make targets
 
