@@ -1,0 +1,7 @@
+{
+  "scope": "One isolated area and correctness check of a signed radix-4 Booth multiplier, before inspecting its map or any hard-carry routing result. Keep hardware and firmware unchanged in the integrated campaign.",
+  "target": "iCE40 LUT4 with a dedicated 18-bit carry chain; eight Booth iterations, same PCPI capture, completion and cancellation as the reference serial unit. No DSP.",
+  "checks": "Run the original exhaustive edge-pair and deterministic 4096-pair bench with the declared shorter iteration count on both the source and the mapped circuit. Count standalone LUT4, carry and flip-flop cells under synth_ice40. Preserve failures.",
+  "engineering_question": "Using the existing joint +45 LUT4 reserve, would the isolated circuit warrant a future +250 integrated test? Compare the modeled 13-cycle service at known stock frequencies and report the minimum median clock needed to reach 1.8x over optimized stock software on each primary program. Timing and integrated LUT4 are unmeasured.",
+  "limits": "One isolated map, one pinned CPU and 120 wall seconds. Zero new integrated maps or FPGA routes."
+}
