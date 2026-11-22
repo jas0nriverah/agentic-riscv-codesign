@@ -32,11 +32,21 @@ fail if every original input still reaches the root after removing the member in
 These runs write to `generated/hw/engine/retained-input-root/` using the same formula-based
 core IDs.
 
+Build a mixed-inference request from the same placement CSV used for ranking.
+
+```sh
+python scripts/replay_cycle_selection.py mixed-request \
+  --placement placement.csv --program crc32 --output request.json
+```
+
+The command emits up to ten candidates with executed placements in finder-rank order.
+An empty array means the program has placement rows and no eligible candidates. Skip
+mixed inference in that case. A program absent from the CSV produces an error.
+
 For a pre-build research comparison, add `--base-mixed-diagnostics mixed.json
 --base-mixed-request request.json` to `scripts/replay_cycle_selection.py rank`. Use the
 receipt from `scripts/pace-research/exact_source_sha.py --candidates request.json --cad <pinned-install>` and
-the same ordered request file. The request must cover the selected program's eligible
-shortlist. The added `base217_mixed_shadow` policy preserves each selected descriptor's
+the same request file. The `base217_mixed_shadow` policy preserves each selected descriptor's
 origin and any release comparator. Linux-only points have a null comparator. Existing
 policies continue to use their original inputs. To share input verification across budgets,
 repeat the flags, e.g. `--cap 100 --cap 250 --cap 500 --cap 750 --builds 1 --builds 3`.

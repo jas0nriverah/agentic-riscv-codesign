@@ -514,6 +514,44 @@ def retained_input_placement(rows):
     return modes == {"True"}
 
 
+def placement_inventory(placement_rows, program):
+    inventory, placement = [], {}
+    for r in placement_rows:
+        if r["program"] != program:
+            continue
+        f = r["formula"]
+        identity = archive.candidate_id(program, f)
+        placement[identity] = r
+        inventory.append(
+            archive.Candidate(
+                program,
+                f,
+                identity,
+                int(r["rank"]),
+                int(r["placeable_sites_executed"]),
+                int(r["placeable_saved"]),
+                None,
+                int(r["size"]),
+            )
+        )
+    if not inventory:
+        raise ValueError(f"No placement rows for program {program}")
+    if len(inventory) != len(placement):
+        raise ValueError(f"Expected distinct placement candidate identities for {program}")
+    return inventory, placement
+
+
+def mixed_request(placement_path, program):
+    """Return the eligible formulas in the same order used to form the ranking pool."""
+    inventory, _ = placement_inventory(archive.rows(placement_path), program)
+    request = []
+    for candidate in archive.shortlist(inventory)[program]:
+        if parse_formula(candidate.formula).canonical() != candidate.formula:
+            raise ValueError(f"Noncanonical placement formula: {candidate.formula}")
+        request.append({"benchmark": program, "candidate_id": candidate.identity, "formula": candidate.formula})
+    return request
+
+
 def rank_decisions(args, caps, allowances):
     """Verify one set of inputs and rank its cap and allowance grid."""
     profile_path = getattr(args, "stock_cycle_profile", None)
@@ -530,27 +568,7 @@ def rank_decisions(args, caps, allowances):
         placement_payload = args.placement.read_bytes()
         placement_rows = list(csv.DictReader(io.StringIO(placement_payload.decode(), newline="")))
 
-    inventory, placement = [], {}
-    for r in placement_rows:
-        if r["program"] != args.program:
-            continue
-        f = r["formula"]
-        identity = archive.candidate_id(args.program, f)
-        placement[identity] = r
-        inventory.append(
-            archive.Candidate(
-                args.program,
-                f,
-                identity,
-                int(r["rank"]),
-                int(r["placeable_sites_executed"]),
-                int(r["placeable_saved"]),
-                None,
-                int(r["size"]),
-            )
-        )
-    if len(inventory) != len({c.identity for c in inventory}) or not inventory:
-        raise ValueError("Expected a nonempty placement inventory with distinct identities")
+    inventory, placement = placement_inventory(placement_rows, args.program)
     original = public_points(args.original_points, args.program, inventory)
     resource = public_points(args.resource_points, args.program, inventory)
     sweep = archive.rows(archive.RESULTS / "sweep-top10-placeable.csv")
@@ -659,6 +677,10 @@ if __name__ == "__main__":
     sub = parser.add_subparsers(dest="mode", required=True)
     rep = sub.add_parser("replay")
     rep.add_argument("--output", type=Path, default=OUT)
+    request = sub.add_parser("mixed-request", help="Emit the ordered eligible shortlist for mixed Base217 inference")
+    request.add_argument("--placement", type=Path, required=True, help="Program placement CSV used by rank")
+    request.add_argument("--program", required=True)
+    request.add_argument("--output", type=Path, required=True, help="Write the ordered JSON request array")
     live = sub.add_parser("rank")
     live.add_argument("--placement", type=Path, required=True)
     live.add_argument("--program", required=True)
@@ -706,6 +728,12 @@ if __name__ == "__main__":
         replay(args.output)
     elif args.mode == "screen-replay":
         replay_screen(args.output, ProbeCache(args.probe_cache, args.yosys))
+    elif args.mode == "mixed-request":
+        try:
+            candidates = mixed_request(args.placement, args.program)
+        except ValueError as exc:
+            parser.error(str(exc))
+        write_json(args.output, candidates)
     else:
         if any(cap < 0 for cap in args.cap):
             parser.error("cap must be nonnegative")

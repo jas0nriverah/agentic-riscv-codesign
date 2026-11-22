@@ -192,3 +192,70 @@ def test_rank_cli_replays_real_crc32_prefixes_without_changing_other_policies(tm
     rejected = subprocess.run(common + mixed_flags + grid_flags, capture_output=True, text=True)
     assert rejected.returncode != 0
     assert "source or release comparator" in rejected.stderr
+
+
+def test_mixed_request_skips_cold_unplaceable_crc32_formula(tmp_path):
+    software = CRC32 / "software"
+    placement = read(software / "crc32-joint-placement.json")
+    model = read(software / "crc32-joint-model.json")
+    full_request = [{key: row[key] for key in ("benchmark", "candidate_id", "formula")}
+                    for row in model["diagnostics"]]
+    full_path = tmp_path / "full-request.json"
+    full_path.write_text(json.dumps(full_request))
+    assert selection.archive.digest(full_path.read_bytes()) == model["request_sha256"]
+    placement_path = tmp_path / "placement.csv"
+    with placement_path.open("w", newline="") as stream:
+        fields = ["program", "formula", "size", "rank", "placeable_sites_executed", "placeable_saved",
+                  "retained_input_root"]
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer.writeheader()
+        for row in reversed(placement["candidates"]):
+            writer.writerow(dict(program="crc32", formula=row["formula"], size=row["size"],
+                                 rank=row["finder_rank"], placeable_sites_executed=len(row["sites"]),
+                                 placeable_saved=row["placed_saved"], retained_input_root=True))
+    request_path = tmp_path / "shortlist-request.json"
+    command = [sys.executable, "-B", str(ROOT / "scripts/replay_cycle_selection.py"), "mixed-request",
+               "--placement", str(placement_path), "--program", "crc32", "--output", str(request_path)]
+    subprocess.run(command, check=True)
+    reduced_request = read(request_path)
+    assert reduced_request == [r for r in full_request if r["formula"] != "addi(lui(-2147483648),1024)"]
+    assert len(reduced_request) == 9
+    full_receipt = tmp_path / "full-model.json"
+    full_receipt.write_text(json.dumps(model))
+    eligible = {row["candidate_id"] for row in reduced_request}
+    filtered = [row for row in model["diagnostics"] if row["candidate_id"] in eligible]
+    assert model["linux_cold_formula_count"] == 1
+    assert all(row["descriptor_source"] == "release_exact_cache" for row in filtered)
+    # Rebind unchanged saved predictions to the reduced request. No inference or extractor runs.
+    filtered_receipt = tmp_path / "shortlist-model.json"
+    filtered_receipt.write_text(json.dumps({
+        **model, "request_sha256": selection.archive.digest(request_path.read_bytes()),
+        "linux_cold_formula_count": 0, "diagnostics": filtered,
+    }))
+    points_path = tmp_path / "no-resource-predictions.json"
+    points_path.write_text("[]")
+    args = SimpleNamespace(program="crc32", placement=placement_path, original_points=points_path,
+                           resource_points=points_path, base_mixed_diagnostics=full_receipt,
+                           base_mixed_request=full_path)
+    caps, allowances = (100, 250, 500, 750), (1, 3)
+    original = selection.rank_decisions(args, caps, allowances)
+    args.base_mixed_request, args.base_mixed_diagnostics = request_path, filtered_receipt
+    reduced = selection.rank_decisions(args, caps, allowances)
+    for before, after in zip(original, reduced):
+        assert before["median_offset"] == placement["calibration_offset_lut4"]
+        assert before["base_mixed_shadow_input"]["linux_cold_formula_count"] == 1
+        assert after["base_mixed_shadow_input"]["linux_cold_formula_count"] == 0
+        before.pop("base_mixed_shadow_input")
+        after.pop("base_mixed_shadow_input")
+        assert before == after
+
+
+def test_mixed_request_distinguishes_empty_shortlist_and_missing_program(tmp_path):
+    placement = tmp_path / "placement.csv"
+    placement.write_text(
+        "program,formula,rank,size,placeable_sites_executed,placeable_saved\n"
+        'matmult-int,"add(in0,in1)",1,2,0,0\n'
+    )
+    assert selection.mixed_request(placement, "matmult-int") == []
+    with pytest.raises(ValueError, match="No placement rows for program crc32"):
+        selection.mixed_request(placement, "crc32")
