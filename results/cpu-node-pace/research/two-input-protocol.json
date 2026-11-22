@@ -1,0 +1,14 @@
+{
+  "schema": "isaforge-two-input-cuts-protocol-v1",
+  "programs": ["nettle-sha256", "picojpeg", "sglib-combined"],
+  "baseline": "Union legacy exhaustive all-input <=5 and unary <=11, with finder legality and existing greedy PC-disjoint singleton cycle score",
+  "extension": "Add backward cuts with exactly two external (register, reaching writer) values, up to 11 distinct operations; retain existing single-result, liveness and movement checks",
+  "state_order": "FIFO per root starting with the root; expand each distinct member set by adding a frontier writer in ascending instruction order",
+  "prune": "Skip expansion when more than two external definitions lack an eligible writer; those values cannot be internalized by further expansion",
+  "state_cap_per_root": 128,
+  "comparison": "Compare the first-ranked formulas and projected stock-clock speedups on identical pinned stock binaries/traces. No refits, hardware outcomes for extended candidates, or RTL measurements.",
+  "control": "Compare extension's <=5 site subset with the exhaustive two-input site set, recording misses and unexpected hits. Unit-cross-check sharing, reaching definitions, and intermediate live-out.",
+  "workers": 1,
+  "cpu": 5,
+  "timeout_seconds_per_program": 90
+}
