@@ -1,0 +1,105 @@
+{
+  "schema": "isaforge.h264-stock-qualification.v1",
+  "base_commit": "361e4485de17330d7438ab54b8264add939b5df9",
+  "protocol_commit": "d516b93d",
+  "benchmark": "TACLeBench bench/sequential/h264_dec",
+  "pace_cpu_affinity": [
+    4
+  ],
+  "host": "atl1-1-03-007-28-1.pace.gatech.edu",
+  "slurm_job_id": "7241215",
+  "archive": {
+    "path": "benchmarks/application-v8/evidence/retained-inputs.zip",
+    "sha256": "a4bbb8904ad2160030ce23b6de3675bdbdc2d7580fa54a5d99a6beee930b4ca2"
+  },
+  "stock_elf": {
+    "member": "generated/application-input-feasibility/h264_dec/O2/h264_dec.elf",
+    "sha256": "c16021175fc760fbce2c803ad6fdfefdf42337f37220a9d2ef3d079bd9998587",
+    "flat_sha256": "e6d401a8c05d5d3ae0f15f3c0e1d068840b62802756c4304506367ce92bab79d"
+  },
+  "archived_trace": {
+    "member": "generated/application-input-feasibility/h264_dec/h264_dec.jsonl.gz",
+    "sha256": "0765384587f60ae51e8960f8f8555f3f7eba409b80cab8d90c6ddfc2e0b52f94",
+    "instructions": 21138,
+    "validated": true
+  },
+  "archived_selfcheck": {
+    "stdout_sha256": "a898dba876ea9b9e1681c6564d73249158c44fad622bad44c56eeea3182936cb",
+    "o0_o2_agreement": true,
+    "kind": "external-output",
+    "values": [
+      1973330381,
+      1121524165,
+      -128,
+      0
+    ],
+    "upstream_status": 0
+  },
+  "window": {
+    "entry_symbol": "h264_dec_main",
+    "entry_pc": "0x80000a88",
+    "caller_pc_excluded": "0x80000308",
+    "return_pc_included": "0x80000a84",
+    "caller_continuation_excluded": "0x8000030c",
+    "all_edges_and_matching_returns_verified": true,
+    "retired_instructions": 21133,
+    "pcs_format": "ordered packed little-endian uint32",
+    "pcs_sha256": "e84caca8e725a608f184f98097250c596f050c9162700546fa55a232bdb6ca6c",
+    "scalar_mul_executions": 1208,
+    "scalar_mul_by_pc": {
+      "0x80000578": 2,
+      "0x8000058c": 2,
+      "0x80000598": 2,
+      "0x800005a4": 2,
+      "0x800005e0": 8,
+      "0x80000608": 8,
+      "0x8000078c": 128,
+      "0x800007b0": 128,
+      "0x800007d8": 128,
+      "0x800007ec": 128,
+      "0x800007f0": 128,
+      "0x800007f8": 128,
+      "0x800007fc": 128,
+      "0x80000804": 128,
+      "0x80000894": 32,
+      "0x800008b4": 128
+    }
+  },
+  "finders": {
+    "signed16": {
+      "status": "blocked",
+      "report": {
+        "schema": "isaforge.stock-signed16-mul.v1",
+        "program": "h264_dec",
+        "stock_elf_sha256": "c16021175fc760fbce2c803ad6fdfefdf42337f37220a9d2ef3d079bd9998587",
+        "stock_flat_sha256": "e6d401a8c05d5d3ae0f15f3c0e1d068840b62802756c4304506367ce92bab79d",
+        "timed_pcs_sha256": "e84caca8e725a608f184f98097250c596f050c9162700546fa55a232bdb6ca6c",
+        "timed_pc_count": 21133,
+        "sites": [],
+        "patched_flat_sha256_by_formula": {},
+        "unsupported_control_flow": "Unsupported instruction at 0x80000284",
+        "timed_mul_executions": 1208
+      }
+    },
+    "invariant": {
+      "status": "blocked",
+      "report": {
+        "schema": "isaforge.stock-invariant-mul.v1",
+        "program": "h264_dec",
+        "stock_elf_sha256": "c16021175fc760fbce2c803ad6fdfefdf42337f37220a9d2ef3d079bd9998587",
+        "stock_flat_sha256": "e6d401a8c05d5d3ae0f15f3c0e1d068840b62802756c4304506367ce92bab79d",
+        "timed_pcs_sha256": "e84caca8e725a608f184f98097250c596f050c9162700546fa55a232bdb6ca6c",
+        "timed_pc_count": 21133,
+        "sites": [],
+        "patched_flat_sha256_by_formula": {},
+        "unsupported_control_flow": "Unsupported instruction at 0x80000284"
+      }
+    }
+  },
+  "whole_image_proof_blocker": {
+    "pc": "0x80000284",
+    "elf_word": "0x0330000f",
+    "instruction": "fence rw,rw",
+    "outside_computation_window": true
+  }
+}

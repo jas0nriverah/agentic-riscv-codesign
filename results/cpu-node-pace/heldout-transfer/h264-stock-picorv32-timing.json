@@ -1,0 +1,113 @@
+{
+  "schema": "isaforge.h264-stock-picorv32-timing.v1",
+  "protocol_commit": "d516b93d",
+  "benchmark": "TACLeBench bench/sequential/h264_dec",
+  "status": "matched-stock-reference",
+  "host": "atl1-1-03-007-28-1.pace.gatech.edu",
+  "slurm_job_id": "7241215",
+  "pace_cpu_affinity": [
+    4
+  ],
+  "model": {
+    "retained_path": "/tmp/isaforge-crc-optimized.FkaiLnEc/stock/sim",
+    "configuration": "FUSED=0, FAST_MUL=0, ENABLE_MUL=1, ENABLE_DIV=1, zero-wait RAM",
+    "original_relinked_simulator_sha256": "63e2b31c95fed910d4f195f78b13956c60ad6b90bcf8bf80857706bf780a7227",
+    "observer_executable_sha256": "d8fcaac56c3cc9bc7980a5de6f2e3725448e2d36869845eccf6ae436178a4fda",
+    "observer_source_sha256": "6b11b935603e76b78238b8cedd2db674f3e0249c9db1c1ddb0eb193ec4f07112",
+    "runner_source_sha256": "f2ad4e6c0d3ebff0ff4a60c6a2065bd815590d2ed117d52e964b808fcc3bb19f",
+    "inputs_sha256": {
+      "core_sim.o": "477886d5781006e6e64ca90c4186e307976bd2610eced836cae93c48c1747131",
+      "verilated.o": "006332114632800974daed72f6ff19e1172d78969313b9de8a0a964ff6521015",
+      "verilated_threads.o": "5a22d70c3648a9fa93864e576c673cf0abc642d990953adc175832c4264725e2",
+      "Vcore_top__ALL.a": "e32ddd94cdc8e2b08174a1ab2a67e4fcb6720609be652957bb6244226c5b9fb6"
+    }
+  },
+  "firmware": {
+    "archive_sha256": "a4bbb8904ad2160030ce23b6de3675bdbdc2d7580fa54a5d99a6beee930b4ca2",
+    "elf_sha256": "c16021175fc760fbce2c803ad6fdfefdf42337f37220a9d2ef3d079bd9998587",
+    "spike_flat_sha256": "e6d401a8c05d5d3ae0f15f3c0e1d068840b62802756c4304506367ce92bab79d",
+    "pico_flat_sha256": "6dca382810deba339111e80d693d166be06bd5042fdd85c5db1adb884e1b432f",
+    "startup_change": {
+      "pc": "0x80000008",
+      "before": "0x30529073",
+      "after": "0x00000013"
+    },
+    "invocation_pc_sha256": "e84caca8e725a608f184f98097250c596f050c9162700546fa55a232bdb6ca6c",
+    "observed_ordered_pc_word_pairs_sha256": "b2ef10666bcaa197f47be4a1e916a907294486b87cbc83a61c060bb161cfe777",
+    "all_invocation_addresses_and_words_match_archive": true,
+    "htif_stdout_sha256": "a898dba876ea9b9e1681c6564d73249158c44fad622bad44c56eeea3182936cb",
+    "htif_output": {
+      "kind": "external-output",
+      "values": [
+        1973330381,
+        1121524165,
+        -128,
+        0
+      ],
+      "upstream_status": 0
+    }
+  },
+  "cycles": {
+    "reset_cycles": 8,
+    "wrapper_call_launch_cycle": 520245,
+    "entry_launch_cycle": 520248,
+    "return_launch_cycle": 723542,
+    "continuation_launch_cycle": 723548,
+    "exit_store_cycle": 1119186,
+    "window_cycles": 203300,
+    "retired_instructions": 21133,
+    "htif_messages": 1,
+    "exit_word": 1
+  },
+  "cycle_definition": "Rising edge launching first h264_dec_main instruction to rising edge launching the caller continuation, on the unchanged sequential core. Each launch between these edges completed before the next launch and the continuation proved the final helper return. No program stores touched executable text.",
+  "phases": {
+    "authenticate_retained_model": {
+      "argv": [
+        "/storage/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-11.3.1/gcc-12.3.0-ukkkutsxfl5kpnnaxflpkq2jtliwthfz/bin/g++",
+        "/tmp/isaforge-crc-optimized.FkaiLnEc/stock/sim/core_sim.o",
+        "/tmp/isaforge-crc-optimized.FkaiLnEc/stock/sim/verilated.o",
+        "/tmp/isaforge-crc-optimized.FkaiLnEc/stock/sim/verilated_threads.o",
+        "/tmp/isaforge-crc-optimized.FkaiLnEc/stock/sim/Vcore_top__ALL.a",
+        "-pthread",
+        "-lpthread",
+        "-latomic",
+        "-o",
+        "original"
+      ],
+      "wall_seconds": 0.10611701710149646
+    },
+    "link_observer": {
+      "argv": [
+        "/storage/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-11.3.1/gcc-12.3.0-ukkkutsxfl5kpnnaxflpkq2jtliwthfz/bin/g++",
+        "-std=c++17",
+        "-O2",
+        "-I",
+        "/tmp/isaforge-crc-optimized.FkaiLnEc/stock/sim",
+        "-I",
+        "/tmp/isaforge-pace-sha256-3461596/tools/oss-cad-suite/share/verilator/include",
+        "-I",
+        "/tmp/isaforge-pace-sha256-3461596/tools/oss-cad-suite/share/verilator/include/vltstd",
+        "/home/hice1/jriverah3/agentic-riscv-codesign/scripts/pace-research/h264_stock_observer.cpp",
+        "/tmp/isaforge-crc-optimized.FkaiLnEc/stock/sim/verilated.o",
+        "/tmp/isaforge-crc-optimized.FkaiLnEc/stock/sim/verilated_threads.o",
+        "/tmp/isaforge-crc-optimized.FkaiLnEc/stock/sim/Vcore_top__ALL.a",
+        "-pthread",
+        "-lpthread",
+        "-latomic",
+        "-o",
+        "observer"
+      ],
+      "wall_seconds": 1.5222688969224691
+    },
+    "measure": {
+      "argv": [
+        "./observer",
+        "image.bin",
+        "observed.pcw",
+        "htif.stdout"
+      ],
+      "wall_seconds": 0.4973461499903351
+    }
+  },
+  "wall_seconds": 2.5858750289771706
+}
