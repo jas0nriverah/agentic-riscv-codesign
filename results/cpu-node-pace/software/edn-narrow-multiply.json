@@ -1,0 +1,2289 @@
+{
+  "schema": "isaforge.edn_narrow_multiply.v1",
+  "primary_operand_policy": [
+    "signed16",
+    "signed16"
+  ],
+  "input_path": "results/cpu-node-pace/software/constant-operand-stock-inputs.json.xz",
+  "input_sha256": "e3a47e07b2c4261e3d3b8bcff8ec8476c1bf49f7fda5f6edb4d0b624712a739c",
+  "source_elf_sha256": "ee79f85e14f3d237a7ca4436969a324a4de7aec12c9cc7e858c3063de935bfae",
+  "upgraded_spike_elf_sha256": "c8f41d910d4c366f63e24476f55233ab6a9d1ab3fe73b35fa01d1c3ff39a1a21",
+  "source_receipt": "results/cpu-node-pace/stock-shifts/edn-source.json",
+  "source_receipt_sha256": "6b82ef003b24e7b53d34a184149c7bc5727e167f59c7c96bcd5cff63d3733ca1",
+  "roi_counts": {
+    "input_member": "edn.trace.counts",
+    "instret_markers": [
+      41548,
+      3507687
+    ],
+    "raw_commit_log_retained_in_repository": false,
+    "kind": "bundled_spike_histogram",
+    "uncompressed_source_sha256": "02cf0d5afc3f36c04b3a65e648317cebc89ef0700ef0a10aa1bc1ed372bc54d7",
+    "digest_anchor": "prior_receipt",
+    "instructions_between_markers": 3466138
+  },
+  "upgraded_receipt": "results/cpu-node-pace/software/edn-stock-double.json",
+  "upgraded_receipt_sha256": "dbd90b4819b2e0a3093a2185ecedcbb2be53a06fcb146cd9139f3997375ae364",
+  "assumptions": [
+    "Immutable RV32IM text, declared ELF entry/function/trap roots, conventional returns and certified memset indirect targets.",
+    "Branches include both successors. Registers other than x0 start unknown at function entries, linked jump targets and call continuations.",
+    "Loads use their architectural extension only. Memory contents and aliasing are outside this analysis.",
+    "ROI counts come from the archived reduced Spike histogram. The prior stock-double receipt records ordered ROI equivalence for the PicoRV32 image."
+  ],
+  "variants": {
+    "stock_spike": {
+      "control_flow_gaps": [],
+      "sites": [
+        {
+          "pc": 2147483868,
+          "word": 49612083,
+          "rd": 10,
+          "operands": [
+            {
+              "register": 10,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147483856,
+                  "op": "lw"
+                }
+              ]
+            },
+            {
+              "register": 15,
+              "signed_bits": 32,
+              "unsigned_bits": 31,
+              "last_writers": [
+                {
+                  "pc": 2147483864,
+                  "op": "addi"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x10 signed16 bound unproved",
+            "x15 signed16 bound unproved"
+          ],
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484024,
+          "word": 45418035,
+          "rd": 12,
+          "operands": [
+            {
+              "register": 10,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": []
+            },
+            {
+              "register": 11,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": []
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x10 signed16 bound unproved",
+            "x11 signed16 bound unproved"
+          ],
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484228,
+          "word": 46630835,
+          "rd": 15,
+          "operands": [
+            {
+              "register": 15,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484216,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 12,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": []
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x12 signed16 bound unproved"
+          ],
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484284,
+          "word": 48694835,
+          "rd": 12,
+          "operands": [
+            {
+              "register": 14,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484272,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 14,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484272,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484292,
+          "word": 48727987,
+          "rd": 15,
+          "operands": [
+            {
+              "register": 15,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484276,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 14,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484272,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484360,
+          "word": 44500787,
+          "rd": 14,
+          "operands": [
+            {
+              "register": 14,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484344,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 10,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484348,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 217500
+        },
+        {
+          "pc": 2147484448,
+          "word": 46337587,
+          "rd": 28,
+          "operands": [
+            {
+              "register": 6,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484416,
+                  "op": "lh"
+                },
+                {
+                  "pc": 2147484452,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 12,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484436,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 69600
+        },
+        {
+          "pc": 2147484464,
+          "word": 47580723,
+          "rd": 12,
+          "operands": [
+            {
+              "register": 12,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484436,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 13,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484440,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 69600
+        },
+        {
+          "pc": 2147484472,
+          "word": 48662195,
+          "rd": 13,
+          "operands": [
+            {
+              "register": 13,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484440,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 14,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484444,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 69600
+        },
+        {
+          "pc": 2147484480,
+          "word": 48432947,
+          "rd": 14,
+          "operands": [
+            {
+              "register": 6,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484452,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 14,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484444,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 69600
+        },
+        {
+          "pc": 2147484560,
+          "word": 51873715,
+          "rd": 15,
+          "operands": [
+            {
+              "register": 15,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484552,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 17,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484548,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484604,
+          "word": 49678387,
+          "rd": 16,
+          "operands": [
+            {
+              "register": 12,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484592,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 15,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484588,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484616,
+          "word": 50825139,
+          "rd": 15,
+          "operands": [
+            {
+              "register": 15,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484588,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 16,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484612,
+                  "op": "srai"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484696,
+          "word": 51840819,
+          "rd": 14,
+          "operands": [
+            {
+              "register": 14,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484676,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 17,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484672,
+                  "op": "lw"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x17 signed16 bound unproved"
+          ],
+          "roi_hits": 4350
+        },
+        {
+          "pc": 2147484712,
+          "word": 63111987,
+          "rd": 6,
+          "operands": [
+            {
+              "register": 6,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484684,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 28,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484680,
+                  "op": "lw"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x28 signed16 bound unproved"
+          ],
+          "roi_hits": 4350
+        },
+        {
+          "pc": 2147484716,
+          "word": 63440947,
+          "rd": 16,
+          "operands": [
+            {
+              "register": 16,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484688,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 28,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484680,
+                  "op": "lw"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x28 signed16 bound unproved"
+          ],
+          "roi_hits": 4350
+        },
+        {
+          "pc": 2147484736,
+          "word": 51873715,
+          "rd": 15,
+          "operands": [
+            {
+              "register": 15,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484692,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 17,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484672,
+                  "op": "lw"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x17 signed16 bound unproved"
+          ],
+          "roi_hits": 4350
+        },
+        {
+          "pc": 2147485048,
+          "word": 50529075,
+          "rd": 6,
+          "operands": [
+            {
+              "register": 6,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485036,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 16,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484992,
+                  "op": "sub"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x16 signed16 bound unproved"
+          ],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485088,
+          "word": 66455091,
+          "rd": 12,
+          "operands": [
+            {
+              "register": 12,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485044,
+                  "op": "add"
+                }
+              ]
+            },
+            {
+              "register": 31,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485040,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x12 signed16 bound unproved"
+          ],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485148,
+          "word": 42140467,
+          "rd": 6,
+          "operands": [
+            {
+              "register": 6,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485136,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 8,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485000,
+                  "op": "sub"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x8 signed16 bound unproved"
+          ],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485208,
+          "word": 40469299,
+          "rd": 6,
+          "operands": [
+            {
+              "register": 19,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485100,
+                  "op": "srai"
+                }
+              ]
+            },
+            {
+              "register": 6,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485200,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485216,
+          "word": 46728755,
+          "rd": 12,
+          "operands": [
+            {
+              "register": 18,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484984,
+                  "op": "lw"
+                }
+              ]
+            },
+            {
+              "register": 12,
+              "signed_bits": 17,
+              "unsigned_bits": 16,
+              "last_writers": [
+                {
+                  "pc": 2147485204,
+                  "op": "lhu"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x18 signed16 bound unproved",
+            "x12 signed16 bound unproved"
+          ],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485228,
+          "word": 53774771,
+          "rd": 19,
+          "operands": [
+            {
+              "register": 9,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485116,
+                  "op": "srai"
+                }
+              ]
+            },
+            {
+              "register": 19,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485212,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485240,
+          "word": 39389491,
+          "rd": 18,
+          "operands": [
+            {
+              "register": 18,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485220,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 5,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485120,
+                  "op": "srai"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485276,
+          "word": 43254963,
+          "rd": 9,
+          "operands": [
+            {
+              "register": 8,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485160,
+                  "op": "srai"
+                }
+              ]
+            },
+            {
+              "register": 9,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485236,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485288,
+          "word": 66224819,
+          "rd": 5,
+          "operands": [
+            {
+              "register": 5,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485244,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 31,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485140,
+                  "op": "srai"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485296,
+          "word": 46630835,
+          "rd": 15,
+          "operands": [
+            {
+              "register": 15,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485072,
+                  "op": "lw"
+                }
+              ]
+            },
+            {
+              "register": 12,
+              "signed_bits": 17,
+              "unsigned_bits": 16,
+              "last_writers": [
+                {
+                  "pc": 2147485272,
+                  "op": "lhu"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x15 signed16 bound unproved",
+            "x12 signed16 bound unproved"
+          ],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485336,
+          "word": 49842355,
+          "rd": 17,
+          "operands": [
+            {
+              "register": 17,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485068,
+                  "op": "lw"
+                }
+              ]
+            },
+            {
+              "register": 15,
+              "signed_bits": 17,
+              "unsigned_bits": 16,
+              "last_writers": [
+                {
+                  "pc": 2147485332,
+                  "op": "lhu"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x17 signed16 bound unproved",
+            "x15 signed16 bound unproved"
+          ],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485368,
+          "word": 49809459,
+          "rd": 16,
+          "operands": [
+            {
+              "register": 16,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485056,
+                  "op": "lw"
+                }
+              ]
+            },
+            {
+              "register": 15,
+              "signed_bits": 17,
+              "unsigned_bits": 16,
+              "last_writers": [
+                {
+                  "pc": 2147485364,
+                  "op": "lhu"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x16 signed16 bound unproved",
+            "x15 signed16 bound unproved"
+          ],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485900,
+          "word": 47615795,
+          "rd": 30,
+          "operands": [
+            {
+              "register": 13,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485888,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 13,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485888,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 13050
+        },
+        {
+          "pc": 2147485908,
+          "word": 47646515,
+          "rd": 14,
+          "operands": [
+            {
+              "register": 14,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485892,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 13,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485888,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 13050
+        },
+        {
+          "pc": 2147485972,
+          "word": 50204211,
+          "rd": 28,
+          "operands": [
+            {
+              "register": 28,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485964,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 15,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485968,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 87
+        },
+        {
+          "pc": 2147486004,
+          "word": 49680051,
+          "rd": 29,
+          "operands": [
+            {
+              "register": 12,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485988,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 15,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485992,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 8613
+        },
+        {
+          "pc": 2147486016,
+          "word": 64456627,
+          "rd": 15,
+          "operands": [
+            {
+              "register": 15,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485992,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 29,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147486012,
+                  "op": "srai"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 8613
+        }
+      ],
+      "flat_sha256": "af7249e888505eb5a6e8c5ca15c30a23b39f61ba0fe6b60e4a73a9d52440eef5",
+      "certified_indirect_jumps": [
+        2147486552,
+        2147486660
+      ],
+      "timed_mul_sites": 26,
+      "timed_mul_hits": 573417,
+      "certified_timed_mul_sites": 15,
+      "certified_timed_mul_hits": 546273,
+      "uncertified_timed_mul_sites": 11,
+      "uncertified_timed_mul_hits": 27144
+    },
+    "upgraded_pico": {
+      "control_flow_gaps": [],
+      "sites": [
+        {
+          "pc": 2147483868,
+          "word": 49612083,
+          "rd": 10,
+          "operands": [
+            {
+              "register": 10,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147483856,
+                  "op": "lw"
+                }
+              ]
+            },
+            {
+              "register": 15,
+              "signed_bits": 32,
+              "unsigned_bits": 31,
+              "last_writers": [
+                {
+                  "pc": 2147483864,
+                  "op": "addi"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x10 signed16 bound unproved",
+            "x15 signed16 bound unproved"
+          ],
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484024,
+          "word": 45418035,
+          "rd": 12,
+          "operands": [
+            {
+              "register": 10,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": []
+            },
+            {
+              "register": 11,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": []
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x10 signed16 bound unproved",
+            "x11 signed16 bound unproved"
+          ],
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484228,
+          "word": 46630835,
+          "rd": 15,
+          "operands": [
+            {
+              "register": 15,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484216,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 12,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": []
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x12 signed16 bound unproved"
+          ],
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484284,
+          "word": 48694835,
+          "rd": 12,
+          "operands": [
+            {
+              "register": 14,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484272,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 14,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484272,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484292,
+          "word": 48727987,
+          "rd": 15,
+          "operands": [
+            {
+              "register": 15,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484276,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 14,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484272,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484360,
+          "word": 44500787,
+          "rd": 14,
+          "operands": [
+            {
+              "register": 14,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484344,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 10,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484348,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 217500
+        },
+        {
+          "pc": 2147484448,
+          "word": 46337587,
+          "rd": 28,
+          "operands": [
+            {
+              "register": 6,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484416,
+                  "op": "lh"
+                },
+                {
+                  "pc": 2147484452,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 12,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484436,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 69600
+        },
+        {
+          "pc": 2147484464,
+          "word": 47580723,
+          "rd": 12,
+          "operands": [
+            {
+              "register": 12,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484436,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 13,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484440,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 69600
+        },
+        {
+          "pc": 2147484472,
+          "word": 48662195,
+          "rd": 13,
+          "operands": [
+            {
+              "register": 13,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484440,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 14,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484444,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 69600
+        },
+        {
+          "pc": 2147484480,
+          "word": 48432947,
+          "rd": 14,
+          "operands": [
+            {
+              "register": 6,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484452,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 14,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484444,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 69600
+        },
+        {
+          "pc": 2147484560,
+          "word": 51873715,
+          "rd": 15,
+          "operands": [
+            {
+              "register": 15,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484552,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 17,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484548,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484604,
+          "word": 49678387,
+          "rd": 16,
+          "operands": [
+            {
+              "register": 12,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484592,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 15,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484588,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484616,
+          "word": 50825139,
+          "rd": 15,
+          "operands": [
+            {
+              "register": 15,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484588,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 16,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484612,
+                  "op": "srai"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 0
+        },
+        {
+          "pc": 2147484696,
+          "word": 51840819,
+          "rd": 14,
+          "operands": [
+            {
+              "register": 14,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484676,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 17,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484672,
+                  "op": "lw"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x17 signed16 bound unproved"
+          ],
+          "roi_hits": 4350
+        },
+        {
+          "pc": 2147484712,
+          "word": 63111987,
+          "rd": 6,
+          "operands": [
+            {
+              "register": 6,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484684,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 28,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484680,
+                  "op": "lw"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x28 signed16 bound unproved"
+          ],
+          "roi_hits": 4350
+        },
+        {
+          "pc": 2147484716,
+          "word": 63440947,
+          "rd": 16,
+          "operands": [
+            {
+              "register": 16,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484688,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 28,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484680,
+                  "op": "lw"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x28 signed16 bound unproved"
+          ],
+          "roi_hits": 4350
+        },
+        {
+          "pc": 2147484736,
+          "word": 51873715,
+          "rd": 15,
+          "operands": [
+            {
+              "register": 15,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484692,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 17,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484672,
+                  "op": "lw"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x17 signed16 bound unproved"
+          ],
+          "roi_hits": 4350
+        },
+        {
+          "pc": 2147485048,
+          "word": 50529075,
+          "rd": 6,
+          "operands": [
+            {
+              "register": 6,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485036,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 16,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484992,
+                  "op": "sub"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x16 signed16 bound unproved"
+          ],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485088,
+          "word": 66455091,
+          "rd": 12,
+          "operands": [
+            {
+              "register": 12,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485044,
+                  "op": "add"
+                }
+              ]
+            },
+            {
+              "register": 31,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485040,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x12 signed16 bound unproved"
+          ],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485148,
+          "word": 42140467,
+          "rd": 6,
+          "operands": [
+            {
+              "register": 6,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485136,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 8,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485000,
+                  "op": "sub"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x8 signed16 bound unproved"
+          ],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485208,
+          "word": 40469299,
+          "rd": 6,
+          "operands": [
+            {
+              "register": 19,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485100,
+                  "op": "srai"
+                }
+              ]
+            },
+            {
+              "register": 6,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485200,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485216,
+          "word": 46728755,
+          "rd": 12,
+          "operands": [
+            {
+              "register": 18,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147484984,
+                  "op": "lw"
+                }
+              ]
+            },
+            {
+              "register": 12,
+              "signed_bits": 17,
+              "unsigned_bits": 16,
+              "last_writers": [
+                {
+                  "pc": 2147485204,
+                  "op": "lhu"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x18 signed16 bound unproved",
+            "x12 signed16 bound unproved"
+          ],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485228,
+          "word": 53774771,
+          "rd": 19,
+          "operands": [
+            {
+              "register": 9,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485116,
+                  "op": "srai"
+                }
+              ]
+            },
+            {
+              "register": 19,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485212,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485240,
+          "word": 39389491,
+          "rd": 18,
+          "operands": [
+            {
+              "register": 18,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485220,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 5,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485120,
+                  "op": "srai"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485276,
+          "word": 43254963,
+          "rd": 9,
+          "operands": [
+            {
+              "register": 8,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485160,
+                  "op": "srai"
+                }
+              ]
+            },
+            {
+              "register": 9,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485236,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485288,
+          "word": 66224819,
+          "rd": 5,
+          "operands": [
+            {
+              "register": 5,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485244,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 31,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485140,
+                  "op": "srai"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485296,
+          "word": 46630835,
+          "rd": 15,
+          "operands": [
+            {
+              "register": 15,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485072,
+                  "op": "lw"
+                }
+              ]
+            },
+            {
+              "register": 12,
+              "signed_bits": 17,
+              "unsigned_bits": 16,
+              "last_writers": [
+                {
+                  "pc": 2147485272,
+                  "op": "lhu"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x15 signed16 bound unproved",
+            "x12 signed16 bound unproved"
+          ],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485336,
+          "word": 49842355,
+          "rd": 17,
+          "operands": [
+            {
+              "register": 17,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485068,
+                  "op": "lw"
+                }
+              ]
+            },
+            {
+              "register": 15,
+              "signed_bits": 17,
+              "unsigned_bits": 16,
+              "last_writers": [
+                {
+                  "pc": 2147485332,
+                  "op": "lhu"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x17 signed16 bound unproved",
+            "x15 signed16 bound unproved"
+          ],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485368,
+          "word": 49809459,
+          "rd": 16,
+          "operands": [
+            {
+              "register": 16,
+              "signed_bits": 32,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485056,
+                  "op": "lw"
+                }
+              ]
+            },
+            {
+              "register": 15,
+              "signed_bits": 17,
+              "unsigned_bits": 16,
+              "last_writers": [
+                {
+                  "pc": 2147485364,
+                  "op": "lhu"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": false,
+          "blockers": [
+            "x16 signed16 bound unproved",
+            "x15 signed16 bound unproved"
+          ],
+          "roi_hits": 1392
+        },
+        {
+          "pc": 2147485900,
+          "word": 47615795,
+          "rd": 30,
+          "operands": [
+            {
+              "register": 13,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485888,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 13,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485888,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 13050
+        },
+        {
+          "pc": 2147485908,
+          "word": 47646515,
+          "rd": 14,
+          "operands": [
+            {
+              "register": 14,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485892,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 13,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485888,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 13050
+        },
+        {
+          "pc": 2147485972,
+          "word": 50204211,
+          "rd": 28,
+          "operands": [
+            {
+              "register": 28,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485964,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 15,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485968,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 87
+        },
+        {
+          "pc": 2147486004,
+          "word": 49680051,
+          "rd": 29,
+          "operands": [
+            {
+              "register": 12,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485988,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 15,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485992,
+                  "op": "lh"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 8613
+        },
+        {
+          "pc": 2147486016,
+          "word": 64456627,
+          "rd": 15,
+          "operands": [
+            {
+              "register": 15,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485992,
+                  "op": "lh"
+                }
+              ]
+            },
+            {
+              "register": 29,
+              "signed_bits": 16,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147486012,
+                  "op": "srai"
+                }
+              ]
+            }
+          ],
+          "signed16_pair": true,
+          "blockers": [],
+          "roi_hits": 8613
+        }
+      ],
+      "flat_sha256": "d6fd527d090bf01d8cea7957007386885a9c915f64b94d9845cdc4d3886cb773",
+      "certified_indirect_jumps": [
+        2147486552,
+        2147486660
+      ],
+      "timed_mul_sites": 26,
+      "timed_mul_hits": 573417,
+      "certified_timed_mul_sites": 15,
+      "certified_timed_mul_hits": 546273,
+      "uncertified_timed_mul_sites": 11,
+      "uncertified_timed_mul_hits": 27144
+    }
+  }
+}

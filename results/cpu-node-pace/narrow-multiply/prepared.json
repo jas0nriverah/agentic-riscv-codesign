@@ -1,0 +1,56 @@
+{
+  "scope": "Prepared EDN singleton measurement, prior development workload. This package performs no native measurement.",
+  "program": "edn",
+  "cpu": "PicoRV32, ENABLE_MUL=1 ENABLE_DIV=1 FAST_MUL=0",
+  "stock_fused": 0,
+  "candidate_fused": 2,
+  "cap_integrated_lut4": 250,
+  "candidate_build_allowance": 1,
+  "route_seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "fpga": "iCE40 HX8K CT256",
+  "constraint_mhz": 12,
+  "stock_program_cycles": 34823302,
+  "stock_instret": 3466139,
+  "symbols": {
+    "tohost": "0x80001240",
+    "instret_start": "0x8000128c",
+    "instret_stop": "0x80001288"
+  },
+  "encoding": {
+    "match": "0x400000b",
+    "mask": "0xfe00707f"
+  },
+  "standalone": {
+    "SB_DFF": 54,
+    "SB_LUT4": 136
+  },
+  "score": "Verified stock/candidate cycles times min(1, candidate median MHz / stock median MHz). Keep stock at 1.0 if verification fails, the integrated delta exceeds +250 or the candidate is slower.",
+  "files_sha256": {
+    "stock.bin": "d6fd527d090bf01d8cea7957007386885a9c915f64b94d9845cdc4d3886cb773",
+    "edn-signed16.bin": "7f2040f6ce877df025205b870b37c470c3195dec45e2b977e13c9ed933328b15",
+    "signed_mul16.v": "48788e57737fb6611a252af42cace6017a94ab62ceaaf444c639dc9e06146f3e",
+    "pcpi_engine.v": "2f13860d2e3b5bad3dcae7fda7340f576b8f8582fde13d74de6ef37edb26df3e"
+  },
+  "cpu_and_constraints_sha256": {
+    "hw/rtl/core_top.v": "95da73c72d5e301dd604262892aa99fda46f51062334b45cfa558ad9208b9ea1",
+    "hw/rtl/picorv32.v": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+    "hw/synth/core_top.pcf": "d4a9b07d12829cb980e5bcc58a7077941c0fbbae95c2d8f06d8ba4b720f490be",
+    "hw/synth/ice40.ys": "121ef49761a2c9a21f4cd60840ecd3774a9c4e3be097508ef54d6e43a728590e"
+  },
+  "inputs_sha256": {
+    "headroom.json": "99a3011272d565fa05423a50aa3889cb19875ca1bd1516db3dc609cd9aaf160b",
+    "serial-lut-witness.json": "194cb40c2017c23a77d17a39b612280260b3db57762249e897306cb078d12b53",
+    "edn-narrow-execution.json": "c949350eca373ce468285f622f2aaa10ce4efff14a3600a4cb3e8a624ec575b5"
+  }
+}

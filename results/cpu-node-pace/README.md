@@ -83,6 +83,8 @@ On the frozen three-request CRC32 frequency trial at +750, simulating all reques
 
 On Huffbench a one-word stock shift-to-add rewrite reached **1.01367× at zero extra LUT4**, ahead of the original shortlist oracle at 1.0037×. EDN gained 1.00075×. Re-running the ordinary finder on the faster firmware recovered the Huffbench winner’s ten sites and changed the formula at EDN’s winning site. [Matched CPU runs and candidate transfer](software/stock-double-and-transfer.md)
 
+On EDN, 15 statically certified sites account for 546,273 one-for-one MUL replacements in the optimized firmware. A serial signed-16 implementation uses 136 explicit standalone LUT4 and 54 flip-flops. At +250 the pre-build policy now requests it first. Its 1.4246× stock-clock projection awaits integrated measurement. [EDN proof, working RTL and prepared firmware](narrow-multiply/README.md)
+
 ## Reproduce
 
 Use `make candidates CANDIDATE_UNARY_MAX_SIZE=11` to enable the supplement. Pass that setting to `hw-placeability` for exact placement checks. The hardware runner uses the frozen source commit and performs one candidate build per policy. Its reproduction page covers staging and raw evidence. [Measurement commands](measurement/README.md)

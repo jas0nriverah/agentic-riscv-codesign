@@ -1,0 +1,190 @@
+{
+  "program": "edn",
+  "serial_unit_netlist_sha256": "48788e57737fb6611a252af42cace6017a94ab62ceaaf444c639dc9e06146f3e",
+  "firmware_sha256": "c8f41d910d4c366f63e24476f55233ab6a9d1ab3fe73b35fa01d1c3ff39a1a21",
+  "stock_cycles": 34823302,
+  "configuration": "Retained PicoRV32 stock FUSED=0, ENABLE_MUL=1 ENABLE_DIV=1 FAST_MUL=0",
+  "stock_retired": 3466139,
+  "certified_timed_sites": 15,
+  "certified_timed_mul_executions": 546273,
+  "retired_saved": 0,
+  "assumptions": "Cycle-cost model for sequential stock MUL and registered PCPI, clamped candidate/stock clock. Traditional entries optimistically get all reported memberships. Only the proven replacement sites contribute to the two signed-16 projections. No candidate cycle or clock measurement.",
+  "ordinary_singletons": [
+    {
+      "formula": "srai(mul(in0,in1),16)",
+      "occurrence_savings_upper": 370359
+    },
+    {
+      "formula": "add(srai(add(add(in0,in0),in0),15),in1)",
+      "occurrence_savings_upper": 182700
+    },
+    {
+      "formula": "srai(add(in0,in1),15)",
+      "occurrence_savings_upper": 174000
+    },
+    {
+      "formula": "srai(add(add(in0,in0),in0),15)",
+      "occurrence_savings_upper": 143550
+    },
+    {
+      "formula": "mul(srai(slli(in0,16),16),in1)",
+      "occurrence_savings_upper": 141984
+    },
+    {
+      "formula": "add(srai(in0,15),in1)",
+      "occurrence_savings_upper": 139200
+    },
+    {
+      "formula": "sra(srai(slli(in0,16),16),in1)",
+      "occurrence_savings_upper": 139200
+    },
+    {
+      "formula": "srai(slli(in0,16),16)",
+      "occurrence_savings_upper": 137808
+    },
+    {
+      "formula": "mul(srai(in0,16),in1)",
+      "occurrence_savings_upper": 119712
+    },
+    {
+      "formula": "srai(slli(add(in0,in1),16),16)",
+      "occurrence_savings_upper": 116928
+    },
+    {
+      "formula": "sra(srai(in0,16),in1)",
+      "occurrence_savings_upper": 94656
+    },
+    {
+      "formula": "mul(in0,srai(slli(in1,16),16))",
+      "occurrence_savings_upper": 70992
+    },
+    {
+      "formula": "mul(in0,srai(in1,16))",
+      "occurrence_savings_upper": 59856
+    },
+    {
+      "formula": "slli(add(in0,in1),16)",
+      "occurrence_savings_upper": 58464
+    },
+    {
+      "formula": "add(srai(in0,16),in1)",
+      "occurrence_savings_upper": 51678
+    },
+    {
+      "formula": "srli(slli(addi(in0,-1),16),16)",
+      "occurrence_savings_upper": 19488
+    },
+    {
+      "formula": "srli(slli(in0,16),16)",
+      "occurrence_savings_upper": 15312
+    },
+    {
+      "formula": "add(add(in0,in0),in0)",
+      "occurrence_savings_upper": 13050
+    },
+    {
+      "formula": "slli(addi(in0,-1),16)",
+      "occurrence_savings_upper": 8352
+    },
+    {
+      "formula": "addi(lui(-2147479552),-256)",
+      "occurrence_savings_upper": 2175
+    },
+    {
+      "formula": "addi(add(in0,in1),-128)",
+      "occurrence_savings_upper": 174
+    },
+    {
+      "formula": "addi(lui(-2147479552),-1056)",
+      "occurrence_savings_upper": 1
+    },
+    {
+      "formula": "addi(lui(-2147479552),-656)",
+      "occurrence_savings_upper": 1
+    },
+    {
+      "formula": "addi(lui(45056),-1366)",
+      "occurrence_savings_upper": 1
+    }
+  ],
+  "ordinary_best_projected_ceiling_at_stock_clock": 1.0107497057653392,
+  "combinational": {
+    "service_cycles": 5,
+    "modeled_cycles_saved": 19119555,
+    "projected_cycles": 15703747,
+    "projected_speedup_at_stock_clock": 2.217515475765115,
+    "min_clock_ratio_to_beat_stock": 0.4509551391766352,
+    "min_clock_ratio_to_beat_best_other_at_stock_clock": 0.4558027742361516,
+    "frozen_isolated_point": 758.7116666666667,
+    "held_out_offset": 45,
+    "calibration_cores": 49,
+    "forecast_integrated_delta": 803.7116666666667,
+    "predicted_fits": {
+      "100": false,
+      "250": false,
+      "500": false,
+      "750": false
+    }
+  },
+  "serial": {
+    "service_cycles": 21,
+    "modeled_cycles_saved": 10379187,
+    "projected_cycles": 24444115,
+    "projected_speedup_at_stock_clock": 1.42460882711442,
+    "min_clock_ratio_to_beat_stock": 0.7019470755530306,
+    "min_clock_ratio_to_beat_best_other_at_stock_clock": 0.7094928000780659,
+    "integrated_lut_delta": null,
+    "standalone_cells": {
+      "SB_DFF": 54,
+      "SB_LUT4": 136
+    },
+    "screening_point_including_historical_reserve": 181,
+    "reserve_lut4": 45,
+    "range_of_historical_offsets": [
+      6,
+      132
+    ],
+    "screen_limit": "Historical offsets come from combinational datapaths, while the serial witness already includes its PCPI interface. This reserve is an unvalidated selection heuristic for the remaining CPU integration cost.",
+    "area_model_applicability": "The frozen forest predicts a combinational formula. This RTL reuses an adder for sixteen cycles."
+  },
+  "one_build_prebuild_choices": [
+    {
+      "cap": 100,
+      "build_allowance": 1,
+      "forecast_serial_fits": false,
+      "candidate_if_certified": null,
+      "lut_room_beyond_complete_serial_unit": -36
+    },
+    {
+      "cap": 250,
+      "build_allowance": 1,
+      "forecast_serial_fits": true,
+      "candidate_if_certified": "serial_signed_mul16",
+      "lut_room_beyond_complete_serial_unit": 114
+    },
+    {
+      "cap": 500,
+      "build_allowance": 1,
+      "forecast_serial_fits": true,
+      "candidate_if_certified": "serial_signed_mul16",
+      "lut_room_beyond_complete_serial_unit": 364
+    },
+    {
+      "cap": 750,
+      "build_allowance": 1,
+      "forecast_serial_fits": true,
+      "candidate_if_certified": "serial_signed_mul16",
+      "lut_room_beyond_complete_serial_unit": 614
+    }
+  ],
+  "choice_rule": "Among implementations predicted under cap, maximize projected cycles saved, ties by formula. Certify the new first request only when it strictly exceeds the optimistic bound for every ordinary finder entry. The combinational alternative is screened above every cap. Null is an abstention about the remaining ranking, not a stock score.",
+  "inputs_sha256": {
+    "edn-narrow-multiply.json": "5378d3bead3608a7028af9a216358c7e2cc684fe19b81b148c16c122a7962532",
+    "edn-stock-double-finder.json": "5c23061e0f11a77449e9e85338312bab50d617a80079de760954cb1eca90bbf3",
+    "edn-stock-double.json": "dbd90b4819b2e0a3093a2185ecedcbb2be53a06fcb146cd9139f3997375ae364",
+    "request.json": "fde11de993c657550ca5913d38ae9bbc707d56ee1c8ca0059408342338818d58",
+    "model.json": "21a6851a5ac0796e11000b14f706c712b76e7e21a6b07a5d77f94b5c01883e02",
+    "serial-lut-witness.json": "194cb40c2017c23a77d17a39b612280260b3db57762249e897306cb078d12b53",
+    "pcpi_signed_mul16_serial.v": "1c7ac7c7acd070ea61b3a030b6d4475ba0b6007c84135e13397c019ae5bd0a58"
+  }
+}
