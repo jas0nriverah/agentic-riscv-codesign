@@ -1,0 +1,37 @@
+{
+  "schema": "isaforge-exact-source-sha-extended-protocol-v1",
+  "workload": "nettle-sha256",
+  "purpose": "Test full fixed extended finder transfer beyond the 15 control panel. The SHA stock workload has prior exposure.",
+  "frozen_input": {
+    "filename": "nettle-sha256-extended.json",
+    "sha256": "47823092a3d829c2e2235115e1a2ec264fbb4e2ebbdfc0a303285fb5f23d047a",
+    "ordered_candidates_sha256": "3fea6f6aaa4c108e590e16878613f7710c77fc6aee9d77cf08d5b352708c455e",
+    "count": 75,
+    "order": "Exact finder file order, no reordering or filtering"
+  },
+  "archive": {
+    "exact_cache_receipt_sha256": "363048a316009b37f559db5b44bffa0de02b424de176245c2979a9830db68567",
+    "overlaps": 67,
+    "misses": [
+      "xor(add(srli(in0,17),slli(in0,15)),add(srli(in0,19),slli(in0,13)))",
+      "xor(add(srli(in0,2),slli(in0,30)),add(srli(in0,13),slli(in0,19)))",
+      "xor(add(srli(in0,6),slli(in0,26)),add(srli(in0,11),slli(in0,21)))",
+      "xor(add(srli(in0,7),slli(in0,25)),add(srli(in0,18),slli(in0,14)))",
+      "xor(xor(add(srli(in0,17),slli(in0,15)),add(srli(in0,19),slli(in0,13))),srli(in0,10))",
+      "xor(xor(add(srli(in0,2),slli(in0,30)),add(srli(in0,13),slli(in0,19))),add(srli(in0,22),slli(in0,10)))",
+      "xor(xor(add(srli(in0,6),slli(in0,26)),add(srli(in0,11),slli(in0,21))),add(srli(in0,25),slli(in0,7)))",
+      "xor(xor(add(srli(in0,7),slli(in0,25)),add(srli(in0,18),slli(in0,14))),srli(in0,3))"
+    ]
+  },
+  "linux_build_receipt_sha256": "4c0df4618867e226375e165bab70ed3cd8b89295facb0a2fcc5de09ccd4feead",
+  "execution": {
+    "cpu": 8,
+    "workers": 1,
+    "timeout_seconds": 300,
+    "scratch": "Temporary cache and descriptors in /tmp",
+    "normal_release_pins_modified": false,
+    "target_maps": 0,
+    "fits": 0
+  },
+  "criteria": "Record all 75 rows in input order. Require exact identities, complete finite vectors, unchanged Linux binary/libraries/Yosys data before and after extraction, and baseline coverage 67/8. On overlaps compare all 336 and selected 217 coordinates and exact base, coverage and scoped isolated LUT4 points. Report every mismatch. For eight misses report independent Linux diagnostic points with original vector and points absent. Stop on timeout or provenance/shape/identity failure. No adaptive repetition, substitution, tolerance, calibration, or unseen parity claim."
+}
