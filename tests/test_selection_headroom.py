@@ -1,6 +1,9 @@
+import csv
+import json
 import sys
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import replay_selection_headroom as study
@@ -112,6 +115,57 @@ class SelectionHeadroom(unittest.TestCase):
             study.live_decision([first, second], 1000, 100, 2, [{**receipt, "cycles": 900}])
         with self.assertRaisesRegex(ValueError, "another decision"):
             study.live_decision([first, second], 1000, 100, 2, [{**receipt, "incumbent": 1.1}])
+
+
+    def test_same_sha_cycles_cannot_bind_to_a_different_stock_clock(self):
+        program, cap = "nettle-sha256", 250
+        root = study.archive.ROOT
+        measurement = json.loads((root / "results/cpu-node-pace/measurement/measurement.json").read_text())
+        stock = measurement["cores"]["stock"]
+        measured = measurement["cores"]["incumbent"]
+        historical = study.read_stock_baseline(root / "hw/results/baseline.csv", program)
+        stock_cycles = measured["report"]["programs"][program]["baseline_cycles"]
+        self.assertEqual(stock_cycles, int(historical["cycles"]))
+        formula = measured["formula"]
+        identity = study.archive.candidate_id(program, formula)
+        pick = study.archive.Candidate(program, formula, identity, 1, 24, 182400, None, measured["size"])
+        receipt = {
+            "action": "completed", "program": program, "cap": cap, "build": measured["build"],
+            "formula": formula, "candidate_id": identity, "incumbent": 1.0, "verified": True,
+            "stock_cycles": stock_cycles, "stock_mhz": stock["median_mhz"],
+            "cycles": measured["report"]["programs"][program]["cycles"],
+            "lut_delta": measured["lut_delta"],
+            "seed_mhz": [measured["seed_mhz"][str(seed)] for seed in range(1, 11)],
+            "speedup": measured["report"]["rows"][0]["speedup"],
+        }
+
+        # Matching the older cycle count alone would elevate the local fragment
+        # against a baseline that used a lower clock.
+        wrong_clock = float(historical["fmax_mhz"])
+        stale = {**receipt, "stock_mhz": historical["fmax_mhz"],
+                 "speedup": round(stock_cycles / receipt["cycles"] * measured["median_mhz"] / wrong_clock, 4)}
+        self.assertEqual(stale["speedup"], 1.0216)
+        self.assertEqual(study.live_decision([pick], stock_cycles, cap, 1, [stale])["selected"], identity)
+        with TemporaryDirectory() as work:
+            csv_path = Path(work) / "stock.csv"
+            with csv_path.open("w", newline="") as stream:
+                fields = ["benchmark", "cycles", "fmax_mhz", "match"]
+                writer = csv.DictWriter(stream, fieldnames=fields)
+                writer.writeheader()
+                writer.writerow({"benchmark": program, "cycles": stock_cycles,
+                                 "fmax_mhz": stock["median_mhz"], "match": "True"})
+            matched = study.read_stock_baseline(csv_path, program)
+        with self.assertRaisesRegex(ValueError, "stock clock differs"):
+            study.live_decision([pick], stock_cycles, cap, 1, [stale], stock_mhz=matched["fmax_mhz"])
+        correct = study.live_decision([pick], stock_cycles, cap, 1, [receipt], stock_mhz=matched["fmax_mhz"])
+        self.assertEqual(receipt["speedup"], 0.9983)
+        self.assertEqual((correct["selected"], correct["observed_best_speedup"]), (None, 1.0))
+        with self.assertRaisesRegex(ValueError, "speedup differs"):
+            study.live_decision([pick], stock_cycles, cap, 1, [{**receipt, "speedup": 1.5}],
+                                stock_mhz=matched["fmax_mhz"])
+        with self.assertRaisesRegex(ValueError, "ten-seed"):
+            study.live_decision([pick], stock_cycles, cap, 1, [{**receipt, "seed_mhz": receipt["seed_mhz"][:9]}],
+                                stock_mhz=matched["fmax_mhz"])
 
 
 if __name__ == "__main__":

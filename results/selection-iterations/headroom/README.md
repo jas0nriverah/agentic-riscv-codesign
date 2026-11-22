@@ -32,19 +32,19 @@ At +250 and allowance three, both policies opened `andi(sra(in0,in1),1)` first a
 
 ## Use on a new program
 
-The `rank-next` command takes the same placement inventory and isolated prediction files as the current selector. It uses existing probe receipts and reports unavailable probes. Supply the same cap, allowance, stock cycle count, prediction files and probe cache across calls so the screened order remains reproducible. Omit `--attempts` for the first request. [Implementation](../../../scripts/replay_selection_headroom.py)
+The `rank-next` command takes the same placement inventory and isolated prediction files as the current selector. It uses existing probe receipts and reports unavailable probes. Supply the same cap, allowance, prediction files, probe cache and matched stock baseline CSV across calls. Use the same CSV for staged routing and selection. Omit `--attempts` for the first request. [Implementation](../../../scripts/replay_selection_headroom.py)
 
 ```sh
 python scripts/replay_selection_headroom.py rank-next \
   --program new-program --placement placement.csv \
   --original-points original.json --resource-points resource.json \
-  --cap 250 --builds 3 --stock-cycles 13726360 \
+  --cap 250 --builds 3 --stock-baseline "$stock_csv" \
   --probe-cache probe-receipts/ --attempts attempts.json
 ```
 
 `attempts.json` is a chronological array. Record `candidate_id`, `verified`, integrated `lut_delta` and timing-adjusted `speedup` for verified builds. For failed builds use `verified: false`. To register a request with a pending outcome, put just its `candidate_id` in the last entry. The command returns `request_build`, `awaiting_outcome`, or `complete` with the total allowance, requests made, outcomes available, and unrequested slots. It checks that the submitted attempts match the policy's prior requests. A pending outcome blocks later requests until its entry is updated.
 
-The staged routing command also emits history entries in this format. Preserve its whole JSON receipt for each attempt. A cycle, area or clock stop spends one attempt and carries no verified speedup. The live selector checks its measured bound against the historical incumbent and reports it separately from an unsuccessful verification. [Staged runner](../routing/README.md)
+Append the staged routing command’s full JSON receipt for each attempt. With `--stock-baseline`, the live selector binds each staged receipt to the verified row’s stock cycles and Fmax. A completed result must provide ten full-precision seed clocks and the measured candidate cycle and LUT counts. The selector recomputes the clamped timing-adjusted score and compares the final four-decimal result to the receipt. A cycle, area or clock stop spends one attempt and carries no verified speedup. The selector checks its measured bound against the incumbent and reports it separately from a failed verification. For legacy histories containing already verified scores without stage fields, `--stock-cycles` remains available. That mode does not bind a historical receipt to a specific stock clock. [Staged runner](../routing/README.md)
 
 ## Reproduction
 

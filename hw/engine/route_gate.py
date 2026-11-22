@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import math
 import subprocess
 import sys
 import time
@@ -56,6 +57,22 @@ def competitive_stage(stock_cycles, stock_mhz, incumbent, cap, cycles, lut_delta
 
 def read(path):
     return json.loads(path.read_text())
+
+
+def read_stock_baseline(path, program):
+    """Load the verified benchmark row shared by staged measurement and selection."""
+    with path.open(newline="") as stream:
+        matches = [row for row in csv.DictReader(stream) if row.get("benchmark") == program]
+    if len(matches) != 1:
+        raise ValueError("Expected exactly one baseline row for this program")
+    row = matches[0]
+    try:
+        cycles, mhz = int(row["cycles"]), float(row["fmax_mhz"])
+    except (KeyError, TypeError, ValueError) as error:
+        raise ValueError("Stock baseline requires cycle and clock measurements") from error
+    if row.get("match") != "True" or cycles <= 0 or not math.isfinite(mhz) or mhz <= 0:
+        raise ValueError("Expected positive, verified stock cycle and clock measurements")
+    return row
 
 
 def feasible_score(report, baseline, program, cap):
@@ -205,11 +222,11 @@ if __name__ == "__main__":
     )
     parser.add_argument("--timeout-seconds", type=int, help="Overall wall-time limit for native work")
     args = parser.parse_args()
-    with args.baseline.open() as f:
-        rows = [r for r in csv.DictReader(f) if r["benchmark"] == args.program]
-    if len(rows) != 1:
-        parser.error("Expected exactly one baseline row for this program")
-    incumbent = feasible_score(read(args.incumbent), rows[0], args.program, args.cap) if args.incumbent else 1
+    try:
+        baseline = read_stock_baseline(args.baseline, args.program)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
+    incumbent = feasible_score(read(args.incumbent), baseline, args.program, args.cap) if args.incumbent else 1
     ensure = None
     if args.run_request:
         if not args.timeout_seconds or args.timeout_seconds < 1:
@@ -260,7 +277,7 @@ if __name__ == "__main__":
                 raise RuntimeError(f"Make did not produce {path}")
 
     try:
-        result = next_measurement(args.build_dir, rows[0], args.program, args.cap, incumbent, ensure)
+        result = next_measurement(args.build_dir, baseline, args.program, args.cap, incumbent, ensure)
     except subprocess.CalledProcessError as exc:
         result = {
             "action": "timeout" if exc.returncode == 124 else "native_error",
@@ -277,8 +294,8 @@ if __name__ == "__main__":
         incumbent=incumbent,
         candidate_id=candidate_id(args.program, formula),
         formula=formula,
-        stock_cycles=int(rows[0]["cycles"]),
-        stock_mhz=rows[0]["fmax_mhz"],
+        stock_cycles=int(baseline["cycles"]),
+        stock_mhz=baseline["fmax_mhz"],
     )
     print(json.dumps(result))
     if result["action"] in {"failed_simulation", "native_error", "timeout"}:

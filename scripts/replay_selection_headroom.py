@@ -6,8 +6,10 @@ import math
 import subprocess
 from collections import Counter
 from dataclasses import replace
+from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
+from statistics import median
 from tempfile import TemporaryDirectory
 
 import replay_cycle_selection as cycle
@@ -15,7 +17,7 @@ import replay_hardware_shortlist as archive
 from constant_multiply_probe import ProbeCache, screen
 
 from hw.engine.cycle_cost import depends_on_input, estimated_cycles_saved, operations
-from hw.engine.route_gate import competitive_stage
+from hw.engine.route_gate import competitive_stage, read_stock_baseline
 
 RESULTS = archive.ROOT / "results"
 TARGETED = RESULTS / "pace-targeted-area"
@@ -284,7 +286,29 @@ def summarize(decisions):
     return cases
 
 
-def live_decision(ordered, stock_cycles, cap, allowance, history):
+def validate_completed_score(attempt, incumbent, cap):
+    clocks = attempt.get("seed_mhz")
+    if (
+        attempt.get("verified") is not True
+        or type(attempt.get("lut_delta")) is not int
+        or not isinstance(clocks, list)
+        or any(type(clock) not in (int, float) or not math.isfinite(clock) for clock in clocks)
+    ):
+        raise ValueError("Completed receipt needs verified timing and integer LUT delta")
+    cycles, stock_cycles, stock_mhz = (attempt.get(key) for key in ("cycles", "stock_cycles", "stock_mhz"))
+    stage = competitive_stage(stock_cycles, stock_mhz, incumbent, cap, cycles, attempt["lut_delta"], clocks)
+    if stage != "verify":
+        raise ValueError("Completed receipt needs a competitive ten-seed measurement")
+    # The native report rounds only the final clamped-period score. Staged
+    # receipts carry full-precision seed clocks and the stock CSV's clock.
+    stock_period = 1000 / float(stock_mhz)
+    candidate_period = max(stock_period, 1000 / median(clocks))
+    expected = round(stock_cycles * stock_period / (cycles * candidate_period), 4)
+    if attempt.get("speedup") != expected:
+        raise ValueError("Completed speedup differs from measured cycles and ten seed clocks")
+
+
+def live_decision(ordered, stock_cycles, cap, allowance, history, *, stock_mhz=None):
     """Validate the policy prefix and return one action using the supplied outcomes."""
     if not isinstance(history, list) or len(history) > allowance:
         raise ValueError("Attempts must be a chronological JSON list within the build allowance")
@@ -307,6 +331,10 @@ def live_decision(ordered, stock_cycles, cap, allowance, history):
                 raise ValueError("Staged receipt belongs to another decision or incumbent")
             if stock_cycles is not None and attempt.get("stock_cycles") != stock_cycles:
                 raise ValueError("Staged stock cycle count differs from selection")
+            if stock_mhz is not None and (
+                Fraction(str(attempt.get("stock_mhz"))) != Fraction(str(stock_mhz))
+            ):
+                raise ValueError("Staged stock clock differs from the matched selection baseline")
             action = attempt["action"]
             if action in ("stop_cycles", "stop_area", "stop_clock"):
                 stage = competitive_stage(attempt["stock_cycles"], attempt["stock_mhz"], incumbent, cap,
@@ -317,12 +345,14 @@ def live_decision(ordered, stock_cycles, cap, allowance, history):
                         "verified": False, "lut_delta": attempt["lut_delta"], "stage_stop": stage}
             if action in ("failed_simulation", "native_error", "timeout"):
                 verified = False
-            elif action == "completed" and verified is not True:
-                raise ValueError("Completed receipt needs verified timing and area")
-            elif action not in ("simulate", "map", "route", "verify", "completed"):
+            elif action == "completed":
+                validate_completed_score(attempt, incumbent, cap)
+            elif action not in ("simulate", "map", "route", "verify"):
                 raise ValueError("Unknown staged receipt action")
             elif action != "completed" and verified is not None:
                 raise ValueError("Unfinished staged receipt cannot certify performance")
+        elif stock_mhz is not None and verified is True:
+            raise ValueError("Matched stock baseline requires staged measurements for verified attempts")
         if verified is None:
             if consumed < len(history):
                 raise ValueError("A pending outcome must be the last attempt")
@@ -385,9 +415,17 @@ def rank_next(args):
     screened, receipts = screen(pool, args.cap, args.builds, offset, ProbeCache(args.probe_cache))
     ordered = archive.ranking(screened, "integrated_cycle", args.cap)
     history = json.loads(args.attempts.read_text()) if args.attempts else []
-    decision = live_decision(ordered, args.stock_cycles, args.cap, args.builds, history)
+    stock_cycles, stock_mhz = args.stock_cycles, None
+    stock_baseline = getattr(args, "stock_baseline", None)
+    if stock_baseline is not None:
+        baseline = read_stock_baseline(stock_baseline, args.program)
+        if stock_cycles is not None and stock_cycles != int(baseline["cycles"]):
+            raise ValueError("Explicit stock cycles differ from the matched baseline")
+        stock_cycles, stock_mhz = int(baseline["cycles"]), baseline["fmax_mhz"]
+    decision = live_decision(ordered, stock_cycles, args.cap, args.builds, history, stock_mhz=stock_mhz)
+    matched = {"stock_mhz": stock_mhz} if stock_mhz is not None else {}
     return {"program": args.program, "configuration": archive.CONFIG, "cap": args.cap,
-            "stock_cycles": args.stock_cycles, "median_overhead": offset,
+            "stock_cycles": stock_cycles, "median_overhead": offset, **matched,
             "probes": probe_summary(receipts), **decision}
 
 
@@ -404,6 +442,8 @@ def main(argv=None):
     live.add_argument("--cap", type=int, required=True)
     live.add_argument("--builds", type=int, required=True, choices=(1, 2, 3))
     live.add_argument("--stock-cycles", type=int)
+    live.add_argument("--stock-baseline", type=Path,
+                      help="Matched stock CSV from route_gate.py; binds staged receipts to its cycle and clock values")
     live.add_argument("--attempts", type=Path, help="Chronological JSON array of requested builds and their outcomes")
     live.add_argument("--probe-cache", type=Path, default=TARGETED / "probes")
     live.add_argument("--output", type=Path, help="Write a new file or print to stdout when omitted")
