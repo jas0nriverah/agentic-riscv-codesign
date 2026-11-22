@@ -1,0 +1,16 @@
+{
+  "schema": "isaforge.wikisort_joint_transfer_protocol.v1",
+  "workload": "wikisort",
+  "change": "Compile unchanged beebsc.c and libwikisort.c in a single translation unit with pinned xPack O2 and the original link order.",
+  "baseline": "Original stock image before the TestCompare stack-pair edit. Compare the earlier edited measurement separately without combining the edits.",
+  "qualify": [
+    "Reproduce the verified original flat image and counters.",
+    "Require both outputs to pass and to match all nine WikiSort inputs and outputs for warmup and the timed window, all testcase and comparison events, and the known LCG seed stream.",
+    "Inspect every executed scalar RV32M multiply and identify LCG constant materialization in the linked code. Require a verified preheader and invariant binding for a CRC32-style transfer claim."
+  ],
+  "fail_closed": "If workload parity fails, keep the diagnosis without interpreting timing or ranking.",
+  "workers": 1,
+  "timeout_seconds": 150,
+  "new_custom_core_runs": 0,
+  "new_model_fits": 0
+}
