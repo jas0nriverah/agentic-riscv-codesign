@@ -44,6 +44,11 @@ def run(args, result, start):
         require(set(core["seed_mhz"]) == {str(seed) for seed in physical["route_seeds"]},
                 "Missing matched physical seed clock")
     result["hardware_receipt_sha256"] = digest(physical_bytes)
+    observe(args, result, start, physical)
+
+
+def observe(args, result, start, physical):
+    """Replay the authenticated three-site firmware on matched retained Verilator models."""
     protocol = json.loads(PROTOCOL.read_bytes())
     result["development_protocol_sha256"] = digest(PROTOCOL.read_bytes())
     result["source_sha256"] = {path.name: digest(path.read_bytes())
