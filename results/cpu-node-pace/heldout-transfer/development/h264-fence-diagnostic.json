@@ -1,0 +1,161 @@
+{
+  "scope": "post-holdout decoder diagnostic on unchanged O2 ELF and invocation PCs",
+  "stock_elf_sha256": "c16021175fc760fbce2c803ad6fdfefdf42337f37220a9d2ef3d079bd9998587",
+  "timed_pcs_sha256": "e84caca8e725a608f184f98097250c596f050c9162700546fa55a232bdb6ca6c",
+  "canonical_fences_in_text": [
+    {
+      "pc": "0x80000284",
+      "word": "0x0330000f"
+    },
+    {
+      "pc": "0x800002bc",
+      "word": "0x0330000f"
+    }
+  ],
+  "original_blockers": {
+    "signed16": "Unsupported instruction at 0x80000284",
+    "invariant": "Unsupported instruction at 0x80000284"
+  },
+  "diagnostic_finders": {
+    "signed16": {
+      "eligible_sites": 3,
+      "eligible_executions": 132,
+      "counts_are_certified": true,
+      "blocker": null,
+      "sites": [
+        {
+          "formula": "mul(srai(slli(in0,16),16),srai(slli(in1,16),16))",
+          "pc": 2147485080,
+          "runs": 2,
+          "stock_word": 51775539,
+          "custom_word": 85329931,
+          "operands": [
+            {
+              "register": 12,
+              "signed_bits": 2,
+              "unsigned_bits": 1,
+              "last_writers": [
+                {
+                  "pc": 2147484936,
+                  "op": "addi"
+                },
+                {
+                  "pc": 2147486268,
+                  "op": "addi"
+                }
+              ]
+            },
+            {
+              "register": 17,
+              "signed_bits": 12,
+              "unsigned_bits": 11,
+              "last_writers": [
+                {
+                  "pc": 2147484952,
+                  "op": "addi"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "formula": "mul(srai(slli(in0,16),16),srai(slli(in1,16),16))",
+          "pc": 2147485092,
+          "runs": 2,
+          "stock_word": 49678259,
+          "custom_word": 83232651,
+          "operands": [
+            {
+              "register": 12,
+              "signed_bits": 2,
+              "unsigned_bits": 1,
+              "last_writers": [
+                {
+                  "pc": 2147484936,
+                  "op": "addi"
+                },
+                {
+                  "pc": 2147486268,
+                  "op": "addi"
+                }
+              ]
+            },
+            {
+              "register": 15,
+              "signed_bits": 13,
+              "unsigned_bits": 12,
+              "last_writers": [
+                {
+                  "pc": 2147484972,
+                  "op": "addi"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "formula": "mul(srai(slli(in0,16),16),srai(slli(in1,16),16))",
+          "pc": 2147485876,
+          "runs": 128,
+          "stock_word": 66553779,
+          "custom_word": 100108171,
+          "operands": [
+            {
+              "register": 15,
+              "signed_bits": 8,
+              "unsigned_bits": 32,
+              "last_writers": [
+                {
+                  "pc": 2147485868,
+                  "op": "sub"
+                }
+              ]
+            },
+            {
+              "register": 31,
+              "signed_bits": 7,
+              "unsigned_bits": 6,
+              "last_writers": [
+                {
+                  "pc": 2147485872,
+                  "op": "addi"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "invariant": {
+      "eligible_sites": 0,
+      "eligible_executions": 0,
+      "counts_are_certified": true,
+      "blocker": null,
+      "sites": []
+    }
+  },
+  "timed_scalar_mul_executions": 1208,
+  "modeled_comparison": {
+    "matched_stock_cycles": 203300,
+    "signed16": {
+      "serial": {
+        "service_cycles": 21,
+        "modeled_cycles_saved": 2508,
+        "stock_clock_speedup_ceiling": 1.0124905374716124,
+        "break_even_clock_ratio": 0.9876635514018691
+      },
+      "combinational": {
+        "service_cycles": 5,
+        "modeled_cycles_saved": 4620,
+        "stock_clock_speedup_ceiling": 1.0232534729212805,
+        "break_even_clock_ratio": 0.9772749631087063
+      }
+    },
+    "ordinary_best_savings_ceiling": 47616,
+    "ordinary_routed_match_savings_ceiling": 2304
+  },
+  "physical_evidence": {
+    "historical_routed_singleton_ids_for_exact_signed16_formula": [],
+    "h264_candidate_output_cycles_and_clocks": null
+  }
+}
