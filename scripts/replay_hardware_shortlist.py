@@ -71,6 +71,12 @@ class Candidate:
     isolated_prediction: Optional[float]
     size: int = 0
     integrated_prediction: Optional[float] = None
+    scalar_mul_runs: int = 0
+    candidate_firmware_sha256: Optional[str] = None
+
+    def cycle_savings(self, *, upper_bound=False):
+        return estimated_cycles_saved(self.formula, self.size, self.saved,
+                                      scalar_mul_runs=self.scalar_mul_runs, upper_bound=upper_bound)
 
 
 def public_inventory():
@@ -105,8 +111,7 @@ def ranking(pool, policy, cap, *, cycle_estimate=None):
         overshoot = max(0, area - cap) if area is not None and policy != "frequency" else 0
         cycles = 0
         if policy in ("cycle_tiebreak", "integrated_cycle", "integrated_cycle_first"):
-            cycles = (cycle_estimate(c) if cycle_estimate is not None
-                      else estimated_cycles_saved(c.formula, c.size, c.saved))
+            cycles = cycle_estimate(c) if cycle_estimate is not None else c.cycle_savings()
         if policy == "integrated_cycle_first":
             return (overshoot, -cycles, -c.saved, c.formula)
         return (overshoot, -c.saved, -cycles, c.formula)

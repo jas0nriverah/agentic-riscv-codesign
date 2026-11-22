@@ -1,0 +1,140 @@
+{
+  "hardware_archive_revision": "668c368f707ba41241d8982ba57c851bc6d18e4f",
+  "input_revision": "7717580acd0f207e76c1e138bc72ee96cd1853ff",
+  "transfer_freeze": "7a7c475c289b13371a698403d9446af3efc1224e",
+  "throughput_freeze": "3f3adb159749a7d03fb88dc40dbe0f31c599d5bd",
+  "allocation_manifest": "../allocation.json",
+  "toolchain_manifest": "../setup/tools.json",
+  "slurm_job_id": "7241215",
+  "cpu_affinity": [
+    4,
+    5
+  ],
+  "max_simultaneous_native_workers": 2,
+  "partition": "pace-cpu",
+  "account": "ece",
+  "allocation_queue_s": 1,
+  "additional_queue_s": 0,
+  "additional_job_submissions": 0,
+  "gpus": 0,
+  "new_physical_candidate_builds": 0,
+  "new_maps": 0,
+  "new_routes": 0,
+  "new_model_fits": 0,
+  "new_synthetic_labels": 0,
+  "temporary_products": "node-local /tmp",
+  "protocols_sha256": {
+    "protocol.json": "dfb3230b753c15ac858664cfb827e11e87f57238fcfff4d9faa2535cc78a4c9f",
+    "throughput-protocol.json": "0d7022f0a364b8d99732b6482b6373216c395dd3024ac181bbe9344fda75cbff"
+  },
+  "timing": {
+    "ordinary-features": {
+      "elapsed_s": 5.33,
+      "user_s": 4.74,
+      "system_s": 0.31
+    },
+    "ordinary-inference": {
+      "elapsed_s": 3.14,
+      "user_s": 2.83,
+      "system_s": 0.16
+    },
+    "invariant-features": {
+      "elapsed_s": 5.14,
+      "user_s": 4.63,
+      "system_s": 0.3
+    },
+    "invariant-inference": {
+      "elapsed_s": 3.12,
+      "user_s": 2.84,
+      "system_s": 0.15
+    },
+    "archive-controls": {
+      "elapsed_s": 18.06,
+      "user_s": 17.91,
+      "system_s": 0.05
+    },
+    "final-tests": {
+      "elapsed_s": 37.39,
+      "user_s": 26.0,
+      "system_s": 5.69
+    }
+  },
+  "crc32_prepared_replay_elapsed_s": 87.10547902015969,
+  "crc32_timing_scope": "Prepared simulator replay. Initial preparation and compilation are outside this interval.",
+  "aha_runner_elapsed_s": 110.46043899608776,
+  "matched_throughput": {
+    "serial": {
+      "runs": 8,
+      "batch_wall_s": 51.238545877160504,
+      "runs_per_wall_second": 0.15613245581127988,
+      "user_s": 50.879718,
+      "system_s": 0.10042699999999999,
+      "worker_cpu_s": 50.980145
+    },
+    "parallel": {
+      "runs": 8,
+      "batch_wall_s": 27.040220826864243,
+      "runs_per_wall_second": 0.29585557200968066,
+      "user_s": 50.965647000000004,
+      "system_s": 0.116351,
+      "worker_cpu_s": 51.081998000000006
+    },
+    "parallel_over_serial": 1.8949011624289482
+  },
+  "matched_timing_detail": "throughput.json",
+  "regression": {
+    "passed": 398,
+    "subtests_passed": 28,
+    "pytest_reported_s": 35.8,
+    "test_files": [
+      "tests/test_open_inventory.py",
+      "tests/test_early_input_capture.py",
+      "tests/test_capture_headroom.py",
+      "tests/test_formula_equivalence.py",
+      "tests/test_bound_rewrite.py",
+      "tests/test_semantic_site_overlap.py",
+      "tests/test_aha_binding_choices.py",
+      "tests/test_aha_software_control.py",
+      "tests/test_software_incumbent.py",
+      "tests/test_edn_fir_decision.py",
+      "tests/test_edn_fir_trace.py",
+      "tests/test_edn_serial_driver.py",
+      "tests/test_verify_edn_serial.py",
+      "tests/test_edn_narrow_headroom.py",
+      "tests/test_serial_mul16_lut_witness.py",
+      "tests/test_edn_narrow_execution.py",
+      "tests/test_narrow_multiply_sites.py",
+      "tests/test_stock_double.py",
+      "tests/test_constant_operand_sites.py",
+      "tests/test_multiply_core_catalog.py",
+      "tests/test_batch_route_schedule.py",
+      "tests/test_stock_seed_order.py",
+      "tests/test_warm_core_selection.py",
+      "tests/test_crc32_joint_measurement.py",
+      "tests/test_cycle_first_pool.py",
+      "tests/test_invariant_multiply.py",
+      "tests/test_retained_input_root.py",
+      "tests/test_mixed_base_rank.py",
+      "tests/test_model_evidence_audit.py",
+      "tests/test_cycle_selection.py",
+      "tests/test_selection_headroom.py",
+      "tests/test_staged_routing.py",
+      "tests/test_hardware_shortlist_replay.py",
+      "tests/test_candidates.py",
+      "tests/test_tracing.py",
+      "tests/test_stock_shift_profile.py",
+      "tests/test_unary_cones.py",
+      "tests/test_validate_cpu_sha256.py",
+      "tests/test_exact_source_sha.py",
+      "tests/test_exact_cache.py",
+      "tests/test_mapping_features_v6.py",
+      "tests/test_predict.py",
+      "tests/test_build_acquisition.py",
+      "tests/test_qrduino_pilot.py",
+      "tests/test_find_invariant_multiply.py",
+      "tests/test_invariant_selection.py"
+    ],
+    "command": "taskset -c 4 \"$py\" -m pytest -q \"${test_files[@]}\"",
+    "environment": "gcc/12.3.0 python/3.11.9, retained fold test environment, ISAFORGE_TEST_YOSYS points to setup/tools.json suite Yosys"
+  }
+}

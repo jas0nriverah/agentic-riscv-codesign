@@ -4,9 +4,11 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 
 from tracing import BRANCHES, decode, signed
+
+from hw.engine.stock_rv32 import formula_for_constant
 
 MASK = 0xFFFFFFFF
 RET = 0x00008067
@@ -21,16 +23,6 @@ def from_flat(image, text_base, text_size):
         raise ValueError("Expected an aligned executable section within the flat image")
     return {text_base + offset: int.from_bytes(image[offset:offset + 4], "little")
             for offset in range(0, text_size, 4)}
-
-
-def formula_for_constant(constant):
-    """Encode the RV32 constant with the discovery grammar's LUI/ADDI convention."""
-    low = signed(constant & 0xFFF, 12)
-    high = signed((constant - low) & MASK, 32)
-    expression = f"lui({high})"
-    if low:
-        expression = f"addi({expression},{low})"
-    return f"mul(in0,{expression})"
 
 
 def _decode(word):

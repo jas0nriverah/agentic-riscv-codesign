@@ -15,24 +15,17 @@ sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 
 from hw.engine.asmscan import ABI
 from hw.engine.cycle_cost import instruction_cycles
+from hw.engine.stock_rv32 import BRANCH, MEMSET_SHA, RET, decode, guard_entry, memset_targets, prove_leaf, require
 from hw.isaforge.features import parse_formula
 from hw.isaforge.rtl import evaluate_formula
-from tracing import BRANCHES, COMMIT, REGISTER_VALUE, decode
+from tracing import COMMIT, REGISTER_VALUE
 
 CRC = ROOT / "results/cpu-node-pace/software/crc32-joint.json"
 CORE = ROOT / "hw/engine/results/builds/8157fa297620.json"
 BASE = 0x80000000
 MASK = 0xffffffff
 CONST = 1103515245
-RET = 0x00008067
-BRANCH = set(BRANCHES.values())
-MEMSET_SHA = "9e44be46b0fc8d89513c2d3382b9d0fe23ad571b35572b41ab32ceeb9c7be7f4"
 SPIKE_ISA = "rv32im_zicntr"
-
-
-def require(ok, message):
-    if not ok:
-        raise ValueError(message)
 
 
 def digest(data):
@@ -43,45 +36,9 @@ def run(*args, timeout=30):
     return subprocess.check_output(args, cwd=ROOT, timeout=timeout)
 
 
-def guard_entry(words, start, end, indirect_targets):
-    """Reject any statically enumerated entry that bypasses the entry instruction."""
-    entries = []
-    for pc, word in words.items():
-        if start <= pc < end:
-            continue
-        op, _, _, _, offset = decode(word)
-        targets = (pc + offset,) if op in BRANCH or op == "jal" else indirect_targets.get(pc, ())
-        require(not any(start < target < end for target in targets), "External transfer targets the protected interior")
-        if start in targets:
-            entries.append(pc)
-    if start - 4 in words:
-        previous = words[start - 4]
-        require(previous == RET or decode(previous)[:2] == ("jal", 0),
-                "External code can fall through into the function")
-    return sorted(entries)
-
-
 def prove(words, start, end, constant, *, indirect_targets=None):
-    """Validate a straight-line entered leaf with one conditional backedge.
-
-    The caller must authenticate the full executable and any supplied indirect
-    targets. RET relies on normal ABI return-address behavior.
-    """
+    """Qualify the leaf and legacy pinned-image assumptions for the study."""
     decoded = {pc: decode(word) for pc, word in words.items()}
-    body = range(start, end, 4)
-    require(start < end and start % 4 == end % 4 == 0
-            and all(pc in decoded for pc in body) and words[end - 4] == RET,
-            "Expected a contiguous leaf ending in a conventional return")
-    controls = BRANCH | {"jal", "jalr", "unknown"}
-    branches = [pc for pc in body if decoded[pc][0] in BRANCH]
-    require(len(branches) == 1, "Expected one branch")
-    latch, = branches
-    header = latch + decoded[latch][-1]
-    require(start < header < latch < end - 4 and header % 4 == 0
-            and all(decoded[pc][0] not in controls for pc in body if pc not in (latch, end - 4))
-            and all(decoded[pc][1] != 1 for pc in body),
-            "Loop is not single-backedge straight-line leaf code")
-
     known_indirect = indirect_targets or {}
     for pc, (op, _, _, _, offset) in decoded.items():
         if start <= pc < end:
@@ -96,35 +53,7 @@ def prove(words, start, end, constant, *, indirect_targets=None):
             word = words[pc]
             require(op != "unknown" or word & 0xfffff07f == 0xc0202073
                     or (pc == BASE + 8 and word == 0x30529073), "Unknown executable word")
-    outside_entries = guard_entry(words, start, end, known_indirect)
-
-    loop = range(header, latch, 4)
-    multiplies = [pc for pc in loop if decoded[pc][0] == "mul"]
-    require(len(multiplies) == 1, "Expected exactly one scalar multiply")
-    pc, = multiplies
-    _, rd, rs1, rs2, _ = decoded[pc]
-    require(rd and rs1 and rs2 and rs1 != rs2, "Unsupported multiply register aliases")
-
-    bindings = []
-    for reg, variable in ((rs1, rs2), (rs2, rs1)):
-        if any(decoded[pos][1] == reg for pos in loop):
-            continue
-        writers = [pos for pos in range(start, header, 4) if decoded[pos][1] == reg]
-        if len(writers) < 2:
-            continue
-        high, low = writers[-2:]
-        op, _, _, _, upper = decoded[high]
-        add, _, source, _, lower = decoded[low]
-        if op == "lui" and add == "addi" and source == reg and (upper + lower) & MASK == constant:
-            bindings.append((reg, variable, high, low))
-    require(len(bindings) == 1, "No unique preserved LUI/ADDI constant operand")
-    const_reg, variable, high, low = bindings[0]
-    return {
-        "entry": start, "end": end, "header": header, "backedge": latch,
-        "external_direct_entries": sorted(outside_entries),
-        "multiply_pc": pc, "rd": rd, "variable_reg": variable, "constant_reg": const_reg,
-        "constant_writers": [high, low], "constant": constant,
-    }
+    return prove_leaf(words, start, end, expected_constant=constant, indirect_targets=known_indirect)
 
 
 def linked_words(elf, prefix, expected):
@@ -143,14 +72,10 @@ def linked_words(elf, prefix, expected):
     require(kind == "T" and not any(t in "tT" and start < at < start + length
                                     for at, _, t in symbols.values()), "Unexpected interior function symbol")
     memset, n, _ = symbols["memset"]
-    require(digest(expected[memset - base:memset - base + n]) == MEMSET_SHA,
-            "Uncertified linked memset dispatch")
-    # In this exact memset, t1=15. The first index is (15-a2) for a2 in 0..15,
-    # constrained by the entry guard or mask. The second is (a4 & 15), 1..15.
-    # Both dispatch only into memset's straight run of stores and its return.
-    indirect = {memset + 0x54: range(memset + 0x58, memset + 0x98, 4),
-                memset + 0xc0: range(memset + 0x58, memset + 0x94, 4)}
     words = {base + off: int.from_bytes(expected[off:off + 4], "little") for off in range(0, size, 4)}
+    entries = [address for address, _, kind in symbols.values() if kind in "tT"]
+    indirect = memset_targets(words, entries, expected[:size], base, (memset, n))
+    require(indirect, "Uncertified linked memset dispatch")
     dispatch_entries = guard_entry(words, memset, memset + n, indirect)
     return words, start, start + length, indirect, dispatch_entries
 

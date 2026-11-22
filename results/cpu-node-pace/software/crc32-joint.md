@@ -1,5 +1,7 @@
 # CRC32 reached 1.4169× on the stock CPU
 
+The later simulator transfer measured both choices on the optimized joint firmware. The +624 LUT4 multiplier reached 1.5945× versus optimized stock under the archived clock convention; the +76 address calculation reached 1.0833×. [Controls and new cycles](../optimized-transfer/crc32.md)
+
 The pinned GCC compiler reduced Embench CRC32 from 22,461,391 to **15,852,102 measured PicoRV32 cycles** when its pseudo-random input generator and its caller were compiled together. The change uses **zero extra LUT4**. Both images passed the benchmark verifier, performed every one of the 174,080 timed multiplications, and read the same 174,080 CRC table indices in the same order. An independent implementation generated the reference sequence and checksum 11,433. This is a software baseline on an archived development workload. [Paths, sources and measured counters](crc32-joint.json)
 
 | CRC32 firmware | PicoRV32 cycles | Retired instructions | Stock-clock gain |

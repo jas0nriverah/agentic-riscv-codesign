@@ -7,6 +7,7 @@ import json
 import math
 import re
 import subprocess
+from collections import defaultdict
 from dataclasses import replace
 from pathlib import Path
 from statistics import median
@@ -22,6 +23,7 @@ from hw.engine.cycle_cost import (
     shift_steps,
 )
 from hw.isaforge.features import parse_formula
+from hw.engine.stock_rv32 import formula_for_constant
 
 OUT = archive.ROOT / "results/pace-cycle-selection"
 MODEL_REV = "b64716a2b94b332fdbced677869620bb949c073d"
@@ -547,11 +549,68 @@ def placement_inventory(placement_rows, program):
     return inventory, placement
 
 
-def mixed_request(placement_path, program):
+def invariant_pool(inventory, rows, program, site_path, *, frequency=False):
+    """Add proven one-word implementations after constructing the ordinary shortlist."""
+    pool = archive.shortlist(inventory)[program]
+    if site_path is None:
+        return pool
+    doc = json.loads(site_path.read_bytes())
+
+    def sha(value):
+        return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+
+    rows = tuple(rows)
+    if (not isinstance(doc, dict) or doc.get("schema") != "isaforge.stock-invariant-mul.v1"
+            or doc.get("program") != program or not all(sha(doc.get(k)) for k in
+                ("stock_elf_sha256", "stock_flat_sha256", "timed_pcs_sha256"))
+            or any({r.get(key) for r in rows} != {doc[key]} for key in ("stock_flat_sha256", "timed_pcs_sha256"))):
+        raise ValueError("Invariant multiply sites and ordinary placements must identify the same stock firmware and trace")
+    sites, images = doc.get("sites"), doc.get("patched_flat_sha256_by_formula")
+    if not isinstance(sites, list) or not isinstance(images, dict):
+        raise ValueError("Invalid invariant multiply site receipt")
+    groups, used_pcs = defaultdict(list), set()
+    for site in sites:
+        if not isinstance(site, dict):
+            raise ValueError("Invalid invariant multiply site")
+        fields = ("pc", "runs", "stock_word", "constant", "custom_rd", "variable_reg")
+        if any(type(site.get(k)) is not int for k in fields):
+            raise ValueError("Expected integer invariant multiply site fields")
+        pc, runs, word, constant, rd, variable = (site[k] for k in fields)
+        formula = formula_for_constant(constant)
+        if (not 0 <= pc < 2**32 or pc % 4 or pc in used_pcs or runs <= 0
+                or not 0 <= constant < 2**32 or site.get("formula") != formula
+                or not 0 <= word < 2**32 or word & 0xfe00707f != 0x02000033
+                or not 0 < rd == (word >> 7) & 31 or not 0 < variable <= 31
+                or variable not in ((word >> 15) & 31, (word >> 20) & 31)):
+            raise ValueError("Invalid or duplicate proved scalar multiply site")
+        used_pcs.add(pc)
+        groups[formula].append(runs)
+    if (type(doc.get("timed_pc_count")) is not int or doc["timed_pc_count"] <= 0
+            or sum(map(sum, groups.values())) > doc["timed_pc_count"]):
+        raise ValueError("Proved executions exceed the stock trace")
+    if set(groups) != set(images) or not all(sha(h) and h != doc["stock_flat_sha256"] for h in images.values()):
+        raise ValueError("Missing or mismatched one-word replacement firmware")
+    by_formula = {c.formula: c for c in pool}
+    ordinary = {c.formula: c for c in inventory if c.executed_sites > 0}
+    for formula, counts in sorted(groups.items()):
+        candidate = archive.Candidate(program, formula, archive.candidate_id(program, formula),
+                                      len(inventory) + 1, len(counts), 0, None, size=1,
+                                      scalar_mul_runs=sum(counts), candidate_firmware_sha256=images[formula])
+        # Each physical instruction gets one firmware choice and one paid opportunity.
+        # Ordinary fusion wins a tie. Summing the two gains would count overlapping PCs twice.
+        original = ordinary.get(formula)
+        if original is not None and (frequency or original.cycle_savings() >= candidate.cycle_savings()):
+            by_formula[formula] = original
+        else:
+            by_formula[formula] = candidate
+    return list(by_formula.values())
+
+
+def mixed_request(placement_path, program, invariant_mul_sites=None):
     """Return the eligible formulas in the same order used to form the ranking pool."""
-    inventory, _ = placement_inventory(archive.rows(placement_path), program)
+    inventory, rows = placement_inventory(archive.rows(placement_path), program)
     request = []
-    for candidate in archive.shortlist(inventory)[program]:
+    for candidate in invariant_pool(inventory, rows.values(), program, invariant_mul_sites):
         if parse_formula(candidate.formula).canonical() != candidate.formula:
             raise ValueError(f"Noncanonical placement formula: {candidate.formula}")
         request.append({"benchmark": program, "candidate_id": candidate.identity, "formula": candidate.formula})
@@ -686,6 +745,7 @@ if __name__ == "__main__":
     request = sub.add_parser("mixed-request", help="Emit the ordered eligible shortlist for mixed Base217 inference")
     request.add_argument("--placement", type=Path, required=True, help="Program placement CSV used by rank")
     request.add_argument("--program", required=True)
+    request.add_argument("--invariant-mul-sites", type=Path, help="Include proven one-word stock multiply replacements")
     request.add_argument("--output", type=Path, required=True, help="Write the ordered JSON request array")
     live = sub.add_parser("rank")
     live.add_argument("--placement", type=Path, required=True)
@@ -736,7 +796,7 @@ if __name__ == "__main__":
         replay_screen(args.output, ProbeCache(args.probe_cache, args.yosys))
     elif args.mode == "mixed-request":
         try:
-            candidates = mixed_request(args.placement, args.program)
+            candidates = mixed_request(args.placement, args.program, args.invariant_mul_sites)
         except ValueError as exc:
             parser.error(str(exc))
         write_json(args.output, candidates)

@@ -26,14 +26,14 @@ SHIFT_OPS = {"sll", "srl", "sra", "slli", "srli", "srai"}
 
 
 @lru_cache(maxsize=4096)
-def optimistic_speedup(formula, size, saved, stock_cycles, *, upper_bound=False):
+def optimistic_speedup(formula, size, saved, stock_cycles, *, upper_bound=False, scalar_mul_runs=0):
     """Return the estimated cycle-only endpoint, or None when gating is disabled."""
     if stock_cycles is None or stock_cycles <= 0:
         return None
     if not upper_bound and any(node.value in SHIFT_OPS and depends_on_input(node.children[1])
            for node in operations(archive.parse_formula(formula))):
         return None
-    gain = estimated_cycles_saved(formula, size, saved, upper_bound=upper_bound)
+    gain = estimated_cycles_saved(formula, size, saved, upper_bound=upper_bound, scalar_mul_runs=scalar_mul_runs)
     if not 0 <= gain < stock_cycles:
         return None
     return stock_cycles / (stock_cycles - gain)
@@ -50,7 +50,8 @@ def next_build(remaining, stock_cycles, incumbent_speedup, *, upper_bound=False)
     for candidate in remaining:
         if incumbent_speedup <= 1:
             return candidate, skipped
-        ceiling = optimistic_speedup(candidate.formula, candidate.size, candidate.saved, stock_cycles, upper_bound=upper_bound)
+        ceiling = optimistic_speedup(candidate.formula, candidate.size, candidate.saved, stock_cycles,
+                                    upper_bound=upper_bound, scalar_mul_runs=candidate.scalar_mul_runs)
         if ceiling is None or ceiling >= incumbent_speedup:
             return candidate, skipped
         skipped.append({"candidate_id": candidate.identity, "formula": candidate.formula,
@@ -313,7 +314,7 @@ def validate_completed_score(attempt, incumbent, cap):
 
 
 def live_decision(ordered, stock_cycles, cap, allowance, history, *, stock_mhz=None, upper_bound=False,
-                  retained_input_root=False):
+                  retained_input_root=False, stock_context=None, adaptive=True):
     """Validate the policy prefix and return one action using the supplied outcomes."""
     if not isinstance(history, list) or len(history) > allowance:
         raise ValueError("Attempts must be a chronological JSON list within the build allowance")
@@ -329,6 +330,12 @@ def live_decision(ordered, stock_cycles, cap, allowance, history, *, stock_mhz=N
         consumed += 1
         if not isinstance(attempt, dict) or attempt.get("candidate_id") != candidate.identity:
             raise ValueError(f"Attempt {consumed} must match requested candidate {candidate.identity}")
+        if stock_context and any(attempt.get(key) != value for key, value in stock_context.items()):
+            raise ValueError("The paid attempt must identify the same stock firmware and timed trace as its placements")
+        if candidate.scalar_mul_runs and attempt.get("candidate_firmware_sha256") != candidate.candidate_firmware_sha256:
+            raise ValueError("The paid attempt must identify the requested invariant multiply firmware")
+        if not candidate.scalar_mul_runs and attempt.get("replacement_kind") == "invariant_mul":
+            raise ValueError("Invariant multiply receipt cannot verify ordinary placement")
         if attempt.get("retained_input_root", False) is not retained_input_root:
             raise ValueError("Attempt and selection inventory use different firmware placement modes")
         verified = attempt.get("verified")
@@ -378,7 +385,7 @@ def live_decision(ordered, stock_cycles, cap, allowance, history, *, stock_mhz=N
                 incumbent = max(incumbent, speedup)
         return outcome
 
-    replay = run_policy(ordered, stock_cycles, cap, allowance, measure, adaptive=True, upper_bound=upper_bound)
+    replay = run_policy(ordered, stock_cycles, cap, allowance, measure, adaptive=adaptive, upper_bound=upper_bound)
     if consumed != len(history):
         raise ValueError("History contains an attempt beyond the policy stopping point")
     action = {"status": "complete", "build_allowance": allowance,
@@ -394,14 +401,18 @@ def live_decision(ordered, stock_cycles, cap, allowance, history, *, stock_mhz=N
     else:
         identity = replay["attempted"][-1]["candidate_id"]
         candidate = next(c for c in ordered if c.identity == identity)
-        gain = estimated_cycles_saved(candidate.formula, candidate.size, candidate.saved)
+        gain = candidate.cycle_savings()
         request = {
             "candidate_id": candidate.identity, "formula": candidate.formula,
             "integrated_lut4_estimate": candidate.integrated_prediction, "estimated_cycles_saved": gain,
             "break_even_clock_drop_fraction": gain / stock_cycles if stock_cycles and 0 <= gain < stock_cycles else None,
             "gate_estimated_cycle_only_speedup": optimistic_speedup(candidate.formula, candidate.size,
-                                                                    candidate.saved, stock_cycles, upper_bound=upper_bound),
+                                                                    candidate.saved, stock_cycles, upper_bound=upper_bound,
+                                                                    scalar_mul_runs=candidate.scalar_mul_runs),
         }
+        if candidate.scalar_mul_runs:
+            request.update(replacement_kind="invariant_mul", stock_executions=candidate.scalar_mul_runs,
+                           retired_saved=0, candidate_firmware_sha256=candidate.candidate_firmware_sha256)
         if consumed == replay["covered"]:
             action.update(status="request_build", next_request=request)
         else:
@@ -413,17 +424,28 @@ def rank_next(args):
     rows = [row for row in archive.rows(args.placement) if row["program"] == args.program]
     inventory = placement_rows_inventory(rows, args.program)
     retained = cycle.retained_input_placement(rows)
-    sweep = archive.rows(archive.RESULTS / "sweep-top10-placeable.csv")
-    offset, _ = cycle.overhead_fold(
-        args.program, {c.formula for c in inventory}, sweep, cycle.isolated_training_labels()
-    )
     base_path = getattr(args, "base217_budget_screen", None)
+    frequency = getattr(args, "placement_frequency", False)
+    site_path = getattr(args, "invariant_mul_sites", None)
+    if site_path is not None and not (base_path or frequency):
+        raise ValueError("Choose placement frequency or the base217 budget screen for invariant multiply sites")
+    pool = cycle.invariant_pool(inventory, rows, args.program, site_path, frequency=frequency)
+    calibration_formulas = {c.formula for c in (*inventory, *pool)}
+    offset = None
+    if not frequency:
+        offset, _ = cycle.overhead_fold(args.program, calibration_formulas,
+                                        archive.rows(archive.RESULTS / "sweep-top10-placeable.csv"),
+                                        cycle.isolated_training_labels())
     screen_info = {}
-    if base_path is not None:
+    if frequency:
+        if args.original_points or args.resource_points or base_path:
+            raise ValueError("The frequency policy uses only executed placement savings")
+        ordered = archive.ranking(pool, "frequency", args.cap)
+        receipts, screen_info = {}, {"policy": "placement_frequency"}
+    elif base_path is not None:
         if args.original_points or args.resource_points:
             raise ValueError("Choose the base217 budget screen or the original/resource point pair")
-        pool = archive.shortlist(inventory)[args.program]
-        isolated, fingerprint = cycle.base_shadow_points(base_path, args.program, inventory, allow_empty_program=True)
+        isolated, fingerprint = cycle.base_shadow_points(base_path, args.program, [*inventory, *pool], allow_empty_program=True)
         corrected = cycle.corrected(pool, isolated, offset)
         ordered = archive.ranking(corrected, "integrated_cycle_first", args.cap)
         deferred = [c for c in ordered if c.integrated_prediction is not None and c.integrated_prediction > args.cap]
@@ -454,10 +476,15 @@ def rank_next(args):
     if base_path is not None and stock_cycles is None:
         raise ValueError("The base217 budget screen requires stock cycles or a matched stock baseline")
     upper_bound = base_path is not None or getattr(args, "cycle_upper_bound", False)
+    stock_context = {key: rows[0][key] for key in ("stock_flat_sha256", "timed_pcs_sha256")} if site_path else {}
     decision = live_decision(ordered, stock_cycles, args.cap, args.builds, history, stock_mhz=stock_mhz,
-                             upper_bound=upper_bound, retained_input_root=retained)
+                             upper_bound=upper_bound, retained_input_root=retained,
+                             stock_context=stock_context, adaptive=not frequency or upper_bound)
     if retained:
         decision["retained_input_root"] = True
+    if site_path is not None:
+        decision["invariant_mul_sites_sha256"] = archive.digest(site_path.read_bytes())
+        decision.update(stock_context)
     matched = {"stock_mhz": stock_mhz} if stock_mhz is not None else {}
     return {"program": args.program, "configuration": archive.CONFIG, "cap": args.cap,
             "stock_cycles": stock_cycles, "median_overhead": offset, **matched,
@@ -472,6 +499,10 @@ def main(argv=None):
     live = commands.add_parser("rank-next", help="Request one build from a screened shortlist")
     live.add_argument("--placement", type=Path, required=True)
     live.add_argument("--program", required=True)
+    live.add_argument("--invariant-mul-sites", type=Path,
+                      help="Include certified one-word replacements from hw.engine.find_invariant_multiply")
+    live.add_argument("--placement-frequency", action="store_true",
+                      help="Rank the same pool by executed retirement savings")
     live.add_argument("--original-points", type=Path)
     live.add_argument("--resource-points", type=Path)
     live.add_argument("--base217-budget-screen", type=Path, metavar="PREDICTIONS",

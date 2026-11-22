@@ -11,7 +11,8 @@ from pathlib import Path
 import struct
 
 from constant_operand_sites import discover, from_flat
-from invariant_multiply import MEMSET_SHA, guard_entry
+from hw.engine.stock_elf import read_elf
+from hw.engine.stock_rv32 import memset_targets as certify_memset_targets
 from tracing import COMMIT, REGISTER_VALUE
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,66 +41,19 @@ def pc_counts(data):
 
 
 def elf_text(elf):
-    """Read the linked executable section and entry symbols from an RV32 ELF."""
-    if elf[:7] != b"\x7fELF\x01\x01\x01":
-        raise ValueError("Expected a little-endian ELF32 executable")
-    kind, machine, version, entry, _, shoff, flags, _, _, _, shsize, shnum, names = (
-        struct.unpack_from("<HHIIIIIHHHHHH", elf, 16)
-    )
-    if (kind, machine, version, shsize) != (2, 243, 1, 40) or flags & 1:
-        raise ValueError("Expected linked RISC-V executable without compressed instructions")
-    sections = [struct.unpack_from("<10I", elf, shoff + i * shsize) for i in range(shnum)]
-
-    def contents(section):
-        offset, size = section[4:6]
-        data = elf[offset:offset + size]
-        check(len(data), size, "ELF section size")
-        return data
-
-    def string(table, offset):
-        return table[offset:table.index(0, offset)]
-
-    text_index, = (i for i, section in enumerate(sections) if section[2] & 4)
-    text = sections[text_index]
-    check(string(contents(sections[names]), text[0]), b".text", "ELF executable section")
-    check(text[1:3], (1, 6), "ELF executable section attributes")
-    start, size = text[3], text[5]
-    if not start <= entry < start + size:
-        raise ValueError("ELF entry is outside the stock executable section")
-    entries = {entry}
-    memset = None
-    symtab, = (section for section in sections if section[1] == 2)
-    check(symtab[9], 16, "ELF symbol table entry size")
-    strings = contents(sections[symtab[6]])
-    for index, address, length, info, _, section in struct.iter_unpack("<IIIBBH", contents(symtab)):
-        if section != text_index:
-            continue
-        name = string(strings, index)
-        if (info & 15 == 2 or name == b"crashed") and start <= address < start + size:
-            entries.add(address)
-        if name == b"memset":
-            memset = [address, length]
-    return {"base": start, "size": size, "offset": 0}, contents(text), sorted(entries), memset
+    """Return the archived receipt's linked text and conventional entry fields."""
+    stock = read_elf(elf)
+    return ({"base": stock.text_base, "size": len(stock.text), "offset": stock.text_base - stock.flat_base},
+            stock.text, sorted(stock.function_and_trap_entries),
+            list(stock.memset) if stock.memset is not None else None)
 
 
 def memset_targets(source, image, words):
-    """Reuse the existing proof only for the identical linked memset body."""
-    if "memset" not in source:
-        return {}
-    start, size = source["memset"]
-    end = start + size
+    """Certify the stock runtime dispatch in the archived flat text."""
     text = source["text"]
-    offset = start - text["base"] + text["offset"]
-    if (digest(image[offset:offset + size]) != MEMSET_SHA
-            or any(start < pc < end for pc in source["elf_function_and_entry_pcs"])):
-        return {}
-    targets = {start + 0x54: range(start + 0x58, start + 0x98, 4),
-               start + 0xC0: range(start + 0x58, start + 0x94, 4)}
-    try:
-        guard_entry(words, start, end, targets)
-    except ValueError:
-        return {}
-    return targets
+    start = text["offset"]
+    return certify_memset_targets(words, source["elf_function_and_entry_pcs"],
+                                  image[start:start + text["size"]], text["base"], source.get("memset"))
 
 
 def commit_counts(path, words):

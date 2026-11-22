@@ -1,5 +1,7 @@
 # Capturing an input before it is overwritten
 
+A subsequent PACE simulator replay measured the AHA early-capture firmware at 17,022,475 cycles, giving 1.3708× over optimized stock using the archived clocks. The earlier projection and the measured count agree. [Direct AHA replay](../optimized-transfer/aha-mont64.md)
+
 On AHA-Mont64, moving a fused operation to the first of its three source instructions recovered 108,288 executions and removed 216,576 more retired instructions. On Nettle-AES, the same rule recovered 64,896 executions and removed 129,792 retirements. Both firmware changes passed the benchmark's output verifier in Spike. Neither program needed a new physical instruction. All comparisons here use the PicoRV32 configuration with ENABLE_MUL=1, ENABLE_DIV=1, ENABLE_FAST_MUL=0, iterative shifts and five-cycle registered PCPI singletons.
 
 | Program | Physical singleton | Timed custom executions, before → after | Timed retirements, before → after | Hardware decision |

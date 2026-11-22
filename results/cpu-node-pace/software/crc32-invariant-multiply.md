@@ -1,5 +1,7 @@
 # CRC32 loop-invariant multiply on the existing core
 
+The subsequent production finder independently rediscovered this operand from the linked stock ELF. On the reconstructed integrated core it saved the projected 6,092,800 cycles exactly. [Stock-to-patch reproduction and archived-clock result](../optimized-transfer/README.md)
+
 The joint CRC32 firmware moves both instructions that create the LCG multiplier to the preheader. The linked-machine-code check proves that `a7` is set by `lui` and `addi` at `0x80000240` and `0x8000024c` to 1,103,515,245 and stays unchanged across the single backedge. The leaf's only external direct call enters before the preheader. The check authenticates the full text, including the two bounded computed dispatches in linked `memset`, and relies on conventional return-address behavior and unchanged executable memory. [Joint firmware baseline](crc32-joint.json) · [Proof and execution receipt](crc32-invariant-multiply.json)
 
 The patch replaces the single `mul a5,a5,a7` at `0x80000260` with the existing constant-multiply slot on core `8157fa297620`. The encoding keeps `a5` as both result and variable input. The preheader, `a7`, and every other instruction remain intact. The stock and modified Spike runs passed the benchmark and agreed on all 2,280,000 commit PCs and architectural effects. The checker verified the original operands and each modular product, including 1,024 replacements during warmup and 174,080 inside the timed window. The instruction count stayed at 2,266,125.
