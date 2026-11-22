@@ -41,6 +41,8 @@ The PicoJPEG and SGLIB matrices match the original serialized input SHA-256s. Re
 
 Each of the six full inventories matched its archived PACE digest when replayed from the retained stock ELF and ROI PCs. All eight new SHA-256 formulas miss the release cache. The PicoJPEG and SGLIB finder inventories were byte-identical before and after extension and contain two and three misses, respectively. The audit lists the 13 distinct misses and the digests used to verify each input.
 
+The independent affine bound constructs each of the eight new SHA-256 formulas in **32 isolated LUT4**. Their bounds tie, so this signal alone cannot rank them. The analysis abstains on both PicoJPEG misses and all three SGLIB misses. The audit records the bound or abstention for every miss. Frozen model estimates remain unavailable for these formulas, and strict feature resolution still rejects requests that contain them. [Constructive bound and its scope](../affine-area/README.md)
+
 ```sh
 "$research_python" scripts/pace-research/exact_cache.py \
   --candidates "$work/candidates.json" > "$work/features.json"

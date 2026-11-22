@@ -11,6 +11,7 @@
   },
   "input_receipts_sha256": {
     "results/cpu-node-pace/discovery/controls.json": "f3f17a4b2b8e4906166a29c460907af8ff38905734f775f3f60bf187ff3cae71",
+    "scripts/pace-research/affine_lut_bound.py": "048f186f558599a1aa6d67aa313d71ef28ec2975eaa522f463d8f3446380876b",
     "hw/engine/results/placeability.csv": "72b7ff66562f15ec3c021994629c867c88e10f9c821db7d46893e2bc2c107a40",
     "results/selection-iterations/workloads/picojpeg-placement.csv": "f620348d294017965a597a81a68ebed5902f5966f5724a321fb71a1f10eaa14b",
     "results/selection-iterations/workloads/picojpeg-base-predictions.json": "4011e5cf56297359cf192f1b50a3790cc192ce5ea143f036db92e50f1737cbbc",
@@ -57,7 +58,75 @@
         "xor(xor(add(srli(in0,2),slli(in0,30)),add(srli(in0,13),slli(in0,19))),add(srli(in0,22),slli(in0,10)))",
         "xor(xor(add(srli(in0,6),slli(in0,26)),add(srli(in0,11),slli(in0,21))),add(srli(in0,25),slli(in0,7)))",
         "xor(xor(add(srli(in0,7),slli(in0,25)),add(srli(in0,18),slli(in0,14))),srli(in0,3))"
-      ]
+      ],
+      "cache_miss_constructive_analysis": {
+        "xor(add(srli(in0,17),slli(in0,15)),add(srli(in0,19),slli(in0,13)))": {
+          "lut4_bound": 32,
+          "max_fanin": 2,
+          "output_support_histogram": {
+            "2": 32
+          },
+          "distinct_functions_including_constants_and_wires": 32
+        },
+        "xor(add(srli(in0,2),slli(in0,30)),add(srli(in0,13),slli(in0,19)))": {
+          "lut4_bound": 32,
+          "max_fanin": 2,
+          "output_support_histogram": {
+            "2": 32
+          },
+          "distinct_functions_including_constants_and_wires": 32
+        },
+        "xor(add(srli(in0,6),slli(in0,26)),add(srli(in0,11),slli(in0,21)))": {
+          "lut4_bound": 32,
+          "max_fanin": 2,
+          "output_support_histogram": {
+            "2": 32
+          },
+          "distinct_functions_including_constants_and_wires": 32
+        },
+        "xor(add(srli(in0,7),slli(in0,25)),add(srli(in0,18),slli(in0,14)))": {
+          "lut4_bound": 32,
+          "max_fanin": 2,
+          "output_support_histogram": {
+            "2": 32
+          },
+          "distinct_functions_including_constants_and_wires": 32
+        },
+        "xor(xor(add(srli(in0,17),slli(in0,15)),add(srli(in0,19),slli(in0,13))),srli(in0,10))": {
+          "lut4_bound": 32,
+          "max_fanin": 3,
+          "output_support_histogram": {
+            "2": 10,
+            "3": 22
+          },
+          "distinct_functions_including_constants_and_wires": 32
+        },
+        "xor(xor(add(srli(in0,2),slli(in0,30)),add(srli(in0,13),slli(in0,19))),add(srli(in0,22),slli(in0,10)))": {
+          "lut4_bound": 32,
+          "max_fanin": 3,
+          "output_support_histogram": {
+            "3": 32
+          },
+          "distinct_functions_including_constants_and_wires": 32
+        },
+        "xor(xor(add(srli(in0,6),slli(in0,26)),add(srli(in0,11),slli(in0,21))),add(srli(in0,25),slli(in0,7)))": {
+          "lut4_bound": 32,
+          "max_fanin": 3,
+          "output_support_histogram": {
+            "3": 32
+          },
+          "distinct_functions_including_constants_and_wires": 32
+        },
+        "xor(xor(add(srli(in0,7),slli(in0,25)),add(srli(in0,18),slli(in0,14))),srli(in0,3))": {
+          "lut4_bound": 32,
+          "max_fanin": 3,
+          "output_support_histogram": {
+            "2": 3,
+            "3": 29
+          },
+          "distinct_functions_including_constants_and_wires": 32
+        }
+      }
     },
     "picojpeg": {
       "archived_placement_candidates": 123,
@@ -81,6 +150,16 @@
       ],
       "documented_new_formulas": 0,
       "documented_new_formulas_missing": [],
+      "cache_miss_constructive_analysis": {
+        "addi(andi(sub(0,sltu(addi(0,1),in0)),243),12)": {
+          "lut4_bound": null,
+          "abstention": "unsupported operator sub"
+        },
+        "srai(addi(mul(srai(slli(in0,16),16),in1),128),8)": {
+          "lut4_bound": null,
+          "abstention": "unsupported operator mul"
+        }
+      },
       "archived_matrix_exact": true,
       "archived_prediction_rows_exact": 123,
       "ordered_shadow_picks_unchanged": true,
@@ -113,6 +192,20 @@
       ],
       "documented_new_formulas": 0,
       "documented_new_formulas_missing": [],
+      "cache_miss_constructive_analysis": {
+        "slli(add(slli(srli(mulhu(in0,in1),4),2),srli(mulhu(in0,in1),4)),2)": {
+          "lut4_bound": null,
+          "abstention": "unsupported operator mulhu"
+        },
+        "slli(sub(in0,slli(add(slli(in1,2),in1),2)),2)": {
+          "lut4_bound": null,
+          "abstention": "unsupported operator sub"
+        },
+        "sub(in0,slli(add(slli(srli(in1,4),2),srli(in1,4)),2))": {
+          "lut4_bound": null,
+          "abstention": "unsupported operator sub"
+        }
+      },
       "archived_matrix_exact": true,
       "archived_prediction_rows_exact": 20,
       "ordered_shadow_picks_unchanged": true,
@@ -131,5 +224,10 @@
     "strict_resolution": "No exact release descriptor for 1 request(s): xor(xor(add(srli(in0,6),slli(in0,26)),add(srli(in0,11),slli(in0,21))),add(srli(in0,25),slli(in0,7)))"
   },
   "selection_changed": false,
+  "constructive_miss_summary": {
+    "bounded": 8,
+    "abstained": 5,
+    "scope": "Independent analytic upper bounds for isolated combinational LUT4 constructions. Exact release descriptors and frozen points remain unavailable for the misses. Bounds do not enter inference or ranking."
+  },
   "scope": "Exact coverage of full hash-matched PACE original and extended finder inventories, and archived placement pools. No Yosys, target labels, model fits or cache-miss fallback."
 }

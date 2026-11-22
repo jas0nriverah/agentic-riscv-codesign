@@ -151,6 +151,8 @@ def recreate_inventories(stock_root, objdump, output):
 
 
 def audit(model, columns, index, cache_hashes, inventories):
+    from affine_lut_bound import bound
+
     workload_root = ROOT / "results/selection-iterations/workloads"
     sha = "nettle-sha256"
     placements = {
@@ -166,6 +168,9 @@ def audit(model, columns, index, cache_hashes, inventories):
 
     discovery = report(inventory_refs())
     extended = {row["program"]: row for row in discovery["programs"]}
+    bounded = abstained = 0
+    bound_path = Path(__file__).with_name("affine_lut_bound.py")
+    input_hashes[str(bound_path.relative_to(ROOT))] = digest(bound_path.read_bytes())
     for program, placement in placements.items():
         input_hashes[str(placement.relative_to(ROOT))] = digest(placement.read_bytes())
         with placement.open(newline="") as stream:
@@ -196,6 +201,11 @@ def audit(model, columns, index, cache_hashes, inventories):
         additions = formula_sets["extended"] - formula_sets["base"]
         entry["documented_new_formulas"] = len(additions)
         entry["documented_new_formulas_missing"] = sorted(additions - index.keys())
+        proofs = {formula: bound(formula) for formula in entry["pace_extended_finder_missing"]}
+        covered = sum(proof["lut4_bound"] is not None for proof in proofs.values())
+        bounded += covered
+        abstained += len(proofs) - covered
+        entry["cache_miss_constructive_analysis"] = proofs
         if program != sha:
             features = resolve(rows, columns, index)
             points, routes = predict.predict(rows, predict.matrix(rows, features), "base", {"base": model})
@@ -248,6 +258,14 @@ def audit(model, columns, index, cache_hashes, inventories):
                      "fragment_base_lut4": point[0]["predicted_lut4"],
                      "sum1_base_lut4": None, "strict_resolution": pair_error},
         "selection_changed": False,
+        "constructive_miss_summary": {
+            "bounded": bounded, "abstained": abstained,
+            "scope": (
+                "Independent analytic upper bounds for isolated combinational LUT4 constructions. "
+                "Exact release descriptors and frozen points remain unavailable for the misses. "
+                "Bounds do not enter inference or ranking."
+            ),
+        },
         "scope": (
             "Exact coverage of full hash-matched PACE original and extended finder inventories, and archived "
             "placement pools. No Yosys, target labels, model fits or cache-miss fallback."
