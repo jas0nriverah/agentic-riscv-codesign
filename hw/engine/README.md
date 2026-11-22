@@ -177,3 +177,16 @@ The placeability pre-check (`make hw-placeability`), the top-10 placeable sweep 
 - **Liveness is proven only inside a block,** like the finder.
 - **LUT counts carry about ±2 of synthesis noise:** the same unit logic gave 2,479 here and 2,481 in the dry run, with only names differing.
 - **The fused programs can't run on Spike,** so their instret is checked against site arithmetic, not a trace.
+
+## Reuse a singleton for equivalent source operations
+
+`python -m hw.engine.bound_rewrite` accepts an existing single-slot physical manifest and an ordered list of logical targets. Each target gives its `formula`, finder `size`, and optional `binding`. The two binding entries specify the values fed to physical rs1 and rs2. Each is `in0`, `in1`, or `x0`; the default uses the two logical operands in order.
+
+The tool proves the equality of each requested target over 32-bit inputs, then uses the ordinary rewriter's legality, priority and overlap checks. Yosys SAT handles equalities beyond the structural and modular-arithmetic checks. An unresolved proof stops the rewrite. Use a separate firmware output directory for each logical target list, since two firmware images can share a physical build ID.
+
+```bash
+python -m hw.engine.bound_rewrite --physical-manifest "$manifest" --targets "$targets" \
+  --prefix "$cross/riscv-none-elf-" --yosys "$cad/bin/yosys" --out "$new_firmware_dir" "$assembly"
+```
+
+On AHA-Mont64, logical ADD and OR trees bind to the same hardware slot because the shifted operands have disjoint result bits. [Example, results and exact pre-build ranking](../../results/cpu-node-pace/semantic-reuse/README.md)

@@ -1,0 +1,46 @@
+{
+  "builds": {
+    "singleton": {
+      "id": "ec5462b8cfca",
+      "revision": "07d32f3e5d3eb78efdff020b9bf20faaee94bcd0",
+      "generator_source_sha256": {
+        "hw/engine/units.py": "b3e5c68bfc96971dc64997a55f46ea09ac94d123ea9cf126faa053ae672202b0",
+        "hw/isaforge/__init__.py": "788b89398980996e41116e972bf0b790b077eda914cd1e630200d1911713109a",
+        "hw/isaforge/features.py": "1aa3a05bb40852a5d06bfaedb4f614224c6e09c0d8ed3e9f7eddcb548f4a1c84",
+        "hw/isaforge/rtl.py": "45cb8bfeb76be65f8debfd4d96bb278f25db776ad54670e26784a4e832f3219e"
+      },
+      "receipt_sha256": "6295a1b26c5d92344e2cd48e997ff17ba465319c89d6f0833ec90c03f2a78e7e",
+      "regenerated_rtl_sha256": "3e941511b8d498f9fc179ea9ba18dc61acdadcbedcbf2f5dfb883ee306fd0b06",
+      "archived_core_cycles_per_instruction": {
+        "add(srli(in0,31),slli(in1,1))": 5.0
+      }
+    },
+    "pair": {
+      "id": "bd4b30362fb1",
+      "revision": "ca721229e7f584d0d6704a07c9288e8be343fb41",
+      "generator_source_sha256": {
+        "hw/engine/units.py": "b3e5c68bfc96971dc64997a55f46ea09ac94d123ea9cf126faa053ae672202b0",
+        "hw/isaforge/__init__.py": "788b89398980996e41116e972bf0b790b077eda914cd1e630200d1911713109a",
+        "hw/isaforge/features.py": "1aa3a05bb40852a5d06bfaedb4f614224c6e09c0d8ed3e9f7eddcb548f4a1c84",
+        "hw/isaforge/rtl.py": "45cb8bfeb76be65f8debfd4d96bb278f25db776ad54670e26784a4e832f3219e"
+      },
+      "receipt_sha256": "29f2fe0e049070b13fbc2442fefbd036d74f39ca67ee6fc427a66feb52bf64d0",
+      "regenerated_rtl_sha256": "2afdf5523440419189ebfbab1f71636336a984619068ac86e6409881c7d997d7",
+      "archived_core_cycles_per_instruction": {
+        "add(srli(in0,31),slli(in1,1))": 5.0,
+        "or(srli(in0,31),slli(in1,1))": 5.0
+      }
+    }
+  },
+  "yosys": "Yosys 0.70+157 (git sha1 af9f71e51, Release, Clang /usr/bin/clang++ 21.1.8)",
+  "proofs": [
+    "reset_establishes_relation",
+    "arbitrary_related_state_outputs",
+    "arbitrary_related_state_step"
+  ],
+  "counterexamples": [
+    "missing_funct3_remap",
+    "swapped_singleton_operands"
+  ],
+  "scope": "External PCPI outputs wr, wait_req, ready and rd after synchronous reset for every subsequent input sequence. Full-core timing, source placement, the remapped firmware and integrated execution are outside the miter."
+}

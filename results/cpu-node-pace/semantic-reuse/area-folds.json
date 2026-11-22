@@ -1,0 +1,136 @@
+{
+  "scope": "Retrospective integrated-area calibration only. Compare full RV32 output functions under identity and swap with equal original input-port counts. The diagnostic removes only proven target overlaps and leaves original model predictions fixed. Resource ridge is the original integrated-cycle comparator and base217 cache-only is a shadow replay.",
+  "yosys_version": "Yosys 0.70+157 (git sha1 af9f71e51, Release, Clang /usr/bin/clang++ 21.1.8)",
+  "inputs_sha256": {
+    "results/pace-cycle-selection/folds.json": "7fbb8cde389ae3e43c9f6db8563088e1cc69cf53f00cc79243a023855f7825f2",
+    "results/pace-cycle-selection/decisions.json": "b37545ffacccb8eb1032d19a5bb15ddfe2212edc12784fee44a6e91dc348c380",
+    "results/pace-cycle-selection/points.json": "3ba1f574982efaa940f0bf6411458d983a5cfa464c22999b58fb940899beed02",
+    "results/cpu-node-pace/base217-shortlist.json": "7d57f3d0186df2a05033392b0caab42e2c88517911a1171f68254ac08f75f7d9",
+    "results/cpu-node-pace/base217-cycle-first-shortlist.json": "81a99026cb1d3da2a2d2357fcf7e78cfdec4fd60e7466a2c689f6fb4cce948ec",
+    "hw/engine/results/sweep-top10-placeable.csv": "8045d401b5e09e6c31322a1b27ae2ed77e0305fe6d0215ede6c0f5b1531d4155",
+    "hw/engine/results/placeability.csv": "72b7ff66562f15ec3c021994629c867c88e10f9c821db7d46893e2bc2c107a40"
+  },
+  "fits": 0,
+  "builds": 0,
+  "shortlist_rows": 70,
+  "prefixes_compared": {
+    "resource_ridge": 64,
+    "base217_cache_only": 64
+  },
+  "by_program": {
+    "aha-mont64": {
+      "held_out_formulas": 20,
+      "shortlist_rows": 10,
+      "original_training_cores": 49,
+      "original_offset": 44,
+      "retained_training_cores": 49,
+      "semantic_offset": 44,
+      "removed_cores": [],
+      "unknown_cores": []
+    },
+    "crc32": {
+      "held_out_formulas": 17,
+      "shortlist_rows": 10,
+      "original_training_cores": 48,
+      "original_offset": 46.0,
+      "retained_training_cores": 48,
+      "semantic_offset": 46.0,
+      "removed_cores": [],
+      "unknown_cores": []
+    },
+    "edn": {
+      "held_out_formulas": 24,
+      "shortlist_rows": 10,
+      "original_training_cores": 49,
+      "original_offset": 45,
+      "retained_training_cores": 49,
+      "semantic_offset": 45,
+      "removed_cores": [],
+      "unknown_cores": []
+    },
+    "huffbench": {
+      "held_out_formulas": 20,
+      "shortlist_rows": 10,
+      "original_training_cores": 49,
+      "original_offset": 46,
+      "retained_training_cores": 49,
+      "semantic_offset": 46,
+      "removed_cores": [],
+      "unknown_cores": []
+    },
+    "matmult-int": {
+      "held_out_formulas": 1,
+      "shortlist_rows": 0,
+      "original_training_cores": 59,
+      "original_offset": 46,
+      "retained_training_cores": 59,
+      "semantic_offset": 46,
+      "removed_cores": [],
+      "unknown_cores": []
+    },
+    "nettle-aes": {
+      "held_out_formulas": 52,
+      "shortlist_rows": 10,
+      "original_training_cores": 48,
+      "original_offset": 46.5,
+      "retained_training_cores": 48,
+      "semantic_offset": 46.5,
+      "removed_cores": [],
+      "unknown_cores": []
+    },
+    "nettle-sha256": {
+      "held_out_formulas": 67,
+      "shortlist_rows": 10,
+      "original_training_cores": 48,
+      "original_offset": 44.0,
+      "retained_training_cores": 48,
+      "semantic_offset": 44.0,
+      "removed_cores": [],
+      "unknown_cores": []
+    },
+    "wikisort": {
+      "held_out_formulas": 147,
+      "shortlist_rows": 10,
+      "original_training_cores": 42,
+      "original_offset": 46.0,
+      "retained_training_cores": 40,
+      "semantic_offset": 46.0,
+      "removed_cores": [
+        {
+          "build": "01ea79eebc99",
+          "formula": "or(srli(in0,31),slli(in1,1))",
+          "integrated_lut4_delta": 50,
+          "isolated_measured_lut4": 0,
+          "witnesses": [
+            {
+              "held_out_formula": "add(srli(in0,31),slli(in1,1))",
+              "binding": [
+                "in0",
+                "in1"
+              ],
+              "method": "yosys-sat"
+            }
+          ]
+        },
+        {
+          "build": "83d544799261",
+          "formula": "add(in0,slli(in1,2))",
+          "integrated_lut4_delta": 76,
+          "isolated_measured_lut4": 30,
+          "witnesses": [
+            {
+              "held_out_formula": "add(slli(in0,2),in1)",
+              "binding": [
+                "in1",
+                "in0"
+              ],
+              "method": "rv32-structural"
+            }
+          ]
+        }
+      ],
+      "unknown_cores": []
+    }
+  },
+  "changed_prefixes": []
+}
