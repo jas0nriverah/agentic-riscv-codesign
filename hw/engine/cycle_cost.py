@@ -50,14 +50,21 @@ def cycles_per_fusion(formula, size, *, upper_bound=False):
     return cost + sum(extra[: size - len(counts)]) - 5
 
 
-def estimated_cycles_saved(formula, size, saved, *, upper_bound=False, scalar_mul_runs=0):
+def estimated_cycles_saved(formula, size, saved, *, upper_bound=False, scalar_mul_runs=0,
+                           scalar_mul_service_cycles=5):
     """The upper bound maximizes operand latency and ambiguous duplicates within this cost model."""
     if scalar_mul_runs:
         node = parse_formula(formula)
         if (type(scalar_mul_runs) is not int or scalar_mul_runs < 1 or size != 1 or saved != 0
+                or type(scalar_mul_service_cycles) is not int
                 or node.value != "mul"):
             raise ValueError("Invalid one-word scalar multiply replacement")
-        return scalar_mul_runs * (instruction_cycles(node) - 5)
+        stock_service = instruction_cycles(node)
+        if not 0 < scalar_mul_service_cycles <= stock_service:
+            raise ValueError("Invalid one-word scalar multiply service cost")
+        return scalar_mul_runs * (stock_service - scalar_mul_service_cycles)
+    if scalar_mul_service_cycles != 5:
+        raise ValueError("A scalar multiply service cost requires executed scalar replacements")
     per_execution = cycles_per_fusion(formula, size, upper_bound=upper_bound)
     executions, remainder = divmod(saved, size - 1)
     if saved < 0 or remainder:

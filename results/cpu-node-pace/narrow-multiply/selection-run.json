@@ -1,0 +1,147 @@
+{
+  "archive_revision": "668c368f707ba41241d8982ba57c851bc6d18e4f",
+  "starting_revision": "8783e0034362293a2e26f936aff0055d24be410c",
+  "four_column_protocol": "39e64f898b9df101cf379d5a077495e974005195",
+  "four_column_patch_protocol": "66cc30e53a3574ede52c08beaaa1cfb0ded1331f",
+  "typed_protocol": "8be5d27f68517d4e7fc2dc75ab2cca940c5eb5e1",
+  "allocation": "../allocation.json",
+  "toolchain": "../setup/tools.json",
+  "partition": "pace-cpu",
+  "account": "ece",
+  "slurm_job_id": "7241215",
+  "cpu_affinity": [
+    4,
+    5
+  ],
+  "max_simultaneous_native_workers": 2,
+  "queue_s": 1,
+  "additional_queue_s": 0,
+  "additional_jobs": 0,
+  "gpus": 0,
+  "physical_candidate_builds": 0,
+  "candidate_core_simulations": 0,
+  "new_integrated_maps": 0,
+  "new_routes": 0,
+  "model_fits": 0,
+  "synthetic_examples_generated": 0,
+  "scope": "Stock Verilator and Spike firmware measurements, compiler placement and model replay. Hardware stages in regression fixtures are simulated test responses.",
+  "native_measurements": {
+    "matmult-four-column": {
+      "elapsed_s": 54.148453424917534,
+      "worker_cpu_s": 53.884571
+    },
+    "matmult-four-column-serial": {
+      "elapsed_s": 44.97983216284774,
+      "worker_cpu_s": 44.808298
+    },
+    "matmult-four-column-typed": {
+      "elapsed_s": 27.344736526021734,
+      "worker_cpu_s": 27.224594000000003
+    },
+    "matmult-four-column-typed-serial": {
+      "elapsed_s": 33.057290002005175,
+      "worker_cpu_s": 32.909775999999994
+    }
+  },
+  "cpu_timings": {
+    "final-width": {
+      "elapsed_s": 24.56,
+      "user_s": 24.32,
+      "system_s": 0.08
+    },
+    "shortlist": {
+      "elapsed_s": 2.52,
+      "user_s": 1.41,
+      "system_s": 0.68
+    },
+    "typed-placement": {
+      "elapsed_s": 1.24,
+      "user_s": 0.99,
+      "system_s": 0.19
+    },
+    "typed-ranking": {
+      "elapsed_s": 0.74,
+      "user_s": 0.5,
+      "system_s": 0.12
+    },
+    "current-regression": {
+      "elapsed_s": 37.78,
+      "user_s": 26.91,
+      "system_s": 5.74
+    }
+  },
+  "preflight_elapsed_s": 1.3051922081504017,
+  "preflight_status": "preflight_passed",
+  "stock_control_count": 5,
+  "test_files": [
+    "tests/test_open_inventory.py",
+    "tests/test_early_input_capture.py",
+    "tests/test_capture_headroom.py",
+    "tests/test_formula_equivalence.py",
+    "tests/test_bound_rewrite.py",
+    "tests/test_semantic_site_overlap.py",
+    "tests/test_aha_binding_choices.py",
+    "tests/test_aha_software_control.py",
+    "tests/test_software_incumbent.py",
+    "tests/test_edn_fir_decision.py",
+    "tests/test_edn_fir_trace.py",
+    "tests/test_edn_serial_driver.py",
+    "tests/test_verify_edn_serial.py",
+    "tests/test_edn_narrow_headroom.py",
+    "tests/test_serial_mul16_lut_witness.py",
+    "tests/test_edn_narrow_execution.py",
+    "tests/test_narrow_multiply_sites.py",
+    "tests/test_stock_double.py",
+    "tests/test_constant_operand_sites.py",
+    "tests/test_multiply_core_catalog.py",
+    "tests/test_batch_route_schedule.py",
+    "tests/test_stock_seed_order.py",
+    "tests/test_warm_core_selection.py",
+    "tests/test_crc32_joint_measurement.py",
+    "tests/test_cycle_first_pool.py",
+    "tests/test_invariant_multiply.py",
+    "tests/test_retained_input_root.py",
+    "tests/test_mixed_base_rank.py",
+    "tests/test_model_evidence_audit.py",
+    "tests/test_cycle_selection.py",
+    "tests/test_selection_headroom.py",
+    "tests/test_staged_routing.py",
+    "tests/test_hardware_shortlist_replay.py",
+    "tests/test_candidates.py",
+    "tests/test_tracing.py",
+    "tests/test_stock_shift_profile.py",
+    "tests/test_unary_cones.py",
+    "tests/test_validate_cpu_sha256.py",
+    "tests/test_exact_source_sha.py",
+    "tests/test_exact_cache.py",
+    "tests/test_mapping_features_v6.py",
+    "tests/test_predict.py",
+    "tests/test_build_acquisition.py",
+    "tests/test_qrduino_pilot.py",
+    "tests/test_find_invariant_multiply.py",
+    "tests/test_invariant_selection.py",
+    "tests/test_find_signed16_multiply.py",
+    "tests/test_shared_serial.py",
+    "tests/test_signed16_portfolio.py",
+    "tests/test_signed16_selection.py"
+  ],
+  "tests": {
+    "command": "taskset -c 4 \"$py\" -m pytest -q \"${test_files[@]}\"",
+    "environment": "gcc/12.3.0 python/3.11.9, retained fold test environment, ISAFORGE_TEST_YOSYS points to setup/tools.json suite Yosys",
+    "passed": 436,
+    "subtests_passed": 28,
+    "pytest_reported_s": 36.44
+  },
+  "clean_replay": [
+    "typed stock ELF and ordered PCs to byte-identical Spike-verified candidate flat",
+    "typed first requests at all four caps",
+    "all original first requests with measured serial outcome null",
+    "joint leave-two-programs-out offset and clock thresholds",
+    "previous optimized CRC32 decisions byte-identical"
+  ],
+  "retries_before_accepted_results": [
+    "Four-column compiler invocation inherited incompatible host search paths. It stopped before a stock measurement. The documented clean environment reproduced the old control.",
+    "The manual four-column patch preparation initially read the wrong sized-symbol representation. Validation stopped before running the patched program. The corrected run used sized nm output and matched all firmware controls.",
+    "The stock-width research runner initially used the system Python instead of the Python 3.11 module. No accepted site receipt was produced by that run."
+  ]
+}

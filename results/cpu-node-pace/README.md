@@ -22,6 +22,10 @@ The live staged selector now accepts the same stock CSV as the routing gate thro
 
 On optimized CRC32 with +750 integrated LUT4 and one request per policy, the production selector discovered a constant operand in the hot loop and selected a +624 LUT4 multiplier. It ran in **9,759,302 cycles** versus 15,852,102 stock. With the archived routed clocks this is **1.5945×** over optimized stock. Placement-aware frequency selected a +76 LUT4 address calculation and reached **1.0833×**. On AHA-Mont64, early operand capture on an existing +49 LUT4 core reached **1.3708×** over optimized stock at +100. All original firmware controls reproduced before the optimized comparisons. These are development-workload transfers on already measured physical designs. [Results, stock-to-firmware replay and measurement scope](optimized-transfer/README.md)
 
+## Can one core serve both EDN and matmult-int?
+
+Four-column blocking improved matmult-int to **21,012,342 stock cycles**, 1.07294× over the two-column control at zero extra LUT4. Expressing the private inputs’ signed width kept that timing and let the generic selector certify all **368,000** multiplies. At +250 LUT4 the frequency and cycle-first policies now request the same serial multiplier. The generic proof also reproduces 546,273 substitutions on optimized EDN. Both program gains remain projections until the shared core is measured. [Matched software, first requests and shared hardware qualification](narrow-multiply/stock-selection.md)
+
 ## Can the selector spend fewer builds?
 
 On the measured shortlist, a frozen uncertainty model found the best feasible clock-adjusted outcome in all 32 three-request program–cap cases using 53 requests. The fixed ordering needed 84 requests for the same endpoints. Both used 53 integrated maps and 477 seed routes because the existing evaluator could stop early after simulation. A simpler area cutoff matched the uncertainty model on the four declared budgets and avoided its CRC32 regression at intermediate caps. The cutoff is now available in the live selector. [Per-program replay, stage costs and live command](build-acquisition/README.md)

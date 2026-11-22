@@ -9,7 +9,8 @@ import stat
 from statistics import median
 
 from measure_crc32_joint import MARKERS, RESULTS, check, clock_score, countLuts, readFmax
-from measure_edn_serial import SIMULATOR_DIR, SUPPLEMENTAL_TOOL_PINS
+from measure_edn_serial import (ADDITIONAL_RUNS, FOUR_PROGRAMS, SIMULATOR_DIR, SUPPLEMENTAL_TOOL_PINS,
+                                prepare_four_column)
 
 SOURCE = "39c4e3dc018413abe86b4e2ee4ff236cf8987c37"
 SCHEMA = "isaforge-edn-serial-measurement-v1"
@@ -32,7 +33,7 @@ FIR_STOCK = "edn-fir-stock.bin"
 FIR_CUSTOM = "edn-fir-signed16.bin"
 FIR_STOCK_ELF = "edn-fir-stock.elf"
 FIR_CUSTOM_ELF = "edn-fir-signed16.elf"
-ADDITIONAL_PROGRAMS = {"matmult-int", "edn-fir-unrolled"}
+ADDITIONAL_PROGRAMS = set(ADDITIONAL_RUNS)
 EVIDENCE_ERRORS = (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError, OverflowError)
 
 
@@ -311,6 +312,24 @@ def trusted_workloads(evidence, manifest, receipt):
         workloads["matmult-int"] = trusted_matmult(evidence, receipt["workloads"]["matmult-int"])
     if "edn-fir-unrolled" in receipt["workloads"]:
         workloads["edn-fir-unrolled"] = trusted_fir(evidence, software, receipt["workloads"]["edn-fir-unrolled"])
+    for program in FOUR_PROGRAMS:
+        if program not in receipt["workloads"]:
+            continue
+        reported = receipt["workloads"][program]
+        stock_stage, stock_image, custom_stage, custom_image, run_key = ADDITIONAL_RUNS[program]
+        expected, images = prepare_four_column(evidence / stock_image, manifest["encoding"], program)
+        check((evidence / custom_image).read_bytes() == images[custom_image],
+              "Four-column candidate differs from the certified four-word patch")
+        changing = {"runs", "status", "best_feasible", "winner"}
+        check(all(reported[k] == v for k, v in expected.items() if k not in changing),
+              "Four-column software or patch provenance differs")
+        workloads[program] = {
+            "symbols": expected["symbols"], "stock_cpu": expected["stock_cpu"],
+            "steps": [("stock", stock_stage, stock_image, f"stock_{run_key}"),
+                      ("candidate", stock_stage, stock_image, f"candidate_{run_key}"),
+                      ("candidate", custom_stage, custom_image, "candidate_custom")],
+            "recorded_runs": reported["runs"],
+        }
     return workloads, fir["unrolled"]["stock_cpu"]["window_cycles"]
 
 

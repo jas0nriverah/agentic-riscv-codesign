@@ -24,6 +24,13 @@ MATMULT_SPEC = ROOT / "results/cpu-node-pace/narrow-multiply/matmult-transfer-sp
 MATMULT_SPEC_SHA256 = "0637146a784a030475788713aac8afad21f24ed66106baf59217b8921fde12f0"
 MATMULT_STOCK = "matmult-blocked.bin"
 MATMULT_CUSTOM = "matmult-signed16.bin"
+FOUR_PROGRAM = "matmult-four-column"
+TYPED_PROGRAM = "matmult-four-column-typed"
+FOUR_PROGRAMS = (FOUR_PROGRAM, TYPED_PROGRAM)
+TYPED_SPIKE_SHA256 = "d76923a893ae2e24a9c2b9303aaa5aae45806492058304712fb50aae7510e539"
+FOUR_STOCK = "matmult-four-column-stock.bin"
+FOUR_CUSTOM = "matmult-four-column-signed16.bin"
+FOUR_SPIKE_SHA256 = "5bb97a67b66ec3c62f75859b8fc72336e712a1af96fa758e8d2a4d866f3b3a24"
 FIR_RECEIPT_SHA256 = "f882bd0ae4e600f213f3ee6d10456a6909db6874c708413c39303b8136ce4a50"
 FIR_SPIKE_SHA256 = "546b0e8a72a7661a748dc575b02e51bb48a0d627f1bafa5c6be6f1126a6f8c2a"
 FIR_STOCK = "edn-fir-stock.bin"
@@ -32,6 +39,9 @@ FIR_STOCK_ELF = "edn-fir-stock.elf"
 FIR_CUSTOM_ELF = "edn-fir-signed16.elf"
 ADDITIONAL_RUNS = {
     "matmult-int": ("matmult_blocked", MATMULT_STOCK, "matmult_custom", MATMULT_CUSTOM, "blocked"),
+    TYPED_PROGRAM: ("matmult_typed_stock", "matmult-typed-stock.bin", "matmult_typed_custom",
+                    "matmult-typed-signed16.bin", "stock"),
+    FOUR_PROGRAM: ("matmult_four_stock", FOUR_STOCK, "matmult_four_custom", FOUR_CUSTOM, "stock"),
     "edn-fir-unrolled": ("edn_fir_stock", FIR_STOCK, "edn_fir_custom", FIR_CUSTOM, "stock"),
 }
 TOOLS = "results/cpu-node-pace/setup/tools.json"
@@ -186,6 +196,90 @@ def prepare_matmult(blocked_image, encoding):
     return workload, {MATMULT_SPEC.name: spec_bytes, MATMULT_STOCK: stock, MATMULT_CUSTOM: patched}
 
 
+def four_column_receipts(program=FOUR_PROGRAM):
+    """Authenticate the source and functional evidence for one exact four-column firmware."""
+    if program == TYPED_PROGRAM:
+        from hw.engine.find_signed16_multiply import FORMULA
+        from matmult_typed_serial import TYPED, TYPED_SHA256
+
+        functional = TYPED.with_name("matmult-four-column-typed-serial.json")
+        check(digest(TYPED) == TYPED_SHA256 and digest(functional) == TYPED_SPIKE_SHA256,
+              "Typed four-column software or functional receipt changed")
+        stock, spike = read(TYPED), read(functional)
+        proof = stock["generic_signed16_proof"]
+        check(stock["chosen_firmware"] == "typed-four-column" and stock["full_generic_site_coverage"]
+              and spike["typed_measurement_sha256"] == TYPED_SHA256
+              and stock["pico_elf_sha256"] == proof["stock_elf_sha256"]
+              and stock["spike_elf_sha256"] == spike["stock_elf_sha256"]
+              and stock["pico_flat_sha256"] == spike["stock_flat_sha256"] == proof["stock_flat_sha256"]
+              and stock["spike"]["roi_pcs_sha256"] == spike["timed_pc_sha256"] == proof["timed_pcs_sha256"]
+              and proof["patched_flat_sha256_by_formula"] == {FORMULA: spike["patched_pico_flat_sha256"]},
+              "Typed functional image or stock trace differs from the generic certificate")
+        words = {site["pc"]: site["stock_word"] for site in proof["sites"]}
+        baseline = {"stock_cpu": stock["stock_after"], "stock_flat_sha256": stock["pico_flat_sha256"],
+                    "flat_bytes": stock["flat_bytes"], "stock_roi_pcs_sha256": proof["timed_pcs_sha256"],
+                    "spike": stock["spike"]}
+        return words, spike, baseline
+
+    check(program == FOUR_PROGRAM, "Unknown four-column transfer")
+
+    from matmult_four_column_serial import PROTOCOL, PROTOCOL_SHA256
+
+    software = PROTOCOL.with_name("matmult-four-column.json")
+    functional = PROTOCOL.with_name("matmult-four-column-serial.json")
+    check(digest(PROTOCOL) == PROTOCOL_SHA256 and digest(functional) == FOUR_SPIKE_SHA256,
+          "Four-column proof or functional receipt changed")
+    proof, spike = read(PROTOCOL), read(functional)
+    check(spike["protocol_sha256"] == PROTOCOL_SHA256 and
+          digest(software) == proof["reference_measurement_sha256"] == spike["reference_measurement_sha256"],
+          "Four-column software receipt changed")
+    baseline = read(software)["rows"]["4"]
+    check(baseline["source_sha256"] == proof["reference_source_sha256"]
+          and baseline["spike_elf_sha256"] == spike["stock_elf_sha256"] == proof["reference_spike_elf_sha256"]
+          and baseline["stock_flat_sha256"] == spike["stock_flat_sha256"] == proof["reference_pico_flat_sha256"],
+          "Four-column private source or linked image differs")
+    check(spike["all_other_bytes_preserved"], "Unverified private Matmult patch")
+    return {int(pc, 16): int(word, 16) for pc, word in proof["linked_mul_sites"].items()}, spike, baseline
+
+
+def prepare_four_column(stock_image, encoding, program=FOUR_PROGRAM):
+    from edn_narrow_execution import CUSTOM, DECODE_MASK
+    from matmult_four_column_serial import authenticated_patch
+
+    words, spike, baseline = four_column_receipts(program)
+    _, stock_name, _, custom_name, _ = ADDITIONAL_RUNS[program]
+    stock = stock_image.read_bytes()
+    stock_sha = hashlib.sha256(stock).hexdigest()
+    check(stock_sha == baseline["stock_flat_sha256"] and len(stock) == baseline["flat_bytes"],
+          "Wrong four-column Matmult stock image")
+    check({k: int(v, 16) for k, v in encoding.items()} == {"match": CUSTOM, "mask": DECODE_MASK},
+          "Four-column instruction differs from the hardware encoding")
+    patched = authenticated_patch(stock, 0, spike["layout"]["size"], words)
+    custom_sha = hashlib.sha256(patched).hexdigest()
+    check(custom_sha == spike["patched_pico_flat_sha256"]
+          and spike["identical_ordered_commits_except_certified_words"],
+          "Four-column replacement differs from the authenticated Spike result")
+    observed = {int(row["pc"], 16): int(row["word"], 16) for row in spike["sites"]}
+    check(len(observed) == len(spike["sites"]) == 4
+          and observed == {pc: (word & ~DECODE_MASK) | CUSTOM for pc, word in words.items()}
+          and {r["pc"]: r["phases"]["roi"]["executions"] for r in spike["sites"]} == baseline["spike"]["timed_mul_sites"],
+          "Four-column site inventory differs from the firmware proof")
+    stock_cpu = baseline["stock_cpu"]
+    verified_run(stock_cpu, spike["timed_retirements_from_markers"])
+    check(stock_cpu["window_cycles"] == spike["stock_pico_window_cycles"] and stock_cpu["exit_word"] == spike["exit_word"]
+          and baseline["stock_roi_pcs_sha256"] == spike["timed_pc_sha256"]
+          and baseline["spike"]["matrices_sha256"] == spike["timed_matrix_sha256"]
+          and set(spike["markers"]) == set(MARKERS), "Four-column verification receipts disagree")
+    return {"symbols": spike["markers"], "stock_cpu": stock_cpu, "files_sha256": {
+                stock_name: stock_sha, custom_name: custom_sha},
+            "software_receipt_sha256": (spike["typed_measurement_sha256"] if program == TYPED_PROGRAM
+                                         else spike["reference_measurement_sha256"]),
+            "spike_receipt_sha256": TYPED_SPIKE_SHA256 if program == TYPED_PROGRAM else FOUR_SPIKE_SHA256,
+            "sites": spike["sites"], "functional_output_sha256": spike["timed_matrix_sha256"],
+            "runs": {}, "status": "inconclusive", "best_feasible": 1.0, "winner": "stock"}, {
+                stock_name: stock, custom_name: patched}
+
+
 def prepare_fir(stock_dir, serial_dir, readelf, encoding):
     from edn_fir_serial_spike import patch, pico_startup
     from stock_double import linked_layout
@@ -240,17 +334,23 @@ def prepare_fir(stock_dir, serial_dir, readelf, encoding):
             "runs": {}, "status": "inconclusive", "best_feasible": 1.0, "winner": "stock"}, files
 
 
-def preflight(cad, work, receipt, *, matmult_blocked=None, edn_fir_stock=None, edn_fir_serial=None, fir_readelf=None):
+def preflight(cad, work, receipt, *, matmult_blocked=None, matmult_four_column=None, matmult_four_column_typed=None,
+              edn_fir_stock=None, edn_fir_serial=None, fir_readelf=None):
     manifest, files = prepare()
     prepared = frozen(PREPARED)
     check((json.dumps(manifest, indent=2, allow_nan=False) + "\n").encode() == prepared,
           "Reconstructed manifest differs from the frozen EDN package")
-    if matmult_blocked is not None or edn_fir_stock is not None:
+    if any((matmult_blocked, matmult_four_column, matmult_four_column_typed, edn_fir_stock)):
         receipt["workloads"] = {"edn": {"status": "inconclusive", "best_feasible": 1.0, "winner": "stock"}}
     if matmult_blocked is not None:
         matmult, matmult_files = prepare_matmult(matmult_blocked, manifest["encoding"])
         receipt["workloads"]["matmult-int"] = matmult
         files.update(matmult_files)
+    for program, image in ((FOUR_PROGRAM, matmult_four_column), (TYPED_PROGRAM, matmult_four_column_typed)):
+        if image is not None:
+            four, four_files = prepare_four_column(image, manifest["encoding"], program)
+            receipt["workloads"][program] = four
+            files.update(four_files)
     if edn_fir_stock is not None:
         fir, fir_files = prepare_fir(edn_fir_stock, edn_fir_serial, fir_readelf, manifest["encoding"])
         receipt["workloads"]["edn-fir-unrolled"] = fir
@@ -471,6 +571,8 @@ def main():
     parser.add_argument("--retain-simulators", action="store_true",
                         help="Retain both verified simulator executables in the evidence directory")
     parser.add_argument("--matmult-blocked", type=Path, help="Hash-pinned blocked Matmult Pico flat image")
+    parser.add_argument("--matmult-four-column-typed", type=Path, help="Verified stock image with generic width proof")
+    parser.add_argument("--matmult-four-column", type=Path, help="Hash-pinned four-column Matmult stock Pico flat image")
     parser.add_argument("--edn-fir-stock", type=Path, help="Retained unrolled EDN stock replay directory")
     parser.add_argument("--edn-fir-serial", type=Path, help="Retained FIR serial Spike replay directory")
     parser.add_argument("--fir-readelf", type=Path, help="Pinned xPack riscv-none-elf-readelf")
@@ -503,7 +605,10 @@ def main():
         with tempfile.TemporaryDirectory(prefix="isaforge-edn-serial-") as scratch:
             work = Path(scratch)
             manifest, files, tools = preflight(cad, work, receipt, matmult_blocked=args.matmult_blocked,
-                                              edn_fir_stock=args.edn_fir_stock, edn_fir_serial=args.edn_fir_serial,
+                                              matmult_four_column=args.matmult_four_column,
+                                              matmult_four_column_typed=args.matmult_four_column_typed,
+                                              edn_fir_stock=args.edn_fir_stock,
+                                              edn_fir_serial=args.edn_fir_serial,
                                               fir_readelf=args.fir_readelf)
             if evidence:
                 for name, data in files.items():

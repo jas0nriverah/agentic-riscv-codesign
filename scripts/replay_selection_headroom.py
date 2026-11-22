@@ -3,6 +3,7 @@
 import argparse
 import json
 import math
+import re
 import subprocess
 from collections import Counter
 from dataclasses import replace
@@ -17,23 +18,29 @@ import replay_hardware_shortlist as archive
 from constant_multiply_probe import ProbeCache, screen
 
 from hw.engine.cycle_cost import depends_on_input, estimated_cycles_saved, operations
+from hw.engine.find_signed16_multiply import CUSTOM, DECODE_MASK, FORMULA, MUL, SCHEMA
 from hw.engine.route_gate import competitive_stage, read_stock_baseline
 
 RESULTS = archive.ROOT / "results"
 TARGETED = RESULTS / "pace-targeted-area"
 NATIVE = RESULTS / "pace-cycle-selection/native"
 SHIFT_OPS = {"sll", "srl", "sra", "slli", "srli", "srai"}
+SERIAL_RESULTS = RESULTS / "cpu-node-pace/narrow-multiply"
+SERIAL_MANIFEST_SHA256 = "8d62acdb6d7dda02f227944fdf620df0c19a60cda347daa3249cb4fd3d14d176"
+SIGNED16_KIND = "signed16_serial_mul"
 
 
 @lru_cache(maxsize=4096)
-def optimistic_speedup(formula, size, saved, stock_cycles, *, upper_bound=False, scalar_mul_runs=0):
+def optimistic_speedup(formula, size, saved, stock_cycles, *, upper_bound=False, scalar_mul_runs=0,
+                       scalar_mul_service_cycles=5):
     """Return the estimated cycle-only endpoint, or None when gating is disabled."""
     if stock_cycles is None or stock_cycles <= 0:
         return None
     if not upper_bound and any(node.value in SHIFT_OPS and depends_on_input(node.children[1])
            for node in operations(archive.parse_formula(formula))):
         return None
-    gain = estimated_cycles_saved(formula, size, saved, upper_bound=upper_bound, scalar_mul_runs=scalar_mul_runs)
+    gain = estimated_cycles_saved(formula, size, saved, upper_bound=upper_bound, scalar_mul_runs=scalar_mul_runs,
+                                  scalar_mul_service_cycles=scalar_mul_service_cycles)
     if not 0 <= gain < stock_cycles:
         return None
     return stock_cycles / (stock_cycles - gain)
@@ -51,7 +58,8 @@ def next_build(remaining, stock_cycles, incumbent_speedup, *, upper_bound=False)
         if incumbent_speedup <= 1:
             return candidate, skipped
         ceiling = optimistic_speedup(candidate.formula, candidate.size, candidate.saved, stock_cycles,
-                                    upper_bound=upper_bound, scalar_mul_runs=candidate.scalar_mul_runs)
+                                    upper_bound=upper_bound, scalar_mul_runs=candidate.scalar_mul_runs,
+                                    scalar_mul_service_cycles=candidate.scalar_mul_service_cycles)
         if ceiling is None or ceiling >= incumbent_speedup:
             return candidate, skipped
         skipped.append({"candidate_id": candidate.identity, "formula": candidate.formula,
@@ -220,6 +228,114 @@ def placement_inventory(path, program):
     return placement_rows_inventory([r for r in archive.rows(path) if r["program"] == program], program)
 
 
+def serial_implementation():
+    manifest, manifest_sha = cycle.strict_json(SERIAL_RESULTS / "prepared.json", dict, "serial manifest")
+    if manifest_sha != SERIAL_MANIFEST_SHA256:
+        raise ValueError("Serial implementation manifest differs from the frozen package")
+    witness, witness_sha = cycle.strict_json(SERIAL_RESULTS / "serial-lut-witness.json", dict, "serial witness")
+    headroom, headroom_sha = cycle.strict_json(SERIAL_RESULTS / "headroom.json", dict, "serial service model")
+    rtl = {name: manifest["files_sha256"][name] for name in ("signed_mul16.v", "pcpi_engine.v")}
+    if (
+        witness_sha != manifest["inputs_sha256"]["serial-lut-witness.json"]
+        or headroom_sha != manifest["inputs_sha256"]["headroom.json"]
+        or witness["netlist_sha256"] != rtl["signed_mul16.v"]
+        or witness["cell_counts"] != manifest["standalone"]
+        or headroom["serial"]["standalone_cells"] != manifest["standalone"]
+        or headroom["serial"]["integrated_lut_delta"] is not None
+        or (int(manifest["encoding"]["match"], 16), int(manifest["encoding"]["mask"], 16)) != (CUSTOM, DECODE_MASK)
+    ):
+        raise ValueError("Serial hardware, standalone witness or service model differs from the frozen package")
+    hardware = {
+        "kind": SIGNED16_KIND, "rtl_sha256": rtl,
+        "cpu_and_constraints_sha256": manifest["cpu_and_constraints_sha256"],
+        **{key: manifest[key] for key in ("cpu", "stock_fused", "candidate_fused", "encoding",
+                                        "fpga", "route_seeds", "constraint_mhz")},
+    }
+    implementation_id = archive.digest(json.dumps(hardware, sort_keys=True, separators=(",", ":")).encode())
+    return {**hardware, "implementation_id": implementation_id, "manifest_sha256": manifest_sha,
+            "witness_sha256": witness_sha, "service_model_sha256": headroom_sha,
+            "standalone_lut4": witness["cell_counts"]["SB_LUT4"],
+            "modeled_service_cycles": headroom["serial"]["service_cycles"]}
+
+
+def valid_sha(value):
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+
+
+def valid_pc(value):
+    return type(value) is int and 0 <= value < 2**32 and value % 4 == 0
+
+
+def valid_signed16_operand(operand, register):
+    if not isinstance(operand, dict):
+        return False
+    signed, unsigned = operand.get("signed_bits"), operand.get("unsigned_bits")
+    writers = operand.get("last_writers")
+    return (
+        type(operand.get("register")) is int and operand["register"] == register
+        and type(signed) is int and 1 <= signed <= 16
+        and type(unsigned) is int and 1 <= unsigned <= 32
+        and isinstance(writers, list)
+        and all(isinstance(writer, dict) and valid_pc(writer.get("pc"))
+                and isinstance(writer.get("op"), str) and writer["op"] for writer in writers)
+    )
+
+
+def signed16_inventory(path, rows, program, ordinary_count):
+    report, sha = cycle.strict_json(path, dict, "signed-16 stock sites")
+    stock_keys = ("stock_flat_sha256", "timed_pcs_sha256")
+    if (
+        (report.get("schema"), report.get("program")) != (SCHEMA, program)
+        or not all(valid_sha(report.get(key)) for key in (*stock_keys, "stock_elf_sha256"))
+        or any({row.get(key) for row in rows} != {report[key]} for key in stock_keys)
+    ):
+        raise ValueError("Signed-16 sites and ordinary placements must identify the same stock firmware and trace")
+    sites, images = report.get("sites"), report.get("patched_flat_sha256_by_formula")
+    if not isinstance(sites, list) or not isinstance(images, dict) or (sites and "unsupported_control_flow" in report):
+        raise ValueError("Invalid signed-16 inventory or unsupported control flow")
+    pcs = set()
+    runs = 0
+    for site in sites:
+        if not isinstance(site, dict):
+            raise ValueError("Invalid signed-16 site record")
+        pc, count, word, patch = (site.get(key) for key in ("pc", "runs", "stock_word", "custom_word"))
+        operands = site.get("operands")
+        if (
+            not valid_pc(pc) or pc in pcs or type(count) is not int or count <= 0
+            or type(word) is not int or not 0 <= word < 2**32 or word & DECODE_MASK != MUL or (word >> 7) & 31 == 0
+            or type(patch) is not int or patch != ((word & ~DECODE_MASK) | CUSTOM) or site.get("formula") != FORMULA
+            or not isinstance(operands, list) or len(operands) != 2
+            or not all(valid_signed16_operand(operand, (word >> shift) & 31)
+                       for operand, shift in zip(operands, (15, 20)))
+        ):
+            raise ValueError("Invalid or duplicate proved signed-16 multiply site")
+        pcs.add(pc)
+        runs += count
+    mul_runs, trace_count = report.get("timed_mul_executions"), report.get("timed_pc_count")
+    if type(mul_runs) is not int or type(trace_count) is not int or not 0 <= runs <= mul_runs <= trace_count or not trace_count:
+        raise ValueError("Proved signed-16 executions exceed the stock multiply or timed-PC counts")
+    if set(images) != ({FORMULA} if sites else set()):
+        raise ValueError("Signed-16 patch inventory does not match the proved sites")
+    details = {"sites_sha256": sha, "proved_sites": len(sites), "proved_executions": runs,
+               "timed_mul_executions": mul_runs}
+    if not sites:
+        if "unsupported_control_flow" in report:
+            details["reason"] = report["unsupported_control_flow"]
+        return None, details
+    firmware = images[FORMULA]
+    if not valid_sha(firmware) or firmware == report["stock_flat_sha256"]:
+        raise ValueError("Invalid signed-16 candidate firmware hash")
+    implementation = serial_implementation()
+    implementation_id = implementation["implementation_id"]
+    key = [program, implementation_id, *(report[name] for name in stock_keys), firmware]
+    identity = archive.digest(json.dumps(key, separators=(",", ":")).encode())
+    candidate = archive.Candidate(program, FORMULA, identity, ordinary_count + 1, len(sites), 0, None, size=1,
+                                  scalar_mul_runs=runs, candidate_firmware_sha256=firmware,
+                                  scalar_mul_service_cycles=implementation["modeled_service_cycles"],
+                                  implementation_id=implementation_id, replacement_kind=SIGNED16_KIND)
+    return candidate, {**details, **implementation, "candidate_id": identity, "candidate_firmware_sha256": firmware}
+
+
 def replay_qrduino(probe, *, upper_bound=False):
     spec = json.loads((RESULTS / "pace-hardware-selection/pilot-spec.json").read_text())
     requests = json.loads((NATIVE / "requests.json").read_text())
@@ -330,9 +446,21 @@ def live_decision(ordered, stock_cycles, cap, allowance, history, *, stock_mhz=N
         consumed += 1
         if not isinstance(attempt, dict) or attempt.get("candidate_id") != candidate.identity:
             raise ValueError(f"Attempt {consumed} must match requested candidate {candidate.identity}")
+        build = candidate.implementation_id or cycle.singleton_id(candidate.formula)
         if stock_context and any(attempt.get(key) != value for key, value in stock_context.items()):
             raise ValueError("The paid attempt must identify the same stock firmware and timed trace as its placements")
-        if candidate.scalar_mul_runs and attempt.get("candidate_firmware_sha256") != candidate.candidate_firmware_sha256:
+        if candidate.implementation_id:
+            if any(attempt.get(key) != value for key, value in {
+                "build": build, "implementation_id": candidate.implementation_id,
+                "replacement_kind": candidate.replacement_kind,
+                "candidate_firmware_sha256": candidate.candidate_firmware_sha256,
+            }.items()):
+                raise ValueError("The paid attempt must identify the requested signed-16 implementation and firmware")
+            if attempt.get("verified") is True and attempt.get("action") != "completed":
+                raise ValueError("A verified signed-16 outcome requires a completed staged measurement")
+        elif attempt.get("replacement_kind") == SIGNED16_KIND:
+            raise ValueError("A signed-16 serial receipt cannot verify an ordinary or invariant implementation")
+        elif candidate.scalar_mul_runs and attempt.get("candidate_firmware_sha256") != candidate.candidate_firmware_sha256:
             raise ValueError("The paid attempt must identify the requested invariant multiply firmware")
         if not candidate.scalar_mul_runs and attempt.get("replacement_kind") == "invariant_mul":
             raise ValueError("Invariant multiply receipt cannot verify ordinary placement")
@@ -340,7 +468,7 @@ def live_decision(ordered, stock_cycles, cap, allowance, history, *, stock_mhz=N
             raise ValueError("Attempt and selection inventory use different firmware placement modes")
         verified = attempt.get("verified")
         if "action" in attempt:
-            identity = (candidate.program, cap, cycle.singleton_id(candidate.formula), candidate.formula, incumbent)
+            identity = (candidate.program, cap, build, candidate.formula, incumbent)
             if tuple(attempt.get(k) for k in ("program", "cap", "build", "formula", "incumbent")) != identity:
                 raise ValueError("Staged receipt belongs to another decision or incumbent")
             if stock_cycles is not None and attempt.get("stock_cycles") != stock_cycles:
@@ -374,7 +502,7 @@ def live_decision(ordered, stock_cycles, cap, allowance, history, *, stock_mhz=N
         if type(verified) is not bool:
             raise ValueError(f"Attempt {consumed} needs a boolean verified field")
         outcome = {"candidate_id": candidate.identity, "formula": candidate.formula,
-                   "build": cycle.singleton_id(candidate.formula), "verified": verified}
+                   "build": build, "verified": verified}
         if verified:
             lut_delta, speedup = attempt.get("lut_delta"), attempt.get("speedup")
             if (type(lut_delta) is not int or type(speedup) not in (float, int)
@@ -408,11 +536,16 @@ def live_decision(ordered, stock_cycles, cap, allowance, history, *, stock_mhz=N
             "break_even_clock_drop_fraction": gain / stock_cycles if stock_cycles and 0 <= gain < stock_cycles else None,
             "gate_estimated_cycle_only_speedup": optimistic_speedup(candidate.formula, candidate.size,
                                                                     candidate.saved, stock_cycles, upper_bound=upper_bound,
-                                                                    scalar_mul_runs=candidate.scalar_mul_runs),
+                                                                    scalar_mul_runs=candidate.scalar_mul_runs,
+                                                                    scalar_mul_service_cycles=candidate.scalar_mul_service_cycles),
         }
         if candidate.scalar_mul_runs:
-            request.update(replacement_kind="invariant_mul", stock_executions=candidate.scalar_mul_runs,
+            request.update(replacement_kind=candidate.replacement_kind or "invariant_mul",
+                           stock_executions=candidate.scalar_mul_runs,
                            retired_saved=0, candidate_firmware_sha256=candidate.candidate_firmware_sha256)
+        if candidate.implementation_id:
+            request.update(build=candidate.implementation_id, implementation_id=candidate.implementation_id,
+                           modeled_service_cycles=candidate.scalar_mul_service_cycles, **(stock_context or {}))
         if consumed == replay["covered"]:
             action.update(status="request_build", next_request=request)
         else:
@@ -427,27 +560,44 @@ def rank_next(args):
     base_path = getattr(args, "base217_budget_screen", None)
     frequency = getattr(args, "placement_frequency", False)
     site_path = getattr(args, "invariant_mul_sites", None)
+    signed16_path = getattr(args, "signed16_sites", None)
     if site_path is not None and not (base_path or frequency):
         raise ValueError("Choose placement frequency or the base217 budget screen for invariant multiply sites")
+    if signed16_path is not None and not (base_path or frequency):
+        raise ValueError("Choose placement frequency or the base217 budget screen for signed-16 sites")
     pool = cycle.invariant_pool(inventory, rows, args.program, site_path, frequency=frequency)
+    serial, serial_info = (signed16_inventory(signed16_path, rows, args.program, len(inventory))
+                           if signed16_path is not None else (None, None))
     calibration_formulas = {c.formula for c in (*inventory, *pool)}
+    if serial is not None:
+        calibration_formulas.add(serial.formula)
     offset = None
+    calibration_pairs = []
     if not frequency:
-        offset, _ = cycle.overhead_fold(args.program, calibration_formulas,
-                                        archive.rows(archive.RESULTS / "sweep-top10-placeable.csv"),
-                                        cycle.isolated_training_labels())
+        offset, calibration_pairs = cycle.overhead_fold(args.program, calibration_formulas,
+                                                        archive.rows(archive.RESULTS / "sweep-top10-placeable.csv"),
+                                                        cycle.isolated_training_labels())
     screen_info = {}
     if frequency:
         if args.original_points or args.resource_points or base_path:
             raise ValueError("The frequency policy uses only executed placement savings")
-        ordered = archive.ranking(pool, "frequency", args.cap)
+        ordered = archive.ranking([*pool, serial] if serial is not None else pool, "frequency", args.cap)
         receipts, screen_info = {}, {"policy": "placement_frequency"}
     elif base_path is not None:
         if args.original_points or args.resource_points:
             raise ValueError("Choose the base217 budget screen or the original/resource point pair")
         isolated, fingerprint = cycle.base_shadow_points(base_path, args.program, [*inventory, *pool], allow_empty_program=True)
         corrected = cycle.corrected(pool, isolated, offset)
-        ordered = archive.ranking(corrected, "integrated_cycle_first", args.cap)
+        budget_pool = corrected.copy()
+        if serial is not None:
+            serial_info.update(held_out_offset=offset, held_out_calibration_cores=len(calibration_pairs),
+                               area_source="standalone LUT4 count plus held-out combinational integration offset",
+                               integrated_lut4_estimate=None, area_status="unestimated")
+            if offset is not None:
+                area = max(0, serial_info["standalone_lut4"] + offset)
+                budget_pool.append(replace(serial, integrated_prediction=area))
+                serial_info.update(integrated_lut4_estimate=area, area_status="heuristic")
+        ordered = archive.ranking(budget_pool, "integrated_cycle_first", args.cap)
         deferred = [c for c in ordered if c.integrated_prediction is not None and c.integrated_prediction > args.cap]
         ordered = [c for c in ordered if c.integrated_prediction is None or c.integrated_prediction <= args.cap]
         receipts = {}
@@ -465,7 +615,8 @@ def rank_next(args):
         pool = cycle.corrected(pool, resource, offset)
         screened, receipts = screen(pool, args.cap, args.builds, offset, ProbeCache(args.probe_cache))
         ordered = archive.ranking(screened, "integrated_cycle", args.cap)
-    history = json.loads(args.attempts.read_text()) if args.attempts else []
+    history_bytes = args.attempts.read_bytes() if args.attempts else None
+    history = json.loads(history_bytes) if history_bytes is not None else []
     stock_cycles, stock_mhz = args.stock_cycles, None
     stock_baseline = getattr(args, "stock_baseline", None)
     if stock_baseline is not None:
@@ -476,7 +627,8 @@ def rank_next(args):
     if base_path is not None and stock_cycles is None:
         raise ValueError("The base217 budget screen requires stock cycles or a matched stock baseline")
     upper_bound = base_path is not None or getattr(args, "cycle_upper_bound", False)
-    stock_context = {key: rows[0][key] for key in ("stock_flat_sha256", "timed_pcs_sha256")} if site_path else {}
+    stock_context = ({key: rows[0][key] for key in ("stock_flat_sha256", "timed_pcs_sha256")}
+                     if site_path is not None or signed16_path is not None else {})
     decision = live_decision(ordered, stock_cycles, args.cap, args.builds, history, stock_mhz=stock_mhz,
                              upper_bound=upper_bound, retained_input_root=retained,
                              stock_context=stock_context, adaptive=not frequency or upper_bound)
@@ -484,6 +636,10 @@ def rank_next(args):
         decision["retained_input_root"] = True
     if site_path is not None:
         decision["invariant_mul_sites_sha256"] = archive.digest(site_path.read_bytes())
+        decision.update(stock_context)
+    if signed16_path is not None:
+        decision["signed16_serial"] = serial_info
+        decision["attempt_history_sha256"] = archive.digest(history_bytes) if history_bytes is not None else None
         decision.update(stock_context)
     matched = {"stock_mhz": stock_mhz} if stock_mhz is not None else {}
     return {"program": args.program, "configuration": archive.CONFIG, "cap": args.cap,
@@ -501,6 +657,8 @@ def main(argv=None):
     live.add_argument("--program", required=True)
     live.add_argument("--invariant-mul-sites", type=Path,
                       help="Include certified one-word replacements from hw.engine.find_invariant_multiply")
+    live.add_argument("--signed16-sites", type=Path,
+                      help="Include the frozen serial implementation for certified signed-16 stock MULs")
     live.add_argument("--placement-frequency", action="store_true",
                       help="Rank the same pool by executed retirement savings")
     live.add_argument("--original-points", type=Path)

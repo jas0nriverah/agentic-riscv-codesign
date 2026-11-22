@@ -68,10 +68,10 @@ def check_trace(trace, table, expected):
             "multiply_pc_counts": {hex(pc): n for pc, n in sorted(mul_pcs.items())}}
 
 
-def discover(work, prefix, flags, assembly, elf, image, expected_retired, export_formula=None):
+def find_placements(program, work, prefix, flags, assembly, elf, image, trace, expected_retired, export_formula=None):
     """Rebuild each singleton’s source labels and join exact finder members to stock PCs."""
     pcs = array("I")
-    pcs.frombytes((work / "pc.u32").read_bytes())
+    pcs.frombytes(trace.read_bytes())
     if sys.byteorder != "little":
         pcs.byteswap()
     require(pcs.itemsize == 4 and len(pcs) + 1 == expected_retired, "Incomplete stock retirement trace")
@@ -114,17 +114,23 @@ def discover(work, prefix, flags, assembly, elf, image, expected_retired, export
         if formula == export_formula and saved > 0:
             export_elf, export_image = link_rewrite("fused")
             require(export_image != image, "Requested fusion left the software image unchanged")
-        identity = ARCHIVE.candidate_id("crc32", formula)
-        inventory.append(ARCHIVE.Candidate("crc32", formula, identity, rank, len(credited), saved, None, size))
+        identity = ARCHIVE.candidate_id(program, formula)
+        inventory.append(ARCHIVE.Candidate(program, formula, identity, rank, len(credited), saved, None, size))
         placement.append(dict(finder_rank=rank, formula=formula, candidate_id=identity, size=size,
                               finder_saved=row["saved"], placed_saved=saved, sites=credited,
                               estimated_cycles_saved=selection.estimated_cycles_saved(formula, size, saved)))
+    require(export_formula is None or export_image is not None, "Requested singleton has no executed placement")
+    return inventory, placement, export_image, export_elf
+
+
+def discover(work, prefix, flags, assembly, elf, image, expected_retired, export_formula=None):
+    inventory, placement, export_image, export_elf = find_placements(
+        "crc32", work, prefix, flags, assembly, elf, image, work / "pc.u32", expected_retired, export_formula)
     old = {c.formula for c in ARCHIVE.public_inventory() if c.program == "crc32"}
     offset, training = selection.overhead_fold("crc32", old | {c.formula for c in inventory},
                                               ARCHIVE.rows(ARCHIVE.RESULTS / "sweep-top10-placeable.csv"),
                                               selection.isolated_training_labels())
     pool = selection.corrected(ARCHIVE.shortlist(inventory)["crc32"], selection.model_points(), offset)
-    require(export_formula is None or export_image is not None, "Requested singleton has no executed placement")
     return {"maximum_formula_size": 5, "retained_input_root": True, "candidates": placement,
             "stock_flat_sha256": sha(image), "raw_pc_trace_sha256": sha((work / "pc.u32").read_bytes()),
             "calibration_offset_lut4": offset, "calibration_cores": [t["build"] for t in training],

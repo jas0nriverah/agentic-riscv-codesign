@@ -73,10 +73,14 @@ class Candidate:
     integrated_prediction: Optional[float] = None
     scalar_mul_runs: int = 0
     candidate_firmware_sha256: Optional[str] = None
+    scalar_mul_service_cycles: int = 5
+    implementation_id: Optional[str] = None
+    replacement_kind: Optional[str] = None
 
     def cycle_savings(self, *, upper_bound=False):
         return estimated_cycles_saved(self.formula, self.size, self.saved,
-                                      scalar_mul_runs=self.scalar_mul_runs, upper_bound=upper_bound)
+                                      scalar_mul_runs=self.scalar_mul_runs, upper_bound=upper_bound,
+                                      scalar_mul_service_cycles=self.scalar_mul_service_cycles)
 
 
 def public_inventory():

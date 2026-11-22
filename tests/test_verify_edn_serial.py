@@ -1,6 +1,7 @@
 """Exercise the offline verifier with synthetic native evidence."""
 
 import json
+import lzma
 from pathlib import Path
 import shutil
 import sys
@@ -254,6 +255,7 @@ def test_optional_simulator_retention(tmp_path, monkeypatch, scenario):
 @pytest.mark.parametrize("scenario", [
     "edn_only", "dual", "fir_faster", "matmult_trap", "matmult_native_error", "edn_trap",
     "wrong_marker", "forged_matmult_score", "missing_route", "fir_only", "three", "fir_trap",
+    "four_together", "tampered_four", "typed_together",
 ])
 def test_driver_receipt_verifies_without_native_execution(tmp_path, monkeypatch, scenario):
     import time
@@ -267,12 +269,25 @@ def test_driver_receipt_verifies_without_native_execution(tmp_path, monkeypatch,
     work.mkdir()
     receipt = {"schema": audit.SCHEMA, "source_commit": audit.SOURCE, "cores": {},
                "candidate_builds_spent": 0, "winner": "stock", "best_feasible": 1.0}
-    manifest, files, _ = driver.preflight(None, work, receipt)
+    has_typed = scenario == "typed_together"
+    has_four = scenario in ("four_together", "tampered_four") or has_typed
+    four_image = None
+    if has_four:
+        four_image = tmp_path / "four.bin"
+        archive = audit.RESULTS / "software/matmult-four-column.pico.bin.xz"
+        four_image.write_bytes(lzma.decompress(archive.read_bytes()))
+    typed_image = None
+    if has_typed:
+        typed_image = tmp_path / "typed.bin"
+        archive = audit.RESULTS / "software/matmult-four-column-typed.pico.bin.xz"
+        typed_image.write_bytes(lzma.decompress(archive.read_bytes()))
+    manifest, files, _ = driver.preflight(None, work, receipt, matmult_four_column=four_image,
+                                          matmult_four_column_typed=typed_image)
     has_matmult = scenario not in ("edn_only", "fir_only")
-    has_fir = scenario in ("fir_only", "three", "fir_trap")
+    has_fir = scenario in ("fir_only", "three", "fir_trap") or has_four
     software = audit.RESULTS / "software"
     if scenario != "edn_only":
-        receipt["workloads"] = {"edn": {"status": "inconclusive", "winner": "stock", "best_feasible": 1.0}}
+        receipt.setdefault("workloads", {"edn": {"status": "inconclusive", "winner": "stock", "best_feasible": 1.0}})
         fir_software = audit.read(software / "edn-fir-unroll.json")
         edn_stock_cpu = fir_software["variants"]["stock"]["stock_cpu"]
     if has_matmult:
@@ -362,6 +377,14 @@ def test_driver_receipt_verifies_without_native_execution(tmp_path, monkeypatch,
                     if scenario == "matmult_native_error":
                         log.write(b"simulator failed")
                         return 7
+            elif image in driver.ADDITIONAL_RUNS[driver.TYPED_PROGRAM][1:4:2]:
+                run = receipt["workloads"][driver.TYPED_PROGRAM]["stock_cpu"].copy()
+                if image == driver.ADDITIONAL_RUNS[driver.TYPED_PROGRAM][3]:
+                    run.update(window_cycles=14_010_000, total_cycles=14_610_000)
+            elif image in (driver.FOUR_STOCK, driver.FOUR_CUSTOM):
+                run = receipt["workloads"][driver.FOUR_PROGRAM]["stock_cpu"].copy()
+                if image == driver.FOUR_CUSTOM:
+                    run.update(window_cycles=14_000_000, total_cycles=14_600_000)
             elif image in (audit.FIR_STOCK, audit.FIR_CUSTOM):
                 run = receipt["workloads"]["edn-fir-unrolled"]["stock_cpu"].copy()
                 if image == audit.FIR_CUSTOM:
@@ -392,16 +415,21 @@ def test_driver_receipt_verifies_without_native_execution(tmp_path, monkeypatch,
     driver.execute(tmp_path, fresh, work, manifest, tools, receipt, time.monotonic())
     assert commands.count("verilator") == commands.count("yosys") == 2
     assert commands.count("nextpnr-ice40") == 20
-    assert commands.count("Vcore_top") == 3 * (1 + has_matmult + has_fir)
+    assert commands.count("Vcore_top") == 3 * (1 + has_matmult + has_fir + has_four + has_typed)
     if scenario == "wrong_marker":
         receipt["cores"]["stock"]["stages"]["matmult_blocked"]["command"][2] = "0x80000de0"
     elif scenario == "forged_matmult_score":
         receipt["workloads"]["matmult-int"]["scores"]["timing_adjusted"] += 0.01
+    elif scenario == "tampered_four":
+        path = fresh / driver.FOUR_CUSTOM
+        data = bytearray(path.read_bytes())
+        data[-1] ^= 1
+        path.write_bytes(data)
     elif scenario == "missing_route":
         (fresh / "stock-seed8.json").unlink()
     write(fresh / "receipt.json", receipt)
     result = audit.verify(fresh)
-    if scenario in ("wrong_marker", "forged_matmult_score", "missing_route"):
+    if scenario in ("wrong_marker", "forged_matmult_score", "missing_route", "tampered_four"):
         assert result["status"] == "inconclusive"
         assert {run["winner"] for run in result["workloads"].values()} == {"stock"}
         return
@@ -415,6 +443,52 @@ def test_driver_receipt_verifies_without_native_execution(tmp_path, monkeypatch,
         else:
             assert (matmult["status"], matmult["winner"]) == ("complete", "candidate")
             assert matmult["stock"]["window_cycles"] == 22_545_062
+    if has_four:
+        measured_four = result["workloads"][driver.FOUR_PROGRAM]
+        assert measured_four["winner"] == "candidate"
+        assert measured_four["stock"]["window_cycles"] == 21_012_342
+        assert measured_four["candidate"]["instret"] == 2_029_428
+        import shared_serial
+        portfolio = shared_serial.evaluate(fresh)
+        assert portfolio["candidate_wins_both"] is True
+        assert portfolio["workloads"][driver.FOUR_PROGRAM]["run_source"] == "measurement"
+        if has_typed:
+            observed = portfolio["workloads"][driver.TYPED_PROGRAM]
+            assert portfolio["joint_comparison_workloads"] == ["edn-fir-unrolled", driver.TYPED_PROGRAM]
+            assert observed["run_source"] == "measurement" and observed["winner"] == "candidate"
+            assert observed["candidate"]["window_cycles"] == 14_010_000
+            _, stock_name, _, custom_name, _ = driver.ADDITIONAL_RUNS[driver.TYPED_PROGRAM]
+            assert observed["files_sha256"][custom_name] == "3dd71787fff500f0497aa1b9d7f01af2d55629628f5ba6dc8be8e1f3e6029176"
+            assert observed["files_sha256"][stock_name] != portfolio["workloads"][driver.FOUR_PROGRAM]["files_sha256"][driver.FOUR_STOCK]
+            with pytest.raises(ValueError, match="Wrong four-column Matmult stock image"):
+                driver.prepare_four_column(four_image, manifest["encoding"], driver.TYPED_PROGRAM)
+
+            import shared_serial_rank_attempt as consumer
+            typed_software = audit.read(software / "matmult-four-column-typed.json")
+            proof = tmp_path / "typed-proof.json"
+            proof.write_text(json.dumps(typed_software["generic_signed16_proof"], indent=2) + "\n")
+            selection = tmp_path / "typed-rank.json"
+            policy = ["rank-next", "--placement", str(audit.RESULTS / "narrow-multiply/typed-matmult-placement.csv"),
+                      "--program", "matmult-int", "--signed16-sites", str(proof), "--stock-cycles", "21012342",
+                      "--base217-budget-screen", str(audit.RESULTS / "build-acquisition/base-predictions.json"),
+                      "--cap", "250", "--builds", "1"]
+            consumer.ranking.main([*policy, "--output", str(selection)])
+            receipt_sha = audit.digest(fresh / "receipt.json")
+            attempts = consumer.append_attempt(selection, proof, fresh, receipt_sha, driver.TYPED_PROGRAM)
+            assert len(attempts) == 1 and attempts[0]["verified"]
+            requested = audit.read(selection)["next_request"]
+            assert attempts[0]["candidate_id"] == requested["candidate_id"]
+            assert attempts[0]["candidate_firmware_sha256"] == observed["files_sha256"][custom_name]
+            assert attempts[0]["cycles"] == observed["candidate"]["window_cycles"]
+            with pytest.raises(ValueError, match="Measured firmware or timed trace differs"):
+                consumer.append_attempt(selection, proof, fresh, receipt_sha, driver.FOUR_PROGRAM)
+            history = tmp_path / "typed-history.json"
+            write(history, attempts)
+            final = tmp_path / "typed-final.json"
+            consumer.ranking.main([*policy, "--attempts", str(history), "--output", str(final)])
+            conclusion = audit.read(final)
+            assert conclusion["status"] == "complete" and conclusion["requests_already_made"] == 1
+            assert conclusion["selected"] == requested["candidate_id"]
     if has_fir:
         measured_fir = result["workloads"]["edn-fir-unrolled"]
         assert (measured_fir["status"], measured_fir["winner"]) == (
@@ -429,3 +503,19 @@ def test_driver_receipt_verifies_without_native_execution(tmp_path, monkeypatch,
             assert fir["winner"] == "fir_unrolled_stock"
         else:
             assert fir["winner"] == "frozen_edn_candidate"
+    if scenario in ("three", "fir_trap"):
+        import shared_serial
+
+        shared = shared_serial.evaluate(fresh, receipt_sha256=audit.digest(fresh / "receipt.json"))
+        assert shared["physical"]["trusted_receipt_pin_checked"]
+        assert shared["physical"]["candidate_builds_spent"] == 1
+        assert shared["physical"]["route_seeds"] == list(range(1, 11))
+        assert shared["workloads"]["matmult-int"]["run_source"] == "measurement"
+        assert shared["workloads"]["matmult-int"]["winner"] == "candidate"
+        if scenario == "three":
+            assert shared["status"] == "complete" and shared["candidate_wins_both"] is True
+            assert shared["workloads"]["edn-fir-unrolled"]["run_source"] == "measurement"
+            assert shared["workloads"]["edn-fir-unrolled"]["files_sha256"] == hashes
+        else:
+            assert shared["status"] == "inconclusive" and shared["candidate_wins_both"] is None
+            assert shared["workloads"]["edn-fir-unrolled"]["winner"] == "stock"

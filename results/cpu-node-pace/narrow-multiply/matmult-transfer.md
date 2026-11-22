@@ -31,3 +31,37 @@ Add these flags to either driver command to include FIR-unrolled EDN. Set `unrol
 --edn-fir-stock "$unrolled" --edn-fir-serial "$fir_serial" \
 --fir-readelf "$cross/riscv-none-elf-readelf"
 ```
+
+## Four-column Matmult
+
+The verified four-column stock firmware takes **21,012,342 cycles**. Its four certified replacements project **14,020,342 cycles**, requiring more than **66.7243%** of stock clock to beat that software. Pairing it with the projected FIR-unrolled candidate raises the joint requirement to **68.4647%**. Running the older two-column patch against the same four-column software control requires **74.0187%**. The shared evaluation reports each matched score and its separate comparison against the fastest verified software, with the candidate's cycles converted to stock-clock cycles using the clamped routed ratio. [Functional replay](../software/matmult-four-column-serial.md) · [Shared admission and clock thresholds](shared-decision.json)
+
+Pass the four-column stock image to the same driver alongside any of the existing workload flags. It authenticates the linked private-kernel proof, software and Spike receipts, stock image, four exact replacements, retirement window and output-matrix digest. The driver reconstructs the verified patched image. This adds three firmware runs on the same stock and candidate simulators. The physical protocol still charges one candidate, maps the same two cores and routes 20 times. An allocation-pinned preflight with all four firmware variants and all eleven tool hashes completed with zero builds. [Stock image](../software/matmult-four-column.pico.bin.xz) · [Pinned preflight](shared-four-column-preflight.json)
+
+```bash
+four=$(mktemp)
+xz -dc results/cpu-node-pace/software/matmult-four-column.pico.bin.xz > "$four"
+taskset -c "$cpu" "$py" scripts/pace-research/measure_edn_serial.py preflight \
+  --cad "$cad" --matmult-four-column "$four" --matmult-blocked "$blocked/pico.bin" \
+  --edn-fir-stock "$unrolled" --edn-fir-serial "$fir_serial" \
+  --fir-readelf "$cross/riscv-none-elf-readelf"
+```
+
+A completed measurement containing the new workload exposes it in the offline verifier and shared evaluation as `matmult-four-column`. The same flag on the shared evaluation enables replay with an authenticated retained simulator pair when the original measurement lacks this workload.
+
+## Run the exact candidate selected by the stock width proof
+
+The typed four-column firmware loads the operands through signed halfword loads. The generic proof selects four sites covering 368,000 timed products. This stock firmware matches the untyped four-column control at 21,012,342 cycles. The typed candidate’s flat-image SHA-256 begins with `3dd71787`. The untyped candidate’s digest begins with `ee5df8ab`. The rank history checks the stock image, candidate image, implementation and timed trace for each request. [Typed functional validation](../software/matmult-four-column-typed.md) · [Typed production requests](typed-matmult-decisions.json)
+
+Decompress the typed stock image and pass it to either driver mode. The option works alone or alongside the flags above. With both four-column images supplied, the verifier scores each firmware separately, and the shared evaluator uses FIR-unrolled EDN and typed four-column Matmult for its matched joint result. A five-workload preflight reconstructed the typed candidate, verified all linked receipt hashes, and checked 11 tools on the allocated CPU. [Retained typed stock image](../software/matmult-four-column-typed.pico.bin.xz) · [Five-workload preflight](shared-typed-preflight.json)
+
+```bash
+typed=$(mktemp)
+xz -dc results/cpu-node-pace/software/matmult-four-column-typed.pico.bin.xz > "$typed"
+taskset -c "$cpu" "$py" scripts/pace-research/measure_edn_serial.py preflight \
+  --cad "$cad" --matmult-four-column-typed "$typed" \
+  --edn-fir-stock "$unrolled" --edn-fir-serial "$fir_serial" \
+  --fir-readelf "$cross/riscv-none-elf-readelf"
+```
+
+After a completed physical campaign, use `--workload matmult-four-column-typed` when importing the verified shared result into the pending typed rank request. The importer checks the trusted measurement receipt and exact firmware identities before producing the attempt history consumed by `rank-next --attempts`. The end-to-end regression uses real firmware and proofs with simulated stage results to exercise this path. [History importer](../../../scripts/pace-research/shared_serial_rank_attempt.py) · [Measurement and ranking regression](../../../tests/test_verify_edn_serial.py)
