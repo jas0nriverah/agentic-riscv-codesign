@@ -3,6 +3,7 @@ from collections import Counter
 from pathlib import Path
 import importlib.util
 import json
+import subprocess
 import sys
 
 import pytest
@@ -52,6 +53,50 @@ def test_connected_dead_branch_cannot_inflate_formula_savings():
                12: instruction(rd=4, rs1=0)}
     assert not legal(program, {0, 1, 2})  # member 1 contributes nothing to result
     assert legal(program, {0, 2}) is False  # outside member 1 consumes member 0
+
+
+def test_large_unary_supplement_matches_exhaustive_sites_on_a_small_block():
+    program = {4 * i: instruction() for i in range(9)}
+    program[36] = instruction("xor", rd=1, rs1=1, rs2=2, imm=None)
+    runs = Counter({pc: 4 for pc in program})
+    base = candidates.extractCandidates(program, runs, {0}, maxSize=5)
+    exhaustive = candidates.extractCandidates(program, runs, {0}, maxSize=11)
+    extended = candidates.extractCandidates(program, runs, {0}, maxSize=5, unaryMaxSize=11)
+    expected = [r for r in exhaustive if r["size"] <= 5 or "in1" not in r["formula"]]
+    assert extended == expected
+    assert candidates.extractCandidates(program, runs, {0}, maxSize=5, unaryMaxSize=5) == base
+    assert any(r["size"] == 9 for r in extended)
+    assert any(r["size"] == 10 for r in exhaustive)
+    with pytest.raises(ValueError):
+        candidates.extractCandidates(program, runs, {0}, unaryMaxSize=12)
+
+
+def test_hardware_finder_reconciles_exact_supplemented_sites(tmp_path):
+    # Eight linked addi instructions, each updating the same incoming register.
+    pcs = list(range(0x80000000, 0x80000020, 4))
+    trace = tmp_path / "trace.jsonl"
+    trace.write_text("".join(json.dumps({"pc": hex(pc)}) + "\n" for pc in pcs))
+    objdump = tmp_path / "rv-objdump"
+    objdump.write_text("#!/bin/sh\ncat <<'END'\n" +
+                       "".join(f"{pc:x}: 00108093 addi x1,x1,1\n" for pc in pcs) + "END\n")
+    objdump.chmod(0o755)
+    elf = tmp_path / "test.elf"
+    elf.touch()
+    inventory = tmp_path / "candidates.json"
+    sites = tmp_path / "sites.json"
+    options = ["--max-size", "5", "--unary-max-size", "11"]
+    subprocess.run([sys.executable, str(SRC / "candidates.py"), trace, elf, inventory,
+                    "--objdump", objdump, *options], check=True)
+    command = [sys.executable, str(SRC.parent / "hw/engine/finder.py"), trace, elf, inventory,
+               sites, "--prefix", str(tmp_path / "rv-"), *options]
+    subprocess.run(command, check=True)
+    rows = json.loads(inventory.read_text())
+    long = next(row for row in rows if row["size"] == 8)
+    assert json.loads(sites.read_text())["sites"][long["formula"]][0]["pcs"] == pcs
+    long["occurrences"][0]["pcs"][0] = "0x80000004"
+    inventory.write_text(json.dumps(rows))
+    failure = subprocess.run(command, capture_output=True, text=True)
+    assert failure.returncode and "PC membership" in failure.stderr
 
 
 def test_overwritten_external_input_is_rejected_at_replacement_point():

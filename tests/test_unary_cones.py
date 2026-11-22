@@ -2,7 +2,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/selection-iterations"))
-from discover_unary_cones import rank_formulas, unary_cone
+from discover_unary_cones import rank_formulas
+from candidates import unary_cone
 
 
 def test_one_register_with_two_reaching_definitions_is_two_values():

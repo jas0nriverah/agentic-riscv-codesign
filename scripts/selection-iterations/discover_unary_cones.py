@@ -2,7 +2,7 @@
 
 import argparse
 from array import array
-from collections import Counter, defaultdict, deque
+from collections import Counter, defaultdict
 import hashlib
 import json
 from pathlib import Path
@@ -12,11 +12,11 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 
 from candidates import (  # noqa: E402
-    ELIGIBLE,
     describe,
     findBlocks,
     findLastWrites,
     findSources,
+    findUnaryCones,
     followsRules,
     readProgram,
 )
@@ -37,44 +37,6 @@ def trace_counts(data):
     return counts, starts
 
 
-def boundary_values(root, sources, allowed, max_size):
-    """Each reachable read can be the one cut, including a block input or load result."""
-    pending = deque([(root, 1)])
-    visited = {root}
-    boundaries = set()
-    while pending:
-        member, depth = pending.popleft()
-        for boundary in sources[member]:
-            boundaries.add(boundary)
-            _, writer = boundary
-            if depth < max_size and writer is not None and allowed[writer] and writer not in visited:
-                visited.add(writer)
-                pending.append((writer, depth + 1))
-    return boundaries
-
-
-def unary_cone(root, boundary, sources, allowed, max_size):
-    """Follow every dependency until the exact register and reaching writer match the cut."""
-    members = set()
-    pending = [root]
-    uses_boundary = False
-    while pending:
-        member = pending.pop()
-        if member in members:
-            continue
-        if member is None or not allowed[member] or len(members) == max_size:
-            return None
-        members.add(member)
-        for source in sources[member]:
-            if source == boundary:
-                uses_boundary = True
-            else:
-                pending.append(source[1])
-    if uses_boundary and len(members) >= 2:
-        return frozenset(members)
-    return None
-
-
 def discover(program, runs, starts, max_size):
     if missing := runs.keys() - program.keys():
         raise ValueError(f"Trace PCs absent from ELF: {sorted(missing)[:5]}")
@@ -86,17 +48,11 @@ def discover(program, runs, starts, max_size):
             continue
         sources = findSources(block, program)
         last_writes = findLastWrites(block, program)
-        allowed = [program[pc]["op"] in ELIGIBLE for pc in block]
-        for root, eligible in enumerate(allowed):
-            if not eligible:
-                continue
-            for boundary in boundary_values(root, sources, allowed, max_size):
-                cone = unary_cone(root, boundary, sources, allowed, max_size)
-                if cone is None or not followsRules(cone, block, program, sources, last_writes):
-                    continue
+        for cone in findUnaryCones(block, program, sources, max_size):
+            if followsRules(cone, block, program, sources, last_writes):
                 formula = parse_formula(describe(cone, block, program, sources)).canonical()
                 pcs = tuple(block[member] for member in sorted(cone))
-                formulas[formula][pcs] = runs[block[root]]
+                formulas[formula][pcs] = runs[pcs[-1]]
     return formulas
 
 

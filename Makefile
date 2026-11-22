@@ -35,6 +35,8 @@ coverage-check:
 # Workload extraction and hardware integration from main.
 # uses riscv64-unknown-elf- when it is installed and xPack's riscv-none-elf- otherwise
 CANDIDATE_MAX_SIZE ?= 5
+CANDIDATE_UNARY_MAX_SIZE ?=
+CANDIDATE_LIMIT_ARGS = --max-size $(CANDIDATE_MAX_SIZE) $(if $(CANDIDATE_UNARY_MAX_SIZE),--unary-max-size $(CANDIDATE_UNARY_MAX_SIZE))
 RISCV_PREFIX ?= $(if $(shell command -v riscv64-unknown-elf-gcc),riscv64-unknown-elf-,riscv-none-elf-)
 CC          := $(RISCV_PREFIX)gcc
 SPIKE       := spike
@@ -77,9 +79,14 @@ generated/traces/%.jsonl: generated/programs/%.elf src/tracing.py
 
 trace: $(PROGRAMS:%=generated/traces/%.jsonl)
 
-generated/candidates/%.json: generated/traces/%.jsonl generated/programs/%.elf src/candidates.py
+.PHONY: check-candidate-limits
+generated/candidates/.limits: check-candidate-limits
+	@mkdir -p $(@D)
+	@printf '%s\n' '$(CANDIDATE_LIMIT_ARGS)' | cmp -s - $@ || printf '%s\n' '$(CANDIDATE_LIMIT_ARGS)' > $@
+
+generated/candidates/%.json: generated/traces/%.jsonl generated/programs/%.elf src/candidates.py generated/candidates/.limits
 	mkdir -p generated/candidates
-	python3 src/candidates.py $< generated/programs/$*.elf $@ --max-size $(CANDIDATE_MAX_SIZE) --objdump $(RISCV_PREFIX)objdump
+	python3 src/candidates.py $< generated/programs/$*.elf $@ $(CANDIDATE_LIMIT_ARGS) --objdump $(RISCV_PREFIX)objdump
 
 candidates: $(PROGRAMS:%=generated/candidates/%.json)
 

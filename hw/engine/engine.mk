@@ -30,9 +30,9 @@ $(EN)/asm/%/done: $(HW_SETUP) | $(EMBENCH)/.git
 	for f in $(call EN_C,$*); do $(CC) $(CFLAGS) -I $(EMBENCH)/support -S $$f -o $(dir $@)$$(basename $${f%.c}).s || exit 1; done
 	touch $@
 
-$(EN)/finder/%.json: generated/traces/%.jsonl generated/programs/%.elf generated/candidates/%.json hw/engine/finder.py
+$(EN)/finder/%.json: generated/traces/%.jsonl generated/programs/%.elf generated/candidates/%.json hw/engine/finder.py src/candidates.py generated/candidates/.limits
 	mkdir -p $(dir $@)
-	python3 hw/engine/finder.py $(word 1,$^) $(word 2,$^) $(word 3,$^) $@ --prefix $(RISCV_PREFIX) --max-size $(CANDIDATE_MAX_SIZE)
+	python3 hw/engine/finder.py $(word 1,$^) $(word 2,$^) $(word 3,$^) $@ --prefix $(RISCV_PREFIX) $(CANDIDATE_LIMIT_ARGS)
 
 # placeability pre-check: the rewriter alone, no hardware, for every candidate of every program
 .PHONY: hw-placeability

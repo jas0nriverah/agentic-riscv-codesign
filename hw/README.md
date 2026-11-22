@@ -19,6 +19,13 @@ make hw-critpath                                  # critical path per seed, stoc
 
 `CANDIDATES` is a JSON list of 1 to 3 entries like `{"formula": "add(in0,slli(in1,2))"}`. The tools (xPack GCC, Spike, OSS CAD Suite) and the knobs for them are listed under [Tools](#tools). The Embench submodule is cloned on first use.
 
+To also discover longer single-input operations, run `make candidates CANDIDATE_UNARY_MAX_SIZE=11`.
+Pass the same setting to subsequent `hw-placeability` or `hw-measure` invocations. The ordinary
+search still uses `CANDIDATE_MAX_SIZE` (default 5). The supplementary search follows register
+dependencies to one input value and applies the same output and liveness checks. Make tracks
+both limits when reusing inventories. Each candidate retains its stock instruction PCs and
+execution counts. [PACE CPU comparison](../results/cpu-node-pace/README.md)
+
 
 ## Partial make targets
 

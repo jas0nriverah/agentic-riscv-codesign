@@ -1,7 +1,7 @@
 import argparse
 import json
 import subprocess
-from collections import Counter
+from collections import Counter, deque
 
 from tracing import decode
 
@@ -223,7 +223,66 @@ def describe(candidate, block, records, sources):
     return build(max(candidate))
 
 
-def extractCandidates(program, runs, starts, maxSize=5, limit=None):
+def boundary_values(root, sources, allowed, max_size):
+    """Each reachable read can be the one cut, including a block input or load result."""
+    pending = deque([(root, 1)])
+    visited = {root}
+    boundaries = set()
+    while pending:
+        member, depth = pending.popleft()
+        for boundary in sources[member]:
+            boundaries.add(boundary)
+            _, writer = boundary
+            if depth < max_size and writer is not None and allowed[writer] and writer not in visited:
+                visited.add(writer)
+                pending.append((writer, depth + 1))
+    return boundaries
+
+
+def unary_cone(root, boundary, sources, allowed, max_size):
+    """Follow every dependency until the exact register and reaching writer match the cut."""
+    members = set()
+    pending = [root]
+    uses_boundary = False
+    while pending:
+        member = pending.pop()
+        if member in members:
+            continue
+        if member is None or not allowed[member] or len(members) == max_size:
+            return None
+        members.add(member)
+        for source in sources[member]:
+            if source == boundary:
+                uses_boundary = True
+            else:
+                pending.append(source[1])
+    if uses_boundary and len(members) >= 2:
+        return frozenset(members)
+    return None
+
+
+def findUnaryCones(block, program, sources, max_size):
+    """Enumerate connected single-input candidates, bounded by original instructions."""
+    allowed = [program[pc]["op"] in ELIGIBLE for pc in block]
+    cones = set()
+    for root, eligible in enumerate(allowed):
+        if eligible:
+            for boundary in boundary_values(root, sources, allowed, max_size):
+                cone = unary_cone(root, boundary, sources, allowed, max_size)
+                if cone is not None:
+                    cones.add(cone)
+    return cones
+
+
+def potentialWithUnary(block, program, sources, max_size, unary_max_size):
+    candidates = findPotentialCandidates(block, program, findArrows(block, program), max_size)
+    if unary_max_size is not None and unary_max_size > max_size:
+        candidates.update(cone for cone in findUnaryCones(block, program, sources, unary_max_size)
+                          if len(cone) > max_size)
+    return candidates
+
+
+def extractCandidates(program, runs, starts, maxSize=5, limit=None, unaryMaxSize=None):
     """Extract legal formulas and auditable occurrence/overlap metadata.
 
     ``saved`` remains the historical occurrence heuristic. ``overlapSafeSaved``
@@ -233,6 +292,8 @@ def extractCandidates(program, runs, starts, maxSize=5, limit=None):
     """
     if maxSize < 2:
         raise ValueError("maxSize must be at least 2")
+    if unaryMaxSize is not None and not 2 <= unaryMaxSize <= 11:
+        raise ValueError("unaryMaxSize must be between 2 and 11")
     if limit is not None and limit < 1:
         raise ValueError("limit must be positive")
     missing = set(runs) - set(program)
@@ -249,7 +310,7 @@ def extractCandidates(program, runs, starts, maxSize=5, limit=None):
             continue
         sources = findSources(block, program)
         lastWrites = findLastWrites(block, program)
-        potential = findPotentialCandidates(block, program, findArrows(block, program), maxSize)
+        potential = potentialWithUnary(block, program, sources, maxSize, unaryMaxSize)
         for candidate in sorted(potential, key=lambda c: tuple(sorted(c))):
             if followsRules(candidate, block, program, sources, lastWrites):
                 formula = describe(candidate, block, program, sources)
@@ -329,6 +390,8 @@ def main(argv=None):
     parser.add_argument("output")
     parser.add_argument("--max-size", type=int, default=5,
                         help="maximum distinct operations (legacy default: 5; study: 4)")
+    parser.add_argument("--unary-max-size", type=int, choices=range(2, 12), metavar="2..11",
+                        help="also search larger single-input cones up to this size")
     parser.add_argument("--limit", type=int, help="retain first N legacy-merit-ranked formulas")
     parser.add_argument("--objdump", default="riscv64-unknown-elf-objdump")
     args = parser.parse_args(argv)
@@ -337,7 +400,7 @@ def main(argv=None):
     try:
         runs, starts = readTrace(args.trace)
         ranked = extractCandidates(readProgram(args.elf, args.objdump), runs, starts,
-                                   args.max_size, args.limit)
+                                   args.max_size, args.limit, args.unary_max_size)
     except (OSError, subprocess.CalledProcessError, ValueError) as exc:
         parser.exit(1, f"candidate extraction failed: {exc}\n")
     with open(args.output, "w") as out:
