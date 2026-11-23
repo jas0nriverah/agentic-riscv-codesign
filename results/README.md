@@ -1,6 +1,6 @@
 # Results
 
-[Complete PACE analysis, figures, raw measurements and replay commands](PACE.md)
+[Complete PACE analysis and replay commands](PACE.md) · [Final speedups by program and budget](cpu-node-pace/final-speedups/) · [AI and optimization slides](../docs/slides/ai-use.pdf)
 
 **Default model: base.** Newer experimental models have not passed all accuracy and hardware-budget gates.
 

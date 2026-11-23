@@ -43,7 +43,7 @@ Representation compares dual-graph with base; coverage studies compare base with
 
 ## Results
 
-[Complete PACE results and engineering analysis](results/PACE.md)
+CRC32 reached **2.2591× over the original program** with software optimization and a custom multiplier. Against optimized CRC32 alone, the multiplier achieved **1.5945×** at +624 integrated LUT4 under a +750 allowance, using archived routed clocks. In the separate +250 shared-core comparison across matmult, EDN and H.264, the maximum was **1.4763×**, arithmetic mean **1.3050×**, and median **1.4388×**, counting stock for H.264. [Per-program timings and cohorts](results/cpu-node-pace/final-speedups/) · [Complete PACE analysis](results/PACE.md)
 
 Same **192 synthetic test circuits**, same **1,665 training circuits**, same measured FPGA target:
 
@@ -66,6 +66,7 @@ A shared signed-16 instruction reached **1.4763× on optimized matmult and 1.438
 
 | I want to… | Guide |
 | --- | --- |
+| Present how AI was used | [PowerPoint](docs/slides/ai-use.pptx) · [PDF slides](docs/slides/ai-use.pdf) · [Optimization math](docs/optimization-math.md) |
 | Understand the model | [Model pipeline](docs/model.md) |
 | Run inference or troubleshoot setup | [Operations](docs/reproduce.md) |
 | Understand MAPE and compare results | [Benchmarks](docs/benchmarks.md) · [Results](results/README.md) |
