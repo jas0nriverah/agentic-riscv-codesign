@@ -11,6 +11,10 @@ At **+154 integrated LUT4**, one new signed-16 multiplier implementation achieve
 
 **The software baseline changes the matmult headline.** The original unblocked stock firmware took 26,300,272 cycles. Four-column blocking gives 1.2517× on the unmodified CPU. Pairing it with the dedicated-carry core gives **1.8478× over that original program**, or **1.4763× over the optimized software alone**. The 1.8478× calculation uses the archived original stock run, fresh stock clock, and freshly measured optimized custom cycles and clock. The archived software study checked the 46 timed output matrices. [Original program and software controls](../software/matmult-two-column.md) · [Four-column firmware](../software/matmult-four-column-typed.md) · [Matched hardware measurements](validation.json)
 
+![Measured speedup at the +250 LUT4 cap. Dedicated carry wins on both optimized workloads and the original EDN control. Stock wins on H.264. The matmult panel also shows the gains over original unblocked stock firmware.](../../../docs/figures/pace/carry-outcomes.png)
+
+[Measured comparison PDF](../../../docs/figures/pace/carry-outcomes.pdf) · [Measured comparison SVG](../../../docs/figures/pace/carry-outcomes.svg)
+
 ## What changed the selection
 
 The previous implementation synthesized the carry operation of each bit into a general-purpose LUT. All ten of its limiting clock paths crossed those carry bits. Sixteen dedicated iCE40 carry cells removed the multiplier from the limiting path on **all ten routes**. Median routed Fmax rose from **45.5037 to 61.9752 MHz** against **62.9159 MHz** for stock. Integrated area fell from 2,609 to **2,593 LUT4** against 2,439 for stock. Both implementations produce identical verified program cycles and retirements. The 36.20% speedup over the previous implementation on each primary program is attributable to clock recovery. All ten paired seeds beat 1.25× on both primary programs. These results use Verilator program cycles and routed clocks on iCE40 HX8K-CT256 with sequential multiply, division enabled, fast multiply disabled and iterative shifts. The clamped median-clock rule, matching pins, 12 MHz constraint and seeds 1–10 are pinned in the protocol. [Implementation witness](../shared-serial-measurement/development/hard-carry.json) · [Per-seed physical data](physical.json)
@@ -18,6 +22,14 @@ The previous implementation synthesized the carry operation of each bit into a g
 The +250 cap admitted both designs. The stock-trace cycle estimates were exact for all three distinct firmware families in this check, including the H.264 regression. For that three-site H.264 patch, 132 verified products saved just 2,508 cycles. Stock and dedicated-carry kernel times were **3.2313 ms and 3.2399 ms** at the respective routed median clocks. The program outputs and all 21,133 instruction addresses and words matched their expected traces. [H.264 predeclared check](h264-protocol.json) · [Observer evidence](h264-replay.json)
 
 One additional candidate build and one common stock build covered both primary workloads. Comparing both implementations from scratch would have required two distinct candidate builds. The LUT-carry comparator was already in the archive. The new selector uses known whole-core costs, correct per-implementation latency and counts of proved executable sites for a new firmware. H.264 used zero additional hardware builds. This development result does not estimate build savings for never-measured designs. The frequency and cycle-first rules picked the same instruction on typed matmult. [Earlier first-pick comparison](../narrow-multiply/typed-matmult-decisions.json)
+
+In the earlier measured-shortlist replay, the three primary policies reached the same verified geometric mean at each recorded allowance across 32 program–cap trials. With up to three requests per trial, expected improvement spent 53 requests versus 84 for fixed point order. [Replay protocol and stage costs](../build-acquisition/README.md) · [Speedup and request cost PNG](../../../docs/figures/pace/build-allowance.png) · [PDF](../../../docs/figures/pace/build-allowance.pdf) · [SVG](../../../docs/figures/pace/build-allowance.svg)
+
+Regenerate both figures from the committed receipts with Python and Matplotlib. [Plotting script](../../../docs/figures/pace/plot.py)
+
+```bash
+python docs/figures/pace/plot.py
+```
 
 ## Reuse the measured cores
 

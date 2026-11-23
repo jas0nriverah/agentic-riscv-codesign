@@ -1,5 +1,7 @@
 # Results
 
+[Complete PACE analysis, figures, raw measurements and replay commands](PACE.md)
+
 **Default model: base.** Newer experimental models have not passed all accuracy and hardware-budget gates.
 
 ## Matched benchmark outcomes

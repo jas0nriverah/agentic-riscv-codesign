@@ -43,6 +43,8 @@ Representation compares dual-graph with base; coverage studies compare base with
 
 ## Results
 
+[Complete PACE results and engineering analysis](results/PACE.md)
+
 Same **192 synthetic test circuits**, same **1,665 training circuits**, same measured FPGA target:
 
 | Predictor | MAE ↓, LUT4 | MAPE ↓ |
