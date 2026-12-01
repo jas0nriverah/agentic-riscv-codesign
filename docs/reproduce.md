@@ -25,6 +25,8 @@
 
 Each demo run creates a new `generated/start/run-*/` directory containing `predictions.json` and `summary.json`. Repeated runs preserve previous outputs. No fits, synthesis jobs or external services run. Ctrl-C stops foreground execution; completed outputs remain on disk.
 
+Replay tests read pinned files from earlier Git commits. If you started with a shallow clone, run `git fetch --unshallow origin` before `./start.sh --test`.
+
 ## Predict a candidate set
 
 ```sh
