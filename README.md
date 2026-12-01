@@ -4,22 +4,9 @@
 
 ## Agent architecture
 
-```mermaid
-flowchart TD
-    trace["Spike trace of the stock program"] --> sites["Find recurring operations at replaceable sites"]
-    sites --> proposal["Candidate instruction and software rewrite"]
-    agent["GPT-assisted research: propose rewrites, RTL and tests"] --> proposal
-    proposal --> check["Check semantics and valid placement"]
-    check --> area["ExtraTrees: estimate isolated LUT4 area"]
-    check --> cycles["Cycle model: count executions × cycles saved per site"]
-    area --> select["Selector: rank feasible gains under the build budget"]
-    cycles --> select
-    select -->|Request a build| measure["Verify execution, map the core and route competitive designs"]
-    measure -->|Update best measured design| select
-    select -->|Stop| best["Return fastest verified design under cap, including stock"]
-```
+![ISAForge architecture. A checked rewrite feeds the area and cycle models. The selector requests builds, reads hardware measurements and returns the best verified design within budget.](docs/assets/agent-architecture.svg)
 
-GPT agents assisted the research team with candidate rewrites, implementation and tests. The build selector uses an explicit decision rule. For each candidate, it averages the improvement over the best design seen so far across paired historical area and clock errors. Samples that exceed the area cap contribute zero. The selector stops when the build allowance is spent or no candidate offers positive expected improvement. [Selection protocol](results/cpu-node-pace/build-acquisition/protocol.md) · [Objective and equations](docs/optimization-math.md)
+GPT agents helped researchers propose rewrites, implement RTL and write tests. The selector decides which candidate to build. It uses paired area and clock errors from earlier measurements to estimate how much each candidate could improve on the best verified design so far. Over-budget samples contribute zero gain. Selection stops when the build budget runs out or no candidate has positive expected improvement. [Selection protocol](results/cpu-node-pace/build-acquisition/protocol.md) · [Objective and equations](docs/optimization-math.md)
 
 ## Methodology and findings
 
