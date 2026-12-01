@@ -19,6 +19,7 @@ jobs:
       - if: matrix.python-version == '3.11'
         run: python -m pip install -e '.[dev,reports]'
       - run: make test
+      - run: make selection-replay
       - run: make reproduce
       - run: make feature-check
       - if: matrix.python-version == '3.13'

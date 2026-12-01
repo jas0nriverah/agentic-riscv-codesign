@@ -2,6 +2,7 @@
 PYTHON ?= python
 .PHONY: help test reproduce predict figures feature-check coverage-check
 help:
+	@echo 'make selection-replay  Verify the 32 archived build-selection decisions'
 	@echo 'make reproduce  Verify saved evidence and recompute three benchmark summaries'
 	@echo 'make predict    Run the default pretrained model on cached arithmetic features'
 	@echo 'make figures    Regenerate the model and improvement diagrams'
@@ -11,6 +12,12 @@ help:
 	@echo 'make hw-baseline  Build and measure the stock PicoRV32 (optional tools)'
 	@echo 'make candidates   Extract Embench instruction candidates (optional tools)'
 	@echo './start.sh        Set up and run the verified local demo'
+.PHONY: selection-replay
+selection-replay: PYTHON = python3
+selection-replay:
+	@bash -o pipefail -c '"$(PYTHON)" scripts/pace-research/build_acquisition.py --replay results/cpu-node-pace/build-acquisition/points.json | cmp - results/cpu-node-pace/build-acquisition/decisions.json'
+	@echo 'Verified all 32 selection scenarios against the archived decisions.'
+
 test:
 	$(PYTHON) -m pytest -q
 reproduce:

@@ -1,9 +1,10 @@
 # Reuse and attribution
 
-ISAForge is a research artifact. A repository-wide license for ISAForge's original code has not yet been selected or added; this documentation cleanup does not assign one. Third-party code and tools retain their own upstream license and attribution notices.
+ISAForge’s original software and accompanying documentation are available under the [MIT License](../LICENSE). Third-party software, benchmark inputs and material bundled in research archives retain their upstream terms. Consult the notices for each component when redistributing it.
 
 | Component | Recorded source | Use in this project |
 | --- | --- | --- |
+| External benchmark fixtures | [External V5 licenses](../benchmarks/external-v5/licenses/) · [Application V8 notices](../benchmarks/application-v8/source-notices/) | Per-program terms for the benchmark sources |
 | Embench | [Pinned source](https://github.com/embench/embench-iot/tree/0466a18e4f6b47e19598d7c6ba72916d54b68f65) | Workload submodule and benchmark code; retain upstream notices |
 | PicoRV32 | [Pinned source](https://github.com/YosysHQ/picorv32/tree/ef203c2b0a3fb793280f5114941416c425c5b461) | Unmodified processor source retrieved for hardware experiments |
 | MasterRTL | [Pinned source](https://github.com/hkust-zhiyao/MasterRTL/tree/5bccf38f8db7bb511a793a709863e7cb1b333ab5) | Published SOG feature recipe and fixed estimator configuration, adapted to LUT4 labels |
