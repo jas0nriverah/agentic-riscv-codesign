@@ -84,7 +84,7 @@ def test_replay_uses_pinned_retained_pair_and_matched_counters(tmp_path, monkeyp
         return 0
 
     monkeypatch.setattr(evaluation.driver, "run_stage", run_stage)
-    monkeypatch.setattr(evaluation.os, "sched_getaffinity", lambda _: {4})
+    monkeypatch.setattr(evaluation.os, "sched_getaffinity", lambda _: {4}, raising=False)
     result = evaluation.evaluate(original, receipt_sha256=receipt_sha, replay_output=output,
                                  matmult_blocked=tmp_path / "blocked.bin")
     matmult = result["workloads"]["matmult-int"]

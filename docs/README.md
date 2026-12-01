@@ -2,6 +2,8 @@
 
 | Task | Guide |
 | --- | --- |
+| Follow the agent from trace to measured decision | [Architecture](../README.md#agent-architecture) · [Selection math](optimization-math.md) |
+| Reproduce the 32 program–cap decisions | [Protocol, replay command and stage counts](../results/cpu-node-pace/build-acquisition/README.md) |
 | Understand inputs, features and model selection | [Model](model.md) |
 | Start, predict, troubleshoot | [Operations](reproduce.md) |
 | Understand ground truth, MAPE and budget errors | [Benchmarks](benchmarks.md) |

@@ -4,6 +4,8 @@ import argparse
 import csv
 import json
 import math
+import os
+import signal
 import subprocess
 import sys
 import time
@@ -260,32 +262,36 @@ if __name__ == "__main__":
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise TimeoutError("Staged build exceeded its wall-time limit")
-            subprocess.run(
-                [
-                    "timeout",
-                    "-k",
-                    "2",
-                    f"{max(0.001, remaining):.3f}",
-                    "make",
-                    "-j1",
-                    *(["-W", "hw/engine/report.py"] if path.name == "results.json" else []),
-                    "-o",
-                    str(args.baseline),
-                    "HW_SIM_JOBS=1",
-                    "CANDIDATE_MAX_SIZE=4",
-                    "SHELL=/bin/bash",
-                    ".SHELLFLAGS=-o pipefail -c",
-                    "HW_SEEDS=1 2 3 4 5 6 7 8 9 10",
-                    f"HW_BASELINE={args.baseline}",
-                    f"PROGRAMS={args.program}",
-                    f"CANDIDATES={args.run_request}",
-                    f"RETAINED_INPUT_ROOT={int(retained_input_root)}",
-                    f"EN_B={args.build_dir}",
-                    str(path),
-                ],
-                check=True,
-                stdout=sys.stderr,
-            )
+            command = [
+                "make",
+                "-j1",
+                *(["-W", "hw/engine/report.py"] if path.name == "results.json" else []),
+                "-o",
+                str(args.baseline),
+                "HW_SIM_JOBS=1",
+                "CANDIDATE_MAX_SIZE=4",
+                "SHELL=/bin/bash",
+                ".SHELLFLAGS=-o pipefail -c",
+                "HW_SEEDS=1 2 3 4 5 6 7 8 9 10",
+                f"HW_BASELINE={args.baseline}",
+                f"PROGRAMS={args.program}",
+                f"CANDIDATES={args.run_request}",
+                f"RETAINED_INPUT_ROOT={int(retained_input_root)}",
+                f"EN_B={args.build_dir}",
+                str(path),
+            ]
+            # Keep make and its synthesis/routing children under one deadline.
+            with subprocess.Popen(command, stdout=sys.stderr, start_new_session=True) as process:
+                try:
+                    status = process.wait(timeout=remaining)
+                except subprocess.TimeoutExpired:
+                    os.killpg(process.pid, signal.SIGKILL)
+                    raise subprocess.CalledProcessError(124, command) from None
+                except KeyboardInterrupt:
+                    os.killpg(process.pid, signal.SIGKILL)
+                    raise
+                if status:
+                    raise subprocess.CalledProcessError(status, command)
             if not path.is_file():
                 raise RuntimeError(f"Make did not produce {path}")
 
