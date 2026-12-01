@@ -1,50 +1,46 @@
 # ISAForge
 
-**Which custom instruction is worth adding to a RISC-V processor when only a few FPGA builds are affordable?** ISAForge uses program traces, a learned area estimate and a cycle model to choose which candidates to measure. The target is a PicoRV32 core on a Lattice iCE40 HX8K. A candidate earns its place by running the verified program faster within a limit on added FPGA area.
+**Build selection for RISC-V custom instructions.** ISAForge ranks candidate instructions by expected program speedup under an FPGA area cap. It combines stock execution traces, a learned area model and measurements from PicoRV32 on the Lattice iCE40 HX8K.
+
+[Replay the study](#replay-the-study) · [Hardware guide](hw/README.md) · [Experiment records](results/README.md) · [MIT license](LICENSE)
 
 ## Agent architecture
 
-![ISAForge architecture. A checked rewrite feeds the area and cycle models. The selector requests builds, reads hardware measurements and returns the best verified design within budget.](docs/assets/agent-architecture.svg)
+![A checked instruction rewrite feeds area and cycle models. The selector requests hardware measurements until it returns the fastest verified design within budget, including stock.](docs/assets/agent-architecture.svg)
 
-GPT agents helped researchers propose rewrites, implement RTL and write tests. The selector decides which candidate to build. It uses paired area and clock errors from earlier measurements to estimate how much each candidate could improve on the best verified design so far. Over-budget samples contribute zero gain. Selection stops when the build budget runs out or no candidate has positive expected improvement. [Selection protocol](results/cpu-node-pace/build-acquisition/protocol.md) · [Objective and equations](docs/optimization-math.md)
+GPT agents helped propose rewrites and implement RTL and tests. The selector ranks builds by expected improvement, using earlier area and clock measurements to estimate the chance that a candidate fits and beats the current design. [Selection rule](results/cpu-node-pace/build-acquisition/protocol.md) · [Scoring equations](docs/optimization-math.md)
 
-## Methodology and findings
+## Results
 
-| Experiment | Finding | Evidence |
-| --- | --- | --- |
-| **Build selection** · 8 Embench programs × 4 area caps, up to 3 requests per case | Expected improvement and fixed cycle-first ordering both found the best feasible design on the measured shortlist in **32/32** replays. Expected improvement used **53 vs. 84 simulations**. Both used 53 integrated maps and 477 seed routes. | [Decisions and stage counts](results/cpu-node-pace/build-acquisition/README.md) |
-| **Processor performance** · shared signed-16 multiplier, +250 LUT4 cap | At **+154 integrated LUT4**, the core achieved **1.4763×** on optimized matmult and **1.4388×** on optimized EDN. On H.264 the clock penalty outweighed the cycle savings, so the selector kept stock. | [Paired ten-seed measurements](results/cpu-node-pace/hard-carry/README.md) |
-| **Isolated area prediction** · 1,665 training circuits, 192 held-out synthetic circuits | The 300-tree ExtraTrees model used 217 features and achieved **32.16 LUT4 mean absolute error**, compared with 34.33 for the dual-graph control and 61.47 for the FPGA adaptation of MasterRTL. | [Model](docs/model.md) · [Benchmark definitions](docs/benchmarks.md) |
+Across eight Embench programs and four area caps, both policies recovered the best measured feasible choice in **32 of 32 replays**, with up to three build requests per case. Expected improvement saved **31 program simulations**. [Per-decision records](results/cpu-node-pace/build-acquisition/README.md)
 
-**How a build is scored.** Verilator supplies program cycles, Yosys supplies the area added to the stock core, and nextpnr supplies the median clock across ten routing seeds for a winning design. The score multiplies the stock-to-candidate cycle ratio by the candidate-to-stock clock ratio, capped at one for the clock term. Stock scores 1× and costs zero additional LUT4. [Worked matmult example](docs/optimization-math.md)
+| Build policy | Simulations | Integrated maps | Seed routes |
+| --- | ---: | ---: | ---: |
+| Fixed cycle-first order | 84 | 53 | 477 |
+| Expected improvement | **53** | 53 | 477 |
 
-**Scope of the evidence.** The eight programs yielded 348 candidate entries. The measured shortlist contained 70 program–candidate pairs representing 60 distinct cores. The 32 replays reuse these programs at four caps and include four empty-pool cases. The results establish performance on that shortlist. A separate CRC32 study reached **1.5945× over optimized software** at +624 LUT4, or **2.2591× over the original program** when software optimization is included, using archived routed clocks. [Cohorts, baselines and limitations](results/PACE.md)
+- **Processor performance.** A shared signed-16 multiplier cost 154 extra LUT4s and delivered **1.4763×** speedup on optimized matmult and **1.4388×** on optimized EDN. Stock won on H.264 after accounting for clock speed. [Ten-seed hardware study](results/cpu-node-pace/hard-carry/README.md)
+- **Area prediction.** The model’s mean absolute error was **32.16 LUT4s** on 192 held-out synthetic circuits after training on 1,665 circuits. [Model and comparison benchmarks](docs/benchmarks.md)
 
-## Reproduce the area demo
+## Limitations
 
-From a fresh checkout with Python 3.11+ and network access for the first install, run
+- **Shortlist coverage.** The traces yielded 348 candidate entries. Only 70 program–candidate pairs, covering 60 distinct cores, entered the measured shortlist. A better design could exist outside it. [Candidate inventory](results/PACE.md)
+- **Generalization.** The 32 cases reuse eight programs at four budgets. Four cases had no eligible candidate and returned stock. Performance on new programs, other processors and combinations of instructions remains open. [Replay cohorts](results/cpu-node-pace/build-acquisition/README.md)
+- **Budget uncertainty.** The model predicts isolated instruction area. Integration changes area and timing. In a one-build CRC32 trial near the budget boundary, the selector requested a +624 LUT4 core that exceeded the cap. [Budget-boundary analysis](results/cpu-node-pace/build-acquisition/cap-edges.json)
+- **Hardware evidence.** Speedups use simulated cycles and routed clock estimates. Board-level timing, power and ASIC behavior are outside this evaluation. [Measurement protocol](docs/optimization-math.md)
 
-```sh
-git clone https://github.com/jas0nriverah/agentic-riscv-codesign.git
-cd agentic-riscv-codesign
-./start.sh
-```
+## Replay the study
 
-The demo verifies the saved model and benchmark evidence, runs **32 predictions** on cached circuit features, and writes predictions and a summary under `generated/start/`. It runs locally without FPGA tools or model API credentials. Use `./start.sh --check` to verify the environment and `./start.sh --test` to run the tests followed by the demo. [Setup and troubleshooting](docs/reproduce.md)
-
-For the **selection experiment**, replay the published shortlist decisions from the checkout root and compare the output against the archived result.
+From a full Git clone with Python 3.11+, Git, Bash and Make installed, run
 
 ```sh
-study=results/cpu-node-pace/build-acquisition
-.venv/bin/python scripts/pace-research/build_acquisition.py --replay "$study/points.json" > generated/decisions.json
-cmp generated/decisions.json "$study/decisions.json"
+make selection-replay
 ```
 
-## Research materials
+This recomputes the selector’s decisions from archived measurements and checks them byte for byte. It uses the Python standard library and runs without an FPGA toolchain. For a local check of the learned area model, use the [cached inference demo](docs/reproduce.md#start-locally).
 
-- [Hardware guide](hw/README.md) for workload extraction, processor integration and native measurements.
-- [Experiment index](results/README.md) for datasets, model comparisons and validation records.
-- [Development guide](CONTRIBUTING.md) for tests and reproducibility requirements.
-- [Attribution and reuse](docs/reuse.md) and [citation metadata](CITATION.cff).
+## Contribute and cite
 
-ECE 4803 · Sooraj Tharumia, Jason Rivera-Hernandez and Yuuto Matsuki · November 2026
+[Development guide](CONTRIBUTING.md) · [Citation metadata](CITATION.cff) · [Third-party notices](docs/reuse.md)
+
+Sooraj Tharumia, Jason Rivera-Hernandez and Yuuto Matsuki · ECE 4803 · November 2026
